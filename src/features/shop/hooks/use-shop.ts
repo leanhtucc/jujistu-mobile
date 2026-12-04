@@ -171,10 +171,19 @@ export function useShop({ onOpenTicket }: UseShopOptions = {}): UseShopResult {
     );
   }, []);
 
-  const closeCart = useCallback(() => {
-    setCartOpen(false);
-    setCheckoutStatus(status => (status === 'done' ? 'idle' : status));
+  const clearCheckoutTimer = useCallback(() => {
+    if (checkoutTimer.current) {
+      clearTimeout(checkoutTimer.current);
+      checkoutTimer.current = null;
+    }
   }, []);
+
+  // Closing mid-payment cancels it so the order cannot complete behind a closed sheet.
+  const closeCart = useCallback(() => {
+    clearCheckoutTimer();
+    setCartOpen(false);
+    setCheckoutStatus('idle');
+  }, [clearCheckoutTimer]);
 
   const checkout = useCallback(() => {
     if (checkoutStatus !== 'idle' || cart.length === 0) {
@@ -188,10 +197,11 @@ export function useShop({ onOpenTicket }: UseShopOptions = {}): UseShopResult {
   }, [cart.length, checkoutStatus]);
 
   const finishOrder = useCallback(() => {
+    clearCheckoutTimer();
     setCheckoutStatus('idle');
     setCart([]);
     setCartOpen(false);
-  }, []);
+  }, [clearCheckoutTimer]);
 
   const sheet = useMemo<ProductSheetState | null>(
     () =>

@@ -31,7 +31,7 @@ export function ShopDropCard({ product, onPress }: ShopDropCardProps) {
       <View style={styles.body}>
         <View>
           <Text style={styles.overline}>DROP GIẢI QUỐC GIA 2026</Text>
-          <Text style={styles.name}>Gi Sen Vàng Pro</Text>
+          <Text style={styles.name}>{product.name}</Text>
           <Text style={styles.caption}>{DROP_CAPTION}</Text>
         </View>
         <View style={styles.prices}>

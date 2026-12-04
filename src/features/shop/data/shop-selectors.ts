@@ -53,7 +53,7 @@ export function filterProducts(
 
 /** Size preselected when a product opens: the second one, like a medium. */
 export function defaultSize(product: Product): string {
-  return product.sizes[Math.min(1, product.sizes.length - 1)];
+  return product.sizes[Math.min(1, product.sizes.length - 1)] ?? '';
 }
 
 export function addToCart(
@@ -65,7 +65,10 @@ export function addToCart(
   );
 
   if (index < 0) {
-    return [...lines, line];
+    return [
+      ...lines,
+      { ...line, quantity: Math.min(MAX_LINE_QUANTITY, line.quantity) },
+    ];
   }
 
   return lines.map((item, position) =>
@@ -112,8 +115,12 @@ export function computeTotals(lines: readonly CartLineModel[]): CartTotals {
   return { subtotal, shipping, total: subtotal + shipping };
 }
 
+/** Badge count; skips lines whose product left the catalogue, like `buildCartLines`. */
 export function countItems(lines: readonly CartLine[]): number {
-  return lines.reduce((sum, line) => sum + line.quantity, 0);
+  return lines.reduce(
+    (sum, line) => (findProduct(line.productId) ? sum + line.quantity : sum),
+    0,
+  );
 }
 
 /** Splits a list into rows of `size` items for the product grid. */
