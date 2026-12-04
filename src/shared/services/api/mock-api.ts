@@ -65,6 +65,7 @@ export function hasMockApiResponse(path: string): boolean {
     case AUTH_API_PATHS.refreshToken:
     case AUTH_API_PATHS.me:
     case AUTH_API_PATHS.logout:
+    case AUTH_API_PATHS.deleteAccount:
     case SYSTEM_API_PATHS.appVersion:
       return true;
     default:
@@ -139,6 +140,12 @@ export async function mockApiRequest<TResponse>(
 
     case AUTH_API_PATHS.logout:
       return ok('Logged out successfully', null) as unknown as TResponse;
+
+    case AUTH_API_PATHS.deleteAccount:
+      return ok(
+        'Account deletion request received',
+        null,
+      ) as unknown as TResponse;
 
     case SYSTEM_API_PATHS.appVersion:
       return ok('System version', {

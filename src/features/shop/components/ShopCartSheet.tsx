@@ -87,7 +87,7 @@ export function ShopCartSheet({
               <View
                 key={`${line.productId}-${line.size}`}
                 style={styles.line}
-                testID={`shop-cart-line-${line.productId}`}
+                testID={`shop-cart-line-${line.productId}-${line.size}`}
               >
                 <View style={styles.thumb} />
                 <View style={styles.lineText}>

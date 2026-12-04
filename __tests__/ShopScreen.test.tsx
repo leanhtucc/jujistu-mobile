@@ -199,7 +199,7 @@ describe('ShopScreen', () => {
         .findByProps({ accessibilityLabel: 'Giỏ hàng, 1 món' })
         .props.onPress();
     });
-    expect(has(tree, 'shop-cart-line-rash')).toBe(true);
+    expect(has(tree, 'shop-cart-line-rash-M')).toBe(true);
     expect(
       tree.root.findByProps({ testID: 'shop-cart-total' }).props.children,
     ).toBe('720.000₫');

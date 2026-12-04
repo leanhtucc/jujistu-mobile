@@ -71,23 +71,31 @@ export const FEATURED_VIDEOS: ReadonlyArray<FeaturedVideo> = [
 ];
 
 export function getFeaturedVideo(videoId: string): FeaturedVideo | undefined {
-  return (
-    FEATURED_VIDEOS.find(video => video.id === videoId) ?? FEATURED_VIDEOS[0]
-  );
+  return FEATURED_VIDEOS.find(video => video.id === videoId);
+}
+
+/** Lowercase and strip diacritics so "doi dau" matches "Đối đầu". */
+function normalizeSearch(value: string): string {
+  return value
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .replace(/đ/gi, 'd')
+    .toLowerCase()
+    .trim();
 }
 
 export function filterFeaturedVideos(
   category: VideoCategory,
   searchQuery: string,
 ): ReadonlyArray<FeaturedVideo> {
-  const normalizedQuery = searchQuery.trim().toLocaleLowerCase('vi');
+  const normalizedQuery = normalizeSearch(searchQuery);
 
   return FEATURED_VIDEOS.filter(video => {
     const matchesCategory = category === 'all' || video.category === category;
 
     const matchesQuery =
       normalizedQuery.length === 0 ||
-      video.title.toLocaleLowerCase('vi').includes(normalizedQuery);
+      normalizeSearch(video.title).includes(normalizedQuery);
 
     return matchesCategory && matchesQuery;
   });

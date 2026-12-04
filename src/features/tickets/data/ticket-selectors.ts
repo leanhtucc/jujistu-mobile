@@ -63,7 +63,9 @@ export function zoneRemaining(session: TicketSession, zoneId: ZoneId): number {
 /** Lowest price among the zones that still have tickets. */
 export function priceFrom(session: TicketSession): number {
   const open = ZONES.filter((_, index) => session.remaining[index] > 0);
-  return Math.min(...open.map(zone => zone.price));
+  // A sold-out session has no open zone; use the cheapest list price instead of Infinity.
+  const pool = open.length > 0 ? open : ZONES;
+  return Math.min(...pool.map(zone => zone.price));
 }
 
 export function buildZoneAvailability(

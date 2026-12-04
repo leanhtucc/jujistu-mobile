@@ -647,6 +647,7 @@ describe('shop fixtures with the real selectors', () => {
   });
 
   it('keeps same-product lines in different sizes apart when merging', () => {
+    shopState.PRODUCTS = SHOP_CATALOGUE;
     const merged = addToCart(CART_MANY, {
       productId: PRODUCT_DISCOUNTED.id,
       size: 'A1',

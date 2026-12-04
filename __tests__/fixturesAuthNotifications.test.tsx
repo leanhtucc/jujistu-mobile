@@ -159,10 +159,10 @@ describe('auth fixtures: service normalization', () => {
     expect(A.makeUnauthorizedError().status).toBe(401);
   });
 
-  it('falls back to the local acknowledgement when delete-account fails', async () => {
-    mockApi.mockRejectedValueOnce(A.makeNetworkError());
-    const result = await authService.deleteAccount();
-    expect(result.success).toBe(true);
+  it('propagates a delete-account failure instead of faking an acknowledgement', async () => {
+    const error = A.makeNetworkError();
+    mockApi.mockRejectedValueOnce(error);
+    await expect(authService.deleteAccount()).rejects.toBe(error);
   });
 });
 
@@ -222,20 +222,20 @@ describe('auth fixtures: hooks', () => {
     expect(result.current.error?.message).toBe('Network request failed');
   });
 
-  it('useDeleteAccount clears tokens and auth caches even when the API fails', async () => {
+  it('useDeleteAccount rejects but still clears tokens and auth caches when the API fails', async () => {
     mockApi.mockRejectedValueOnce(A.makeNetworkError());
     const { queryClient, result } = renderAuthHook(useDeleteAccount);
     queryClient.setQueryData(authQueryKeys.currentUser(), A.USER_SECONDARY);
 
     await act(async () => {
-      await result.current.deleteAccount();
+      await expect(result.current.deleteAccount()).rejects.toBeDefined();
     });
 
     expect(tokenManager.clearTokens).toHaveBeenCalled();
     expect(
       queryClient.getQueryData(authQueryKeys.currentUser()),
     ).toBeUndefined();
-    expect(result.current.isSuccess).toBe(true);
+    expect(result.current.isSuccess).toBe(false);
   });
 });
 
