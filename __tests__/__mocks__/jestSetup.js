@@ -30,3 +30,6 @@ jest.mock('react-native-video', () => {
     Video: MockVideo,
   };
 });
+
+// The WebView native module does not exist under Jest.
+jest.mock('react-native-webview', () => ({ WebView: 'WebView' }));

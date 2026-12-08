@@ -1,18 +1,15 @@
 /**
- * Fixture proof for the missions and shop features.
- * Flow: __mocks__/data/{missions,shop} -> real selectors, MissionRow,
- * MissionStreakCard, ShopDropCard, MissionScreen and ShopScreen.
- * The two content modules are mocked with live getters so the real hooks and screens
+ * Fixture proof for the missions feature.
+ * Flow: __mocks__/data/missions -> real selectors, MissionRow, MissionStreakCard
+ * and MissionScreen.
+ * The content module is mocked with live getters so the real hooks and screens
  * run on fixture content; every other module is real.
- * Not here: the default-content flows already covered by MissionScreen.test.tsx and
- * ShopScreen.test.tsx.
+ * Not here: the default-content flows already covered by MissionScreen.test.tsx.
  */
 import React from 'react';
-import { Text } from 'react-native';
 import ReactTestRenderer, { act } from 'react-test-renderer';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { MissionScreen } from '@jujistu/features/missions';
-import { ShopScreen } from '@jujistu/features/shop';
 
 import { MissionRow } from '../src/features/missions/components/MissionRow';
 import { MissionStreakCard } from '../src/features/missions/components/MissionStreakCard';
@@ -23,18 +20,6 @@ import {
   formatCoins,
   formatCountdown,
 } from '../src/features/missions/data/mission-selectors';
-import * as shopContent from '../src/features/shop/data/shop-content';
-import {
-  addToCart,
-  buildCartLines,
-  changeLineQuantity,
-  chunk,
-  computeTotals,
-  countItems,
-  defaultSize,
-  filterProducts,
-  formatVnd,
-} from '../src/features/shop/data/shop-selectors';
 import {
   MISSION_ALL_STATUSES,
   MISSION_DAILY_DEFINITIONS,
@@ -61,33 +46,6 @@ import {
   MISSION_DEF_ZERO_REWARD,
   MISSION_DEF_WEEKLY_MULTI,
 } from './__mocks__/data/missions';
-import {
-  CART_AT_LIMIT,
-  CART_EMPTY,
-  CART_EXPECTED_TOTALS,
-  CART_FREE_SHIPPING_EXACT,
-  CART_JUST_BELOW_FREE_SHIPPING,
-  CART_MANY,
-  CART_ONE_ITEM,
-  CART_ORPHAN_LINE,
-  CART_OVER_LIMIT,
-  DROP_ENDED,
-  DROP_LIVE,
-  DROP_UPCOMING,
-  FIXTURE_MAX_LINE_QUANTITY,
-  PRODUCT_DISCOUNTED,
-  PRODUCT_EXPENSIVE,
-  PRODUCT_FREE,
-  PRODUCT_LONG_NAME,
-  PRODUCT_MINIMAL,
-  PRODUCT_SOLD_OUT,
-  PRODUCT_TICKET,
-  SHOP_CATALOGUE,
-  SHOP_EMPTY_CATALOGUE,
-  SHOP_SINGLE_CATALOGUE,
-  toCartLineModels,
-} from './__mocks__/data/shop';
-
 // The factories copy every real export and expose it through a getter over `state`,
 // so a test changes content by assigning to `state` before rendering.
 jest.mock('../src/features/missions/data/mission-content', () => {
@@ -105,32 +63,11 @@ jest.mock('../src/features/missions/data/mission-content', () => {
   return mocked;
 });
 
-jest.mock('../src/features/shop/data/shop-content', () => {
-  const actual = jest.requireActual<Record<string, unknown>>(
-    '../src/features/shop/data/shop-content',
-  );
-  const state: Record<string, unknown> = { ...actual };
-  const mocked: Record<string, unknown> = { __esModule: true, __state: state };
-  Object.keys(actual).forEach(key =>
-    Object.defineProperty(mocked, key, {
-      enumerable: true,
-      get: () => state[key],
-    }),
-  );
-  return mocked;
-});
-
 const missionState = (
   missionContent as unknown as { __state: Record<string, unknown> }
 ).__state;
-const shopState = (
-  shopContent as unknown as { __state: Record<string, unknown> }
-).__state;
 const realMissionContent = jest.requireActual<Record<string, unknown>>(
   '../src/features/missions/data/mission-content',
-);
-const realShopContent = jest.requireActual<Record<string, unknown>>(
-  '../src/features/shop/data/shop-content',
 );
 
 const metrics = {
@@ -190,12 +127,6 @@ function press(tree: Tree, testID: string) {
   });
 }
 
-function pressLabel(tree: Tree, accessibilityLabel: string) {
-  act(() => {
-    tree.root.findAllByProps({ accessibilityLabel })[0].props.onPress();
-  });
-}
-
 function coinLabel(tree: Tree) {
   return tree.root.findAllByProps({ testID: 'mission-coins' })[0].props
     .accessibilityLabel;
@@ -218,31 +149,9 @@ function rowButtons(tree: Tree, missionId: string) {
     .findAllByProps({ accessibilityRole: 'button' });
 }
 
-function pressText(tree: Tree, prefix: string) {
-  const text = tree.root.findAll(
-    node =>
-      typeof node.props.children === 'string' &&
-      node.props.children.startsWith(prefix),
-  )[0];
-  let node: ReactTestRenderer.ReactTestInstance | null = text ?? null;
-  while (node && typeof node.props.onPress !== 'function') {
-    node = node.parent;
-  }
-  expect(node).not.toBeNull();
-  act(() => {
-    node?.props.onPress();
-  });
-}
-
-function badge(tree: Tree) {
-  const nodes = tree.root.findAllByProps({ testID: 'shop-cart-badge' });
-  return nodes.length > 0 ? nodes[0].findByType(Text).props.children : null;
-}
-
 beforeEach(() => {
   jest.useFakeTimers();
   Object.assign(missionState, realMissionContent);
-  Object.assign(shopState, realShopContent);
 });
 
 afterEach(() => {
@@ -589,286 +498,5 @@ describe('MissionScreen on fixture content', () => {
       jest.advanceTimersByTime(5000);
     });
     expect(hasText(tree, '00:00:00')).toBe(true);
-  });
-});
-
-describe('shop fixtures with the real selectors', () => {
-  const lines = (cart: Parameters<typeof toCartLineModels>[0]) =>
-    toCartLineModels(cart, SHOP_CATALOGUE);
-
-  it('computes totals around the free-shipping threshold', () => {
-    expect(computeTotals(lines(CART_EMPTY))).toEqual(
-      CART_EXPECTED_TOTALS.empty,
-    );
-    expect(computeTotals(lines(CART_ONE_ITEM))).toEqual(
-      CART_EXPECTED_TOTALS.oneItem,
-    );
-    expect(computeTotals(lines(CART_MANY))).toEqual(CART_EXPECTED_TOTALS.many);
-    expect(computeTotals(lines(CART_AT_LIMIT))).toEqual(
-      CART_EXPECTED_TOTALS.atLimit,
-    );
-    expect(computeTotals(lines(CART_FREE_SHIPPING_EXACT))).toEqual(
-      CART_EXPECTED_TOTALS.freeShippingExact,
-    );
-    expect(computeTotals(lines(CART_JUST_BELOW_FREE_SHIPPING))).toEqual(
-      CART_EXPECTED_TOTALS.justBelow,
-    );
-  });
-
-  it('charges the current price, never the struck-through old price', () => {
-    const [line] = lines(CART_ONE_ITEM);
-    expect(PRODUCT_DISCOUNTED.oldPrice).toBeGreaterThan(
-      PRODUCT_DISCOUNTED.price,
-    );
-    expect(line.lineTotal).toBe(PRODUCT_DISCOUNTED.price);
-  });
-
-  it('formats edge prices', () => {
-    expect(formatVnd(PRODUCT_FREE.price)).toBe('0₫');
-    expect(formatVnd(PRODUCT_EXPENSIVE.price)).toBe('12.345.678₫');
-  });
-
-  it('clamps quantities at the line limit when merging and stepping', () => {
-    const [atLimit] = CART_AT_LIMIT;
-    expect(atLimit.quantity).toBe(FIXTURE_MAX_LINE_QUANTITY);
-    expect(addToCart(CART_AT_LIMIT, { ...atLimit, quantity: 1 })).toEqual(
-      CART_AT_LIMIT,
-    );
-    expect(changeLineQuantity(CART_AT_LIMIT, 0, 1)).toEqual(CART_AT_LIMIT);
-    expect(changeLineQuantity(CART_AT_LIMIT, 0, -1)[0].quantity).toBe(
-      FIXTURE_MAX_LINE_QUANTITY - 1,
-    );
-    // A stale line above the limit is pulled back by the next step.
-    expect(changeLineQuantity(CART_OVER_LIMIT, 0, 1)[0].quantity).toBe(
-      FIXTURE_MAX_LINE_QUANTITY,
-    );
-    expect(changeLineQuantity(CART_ONE_ITEM, 0, -1)).toEqual([]);
-    expect(changeLineQuantity(CART_EMPTY, 0, 1)).toEqual([]);
-  });
-
-  it('keeps same-product lines in different sizes apart when merging', () => {
-    shopState.PRODUCTS = SHOP_CATALOGUE;
-    const merged = addToCart(CART_MANY, {
-      productId: PRODUCT_DISCOUNTED.id,
-      size: 'A1',
-      quantity: 1,
-    });
-    expect(merged).toHaveLength(CART_MANY.length + 1);
-    expect(countItems(merged)).toBe(countItems(CART_MANY) + 1);
-    expect(countItems(CART_EMPTY)).toBe(0);
-  });
-
-  it('picks the default size and chunks the grid', () => {
-    expect(defaultSize(PRODUCT_DISCOUNTED)).toBe('A2');
-    expect(defaultSize(PRODUCT_MINIMAL)).toBe('Một cỡ');
-    expect(chunk(SHOP_CATALOGUE, 2).map(row => row.length)).toEqual([
-      2, 2, 2, 2, 1,
-    ]);
-    expect(chunk(SHOP_EMPTY_CATALOGUE, 2)).toEqual([]);
-  });
-
-  it('filters the fixture catalogue by category and search', () => {
-    shopState.PRODUCTS = SHOP_CATALOGUE;
-    expect(filterProducts('Gi', '').map(p => p.id)).toEqual([
-      PRODUCT_DISCOUNTED.id,
-      PRODUCT_EXPENSIVE.id,
-    ]);
-    expect(filterProducts('Vé', '').map(p => p.id)).toEqual([
-      PRODUCT_TICKET.id,
-    ]);
-    expect(filterProducts('Tất cả', 'sold out').map(p => p.id)).toEqual([
-      PRODUCT_SOLD_OUT.id,
-    ]);
-    expect(filterProducts('Tất cả', 'EXTREMELY LONG')).toHaveLength(1);
-    expect(filterProducts('Tất cả', '')).toHaveLength(SHOP_CATALOGUE.length);
-
-    shopState.PRODUCTS = SHOP_EMPTY_CATALOGUE;
-    expect(filterProducts('Tất cả', '')).toEqual([]);
-  });
-
-  it('drops cart lines whose product is no longer in the catalogue', () => {
-    shopState.PRODUCTS = SHOP_CATALOGUE;
-    expect(buildCartLines(CART_ORPHAN_LINE).map(l => l.productId)).toEqual([
-      PRODUCT_MINIMAL.id,
-    ]);
-  });
-});
-
-describe('ShopScreen on fixture content', () => {
-  function useShopFixtures(
-    products: typeof SHOP_CATALOGUE,
-    cart: typeof CART_EMPTY = CART_EMPTY,
-    dropId = 'none',
-  ) {
-    Object.assign(shopState, {
-      PRODUCTS: products,
-      INITIAL_CART: cart,
-      DROP_PRODUCT_ID: dropId,
-    });
-  }
-
-  function openCart(tree: Tree, count: number) {
-    pressLabel(tree, `Giỏ hàng, ${count} món`);
-  }
-
-  it('renders every product variant, tag and long name', () => {
-    useShopFixtures(SHOP_CATALOGUE);
-    const tree = render(<ShopScreen />);
-    SHOP_CATALOGUE.forEach(product =>
-      expect(has(tree, `shop-product-${product.id}`)).toBe(true),
-    );
-    expect(hasText(tree, PRODUCT_LONG_NAME.name)).toBe(true);
-    expect(hasText(tree, 'Hết hàng')).toBe(true);
-    expect(hasText(tree, formatVnd(PRODUCT_DISCOUNTED.oldPrice ?? 0))).toBe(
-      true,
-    );
-    expect(hasText(tree, '0₫')).toBe(true);
-    expect(has(tree, 'shop-drop')).toBe(false);
-    expect(badge(tree)).toBeNull();
-  });
-
-  it('shows the empty state, no drop and no badge for an empty catalogue', () => {
-    useShopFixtures(SHOP_EMPTY_CATALOGUE);
-    const tree = render(<ShopScreen />);
-    expect(has(tree, 'shop-empty')).toBe(true);
-    expect(has(tree, 'shop-drop')).toBe(false);
-    expect(badge(tree)).toBeNull();
-  });
-
-  it('renders a single product in an odd grid row', () => {
-    useShopFixtures(SHOP_SINGLE_CATALOGUE);
-    const tree = render(<ShopScreen />);
-    expect(testIds(tree, 'shop-product-fx-')).toContain(
-      `shop-product-${PRODUCT_DISCOUNTED.id}`,
-    );
-    expect(has(tree, 'shop-empty')).toBe(false);
-  });
-
-  it('renders the drop card for each drop phase and opens its product', () => {
-    [DROP_UPCOMING, DROP_LIVE, DROP_ENDED].forEach(drop => {
-      useShopFixtures([...SHOP_CATALOGUE, drop], CART_EMPTY, drop.id);
-      const tree = render(<ShopScreen />);
-      expect(has(tree, 'shop-drop')).toBe(true);
-      const card = tree.root.findAllByProps({ testID: 'shop-drop' })[0];
-      expect(card.props.accessibilityLabel).toContain(formatVnd(drop.price));
-      // The strike-through price only appears when the drop has an old price.
-      expect(
-        card.findAllByProps({ children: formatVnd(2_000_000) }).length > 0,
-      ).toBe(drop.oldPrice !== undefined);
-
-      press(tree, 'shop-drop');
-      expect(has(tree, 'shop-product-sheet')).toBe(true);
-    });
-  });
-
-  it('opens the ticket flow for a fixture ticket', () => {
-    useShopFixtures(SHOP_CATALOGUE);
-    const onOpenTicket = jest.fn();
-    const tree = render(<ShopScreen onOpenTicket={onOpenTicket} />);
-    press(tree, 'shop-category-Vé');
-    press(tree, `shop-product-open-${PRODUCT_TICKET.id}`);
-    expect(onOpenTicket).toHaveBeenCalledWith('a');
-    expect(
-      tree.root.findAllByProps({ testID: 'shop-product-sheet' })[0].props
-        .visible,
-    ).toBe(false);
-  });
-
-  it('adds a product from the sheet and caps the quantity at the line limit', () => {
-    useShopFixtures(SHOP_CATALOGUE);
-    const tree = render(<ShopScreen />);
-    press(tree, `shop-product-open-${PRODUCT_DISCOUNTED.id}`);
-    for (let step = 0; step < FIXTURE_MAX_LINE_QUANTITY + 3; step += 1) {
-      pressLabel(tree, 'Tăng số lượng');
-    }
-    pressText(tree, 'Thêm vào giỏ');
-    expect(badge(tree)).toBe(FIXTURE_MAX_LINE_QUANTITY);
-    expect(has(tree, 'shop-toast')).toBe(true);
-  });
-
-  it('quick-adds a single-size sold-out-free accessory straight to the cart', () => {
-    useShopFixtures(SHOP_CATALOGUE);
-    const tree = render(<ShopScreen />);
-    pressLabel(tree, `Thêm ${PRODUCT_MINIMAL.name} vào giỏ`);
-    expect(badge(tree)).toBe(1);
-  });
-
-  it('opens an empty cart and shows the empty message', () => {
-    useShopFixtures(SHOP_CATALOGUE, CART_EMPTY);
-    const tree = render(<ShopScreen />);
-    openCart(tree, 0);
-    expect(has(tree, 'shop-cart-empty')).toBe(true);
-    expect(has(tree, 'shop-cart-total')).toBe(false);
-  });
-
-  it('adds to the cart and checks out to the totals the fixtures predict', () => {
-    useShopFixtures(SHOP_CATALOGUE, CART_ONE_ITEM);
-    const tree = render(<ShopScreen />);
-    expect(badge(tree)).toBe(1);
-    openCart(tree, 1);
-    expect(
-      tree.root.findAllByProps({ testID: 'shop-cart-total' })[0].props.children,
-    ).toBe(formatVnd(CART_EXPECTED_TOTALS.oneItem.total));
-    expect(hasText(tree, 'Miễn phí')).toBe(true);
-
-    pressText(tree, 'Thanh toán');
-    expect(hasText(tree, 'Đang xử lý…')).toBe(true);
-    act(() => {
-      jest.advanceTimersByTime(1400);
-    });
-    expect(has(tree, 'shop-order-done')).toBe(true);
-
-    pressText(tree, 'Tiếp tục mua sắm');
-    expect(badge(tree)).toBeNull();
-  });
-
-  it('shows many lines with a free-shipping total', () => {
-    useShopFixtures(SHOP_CATALOGUE, CART_MANY);
-    const tree = render(<ShopScreen />);
-    expect(badge(tree)).toBe(countItems(CART_MANY));
-    openCart(tree, countItems(CART_MANY));
-    expect(
-      tree.root.findAllByProps({ testID: 'shop-cart-total' })[0].props.children,
-    ).toBe(formatVnd(CART_EXPECTED_TOTALS.many.total));
-    expect(hasText(tree, PRODUCT_DISCOUNTED.name)).toBe(true);
-  });
-
-  it('charges shipping one dong below the threshold and none at it', () => {
-    useShopFixtures(SHOP_CATALOGUE, CART_JUST_BELOW_FREE_SHIPPING);
-    const below = render(<ShopScreen />);
-    openCart(below, 1);
-    expect(hasText(below, formatVnd(30_000))).toBe(true);
-    expect(
-      below.root.findAllByProps({ testID: 'shop-cart-total' })[0].props
-        .children,
-    ).toBe(formatVnd(CART_EXPECTED_TOTALS.justBelow.total));
-
-    useShopFixtures(SHOP_CATALOGUE, CART_FREE_SHIPPING_EXACT);
-    const exact = render(<ShopScreen />);
-    openCart(exact, countItems(CART_FREE_SHIPPING_EXACT));
-    expect(hasText(exact, 'Miễn phí')).toBe(true);
-    expect(
-      exact.root.findAllByProps({ testID: 'shop-cart-total' })[0].props
-        .children,
-    ).toBe(formatVnd(CART_EXPECTED_TOTALS.freeShippingExact.total));
-  });
-
-  it('pulls an over-limit line back to the limit on the next increment', () => {
-    useShopFixtures(SHOP_CATALOGUE, CART_OVER_LIMIT);
-    const tree = render(<ShopScreen />);
-    expect(badge(tree)).toBe(FIXTURE_MAX_LINE_QUANTITY + 3);
-    openCart(tree, FIXTURE_MAX_LINE_QUANTITY + 3);
-    pressLabel(tree, `Tăng số lượng ${PRODUCT_MINIMAL.name}`);
-    expect(badge(tree)).toBe(FIXTURE_MAX_LINE_QUANTITY);
-  });
-
-  it('keeps a line at the limit when incrementing and lowers it by one', () => {
-    useShopFixtures(SHOP_CATALOGUE, CART_AT_LIMIT);
-    const tree = render(<ShopScreen />);
-    openCart(tree, FIXTURE_MAX_LINE_QUANTITY);
-    pressLabel(tree, `Tăng số lượng ${PRODUCT_MINIMAL.name}`);
-    expect(badge(tree)).toBe(FIXTURE_MAX_LINE_QUANTITY);
-    pressLabel(tree, `Giảm số lượng ${PRODUCT_MINIMAL.name}`);
-    expect(badge(tree)).toBe(FIXTURE_MAX_LINE_QUANTITY - 1);
   });
 });

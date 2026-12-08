@@ -1,233 +1,310 @@
+import { ShopScreen } from '@jujistu/features/shop';
+import {
+  notifyManager,
+  QueryClient,
+  QueryClientProvider,
+} from '@tanstack/react-query';
 import React from 'react';
 import { Text } from 'react-native';
-import ReactTestRenderer, { act } from 'react-test-renderer';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { ShopScreen } from '@jujistu/features/shop';
+import ReactTestRenderer, { act } from 'react-test-renderer';
 
 import {
-  addToCart,
-  buildCartLines,
-  changeLineQuantity,
-  computeTotals,
   filterProducts,
   formatVnd,
 } from '../src/features/shop/data/shop-selectors';
+import {
+  parseCart,
+  parseProductPage,
+} from '../src/features/shop/services/shop-api.types';
+import * as shopService from '../src/features/shop/services/shop-service';
+
+jest.mock('../src/features/shop/services/shop-service', () => ({
+  listProducts: jest.fn(),
+  getCart: jest.fn(),
+  setCartItem: jest.fn(),
+}));
+
+jest.setTimeout(20000);
+
+const service = shopService as jest.Mocked<typeof shopService>;
 
 const metrics = {
   frame: { x: 0, y: 0, width: 390, height: 844 },
   insets: { top: 0, left: 0, right: 0, bottom: 0 },
 };
 
-const mounted: ReactTestRenderer.ReactTestRenderer[] = [];
+const PRODUCT_WIRE = {
+  items: [
+    {
+      id: 5,
+      name: 'Võ phục Jujitsu trắng',
+      description: 'Cotton dày, form rộng.',
+      image_url: null,
+      default_price: 450000,
+      display_price: 520000,
+      option_label: 'Size',
+      tag: 'HOT',
+      variants: [
+        { id: 9, name: 'S', price: 450000, stock: 10, in_stock: true },
+        { id: 10, name: 'M', price: 450000, stock: 0, in_stock: false },
+        { id: 11, name: 'L', price: 470000, stock: 5, in_stock: true },
+      ],
+    },
+    {
+      id: 6,
+      name: 'Đai tím',
+      description: '',
+      image_url: null,
+      default_price: 120000,
+      display_price: null,
+      option_label: '',
+      tag: null,
+      variants: [
+        { id: 20, name: 'Một cỡ', price: 120000, stock: 3, in_stock: true },
+      ],
+    },
+  ],
+  total: 2,
+  page: 1,
+  limit: 100,
+};
 
-function render(element: React.ReactElement) {
-  let tree!: ReactTestRenderer.ReactTestRenderer;
-  act(() => {
-    tree = ReactTestRenderer.create(
-      <SafeAreaProvider initialMetrics={metrics}>{element}</SafeAreaProvider>,
-    );
-  });
-  mounted.push(tree);
-  return tree;
+function cartWire(lines: { id: number; q: number; available?: boolean }[]) {
+  const items = lines.map(line => ({
+    variant_id: line.id,
+    product_id: 5,
+    product_name: 'Võ phục Jujitsu trắng',
+    variant_name: 'S',
+    image_url: null,
+    price: 450000,
+    stock: 10,
+    quantity: line.q,
+    line_total: 450000 * line.q,
+    available: line.available ?? true,
+  }));
+  const itemsTotal = items.reduce((sum, item) => sum + item.line_total, 0);
+  return {
+    items,
+    items_total: itemsTotal,
+    shipping_fee: items.length > 0 ? 30000 : 0,
+    total: itemsTotal + (items.length > 0 ? 30000 : 0),
+  };
 }
 
-function has(tree: ReactTestRenderer.ReactTestRenderer, testID: string) {
+let tree: ReactTestRenderer.ReactTestRenderer;
+let mounted = false;
+
+async function renderShop(onCheckout?: () => void) {
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+  });
+  mounted = true;
+  await act(async () => {
+    tree = ReactTestRenderer.create(
+      <QueryClientProvider client={queryClient}>
+        <SafeAreaProvider initialMetrics={metrics}>
+          <ShopScreen onCheckout={onCheckout} />
+        </SafeAreaProvider>
+      </QueryClientProvider>,
+    );
+  });
+}
+
+function has(testID: string) {
   return tree.root.findAllByProps({ testID }).length > 0;
 }
 
-function press(tree: ReactTestRenderer.ReactTestRenderer, testID: string) {
-  act(() => {
-    tree.root.findAllByProps({ testID })[0].props.onPress();
+async function press(testID: string) {
+  await act(async () => {
+    await tree.root.findAllByProps({ testID })[0].props.onPress();
   });
 }
 
-function badge(tree: ReactTestRenderer.ReactTestRenderer) {
-  return tree.root.findByProps({ testID: 'shop-cart-badge' }).findByType(Text)
-    .props.children;
+function badge() {
+  const nodes = tree.root.findAllByProps({ testID: 'shop-cart-badge' });
+  return nodes.length > 0 ? nodes[0].findByType(Text).props.children : null;
 }
 
-function pressableByText(
-  tree: ReactTestRenderer.ReactTestRenderer,
-  prefix: string,
-  predicate: (node: ReactTestRenderer.ReactTestInstance) => boolean,
-) {
-  const text = tree.root.findAll(
-    node =>
-      typeof node.props.children === 'string' &&
-      node.props.children.startsWith(prefix),
-  )[0];
-  let node: ReactTestRenderer.ReactTestInstance | null = text ?? null;
-  while (node && !predicate(node)) {
-    node = node.parent;
-  }
-  return node;
-}
-
-function pressText(tree: ReactTestRenderer.ReactTestRenderer, prefix: string) {
-  const node = pressableByText(
-    tree,
-    prefix,
-    candidate => typeof candidate.props.onPress === 'function',
-  );
-  expect(node).not.toBeNull();
-  act(() => {
-    node?.props.onPress();
+function pressLabel(label: string) {
+  return act(async () => {
+    await tree.root
+      .findAllByProps({ accessibilityLabel: label })[0]
+      .props.onPress();
   });
 }
+
+beforeAll(() => {
+  notifyManager.setScheduler(fn => fn());
+});
 
 beforeEach(() => {
-  jest.useFakeTimers();
+  jest.clearAllMocks();
+  service.listProducts.mockResolvedValue(parseProductPage(PRODUCT_WIRE));
+  service.getCart.mockResolvedValue(parseCart(cartWire([])));
+  service.setCartItem.mockImplementation(async (variantId, quantity) =>
+    parseCart(cartWire(quantity > 0 ? [{ id: variantId, q: quantity }] : [])),
+  );
 });
 
 afterEach(() => {
-  act(() => {
-    mounted.splice(0).forEach(tree => tree.unmount());
+  if (mounted) {
+    act(() => tree.unmount());
+    mounted = false;
+  }
+});
+
+describe('commerce parsing', () => {
+  it('maps products, keeping a strike price only when it is higher', () => {
+    const [gi, belt] = parseProductPage(PRODUCT_WIRE).items;
+    expect(gi).toMatchObject({
+      id: '5',
+      price: 450000,
+      oldPrice: 520000,
+      tag: 'HOT',
+      optionLabel: 'Size',
+    });
+    expect(gi.variants.map(v => v.inStock)).toEqual([true, false, true]);
+    expect(belt.oldPrice).toBeUndefined();
+    expect(belt.tag).toBeUndefined();
   });
-  jest.useRealTimers();
+
+  it('maps the cart and rejects a malformed body', () => {
+    const cart = parseCart(cartWire([{ id: 9, q: 2 }]));
+    expect(cart).toMatchObject({
+      itemsTotal: 900000,
+      shippingFee: 30000,
+      total: 930000,
+    });
+    expect(cart.lines[0]).toMatchObject({
+      variantId: 9,
+      quantity: 2,
+      available: true,
+    });
+    expect(() => parseCart({ items: 'x' })).toThrow('Malformed cart');
+    expect(() => parseProductPage(null)).toThrow('Malformed product list');
+  });
 });
 
 describe('shop selectors', () => {
   it('formats prices in dong', () => {
     expect(formatVnd(2450000)).toBe('2.450.000₫');
-    expect(formatVnd(690000)).toBe('690.000₫');
   });
 
-  it('filters by category and diacritic-free search', () => {
-    expect(filterProducts('Vé', '').map(p => p.id)).toEqual([
-      'tk-std',
-      'tk-vip',
+  it('filters by tag and diacritic-free search', () => {
+    const { items } = parseProductPage(PRODUCT_WIRE);
+    expect(filterProducts(items, 'HOT', '').map(p => p.id)).toEqual(['5']);
+    expect(filterProducts(items, 'ALL', 'dai tim').map(p => p.id)).toEqual([
+      '6',
     ]);
-    expect(filterProducts('Tất cả', 'dai tim').map(p => p.id)).toEqual([
-      'belt',
-    ]);
-    expect(filterProducts('Gi', 'rashguard')).toHaveLength(0);
-  });
-
-  it('merges identical lines and removes a line that reaches zero', () => {
-    const merged = addToCart([{ productId: 'rash', size: 'M', quantity: 1 }], {
-      productId: 'rash',
-      size: 'M',
-      quantity: 2,
-    });
-    expect(merged).toEqual([{ productId: 'rash', size: 'M', quantity: 3 }]);
-    expect(
-      addToCart(merged, { productId: 'rash', size: 'L', quantity: 1 }),
-    ).toHaveLength(2);
-    expect(changeLineQuantity(merged, 0, -3)).toEqual([]);
-  });
-
-  it('charges shipping under one million dong and none above', () => {
-    const small = computeTotals(
-      buildCartLines([{ productId: 'rash', size: 'M', quantity: 1 }]),
-    );
-    expect(small).toEqual({ subtotal: 690000, shipping: 30000, total: 720000 });
-
-    const large = computeTotals(
-      buildCartLines([{ productId: 'gi-pro', size: 'A2', quantity: 1 }]),
-    );
-    expect(large.shipping).toBe(0);
-    expect(computeTotals([]).total).toBe(0);
+    expect(filterProducts(items, 'NEW', '')).toEqual([]);
   });
 });
 
-describe('ShopScreen', () => {
-  it('shows the drop card, categories and products', () => {
-    const tree = render(<ShopScreen />);
-    expect(has(tree, 'shop-drop')).toBe(true);
-    expect(has(tree, 'shop-product-gi-pro')).toBe(true);
-    expect(badge(tree)).toBe(1);
+describe('ShopScreen on the commerce API', () => {
+  it('loads the catalogue and the cart', async () => {
+    await renderShop();
+    expect(has('shop-product-5')).toBe(true);
+    expect(has('shop-product-6')).toBe(true);
+    expect(service.listProducts).toHaveBeenCalledTimes(1);
+    expect(service.getCart).toHaveBeenCalledTimes(1);
+    expect(badge()).toBeNull();
   });
 
-  it('filters by category and hides the drop card', () => {
-    const tree = render(<ShopScreen />);
-    press(tree, 'shop-category-Đai');
-    expect(has(tree, 'shop-drop')).toBe(false);
-    expect(has(tree, 'shop-product-belt')).toBe(true);
-    expect(has(tree, 'shop-product-gi-pro')).toBe(false);
+  it('offers a retry when the catalogue fails', async () => {
+    service.listProducts.mockRejectedValueOnce(new Error('boom'));
+    await renderShop();
+    expect(has('shop-error')).toBe(true);
+    await act(async () => {
+      tree.root.findByProps({ children: 'Thử lại' }).props.onPress();
+    });
+    expect(has('shop-product-5')).toBe(true);
   });
 
-  it('shows the empty state for an unmatched search', () => {
-    const tree = render(<ShopScreen />);
+  it('filters by tag and shows the empty state for an unmatched search', async () => {
+    await renderShop();
+    await press('shop-tag-HOT');
+    expect(has('shop-product-5')).toBe(true);
+    expect(has('shop-product-6')).toBe(false);
+    await press('shop-tag-ALL');
     act(() => {
       tree.root
         .findByProps({ accessibilityLabel: 'Tìm sản phẩm' })
         .props.onChangeText('zzz');
     });
-    expect(has(tree, 'shop-empty')).toBe(true);
+    expect(has('shop-empty')).toBe(true);
   });
 
-  it('adds a single-size product straight to the cart', () => {
-    const tree = render(<ShopScreen />);
-    act(() => {
+  it('adds a single-variant product straight to the server cart', async () => {
+    await renderShop();
+    await pressLabel('Thêm Đai tím vào giỏ');
+    expect(service.setCartItem).toHaveBeenCalledWith(20, 1);
+    expect(badge()).toBe(1);
+  });
+
+  it('opens the sheet for a multi-variant product and blocks the sold-out one', async () => {
+    await renderShop();
+    await pressLabel('Thêm Võ phục Jujitsu trắng vào giỏ');
+    expect(has('shop-product-sheet')).toBe(true);
+    const soldOut = tree.root.findAllByProps({ testID: 'shop-variant-10' })[0];
+    expect(soldOut.props.onPress).toBeUndefined();
+
+    await press('shop-variant-11');
+    await act(async () => {
       tree.root
-        .findByProps({ accessibilityLabel: 'Thêm Bảo vệ tai thi đấu vào giỏ' })
+        .findByProps({ testID: 'shop-sheet-quantity' })
+        .props.onIncrement();
+    });
+    await act(async () => {
+      tree.root
+        .findAll(node => node.props.label === 'Thêm vào giỏ · 940.000₫')[0]
         .props.onPress();
     });
-    expect(badge(tree)).toBe(2);
-    expect(has(tree, 'shop-toast')).toBe(true);
+    expect(service.setCartItem).toHaveBeenCalledWith(11, 2);
   });
 
-  it('opens the sheet for a sized product and adds the chosen options', () => {
-    const tree = render(<ShopScreen />);
-    press(tree, 'shop-product-open-gi-lite');
-    expect(has(tree, 'shop-product-sheet')).toBe(true);
-
-    press(tree, 'shop-size-A3');
-    act(() => {
+  it('sets absolute quantities from the cart sheet and shows server totals', async () => {
+    service.getCart.mockResolvedValue(parseCart(cartWire([{ id: 9, q: 2 }])));
+    await renderShop();
+    expect(badge()).toBe(2);
+    await act(async () => {
       tree.root
-        .findByProps({ accessibilityLabel: 'Tăng số lượng' })
+        .findAllByProps({ accessibilityLabel: 'Giỏ hàng, 2 món' })[0]
         .props.onPress();
     });
-    pressText(tree, 'Thêm vào giỏ');
-    // 1 existing + 2 added.
-    expect(badge(tree)).toBe(3);
-  });
-
-  it('opens the ticket flow for ticket products', () => {
-    const onOpenTicket = jest.fn();
-    const tree = render(<ShopScreen onOpenTicket={onOpenTicket} />);
-    press(tree, 'shop-category-Vé');
-    press(tree, 'shop-product-open-tk-vip');
-    press(tree, 'shop-product-open-tk-std');
-    expect(onOpenTicket.mock.calls).toEqual([['vip'], ['a']]);
-  });
-
-  it('checks out the cart and finishes the order', () => {
-    const tree = render(<ShopScreen />);
-    act(() => {
-      tree.root
-        .findByProps({ accessibilityLabel: 'Giỏ hàng, 1 món' })
-        .props.onPress();
-    });
-    expect(has(tree, 'shop-cart-line-rash-M')).toBe(true);
     expect(
       tree.root.findByProps({ testID: 'shop-cart-total' }).props.children,
-    ).toBe('720.000₫');
-
-    pressText(tree, 'Thanh toán');
-    act(() => {
-      jest.advanceTimersByTime(1400);
+    ).toBe('930.000₫');
+    await act(async () => {
+      tree.root.findByProps({ testID: 'shop-cart-qty-9' }).props.onDecrement();
     });
-    expect(has(tree, 'shop-order-done')).toBe(true);
-
-    pressText(tree, 'Tiếp tục mua sắm');
-    expect(has(tree, 'shop-cart-badge')).toBe(false);
+    expect(service.setCartItem).toHaveBeenCalledWith(9, 1);
   });
 
-  it('removes the only unit of a line from the cart', () => {
-    const tree = render(<ShopScreen />);
-    act(() => {
-      tree.root
-        .findByProps({ accessibilityLabel: 'Giỏ hàng, 1 món' })
-        .props.onPress();
-    });
-    act(() => {
-      tree.root
-        .findByProps({
-          accessibilityLabel: 'Xoá Rashguard Giải Quốc gia 2026 khỏi giỏ',
-        })
-        .props.onPress();
-    });
-    expect(has(tree, 'shop-cart-empty')).toBe(true);
+  it('shows the backend error as Vietnamese copy and keeps the cart', async () => {
+    service.setCartItem.mockRejectedValueOnce(new Error('OUT_OF_STOCK'));
+    await renderShop();
+    await pressLabel('Thêm Đai tím vào giỏ');
+    expect(
+      tree.root.findByProps({ testID: 'shop-toast' }).findAllByProps({
+        message: 'Không đủ hàng trong kho',
+      }).length,
+    ).toBeGreaterThan(0);
+    expect(badge()).toBeNull();
+  });
+
+  it('blocks checkout while a line is unavailable', async () => {
+    service.getCart.mockResolvedValue(
+      parseCart(cartWire([{ id: 9, q: 1, available: false }])),
+    );
+    const onCheckout = jest.fn();
+    await renderShop(onCheckout);
+    await pressLabel('Giỏ hàng, 0 món');
+    const button = tree.root.findAll(
+      node =>
+        typeof node.props.label === 'string' &&
+        node.props.label.startsWith('Thanh toán'),
+    )[0];
+    expect(button.props.disabled).toBe(true);
   });
 });

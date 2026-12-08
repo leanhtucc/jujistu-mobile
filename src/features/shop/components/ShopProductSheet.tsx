@@ -6,7 +6,7 @@ import {
   AppQuantityStepper,
 } from '@jujistu/ui';
 import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Image, StyleSheet, Text, View } from 'react-native';
 
 import { MAX_LINE_QUANTITY } from '../data/shop-content';
 import { formatVnd } from '../data/shop-selectors';
@@ -15,19 +15,21 @@ import type { ProductSheetState } from '../hooks/use-shop';
 export interface ShopProductSheetProps {
   readonly sheet: ProductSheetState | null;
   readonly onClose: () => void;
-  readonly onSelectSize: (size: string) => void;
+  readonly onSelectVariant: (variantId: number) => void;
   readonly onChangeQuantity: (delta: number) => void;
   readonly onAdd: () => void;
 }
 
-/** Bottom sheet to choose size and quantity before adding to the cart. Hidden when `sheet` is null. */
+/** Bottom sheet to choose a variant and quantity before adding to the cart. Hidden when `sheet` is null. */
 export function ShopProductSheet({
   sheet,
   onClose,
-  onSelectSize,
+  onSelectVariant,
   onChangeQuantity,
   onAdd,
 }: ShopProductSheetProps) {
+  const maxQuantity = Math.min(MAX_LINE_QUANTITY, sheet?.variant?.stock ?? 1);
+
   return (
     <AppBottomSheet
       onClose={onClose}
@@ -38,22 +40,40 @@ export function ShopProductSheet({
       {sheet ? (
         <View style={styles.content}>
           <View style={styles.image}>
-            <Text style={styles.imageLabel}>{sheet.product.imageLabel}</Text>
+            {sheet.product.imageUrl ? (
+              <Image
+                accessibilityIgnoresInvertColors
+                source={{ uri: sheet.product.imageUrl }}
+                style={StyleSheet.absoluteFill}
+              />
+            ) : null}
           </View>
           <View style={styles.priceRow}>
             <Text style={styles.subtitle}>{sheet.product.subtitle}</Text>
-            <Text style={styles.price}>{formatVnd(sheet.product.price)}</Text>
+            <Text style={styles.price}>
+              {formatVnd(sheet.variant?.price ?? sheet.product.price)}
+            </Text>
           </View>
           <View style={styles.group}>
-            <Text style={styles.groupLabel}>CHỌN CỠ</Text>
+            <Text style={styles.groupLabel}>
+              {`CHỌN ${(sheet.product.optionLabel || 'loại').toUpperCase()}`}
+            </Text>
             <View style={styles.sizes}>
-              {sheet.product.sizes.map(size => (
+              {sheet.product.variants.map(variant => (
                 <AppChip
-                  key={size}
-                  label={size}
-                  onPress={() => onSelectSize(size)}
-                  selected={size === sheet.size}
-                  testID={`shop-size-${size}`}
+                  key={variant.id}
+                  label={
+                    variant.inStock
+                      ? variant.name
+                      : `${variant.name} · Hết hàng`
+                  }
+                  onPress={
+                    variant.inStock
+                      ? () => onSelectVariant(variant.id)
+                      : undefined
+                  }
+                  selected={variant.id === sheet.variant?.id}
+                  testID={`shop-variant-${variant.id}`}
                 />
               ))}
             </View>
@@ -63,7 +83,7 @@ export function ShopProductSheet({
             <AppQuantityStepper
               decrementDisabled={sheet.quantity <= 1}
               decrementLabel="Giảm số lượng"
-              incrementDisabled={sheet.quantity >= MAX_LINE_QUANTITY}
+              incrementDisabled={sheet.quantity >= maxQuantity}
               incrementLabel="Tăng số lượng"
               onDecrement={() => onChangeQuantity(-1)}
               onIncrement={() => onChangeQuantity(1)}
@@ -73,6 +93,7 @@ export function ShopProductSheet({
           </View>
           <AppButton
             beltTip
+            disabled={!sheet.variant?.inStock}
             icon="shoppingBag"
             iconPosition="trailing"
             label={`Thêm vào giỏ · ${formatVnd(sheet.total)}`}
@@ -96,7 +117,6 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
     padding: 12,
   },
-  imageLabel: { ...dsTypography.overline, color: semanticColors.text.tertiary },
   priceRow: {
     alignItems: 'baseline',
     flexDirection: 'row',

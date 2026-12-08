@@ -11,6 +11,7 @@ export type AuthStackParamList = {
 export type MainStackParamList = {
   [MAIN_ROUTES.HOME]: undefined;
   [MAIN_ROUTES.SHOP]: undefined;
+  [MAIN_ROUTES.SHOP_CHECKOUT]: undefined;
   [MAIN_ROUTES.TOURNAMENTS]: undefined;
   [MAIN_ROUTES.TOURNAMENT_DETAIL]: {
     tournamentId: string;

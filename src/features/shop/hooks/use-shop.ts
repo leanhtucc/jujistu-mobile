@@ -1,106 +1,80 @@
 /**
  * Shop feature, hook layer.
- * Flow: ShopScreen -> useShop (this file) -> ShopProductCard / ShopProductSheet /
- * ShopCartSheet.
- * Owns category filter, search, cart, product sheet, checkout status and toast.
- * Mock seam (ADR-0019): checkout is simulated with a timer; no payment is taken.
+ * Flow: ShopScreen -> useShop (this file) -> shop-service -> apiRequest.
+ * Owns the catalogue and cart queries (the server cart is the source of truth), tag filter,
+ * search, product sheet, cart sheet and toast. Not here: ordering and payment.
  */
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
-import {
-  DROP_PRODUCT_ID,
-  INITIAL_CART,
-  MAX_LINE_QUANTITY,
-  MOCK_CHECKOUT_MS,
-  SHOP_CATEGORIES,
-} from '../data/shop-content';
-import {
-  addToCart,
-  buildCartLines,
-  changeLineQuantity,
-  computeTotals,
-  countItems,
-  defaultSize,
-  filterProducts,
-  findProduct,
-} from '../data/shop-selectors';
+import { MAX_LINE_QUANTITY, SHOP_TAGS } from '../data/shop-content';
+import { defaultVariantId, filterProducts } from '../data/shop-selectors';
+import { getCart, listProducts, setCartItem } from '../services/shop-service';
 import type {
-  CartLine,
-  CartLineModel,
-  CartTotals,
-  CheckoutStatus,
+  Cart,
   Product,
-  ShopCategoryFilter,
+  ProductVariant,
+  ShopTagFilter,
 } from '../types/shop.types';
+import { toShopError } from './shop-error-message';
 
 const TOAST_MS = 2400;
+const PRODUCTS_STALE_MS = 60_000;
+
+export const shopQueryKeys = {
+  products: ['shop', 'products'] as const,
+  cart: ['shop', 'cart'] as const,
+};
 
 export interface ProductSheetState {
   readonly product: Product;
-  readonly size: string;
+  readonly variant: ProductVariant | null;
   readonly quantity: number;
   readonly total: number;
 }
 
-export interface UseShopOptions {
-  /** Called when a ticket product is chosen instead of opening the sheet. */
-  readonly onOpenTicket?: (zone: 'vip' | 'a') => void;
-}
-
 export interface UseShopResult {
-  readonly categories: readonly ShopCategoryFilter[];
-  readonly category: ShopCategoryFilter;
-  readonly selectCategory: (category: ShopCategoryFilter) => void;
+  readonly tags: typeof SHOP_TAGS;
+  readonly tag: ShopTagFilter;
+  readonly selectTag: (tag: ShopTagFilter) => void;
   readonly query: string;
   readonly setQuery: (value: string) => void;
   readonly clearQuery: () => void;
   readonly products: readonly Product[];
-  /** The drop card shows only on the unfiltered catalogue. */
-  readonly showDrop: boolean;
-  readonly dropProduct: Product | null;
+  readonly isLoading: boolean;
+  readonly isError: boolean;
+  readonly reload: () => void;
   readonly openProduct: (product: Product) => void;
   readonly quickAdd: (product: Product) => void;
   readonly sheet: ProductSheetState | null;
   readonly closeSheet: () => void;
-  readonly selectSize: (size: string) => void;
+  readonly selectVariant: (variantId: number) => void;
   readonly changeQuantity: (delta: number) => void;
   readonly addFromSheet: () => void;
+  readonly cart: Cart | null;
   readonly cartCount: number;
-  readonly cartLines: readonly CartLineModel[];
-  readonly totals: CartTotals;
   readonly cartOpen: boolean;
   readonly openCart: () => void;
   readonly closeCart: () => void;
-  readonly changeCartLine: (index: number, delta: number) => void;
-  readonly checkoutStatus: CheckoutStatus;
-  readonly checkout: () => void;
-  readonly finishOrder: () => void;
+  readonly changeCartLine: (variantId: number, delta: number) => void;
+  readonly isCartUpdating: boolean;
   readonly toast: string | null;
 }
 
-/**
- * Local shop state. Opening a ticket product calls `onOpenTicket` instead of the sheet,
- * so the app shell can route to ticket purchase. Timers are cleared on unmount.
- */
-export function useShop({ onOpenTicket }: UseShopOptions = {}): UseShopResult {
-  const [category, setCategory] = useState<ShopCategoryFilter>('Tất cả');
+/** Catalogue + server cart state for the shop screen. Timers are cleared on unmount. */
+export function useShop(): UseShopResult {
+  const queryClient = useQueryClient();
+  const [tag, setTag] = useState<ShopTagFilter>('ALL');
   const [query, setQuery] = useState('');
-  const [cart, setCart] = useState<readonly CartLine[]>(INITIAL_CART);
   const [sheetProduct, setSheetProduct] = useState<Product | null>(null);
-  const [sheetSize, setSheetSize] = useState('');
+  const [sheetVariantId, setSheetVariantId] = useState<number | null>(null);
   const [sheetQuantity, setSheetQuantity] = useState(1);
   const [cartOpen, setCartOpen] = useState(false);
-  const [checkoutStatus, setCheckoutStatus] = useState<CheckoutStatus>('idle');
   const [toast, setToast] = useState<string | null>(null);
-
-  const checkoutTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(
     () => () => {
-      if (checkoutTimer.current) {
-        clearTimeout(checkoutTimer.current);
-      }
       if (toastTimer.current) {
         clearTimeout(toastTimer.current);
       }
@@ -116,136 +90,165 @@ export function useShop({ onOpenTicket }: UseShopOptions = {}): UseShopResult {
     toastTimer.current = setTimeout(() => setToast(null), TOAST_MS);
   }, []);
 
-  const products = useMemo(
-    () => filterProducts(category, query),
-    [category, query],
-  );
-  const cartLines = useMemo(() => buildCartLines(cart), [cart]);
-  const totals = useMemo(() => computeTotals(cartLines), [cartLines]);
+  const catalogue = useQuery({
+    queryKey: shopQueryKeys.products,
+    queryFn: ({ signal }) => listProducts({ signal }),
+    staleTime: PRODUCTS_STALE_MS,
+  });
+  const cartQuery = useQuery({
+    queryKey: shopQueryKeys.cart,
+    queryFn: ({ signal }) => getCart({ signal }),
+  });
+  const cart = cartQuery.data ?? null;
 
-  const openProduct = useCallback(
-    (product: Product) => {
-      if (product.category === 'Vé') {
-        onOpenTicket?.(product.id === 'tk-vip' ? 'vip' : 'a');
-        return;
+  const cartMutation = useMutation<
+    Cart,
+    Error,
+    { variantId: number; quantity: number; added?: boolean }
+  >({
+    mutationFn: async ({ variantId, quantity }) => {
+      try {
+        return await setCartItem(variantId, quantity);
+      } catch (error) {
+        throw toShopError(error);
       }
-      setSheetProduct(product);
-      setSheetSize(defaultSize(product));
-      setSheetQuantity(1);
     },
-    [onOpenTicket],
+    onSuccess: (next, { added }) => {
+      queryClient.setQueryData(shopQueryKeys.cart, next);
+      if (added) {
+        showToast('Đã thêm vào giỏ hàng');
+      }
+    },
+    onError: error => showToast(error.message),
+  });
+  const { mutate: mutateCart } = cartMutation;
+
+  const products = useMemo(
+    () => filterProducts(catalogue.data?.items ?? [], tag, query),
+    [catalogue.data, tag, query],
   );
 
-  const addLine = useCallback(
-    (product: Product, size: string, quantity: number) => {
-      setCart(lines =>
-        addToCart(lines, { productId: product.id, size, quantity }),
-      );
-      showToast('Đã thêm vào giỏ hàng');
-    },
-    [showToast],
+  const quantityInCart = useCallback(
+    (variantId: number) =>
+      cart?.lines.find(line => line.variantId === variantId)?.quantity ?? 0,
+    [cart],
   );
 
+  const addVariant = useCallback(
+    (variantId: number, quantity: number) =>
+      mutateCart({
+        variantId,
+        quantity: Math.min(
+          MAX_LINE_QUANTITY,
+          quantityInCart(variantId) + quantity,
+        ),
+        added: true,
+      }),
+    [mutateCart, quantityInCart],
+  );
+
+  const openProduct = useCallback((product: Product) => {
+    setSheetProduct(product);
+    setSheetVariantId(defaultVariantId(product));
+    setSheetQuantity(1);
+  }, []);
+
+  // One buyable variant needs no choice; anything else opens the sheet.
   const quickAdd = useCallback(
     (product: Product) => {
-      if (product.category === 'Vé' || product.sizes.length > 1) {
-        openProduct(product);
+      const buyable = product.variants.filter(v => v.inStock);
+      if (product.variants.length === 1 && buyable.length === 1) {
+        addVariant(buyable[0].id, 1);
         return;
       }
-      addLine(product, product.sizes[0], 1);
+      openProduct(product);
     },
-    [addLine, openProduct],
+    [addVariant, openProduct],
   );
 
+  const sheetVariant =
+    sheetProduct?.variants.find(v => v.id === sheetVariantId) ?? null;
+
   const addFromSheet = useCallback(() => {
-    if (!sheetProduct) {
+    if (!sheetVariant?.inStock) {
       return;
     }
-    addLine(sheetProduct, sheetSize, sheetQuantity);
+    addVariant(sheetVariant.id, sheetQuantity);
     setSheetProduct(null);
-  }, [addLine, sheetProduct, sheetQuantity, sheetSize]);
+  }, [addVariant, sheetQuantity, sheetVariant]);
 
-  const changeQuantity = useCallback((delta: number) => {
-    setSheetQuantity(value =>
-      Math.min(MAX_LINE_QUANTITY, Math.max(1, value + delta)),
-    );
+  const selectVariant = useCallback((variantId: number) => {
+    setSheetVariantId(variantId);
+    setSheetQuantity(1);
   }, []);
 
-  const clearCheckoutTimer = useCallback(() => {
-    if (checkoutTimer.current) {
-      clearTimeout(checkoutTimer.current);
-      checkoutTimer.current = null;
-    }
-  }, []);
+  const changeQuantity = useCallback(
+    (delta: number) =>
+      setSheetQuantity(value =>
+        Math.min(
+          Math.min(MAX_LINE_QUANTITY, sheetVariant?.stock ?? 1),
+          Math.max(1, value + delta),
+        ),
+      ),
+    [sheetVariant],
+  );
 
-  // Closing mid-payment cancels it so the order cannot complete behind a closed sheet.
-  const closeCart = useCallback(() => {
-    clearCheckoutTimer();
-    setCartOpen(false);
-    setCheckoutStatus('idle');
-  }, [clearCheckoutTimer]);
-
-  const checkout = useCallback(() => {
-    if (checkoutStatus !== 'idle' || cart.length === 0) {
-      return;
-    }
-    setCheckoutStatus('paying');
-    checkoutTimer.current = setTimeout(
-      () => setCheckoutStatus('done'),
-      MOCK_CHECKOUT_MS,
-    );
-  }, [cart.length, checkoutStatus]);
-
-  const finishOrder = useCallback(() => {
-    clearCheckoutTimer();
-    setCheckoutStatus('idle');
-    setCart([]);
-    setCartOpen(false);
-  }, [clearCheckoutTimer]);
+  const changeCartLine = useCallback(
+    (variantId: number, delta: number) =>
+      mutateCart({
+        variantId,
+        quantity: Math.max(
+          0,
+          Math.min(MAX_LINE_QUANTITY, quantityInCart(variantId) + delta),
+        ),
+      }),
+    [mutateCart, quantityInCart],
+  );
 
   const sheet = useMemo<ProductSheetState | null>(
     () =>
       sheetProduct
         ? {
             product: sheetProduct,
-            size: sheetSize,
+            variant: sheetVariant,
             quantity: sheetQuantity,
-            total: sheetProduct.price * sheetQuantity,
+            total: (sheetVariant?.price ?? sheetProduct.price) * sheetQuantity,
           }
         : null,
-    [sheetProduct, sheetQuantity, sheetSize],
+    [sheetProduct, sheetQuantity, sheetVariant],
   );
 
-  const dropProduct = useMemo(() => findProduct(DROP_PRODUCT_ID) ?? null, []);
-
   return {
-    categories: SHOP_CATEGORIES,
-    category,
-    selectCategory: setCategory,
+    tags: SHOP_TAGS,
+    tag,
+    selectTag: setTag,
     query,
     setQuery,
     clearQuery: () => setQuery(''),
     products,
-    showDrop: category === 'Tất cả' && query.trim() === '',
-    dropProduct,
+    isLoading: catalogue.isPending,
+    isError: catalogue.isError,
+    reload: () => {
+      catalogue.refetch();
+    },
     openProduct,
     quickAdd,
     sheet,
     closeSheet: () => setSheetProduct(null),
-    selectSize: setSheetSize,
+    selectVariant,
     changeQuantity,
     addFromSheet,
-    cartCount: countItems(cart),
-    cartLines,
-    totals,
+    cart,
+    cartCount:
+      cart?.lines.reduce(
+        (sum, line) => (line.available ? sum + line.quantity : sum),
+        0,
+      ) ?? 0,
     cartOpen,
     openCart: () => setCartOpen(true),
-    closeCart,
-    changeCartLine: (index, delta) =>
-      setCart(lines => changeLineQuantity(lines, index, delta)),
-    checkoutStatus,
-    checkout,
-    finishOrder,
+    closeCart: () => setCartOpen(false),
+    changeCartLine,
+    isCartUpdating: cartMutation.isPending,
     toast,
   };
 }
