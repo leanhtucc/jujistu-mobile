@@ -21,8 +21,10 @@ function useSecondsLeft(expiresAt: string): number {
 /** Live "time left to pay" line for an unpaid order. */
 export function PendingCountdown({
   expiresAt,
+  align = 'center',
 }: {
   readonly expiresAt: string;
+  readonly align?: 'center' | 'left';
 }) {
   const left = useSecondsLeft(expiresAt);
   const mm = String(Math.floor(left / 60)).padStart(2, '0');
