@@ -243,7 +243,10 @@ export function ShopCheckoutScreen({
           <AppInputField
             accessibilityLabel="Họ và tên người nhận"
             leadingIcon="user"
-            onChangeText={setFullName}
+            onChangeText={v => {
+              setFullName(v);
+              setFormError(null);
+            }}
             placeholder="Họ và tên người nhận"
             size="md"
             value={fullName}
@@ -252,7 +255,10 @@ export function ShopCheckoutScreen({
             accessibilityLabel="Số điện thoại người nhận"
             keyboardType="phone-pad"
             leadingIcon="phone"
-            onChangeText={setPhone}
+            onChangeText={v => {
+              setPhone(v);
+              setFormError(null);
+            }}
             placeholder="Số điện thoại"
             size="md"
             value={phone}
@@ -260,7 +266,10 @@ export function ShopCheckoutScreen({
           <AppInputField
             accessibilityLabel="Địa chỉ giao hàng"
             leadingIcon="mapPin"
-            onChangeText={setAddress}
+            onChangeText={v => {
+              setAddress(v);
+              setFormError(null);
+            }}
             placeholder="Địa chỉ giao hàng"
             size="md"
             value={address}
