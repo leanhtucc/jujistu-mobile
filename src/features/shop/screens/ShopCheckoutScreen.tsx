@@ -69,7 +69,6 @@ function StatusLayout({
   icon,
   title,
   note,
-  code,
   expiresAt,
   testID,
   children,
@@ -77,7 +76,6 @@ function StatusLayout({
   readonly icon: ResultCopy['icon'] | 'spinner';
   readonly title: string;
   readonly note: string;
-  readonly code?: string;
   readonly expiresAt?: string;
   readonly testID: string;
   readonly children?: React.ReactNode;
@@ -104,14 +102,6 @@ function StatusLayout({
         </Text>
         <Text style={styles.statusNote}>{note}</Text>
         {expiresAt ? <PendingCountdown expiresAt={expiresAt} /> : null}
-        {code ? (
-          <View style={styles.codeChip}>
-            <Text style={styles.codeLabel}>Mã đơn</Text>
-            <Text selectable style={styles.codeValue}>
-              {code}
-            </Text>
-          </View>
-        ) : null}
       </View>
       {children ? <View style={styles.actions}>{children}</View> : null}
     </View>
@@ -204,7 +194,6 @@ export function ShopCheckoutScreen({
     const pending = step.order.status === 'PENDING_PAYMENT';
     body = (
       <StatusLayout
-        code={step.order.status === 'CANCELLED' ? undefined : step.order.code}
         expiresAt={pending ? step.order.expiresAt : undefined}
         icon={copy.icon}
         note={checkout.error ?? copy.note}
@@ -434,19 +423,6 @@ const styles = StyleSheet.create({
     color: semanticColors.text.secondary,
     textAlign: 'center',
   },
-  codeChip: {
-    alignItems: 'center',
-    backgroundColor: semanticColors.background.surface,
-    borderColor: semanticColors.border.subtle,
-    borderRadius: 12,
-    borderWidth: 1,
-    gap: 2,
-    marginTop: 8,
-    paddingHorizontal: 16,
-    paddingVertical: 10,
-  },
-  codeLabel: { ...dsTypography.overline, color: semanticColors.text.tertiary },
-  codeValue: { ...dsTypography.counter, color: semanticColors.text.primary },
   actions: { paddingHorizontal: spacing.gutter },
   actionStack: { gap: 10 },
 });
