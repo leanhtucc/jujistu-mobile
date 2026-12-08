@@ -331,7 +331,7 @@ export function MainNavigator({ onLogin, onReady, user }: MainNavigatorProps) {
             onPay={orderCode =>
               navigation.navigate(MAIN_ROUTES.SHOP_CHECKOUT, { orderCode })
             }
-            onShop={() => navigation.navigate(MAIN_ROUTES.SHOP)}
+            onShop={() => navigation.pop(2)}
           />
         )}
       </Stack.Screen>
