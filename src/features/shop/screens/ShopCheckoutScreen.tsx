@@ -1,5 +1,11 @@
 import { dsTypography, semanticColors, spacing } from '@jujistu/shared/theme';
-import { AppButton, AppHeader, AppInputField } from '@jujistu/ui';
+import {
+  AppButton,
+  AppHeader,
+  AppIcon,
+  AppInputField,
+  AppStampIn,
+} from '@jujistu/ui';
 import React, { useState } from 'react';
 import {
   ActivityIndicator,
@@ -27,23 +33,83 @@ export interface ShopCheckoutScreenProps {
   readonly defaultPhone?: string;
 }
 
-function resultCopy(order: Order): { title: string; note: string } {
+type ResultCopy = {
+  readonly icon: 'check' | 'clock' | 'shoppingBag';
+  readonly title: string;
+  readonly note: string;
+};
+
+function resultCopy(order: Order): ResultCopy {
   if (order.status === 'PENDING_PAYMENT') {
     return {
+      icon: 'clock',
       title: 'Chưa nhận được thanh toán',
-      note: 'Nếu bạn đã trả tiền, đơn sẽ tự cập nhật sau ít phút. Bạn có thể thanh toán lại khi đơn còn hạn.',
+      note: 'Nếu bạn đã chuyển tiền, đơn sẽ tự cập nhật sau ít phút. Bạn có thể thanh toán lại khi đơn còn hạn.',
     };
   }
   if (order.status === 'CANCELLED') {
     return {
+      icon: 'shoppingBag',
       title: 'Đơn đã hủy',
       note: order.cancelReason ?? 'Đơn hàng đã bị hủy hoặc hết hạn thanh toán.',
     };
   }
   return {
+    icon: 'check',
     title: 'Thanh toán thành công',
-    note: 'Cảm ơn bạn! Chúng tôi sẽ duyệt và chuẩn bị đơn hàng sớm nhất.',
+    note: 'Cảm ơn bạn. Chúng tôi sẽ duyệt và chuẩn bị đơn hàng sớm nhất.',
   };
+}
+
+/** Centered status block with a stamp ring; actions are passed as children and pinned below. */
+function StatusLayout({
+  icon,
+  title,
+  note,
+  code,
+  testID,
+  children,
+}: {
+  readonly icon: ResultCopy['icon'] | 'spinner';
+  readonly title: string;
+  readonly note: string;
+  readonly code?: string;
+  readonly testID: string;
+  readonly children?: React.ReactNode;
+}) {
+  return (
+    <View style={styles.flex} testID={testID}>
+      <View style={styles.statusBody}>
+        <AppStampIn>
+          <View style={styles.ring}>
+            {icon === 'spinner' ? (
+              <ActivityIndicator color={semanticColors.action.primary} />
+            ) : (
+              <AppIcon
+                accessible={false}
+                color={semanticColors.action.primary}
+                name={icon}
+                size={36}
+              />
+            )}
+          </View>
+        </AppStampIn>
+        <Text accessibilityRole="header" style={styles.statusTitle}>
+          {title}
+        </Text>
+        <Text style={styles.statusNote}>{note}</Text>
+        {code ? (
+          <View style={styles.codeChip}>
+            <Text style={styles.codeLabel}>Mã đơn</Text>
+            <Text selectable style={styles.codeValue}>
+              {code}
+            </Text>
+          </View>
+        ) : null}
+      </View>
+      {children ? <View style={styles.actions}>{children}</View> : null}
+    </View>
+  );
 }
 
 /**
@@ -62,7 +128,7 @@ export function ShopCheckoutScreen({
   const [address, setAddress] = useState('');
   const [note, setNote] = useState('');
   const [formError, setFormError] = useState<string | null>(null);
-  const { step } = checkout;
+  const { step, cart } = checkout;
 
   const handleSubmit = () => {
     const normalizedPhone = phone.replace(/\s/g, '');
@@ -85,40 +151,52 @@ export function ShopCheckoutScreen({
   };
 
   const errorMessage = formError ?? checkout.error;
-  const hasItems = (checkout.cart?.lines.length ?? 0) > 0;
+  const hasItems = (cart?.lines.length ?? 0) > 0;
+  const bottomPad = { paddingBottom: Math.max(insets.bottom, 16) };
 
-  return (
-    <View style={[styles.root, { paddingTop: insets.top }]}>
-      <AppHeader
-        backAccessibilityLabel="Quay lại"
-        onBackPress={onBack}
-        title="Thanh toán"
+  let body: React.ReactNode;
+  if (step.kind === 'paying') {
+    body = (
+      <WebView
+        onNavigationStateChange={event => checkout.handleNavigation(event.url)}
+        onShouldStartLoadWithRequest={request =>
+          !checkout.handleNavigation(request.url)
+        }
+        originWhitelist={['*']}
+        renderLoading={() => (
+          <View style={styles.webLoading}>
+            <ActivityIndicator color={semanticColors.action.primary} />
+          </View>
+        )}
+        source={{ html: step.html }}
+        startInLoadingState
+        style={styles.web}
+        testID="shop-payment-webview"
       />
-      {step.kind === 'paying' ? (
-        <WebView
-          onNavigationStateChange={event =>
-            checkout.handleNavigation(event.url)
-          }
-          onShouldStartLoadWithRequest={request =>
-            !checkout.handleNavigation(request.url)
-          }
-          originWhitelist={['*']}
-          source={{ html: step.html }}
-          startInLoadingState
-          testID="shop-payment-webview"
-        />
-      ) : step.kind === 'confirming' ? (
-        <View style={styles.center} testID="shop-confirming">
-          <ActivityIndicator color={semanticColors.text.accent} />
-          <Text style={styles.note}>Đang xác nhận thanh toán…</Text>
-        </View>
-      ) : step.kind === 'result' ? (
-        <View style={styles.center} testID="shop-result">
-          <Text style={styles.title}>{resultCopy(step.order).title}</Text>
-          <Text style={styles.note}>{resultCopy(step.order).note}</Text>
-          <Text style={styles.code}>Đơn {step.order.code}</Text>
-          {step.order.status === 'PENDING_PAYMENT' ? (
-            <>
+    );
+  } else if (step.kind === 'confirming') {
+    body = (
+      <StatusLayout
+        icon="spinner"
+        note="Vui lòng giữ màn hình này, việc xác nhận mất vài giây"
+        testID="shop-confirming"
+        title="Đang xác nhận thanh toán"
+      />
+    );
+  } else if (step.kind === 'result') {
+    const copy = resultCopy(step.order);
+    const pending = step.order.status === 'PENDING_PAYMENT';
+    body = (
+      <StatusLayout
+        code={step.order.code}
+        icon={copy.icon}
+        note={checkout.error ?? copy.note}
+        testID="shop-result"
+        title={copy.title}
+      >
+        <View style={bottomPad}>
+          {pending ? (
+            <View style={styles.actionStack}>
               <AppButton
                 disabled={checkout.busy}
                 label="Thanh toán lại"
@@ -133,89 +211,117 @@ export function ShopCheckoutScreen({
                 size="lg"
                 variant="secondaryDark"
               />
-            </>
+            </View>
           ) : (
             <AppButton
-              label={
-                step.order.status === 'CANCELLED' ? 'Quay lại Shop' : 'Xong'
-              }
+              label={step.order.status === 'CANCELLED' ? 'Về Shop' : 'Xong'}
               onPress={onBack}
               size="lg"
             />
           )}
-          {checkout.error ? (
-            <Text style={styles.error}>{checkout.error}</Text>
-          ) : null}
         </View>
-      ) : (
-        <KeyboardAvoidingView
-          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-          style={styles.flex}
+      </StatusLayout>
+    );
+  } else {
+    body = (
+      <KeyboardAvoidingView
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        style={styles.flex}
+      >
+        <ScrollView
+          contentContainerStyle={styles.form}
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
         >
-          <ScrollView
-            contentContainerStyle={styles.form}
-            keyboardShouldPersistTaps="handled"
-          >
-            <Text style={styles.title}>Thông tin giao hàng</Text>
-            <AppInputField
-              accessibilityLabel="Họ và tên người nhận"
-              leadingIcon="user"
-              onChangeText={setFullName}
-              placeholder="Họ và tên người nhận"
-              size="md"
-              value={fullName}
-            />
-            <AppInputField
-              accessibilityLabel="Số điện thoại người nhận"
-              keyboardType="phone-pad"
-              leadingIcon="phone"
-              onChangeText={setPhone}
-              placeholder="Số điện thoại"
-              size="md"
-              value={phone}
-            />
-            <AppInputField
-              accessibilityLabel="Địa chỉ giao hàng"
-              onChangeText={setAddress}
-              placeholder="Địa chỉ giao hàng"
-              size="md"
-              value={address}
-            />
-            <AppInputField
-              accessibilityLabel="Ghi chú (không bắt buộc)"
-              onChangeText={setNote}
-              placeholder="Ghi chú (không bắt buộc)"
-              size="md"
-              value={note}
-            />
-            {errorMessage ? (
-              <Text accessibilityLiveRegion="polite" style={styles.error}>
-                {errorMessage}
-              </Text>
-            ) : null}
-            {checkout.cart ? (
-              <View style={styles.totalRow}>
-                <Text style={styles.note}>Tổng cộng (gồm phí ship)</Text>
-                <Text style={styles.total} testID="shop-checkout-total">
-                  {formatVnd(checkout.cart.total)}
+          <Text style={styles.section}>Thông tin giao hàng</Text>
+          <AppInputField
+            accessibilityLabel="Họ và tên người nhận"
+            leadingIcon="user"
+            onChangeText={setFullName}
+            placeholder="Họ và tên người nhận"
+            size="md"
+            value={fullName}
+          />
+          <AppInputField
+            accessibilityLabel="Số điện thoại người nhận"
+            keyboardType="phone-pad"
+            leadingIcon="phone"
+            onChangeText={setPhone}
+            placeholder="Số điện thoại"
+            size="md"
+            value={phone}
+          />
+          <AppInputField
+            accessibilityLabel="Địa chỉ giao hàng"
+            leadingIcon="mapPin"
+            onChangeText={setAddress}
+            placeholder="Địa chỉ giao hàng"
+            size="md"
+            value={address}
+          />
+          <AppInputField
+            accessibilityLabel="Ghi chú (không bắt buộc)"
+            onChangeText={setNote}
+            placeholder="Ghi chú (không bắt buộc)"
+            size="md"
+            value={note}
+          />
+          {errorMessage ? (
+            <Text accessibilityLiveRegion="polite" style={styles.error}>
+              {errorMessage}
+            </Text>
+          ) : null}
+
+          {cart ? (
+            <View style={styles.summary}>
+              <Text style={styles.section}>Đơn hàng</Text>
+              {cart.lines.map(line => (
+                <View key={line.variantId} style={styles.row}>
+                  <Text numberOfLines={1} style={styles.rowLabel}>
+                    {line.productName} · {line.variantName} × {line.quantity}
+                  </Text>
+                  <Text style={styles.rowValue}>
+                    {formatVnd(line.lineTotal)}
+                  </Text>
+                </View>
+              ))}
+              <View style={styles.row}>
+                <Text style={styles.rowLabel}>Vận chuyển</Text>
+                <Text style={styles.rowValue}>
+                  {formatVnd(cart.shippingFee)}
                 </Text>
               </View>
-            ) : null}
-            <AppButton
-              beltTip
-              disabled={!hasItems}
-              label={
-                checkout.cart
-                  ? `Đặt hàng · ${formatVnd(checkout.cart.total)}`
-                  : 'Đặt hàng'
-              }
-              loading={checkout.busy}
-              onPress={handleSubmit}
-              size="lg"
-            />
-          </ScrollView>
-        </KeyboardAvoidingView>
-      )}
+              <View style={[styles.row, styles.totalRow]}>
+                <Text style={styles.totalLabel}>Tổng cộng</Text>
+                <Text style={styles.total} testID="shop-checkout-total">
+                  {formatVnd(cart.total)}
+                </Text>
+              </View>
+            </View>
+          ) : null}
+        </ScrollView>
+        <View style={[styles.footer, bottomPad]}>
+          <AppButton
+            beltTip
+            disabled={!hasItems}
+            label={cart ? `Đặt hàng · ${formatVnd(cart.total)}` : 'Đặt hàng'}
+            loading={checkout.busy}
+            onPress={handleSubmit}
+            size="lg"
+          />
+        </View>
+      </KeyboardAvoidingView>
+    );
+  }
+
+  return (
+    <View style={[styles.root, { paddingTop: insets.top }]}>
+      <AppHeader
+        backAccessibilityLabel="Quay lại"
+        onBackPress={onBack}
+        title="Thanh toán"
+      />
+      {body}
     </View>
   );
 }
@@ -223,18 +329,107 @@ export function ShopCheckoutScreen({
 const styles = StyleSheet.create({
   root: { backgroundColor: semanticColors.background.canvas, flex: 1 },
   flex: { flex: 1 },
-  form: { gap: 14, padding: spacing.gutter },
-  center: {
-    alignItems: 'stretch',
-    flex: 1,
-    gap: 14,
+  web: { backgroundColor: semanticColors.background.canvas, flex: 1 },
+  webLoading: {
+    bottom: 0,
+    left: 0,
+    position: 'absolute',
+    right: 0,
+    top: 0,
+    alignItems: 'center',
+    backgroundColor: semanticColors.background.canvas,
     justifyContent: 'center',
-    padding: spacing.gutter,
   },
-  title: { ...dsTypography.title, color: semanticColors.text.primary },
-  note: { ...dsTypography.body, color: semanticColors.text.secondary },
-  code: { ...dsTypography.counter, color: semanticColors.text.tertiary },
-  error: { ...dsTypography.body, color: semanticColors.text.accent },
-  totalRow: { flexDirection: 'row', justifyContent: 'space-between' },
-  total: { ...dsTypography.counter, color: semanticColors.text.primary },
+  form: { gap: 12, padding: spacing.gutter, paddingBottom: 24 },
+  footer: {
+    borderTopColor: semanticColors.border.subtle,
+    borderTopWidth: 1,
+    paddingHorizontal: spacing.gutter,
+    paddingTop: 12,
+  },
+  section: {
+    ...dsTypography.overline,
+    color: semanticColors.text.tertiary,
+    marginTop: 4,
+  },
+  error: { ...dsTypography.body, color: semanticColors.status.error },
+  summary: {
+    backgroundColor: semanticColors.background.surface,
+    borderColor: semanticColors.border.subtle,
+    borderRadius: 16,
+    borderWidth: 1,
+    gap: 10,
+    marginTop: 8,
+    padding: 16,
+  },
+  row: {
+    alignItems: 'baseline',
+    flexDirection: 'row',
+    gap: 12,
+    justifyContent: 'space-between',
+  },
+  rowLabel: {
+    ...dsTypography.body,
+    color: semanticColors.text.secondary,
+    flex: 1,
+    fontSize: 13,
+  },
+  rowValue: { ...dsTypography.counter, color: semanticColors.text.primary },
+  totalRow: {
+    borderTopColor: semanticColors.stitch.color,
+    borderTopWidth: 1,
+    paddingTop: 12,
+  },
+  totalLabel: {
+    ...dsTypography.bodyStrong,
+    color: semanticColors.text.primary,
+  },
+  total: {
+    ...dsTypography.counter,
+    color: semanticColors.text.primary,
+    fontSize: 20,
+    lineHeight: 22,
+  },
+  statusBody: {
+    alignItems: 'center',
+    flex: 1,
+    gap: 12,
+    justifyContent: 'center',
+    paddingHorizontal: 32,
+  },
+  ring: {
+    alignItems: 'center',
+    borderColor: semanticColors.action.primary,
+    borderRadius: 48,
+    borderWidth: 3,
+    height: 96,
+    justifyContent: 'center',
+    marginBottom: 8,
+    width: 96,
+  },
+  statusTitle: {
+    ...dsTypography.title,
+    color: semanticColors.text.primary,
+    textAlign: 'center',
+  },
+  statusNote: {
+    ...dsTypography.body,
+    color: semanticColors.text.secondary,
+    textAlign: 'center',
+  },
+  codeChip: {
+    alignItems: 'center',
+    backgroundColor: semanticColors.background.surface,
+    borderColor: semanticColors.border.subtle,
+    borderRadius: 12,
+    borderWidth: 1,
+    gap: 2,
+    marginTop: 8,
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+  },
+  codeLabel: { ...dsTypography.overline, color: semanticColors.text.tertiary },
+  codeValue: { ...dsTypography.counter, color: semanticColors.text.primary },
+  actions: { paddingHorizontal: spacing.gutter },
+  actionStack: { gap: 10 },
 });

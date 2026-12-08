@@ -96,6 +96,7 @@ function parseCartLine(value: unknown): CartLine {
     variantId: num(data, 'variant_id', 'cart line'),
     productName: str(data, 'product_name', 'cart line'),
     variantName: str(data, 'variant_name', 'cart line'),
+    imageUrl: typeof data.image_url === 'string' ? data.image_url : null,
     price: num(data, 'price', 'cart line'),
     stock: num(data, 'stock', 'cart line'),
     quantity: num(data, 'quantity', 'cart line'),

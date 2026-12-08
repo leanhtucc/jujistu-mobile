@@ -6,8 +6,9 @@ import {
   AppQuantityStepper,
 } from '@jujistu/ui';
 import React from 'react';
-import { Image, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
+import { ShopProductImage } from './ShopProductImage';
 import { MAX_LINE_QUANTITY } from '../data/shop-content';
 import { formatVnd } from '../data/shop-selectors';
 import type { ProductSheetState } from '../hooks/use-shop';
@@ -39,15 +40,11 @@ export function ShopProductSheet({
     >
       {sheet ? (
         <View style={styles.content}>
-          <View style={styles.image}>
-            {sheet.product.imageUrl ? (
-              <Image
-                accessibilityIgnoresInvertColors
-                source={{ uri: sheet.product.imageUrl }}
-                style={StyleSheet.absoluteFill}
-              />
-            ) : null}
-          </View>
+          <ShopProductImage
+            iconSize={40}
+            style={styles.image}
+            uri={sheet.product.imageUrl}
+          />
           <View style={styles.priceRow}>
             <Text style={styles.subtitle}>{sheet.product.subtitle}</Text>
             <Text style={styles.price}>
@@ -114,8 +111,6 @@ const styles = StyleSheet.create({
     borderRadius: radius.md + 4,
     borderWidth: 1,
     height: 150,
-    justifyContent: 'flex-end',
-    padding: 12,
   },
   priceRow: {
     alignItems: 'baseline',
