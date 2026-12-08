@@ -8,6 +8,7 @@ import {
 import React from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
+import { ShopProductImage } from './ShopProductImage';
 import { formatVnd } from '../data/shop-selectors';
 import type { Cart } from '../types/shop.types';
 
@@ -61,7 +62,11 @@ export function ShopCartSheet({
                 style={[styles.line, !line.available && styles.lineOff]}
                 testID={`shop-cart-line-${line.variantId}`}
               >
-                <View style={styles.thumb} />
+                <ShopProductImage
+                  iconSize={20}
+                  style={styles.thumb}
+                  uri={line.imageUrl}
+                />
                 <View style={styles.lineText}>
                   <Text style={styles.lineName}>{line.productName}</Text>
                   <Text style={styles.lineMeta}>
@@ -137,7 +142,6 @@ const styles = StyleSheet.create({
   },
   lineOff: { opacity: 0.5 },
   thumb: {
-    backgroundColor: semanticColors.background.surfaceElevated,
     borderRadius: 10,
     height: 56,
     width: 56,

@@ -32,6 +32,7 @@ export interface CartLine {
   readonly variantId: number;
   readonly productName: string;
   readonly variantName: string;
+  readonly imageUrl: string | null;
   readonly price: number;
   readonly stock: number;
   readonly quantity: number;
