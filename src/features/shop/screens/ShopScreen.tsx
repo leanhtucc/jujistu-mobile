@@ -19,6 +19,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ShopCartSheet } from '../components/ShopCartSheet';
+import { ShopFeaturedCard } from '../components/ShopFeaturedCard';
 import { ShopProductCard } from '../components/ShopProductCard';
 import { ShopProductSheet } from '../components/ShopProductSheet';
 import { chunk } from '../data/shop-selectors';
@@ -68,6 +69,11 @@ export function ShopScreen({
   }, [cartScale, shop.cartCount]);
 
   const rows = chunk(shop.products, 2);
+  // Highlight the first HOT product, only on the unfiltered list.
+  const featured =
+    shop.tag === 'ALL' && shop.query.trim() === ''
+      ? shop.products.find(product => product.tag === 'HOT')
+      : undefined;
 
   return (
     <View style={[styles.root, { paddingTop: insets.top }]}>
@@ -135,6 +141,12 @@ export function ShopScreen({
               value={shop.query}
             />
           </View>
+
+          {featured ? (
+            <View style={styles.gutter}>
+              <ShopFeaturedCard onPress={shop.openProduct} product={featured} />
+            </View>
+          ) : null}
 
           <ScrollView
             contentContainerStyle={styles.chips}
