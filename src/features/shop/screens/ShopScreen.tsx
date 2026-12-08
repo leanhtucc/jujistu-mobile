@@ -130,7 +130,7 @@ export function ShopScreen({
               autoCapitalize="none"
               leadingIcon="search"
               onChangeText={shop.setQuery}
-              placeholder="Tìm sản phẩm…"
+              placeholder="Tìm gi, rashguard, đai…"
               size="md"
               value={shop.query}
             />
