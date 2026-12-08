@@ -188,7 +188,7 @@ export function ShopCheckoutScreen({
     const pending = step.order.status === 'PENDING_PAYMENT';
     body = (
       <StatusLayout
-        code={step.order.code}
+        code={step.order.status === 'CANCELLED' ? undefined : step.order.code}
         icon={copy.icon}
         note={checkout.error ?? copy.note}
         testID="shop-result"
