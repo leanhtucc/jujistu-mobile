@@ -6,7 +6,7 @@ import {
   AppInputField,
   AppStampIn,
 } from '@jujistu/ui';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
   Keyboard,
@@ -61,12 +61,48 @@ function resultCopy(order: Order): ResultCopy {
   };
 }
 
+/** Seconds left until the order expires; ticks once a second. */
+function useSecondsLeft(expiresAt: string): number {
+  const target = Date.parse(expiresAt);
+  const calc = () =>
+    Number.isNaN(target)
+      ? 0
+      : Math.max(0, Math.ceil((target - Date.now()) / 1000));
+  const [left, setLeft] = useState(calc);
+  useEffect(() => {
+    const id = setInterval(() => setLeft(calc()), 1000);
+    return () => clearInterval(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [expiresAt]);
+  return left;
+}
+
+function PendingCountdown({ expiresAt }: { readonly expiresAt: string }) {
+  const left = useSecondsLeft(expiresAt);
+  const mm = String(Math.floor(left / 60)).padStart(2, '0');
+  const ss = String(left % 60).padStart(2, '0');
+  return (
+    <Text
+      accessibilityLabel={
+        left > 0
+          ? `Còn ${mm} phút ${ss} giây để thanh toán`
+          : 'Đơn đã hết hạn thanh toán'
+      }
+      style={styles.statusNote}
+      testID="shop-countdown"
+    >
+      {left > 0 ? `Còn ${mm}:${ss} để thanh toán` : 'Đơn đã hết hạn thanh toán'}
+    </Text>
+  );
+}
+
 /** Centered status block with a stamp ring; actions are passed as children and pinned below. */
 function StatusLayout({
   icon,
   title,
   note,
   code,
+  expiresAt,
   testID,
   children,
 }: {
@@ -74,6 +110,7 @@ function StatusLayout({
   readonly title: string;
   readonly note: string;
   readonly code?: string;
+  readonly expiresAt?: string;
   readonly testID: string;
   readonly children?: React.ReactNode;
 }) {
@@ -98,6 +135,7 @@ function StatusLayout({
           {title}
         </Text>
         <Text style={styles.statusNote}>{note}</Text>
+        {expiresAt ? <PendingCountdown expiresAt={expiresAt} /> : null}
         {code ? (
           <View style={styles.codeChip}>
             <Text style={styles.codeLabel}>Mã đơn</Text>
@@ -189,6 +227,7 @@ export function ShopCheckoutScreen({
     body = (
       <StatusLayout
         code={step.order.status === 'CANCELLED' ? undefined : step.order.code}
+        expiresAt={pending ? step.order.expiresAt : undefined}
         icon={copy.icon}
         note={checkout.error ?? copy.note}
         testID="shop-result"

@@ -43,7 +43,11 @@ export function ShopProductCard({
         ) : null}
       </Pressable>
       <View style={styles.body}>
-        <Text onPress={() => onPress(product)} style={styles.name}>
+        <Text
+          accessible={false}
+          onPress={() => onPress(product)}
+          style={styles.name}
+        >
           {product.name}
         </Text>
         <Text style={styles.subtitle}>{product.subtitle}</Text>
@@ -83,7 +87,7 @@ const styles = StyleSheet.create({
   name: { ...dsTypography.bodyStrong, color: semanticColors.text.primary },
   subtitle: {
     ...dsTypography.body,
-    color: semanticColors.text.tertiary,
+    color: semanticColors.text.secondary,
     fontSize: 12,
     lineHeight: 16,
   },
@@ -103,8 +107,8 @@ const styles = StyleSheet.create({
   },
   oldPrice: {
     ...dsTypography.counter,
-    color: semanticColors.text.tertiary,
-    fontSize: 11,
+    color: semanticColors.text.secondary,
+    fontSize: 12,
     textDecorationLine: 'line-through',
   },
 });
