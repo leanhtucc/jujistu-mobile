@@ -39,6 +39,7 @@ export interface HomeScreenProps {
   readonly hasUnreadNotifications?: boolean;
   readonly mode?: HomeMode;
   readonly onLogin?: () => void;
+  readonly onLogout?: () => void;
   readonly onPressAllNews?: () => void;
   readonly onPressAllVideos?: () => void;
   readonly onPressAthlete?: (name: string) => void;
@@ -74,6 +75,7 @@ export function HomeScreen({
   hasUnreadNotifications,
   mode: _mode,
   onLogin,
+  onLogout,
   onPressAllNews,
   onPressAllVideos,
   onPressAthlete,
@@ -185,6 +187,7 @@ export function HomeScreen({
             coinBalance={coinBalance}
             hasUnreadNotifications={hasUnreadNotifications}
             onOpenCoins={onPressCoins}
+            onLogout={onLogout}
             onOpenNotifications={onPressNotifications}
             userName={user?.displayName ?? 'Minh'}
           />

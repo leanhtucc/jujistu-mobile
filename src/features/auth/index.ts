@@ -1,8 +1,6 @@
 export * from './types/auth.types';
 export { useAuthSession, useAuthState } from './hooks/use-auth-session';
 export { useAuthTransportBridge } from './hooks/use-auth-transport-bridge';
-export { useRequestOtp } from './hooks/use-request-otp';
-export { useVerifyOtp } from './hooks/use-verify-otp';
 export { useCurrentUser } from './hooks/use-current-user';
 export { useLogout } from './hooks/use-logout';
 export { useDeleteAccount } from './hooks/use-delete-account';
@@ -13,4 +11,3 @@ export { AuthBackground } from './components/AuthBackground';
 export { LoginScreen } from './screens/LoginScreen';
 export { RegisterScreen } from './screens/RegisterScreen';
 export { WelcomeScreen } from './screens/WelcomeScreen';
-export { OtpScreen } from './screens/OtpScreen';

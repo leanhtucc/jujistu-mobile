@@ -1,10 +1,16 @@
-import { tokenManager } from '@jujistu/shared/services/api';
+/**
+ * Registration flow, hook layer.
+ * Flow: register screen -> useRegister -> auth-service.register -> signIn.
+ * The backend creates the account without tokens, so a successful register is followed by a
+ * login with the same credentials.
+ */
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useCallback } from 'react';
 
 import { register as registerService } from '../services/auth-service';
 import type { AuthSession, RegisterPayload } from '../types/auth.types';
-import { authQueryKeys } from './auth-query-keys';
+import { toAuthError } from './auth-error-message';
+import { signIn } from './sign-in';
 
 export interface UseRegisterResult {
   register: (payload: RegisterPayload) => Promise<AuthSession>;
@@ -13,28 +19,30 @@ export interface UseRegisterResult {
   clearError: () => void;
 }
 
-/**
- * Feature hook for user registration.
- * Saves tokens and seeds currentUser cache on success.
- */
+/** Feature hook for user registration; signs the new user in on success. */
 export function useRegister(): UseRegisterResult {
   const queryClient = useQueryClient();
 
   const mutation = useMutation<AuthSession, Error, RegisterPayload>({
-    mutationFn: payload => registerService(payload),
-    onSuccess: async session => {
-      await tokenManager.saveTokens({
-        accessToken: session.accessToken,
-        refreshToken: session.refreshToken,
-      });
-      queryClient.setQueryData(authQueryKeys.currentUser(), session.user);
+    mutationFn: async payload => {
+      try {
+        await registerService(payload);
+      } catch (error) {
+        throw toAuthError(error, 'register');
+      }
+      try {
+        return await signIn(
+          { email: payload.email, password: payload.password },
+          queryClient,
+        );
+      } catch {
+        throw new Error('Tài khoản đã được tạo. Vui lòng đăng nhập');
+      }
     },
   });
 
   const register = useCallback(
-    async (payload: RegisterPayload) => {
-      return mutation.mutateAsync(payload);
-    },
+    (payload: RegisterPayload) => mutation.mutateAsync(payload),
     [mutation],
   );
 

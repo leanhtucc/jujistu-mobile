@@ -25,9 +25,7 @@ import {
 import { authQueryKeys } from '../src/features/auth/hooks/auth-query-keys';
 import { useDeleteAccount } from '../src/features/auth/hooks/use-delete-account';
 import { useLogin } from '../src/features/auth/hooks/use-login';
-import { useRequestOtp } from '../src/features/auth/hooks/use-request-otp';
-import { useVerifyOtp } from '../src/features/auth/hooks/use-verify-otp';
-import * as authService from '../src/features/auth/services/auth-service';
+import { useRegister } from '../src/features/auth/hooks/use-register';
 import * as A from './__mocks__/data/auth';
 import * as N from './__mocks__/data/notifications';
 
@@ -74,101 +72,11 @@ function renderAuthHook<T>(useHook: () => T) {
   return { queryClient, result };
 }
 
-describe('auth fixtures: service normalization', () => {
-  it('normalizes every happy-path envelope into the domain fixtures', async () => {
-    mockApi
-      .mockResolvedValueOnce(A.RESPONSE_REQUEST_OTP)
-      .mockResolvedValueOnce(A.RESPONSE_REQUEST_OTP_NEAR_EXPIRY)
-      .mockResolvedValueOnce(A.RESPONSE_VERIFY_OTP)
-      .mockResolvedValueOnce(A.RESPONSE_LOGIN)
-      .mockResolvedValueOnce(A.RESPONSE_REGISTER)
-      .mockResolvedValueOnce(A.RESPONSE_REFRESH)
-      .mockResolvedValueOnce(A.RESPONSE_ME)
-      .mockResolvedValueOnce(A.RESPONSE_ME_SNAKE_NO_AVATAR)
-      .mockResolvedValueOnce(A.RESPONSE_LOGOUT)
-      .mockResolvedValueOnce(A.RESPONSE_DELETE_ACCOUNT);
-
-    expect(await authService.requestOtp(A.REQUEST_OTP_PAYLOAD)).toEqual(
-      A.OTP_CHALLENGE,
-    );
-    expect(await authService.requestOtp(A.REQUEST_OTP_PAYLOAD)).toEqual(
-      A.OTP_CHALLENGE_NEAR_EXPIRY,
-    );
-    expect(await authService.verifyOtp(A.VERIFY_OTP_VALID)).toEqual(
-      A.SESSION_PRIMARY,
-    );
-    expect(await authService.login(A.LOGIN_CREDENTIALS)).toEqual(
-      A.SESSION_PRIMARY,
-    );
-    expect(await authService.register(A.REGISTER_PAYLOAD)).toEqual({
-      user: A.USER_SECONDARY,
-      ...A.TOKENS,
-    });
-    expect(await authService.refreshSession(A.TOKENS.refreshToken)).toEqual(
-      A.TOKENS_REFRESHED,
-    );
-    expect(await authService.getCurrentUser()).toEqual(A.USER_PRIMARY);
-    expect(await authService.getCurrentUser()).toEqual(A.USER_NO_AVATAR);
-    await expect(authService.logout()).resolves.toBeUndefined();
-    expect(await authService.deleteAccount()).toEqual(
-      A.RESPONSE_DELETE_ACCOUNT,
-    );
-    expect(mockApi).toHaveBeenLastCalledWith(
-      AUTH_API_PATHS.deleteAccount,
-      expect.objectContaining({ method: 'POST' }),
-    );
-  });
-
-  it.each([
-    ['tokens with a blank access_token', A.RESPONSE_MALFORMED_TOKENS, 'login'],
-    ['a session without user', A.RESPONSE_SESSION_WITHOUT_USER, 'verifyOtp'],
-    [
-      'a challenge with a non-numeric expiry',
-      A.RESPONSE_MALFORMED_CHALLENGE,
-      'requestOtp',
-    ],
-    ['a user with an empty id', A.RESPONSE_MALFORMED_USER, 'getCurrentUser'],
-  ] as const)('rejects %s', async (_label, response, method) => {
-    mockApi.mockResolvedValueOnce(response);
-    const call =
-      method === 'login'
-        ? authService.login(A.LOGIN_CREDENTIALS)
-        : method === 'verifyOtp'
-        ? authService.verifyOtp(A.VERIFY_OTP_VALID)
-        : method === 'requestOtp'
-        ? authService.requestOtp(A.REQUEST_OTP_PAYLOAD)
-        : authService.getCurrentUser();
-    await expect(call).rejects.toThrow(/Malformed/);
-  });
-
-  it('propagates transport errors for each failure fixture', async () => {
-    const errors = [
-      A.makeWrongOtpError(),
-      A.makeExpiredOtpError(),
-      A.makeUnauthorizedError(),
-      A.makeValidationError(),
-      A.makeNetworkError(),
-    ];
-    for (const error of errors) {
-      mockApi.mockRejectedValueOnce(error);
-      await expect(authService.verifyOtp(A.VERIFY_OTP_WRONG)).rejects.toBe(
-        error,
-      );
-    }
-    expect(A.makeNetworkError().code).toBe('NETWORK_ERROR');
-    expect(A.makeUnauthorizedError().status).toBe(401);
-  });
-
-  it('propagates a delete-account failure instead of faking an acknowledgement', async () => {
-    const error = A.makeNetworkError();
-    mockApi.mockRejectedValueOnce(error);
-    await expect(authService.deleteAccount()).rejects.toBe(error);
-  });
-});
-
 describe('auth fixtures: hooks', () => {
-  it('useLogin saves tokens and seeds currentUser for a no-avatar user', async () => {
-    mockApi.mockResolvedValueOnce(A.makeSessionResponse(A.USER_NO_AVATAR));
+  it('useLogin signs in with the login tokens and the /me profile', async () => {
+    mockApi
+      .mockResolvedValueOnce(A.makeTokenDto())
+      .mockResolvedValueOnce(A.makeUserDto(A.USER_SECONDARY));
     const { queryClient, result } = renderAuthHook(useLogin);
 
     await act(async () => {
@@ -177,53 +85,72 @@ describe('auth fixtures: hooks', () => {
 
     expect(tokenManager.saveTokens).toHaveBeenCalledWith(A.TOKENS);
     expect(queryClient.getQueryData(authQueryKeys.currentUser())).toEqual(
-      A.USER_NO_AVATAR,
+      A.USER_SECONDARY,
     );
   });
 
-  it('useLogin surfaces a 401 and clearError resets it without saving tokens', async () => {
-    mockApi.mockRejectedValueOnce(A.makeUnauthorizedError());
+  it('useLogin maps a 401 to friendly copy and does not save tokens', async () => {
+    mockApi.mockRejectedValueOnce(A.makeInvalidCredentialsError());
     const { result } = renderAuthHook(useLogin);
 
     await act(async () => {
       await result.current.login(A.LOGIN_CREDENTIALS).catch(() => undefined);
     });
-    expect(result.current.error?.message).toBe('Unauthorized');
+    expect(result.current.error?.message).toBe(
+      'Email hoặc mật khẩu không đúng',
+    );
     expect(tokenManager.saveTokens).not.toHaveBeenCalled();
 
     act(() => result.current.clearError());
     expect(result.current.error).toBeNull();
   });
 
-  it('useVerifyOtp exposes the wrong-OTP error and keeps the cache empty', async () => {
-    mockApi.mockRejectedValueOnce(A.makeWrongOtpError());
-    const { queryClient, result } = renderAuthHook(useVerifyOtp);
-
+  it('useLogin maps a 429 lock and a network failure', async () => {
+    mockApi.mockRejectedValueOnce(A.makeLoginLockedError());
+    const { result } = renderAuthHook(useLogin);
     await act(async () => {
-      await result.current.verifyOtp(A.VERIFY_OTP_WRONG).catch(() => undefined);
+      await result.current.login(A.LOGIN_CREDENTIALS).catch(() => undefined);
     });
-
-    expect(result.current.error?.message).toMatch(/OTP/);
-    expect(
-      queryClient.getQueryData(authQueryKeys.currentUser()),
-    ).toBeUndefined();
+    expect(result.current.error?.message).toMatch(/10 phút/);
   });
 
-  it('useRequestOtp surfaces a network failure', async () => {
-    mockApi.mockRejectedValueOnce(A.makeNetworkError());
-    const { result } = renderAuthHook(useRequestOtp);
+  it('useRegister creates the account and then signs in', async () => {
+    mockApi
+      .mockResolvedValueOnce(A.makeUserDto(A.USER_SECONDARY))
+      .mockResolvedValueOnce(A.makeTokenDto())
+      .mockResolvedValueOnce(A.makeUserDto(A.USER_SECONDARY));
+    const { queryClient, result } = renderAuthHook(useRegister);
 
     await act(async () => {
-      await result.current
-        .requestOtp(A.REQUEST_OTP_PAYLOAD)
-        .catch(() => undefined);
+      await result.current.register(A.REGISTER_PAYLOAD);
     });
 
-    expect(result.current.error?.message).toBe('Network request failed');
+    expect(mockApi.mock.calls.map(c => c[0])).toEqual([
+      AUTH_API_PATHS.register,
+      AUTH_API_PATHS.login,
+      AUTH_API_PATHS.me,
+    ]);
+    expect(queryClient.getQueryData(authQueryKeys.currentUser())).toEqual(
+      A.USER_SECONDARY,
+    );
   });
 
-  it('useDeleteAccount rejects but still clears tokens and auth caches when the API fails', async () => {
-    mockApi.mockRejectedValueOnce(A.makeNetworkError());
+  it('useRegister tells the user to sign in when only the follow-up login fails', async () => {
+    mockApi
+      .mockResolvedValueOnce(A.makeUserDto(A.USER_SECONDARY))
+      .mockRejectedValueOnce(A.makeNetworkError());
+    const { result } = renderAuthHook(useRegister);
+
+    await act(async () => {
+      await result.current.register(A.REGISTER_PAYLOAD).catch(() => undefined);
+    });
+
+    expect(result.current.error?.message).toBe(
+      'Tài khoản đã được tạo. Vui lòng đăng nhập',
+    );
+  });
+
+  it('useDeleteAccount rejects but still clears tokens and auth caches', async () => {
     const { queryClient, result } = renderAuthHook(useDeleteAccount);
     queryClient.setQueryData(authQueryKeys.currentUser(), A.USER_SECONDARY);
 
@@ -232,9 +159,7 @@ describe('auth fixtures: hooks', () => {
     });
 
     expect(tokenManager.clearTokens).toHaveBeenCalled();
-    expect(
-      queryClient.getQueryData(authQueryKeys.currentUser()),
-    ).toBeUndefined();
+    expect(queryClient.getQueryData(authQueryKeys.currentUser())).toBeNull();
     expect(result.current.isSuccess).toBe(false);
   });
 });

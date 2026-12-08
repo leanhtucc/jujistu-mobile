@@ -7,21 +7,37 @@ import {
 } from '@tanstack/react-query';
 import React from 'react';
 import { KeyboardAvoidingView, Platform, StyleSheet, Text } from 'react-native';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 import ReactTestRenderer, { act } from 'react-test-renderer';
 
 import * as authService from '../src/features/auth/services/auth-service';
+
+const SAFE_AREA_METRICS = {
+  frame: { x: 0, y: 0, width: 390, height: 844 },
+  insets: { top: 0, left: 0, right: 0, bottom: 0 },
+};
 
 beforeAll(() => {
   notifyManager.setScheduler(fn => fn());
 });
 
 jest.mock('../src/features/auth/services/auth-service', () => ({
-  requestOtp: jest.fn(),
+  login: jest.fn(),
+  getCurrentUser: jest.fn(),
 }));
 
-function renderLoginScreen(props: {
-  onOtpRequested?: (params: { challengeId: string; email: string }) => void;
-}) {
+jest.mock('@jujistu/shared/services/api', () => {
+  const actual = jest.requireActual('@jujistu/shared/services/api');
+  return {
+    ...actual,
+    tokenManager: {
+      saveTokens: jest.fn().mockResolvedValue(undefined),
+      clearTokens: jest.fn().mockResolvedValue(undefined),
+    },
+  };
+});
+
+function renderLoginScreen(props: { onRegister?: () => void } = {}) {
   const queryClient = new QueryClient({
     defaultOptions: {
       queries: { retry: false },
@@ -33,7 +49,9 @@ function renderLoginScreen(props: {
   act(() => {
     tree = ReactTestRenderer.create(
       <QueryClientProvider client={queryClient}>
-        <LoginScreen onOtpRequested={props.onOtpRequested ?? jest.fn()} />
+        <SafeAreaProvider initialMetrics={SAFE_AREA_METRICS}>
+          <LoginScreen onRegister={props.onRegister} />
+        </SafeAreaProvider>
       </QueryClientProvider>,
     );
   });
@@ -45,11 +63,14 @@ describe('LoginScreen', () => {
     jest.clearAllMocks();
   });
 
-  it('renders email input with autoFocus and disabled submit button when empty', () => {
-    const tree = renderLoginScreen({});
-    const input = tree.root.findByType(AppInputField);
+  it('renders email and password inputs with a disabled submit button when empty', () => {
+    const tree = renderLoginScreen();
+    const [input, passwordInput] = tree.root.findAllByType(AppInputField);
     const button = tree.root.findByType(AppButton);
 
+    expect(passwordInput.props.placeholder).toBe('Mật khẩu');
+    expect(passwordInput.props.secureTextEntry).toBe(true);
+    expect(passwordInput.props.leadingIcon).toBe('lock');
     expect(input.props.placeholder).toBe('Email');
     expect(input.props.autoFocus).toBe(true);
     expect(input.props.leadingIcon).toBe('mail');
@@ -67,12 +88,13 @@ describe('LoginScreen', () => {
   });
 
   it('shows validation error when invalid email format is entered and submitted', () => {
-    const tree = renderLoginScreen({});
-    const input = tree.root.findByType(AppInputField);
+    const tree = renderLoginScreen();
+    const [input, passwordInput] = tree.root.findAllByType(AppInputField);
     const button = tree.root.findByType(AppButton);
 
     act(() => {
       input.props.onChangeText('invalid-email');
+      passwordInput.props.onChangeText('secret-pass');
     });
 
     expect(button.props.disabled).toBe(false);
@@ -83,7 +105,7 @@ describe('LoginScreen', () => {
 
     const json = JSON.stringify(tree.toJSON());
     expect(json).toContain('Định dạng email không đúng. Vui lòng kiểm tra lại');
-    expect(authService.requestOtp).not.toHaveBeenCalled();
+    expect(authService.login).not.toHaveBeenCalled();
 
     const error = tree.root
       .findAllByType(Text)
@@ -100,12 +122,12 @@ describe('LoginScreen', () => {
       if (typeof gap === 'number') ancestorGaps.push(gap);
       ancestor = ancestor.parent;
     }
-    expect(ancestorGaps).toEqual(expect.arrayContaining([6, 18]));
+    expect(ancestorGaps).toEqual(expect.arrayContaining([12, 18]));
   });
 
   it('shows validation error on blur if email is invalid', () => {
-    const tree = renderLoginScreen({});
-    const input = tree.root.findByType(AppInputField);
+    const tree = renderLoginScreen();
+    const [input] = tree.root.findAllByType(AppInputField);
 
     act(() => {
       input.props.onChangeText('invalid-email-format');
@@ -119,52 +141,106 @@ describe('LoginScreen', () => {
     expect(json).toContain('Định dạng email không đúng. Vui lòng kiểm tra lại');
   });
 
-  it('submits valid email and calls onOtpRequested on success', async () => {
-    (authService.requestOtp as jest.Mock).mockResolvedValueOnce({
-      challengeId: 'mock-challenge-123',
-      expiresInSeconds: 30,
-    });
-
-    const onOtpRequested = jest.fn();
-    const tree = renderLoginScreen({ onOtpRequested });
-    const input = tree.root.findByType(AppInputField);
-    const button = tree.root.findByType(AppButton);
-
-    act(() => {
-      input.props.onChangeText('test.user@example.com');
-    });
-
-    await act(async () => {
-      button.props.onPress();
-    });
-
-    expect(authService.requestOtp).toHaveBeenCalledWith({
-      email: 'test.user@example.com',
-    });
-    expect(onOtpRequested).toHaveBeenCalledWith({
-      challengeId: 'mock-challenge-123',
-      email: 'test.user@example.com',
-    });
-  });
-
-  it('displays API error message when requestOtp fails', async () => {
-    (authService.requestOtp as jest.Mock).mockRejectedValueOnce(
-      new Error('Email đã bị khóa hoặc không tồn tại'),
-    );
-
-    const tree = renderLoginScreen({});
-    const input = tree.root.findByType(AppInputField);
-    const button = tree.root.findByType(AppButton);
+  it('keeps submit disabled until a password is entered', () => {
+    const tree = renderLoginScreen();
+    const [input, passwordInput] = tree.root.findAllByType(AppInputField);
 
     act(() => {
       input.props.onChangeText('user@example.com');
     });
+    expect(tree.root.findByType(AppButton).props.disabled).toBe(true);
 
-    await act(async () => {
-      button.props.onPress();
+    act(() => {
+      passwordInput.props.onChangeText('secret-pass');
+    });
+    expect(tree.root.findByType(AppButton).props.disabled).toBe(false);
+  });
+
+  it('logs in with the normalized email and password, then loads the profile', async () => {
+    (authService.login as jest.Mock).mockResolvedValueOnce({
+      accessToken: 'a',
+      refreshToken: 'r',
+    });
+    (authService.getCurrentUser as jest.Mock).mockResolvedValueOnce({
+      id: 'us_1',
+      email: 'test.user@example.com',
+      displayName: 'Test User',
     });
 
-    const json = JSON.stringify(tree.toJSON());
-    expect(json).toContain('Email đã bị khóa hoặc không tồn tại');
+    const tree = renderLoginScreen();
+    const [input, passwordInput] = tree.root.findAllByType(AppInputField);
+
+    act(() => {
+      input.props.onChangeText('  Test.User@Example.com ');
+      passwordInput.props.onChangeText('secret-pass');
+    });
+
+    await act(async () => {
+      tree.root.findByType(AppButton).props.onPress();
+    });
+
+    expect(authService.login).toHaveBeenCalledWith({
+      email: 'test.user@example.com',
+      password: 'secret-pass',
+    });
+    expect(authService.getCurrentUser).toHaveBeenCalledTimes(1);
+  });
+
+  it('shows the friendly message when the credentials are wrong', async () => {
+    (authService.login as jest.Mock).mockRejectedValueOnce(
+      new Error('INVALID_CREDENTIALS'),
+    );
+
+    const tree = renderLoginScreen();
+    const [input, passwordInput] = tree.root.findAllByType(AppInputField);
+
+    act(() => {
+      input.props.onChangeText('user@example.com');
+      passwordInput.props.onChangeText('wrong-pass');
+    });
+
+    await act(async () => {
+      tree.root.findByType(AppButton).props.onPress();
+    });
+
+    expect(JSON.stringify(tree.toJSON())).toContain(
+      'Email hoặc mật khẩu không đúng',
+    );
+  });
+
+  it('opens registration from the sign-up link', () => {
+    const onRegister = jest.fn();
+    const tree = renderLoginScreen({ onRegister });
+
+    act(() => {
+      tree.root
+        .findByProps({ accessibilityLabel: 'Đăng ký tài khoản mới' })
+        .props.onPress();
+    });
+
+    expect(onRegister).toHaveBeenCalledTimes(1);
+  });
+
+  it('submits from the keyboard Enter key on the password field', async () => {
+    (authService.login as jest.Mock).mockRejectedValueOnce(
+      new Error('INVALID_CREDENTIALS'),
+    );
+    const tree = renderLoginScreen();
+    const [input, passwordInput] = tree.root.findAllByType(AppInputField);
+
+    act(() => {
+      input.props.onChangeText('user@example.com');
+      passwordInput.props.onChangeText('secret-pass');
+    });
+    expect(passwordInput.props.returnKeyType).toBe('go');
+
+    await act(async () => {
+      passwordInput.props.onSubmitEditing();
+    });
+
+    expect(authService.login).toHaveBeenCalledWith({
+      email: 'user@example.com',
+      password: 'secret-pass',
+    });
   });
 });

@@ -1,16 +1,15 @@
 /**
  * Login flow, hook layer.
- * Flow: login screen -> useLogin (this file) -> auth-service.login -> apiRequest.
- * Responsibility: persist tokens via tokenManager and seed the currentUser cache.
+ * Flow: login screen -> useLogin (this file) -> signIn -> auth-service -> apiRequest.
+ * Responsibility: expose the mutation with user-facing error copy.
  * Not here: HTTP calls (service) and error display (screen).
  */
-import { tokenManager } from '@jujistu/shared/services/api';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useCallback } from 'react';
 
-import { login as loginService } from '../services/auth-service';
 import type { AuthSession, LoginCredentials } from '../types/auth.types';
-import { authQueryKeys } from './auth-query-keys';
+import { toAuthError } from './auth-error-message';
+import { signIn } from './sign-in';
 
 export interface UseLoginResult {
   login: (credentials: LoginCredentials) => Promise<AuthSession>;
@@ -20,27 +19,24 @@ export interface UseLoginResult {
 }
 
 /**
- * Feature hook for password authentication.
- * Saves tokens and seeds currentUser cache on success.
+ * Feature hook for email + password authentication.
+ * On success the currentUser cache is seeded, which moves the app out of the auth stack.
  */
 export function useLogin(): UseLoginResult {
   const queryClient = useQueryClient();
 
   const mutation = useMutation<AuthSession, Error, LoginCredentials>({
-    mutationFn: credentials => loginService(credentials),
-    onSuccess: async session => {
-      await tokenManager.saveTokens({
-        accessToken: session.accessToken,
-        refreshToken: session.refreshToken,
-      });
-      queryClient.setQueryData(authQueryKeys.currentUser(), session.user);
+    mutationFn: async credentials => {
+      try {
+        return await signIn(credentials, queryClient);
+      } catch (error) {
+        throw toAuthError(error);
+      }
     },
   });
 
   const login = useCallback(
-    async (credentials: LoginCredentials) => {
-      return mutation.mutateAsync(credentials);
-    },
+    (credentials: LoginCredentials) => mutation.mutateAsync(credentials),
     [mutation],
   );
 

@@ -1,7 +1,7 @@
 import {
   AuthBackground,
   LoginScreen,
-  OtpScreen,
+  RegisterScreen,
   WelcomeScreen,
 } from '@jujistu/features/auth';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
@@ -22,6 +22,9 @@ export function AuthNavigator({ onReady }: AuthNavigatorProps) {
       <Stack.Navigator
         initialRouteName={AUTH_ROUTES.LOGIN}
         screenOptions={{
+          // Screens slide over the shared AuthBackground, so the background itself never moves.
+          animation: 'slide_from_right',
+          animationDuration: 300,
           contentStyle: { backgroundColor: 'transparent' },
           headerShown: false,
         }}
@@ -43,24 +46,18 @@ export function AuthNavigator({ onReady }: AuthNavigatorProps) {
                   navigation.getParent()?.goBack();
                 }
               }}
-              onOtpRequested={params =>
-                navigation.navigate(AUTH_ROUTES.OTP, params)
-              }
+              onRegister={() => navigation.navigate(AUTH_ROUTES.REGISTER)}
             />
           )}
         </Stack.Screen>
-        <Stack.Screen
-          name={AUTH_ROUTES.OTP}
-          options={{
-            animation: 'fade',
-            presentation: 'transparentModal',
-          }}
-        >
-          {({ navigation, route }) => (
-            <OtpScreen
-              challengeId={route.params.challengeId}
-              email={route.params.email}
-              onClose={() => navigation.goBack()}
+        <Stack.Screen name={AUTH_ROUTES.REGISTER}>
+          {({ navigation }) => (
+            <RegisterScreen
+              onLogin={() =>
+                navigation.canGoBack()
+                  ? navigation.goBack()
+                  : navigation.navigate(AUTH_ROUTES.LOGIN)
+              }
             />
           )}
         </Stack.Screen>

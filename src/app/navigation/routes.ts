@@ -6,7 +6,7 @@ export const ROOT_ROUTES = {
 export const AUTH_ROUTES = {
   WELCOME: 'Welcome',
   LOGIN: 'Login',
-  OTP: 'Otp',
+  REGISTER: 'Register',
 } as const;
 
 export const MAIN_ROUTES = {

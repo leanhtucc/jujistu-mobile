@@ -3,7 +3,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useState } from 'react';
 
 import type { AuthStatus, UserProfile } from '../types/auth.types';
-import { authQueryKeys } from './auth-query-keys';
+import { clearAuthCache } from './auth-query-keys';
 import { useCurrentUser } from './use-current-user';
 
 export interface UseAuthSessionResult {
@@ -54,7 +54,7 @@ export function useAuthSession(): UseAuthSessionResult {
 
   const clearSession = useCallback(async () => {
     await tokenManager.clearTokens();
-    queryClient.removeQueries({ queryKey: authQueryKeys.all });
+    clearAuthCache(queryClient);
     setHasToken(false);
   }, [queryClient]);
 

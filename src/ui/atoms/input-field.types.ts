@@ -19,6 +19,8 @@ export interface InputFieldProps {
   autoComplete?: TextInputProps['autoComplete'];
   accessibilityLabel?: string;
   autoFocus?: boolean;
+  returnKeyType?: TextInputProps['returnKeyType'];
+  onSubmitEditing?: () => void;
   onBlur?: () => void;
   containerStyle?: StyleProp<ViewStyle>;
   leadingIcon?: IconName;

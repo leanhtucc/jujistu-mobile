@@ -293,6 +293,38 @@ describe('AppInputField', () => {
     expect(getInput(renderInput()).props.secureTextEntry).toBe(false);
   });
 
+  it('toggles password visibility with an accessible Hiện/Ẩn button', () => {
+    const tree = renderInput({ secureTextEntry: true });
+    expect(getInput(tree).props.secureTextEntry).toBe(true);
+
+    const toggle = tree.root.findByProps({
+      accessibilityLabel: 'Hiện mật khẩu',
+    });
+    act(() => toggle.props.onPress());
+
+    expect(getInput(tree).props.secureTextEntry).toBe(false);
+    expect(
+      tree.root.findByProps({ accessibilityLabel: 'Ẩn mật khẩu' }),
+    ).toBeDefined();
+  });
+
+  it('shows no visibility toggle on non-password fields', () => {
+    const tree = renderInput();
+    expect(
+      tree.root.findAllByProps({ accessibilityLabel: 'Hiện mật khẩu' }),
+    ).toHaveLength(0);
+  });
+
+  it('forwards returnKeyType and onSubmitEditing', () => {
+    const onSubmitEditing = jest.fn();
+    const input = getInput(
+      renderInput({ returnKeyType: 'go', onSubmitEditing }),
+    );
+    expect(input.props.returnKeyType).toBe('go');
+    input.props.onSubmitEditing();
+    expect(onSubmitEditing).toHaveBeenCalledTimes(1);
+  });
+
   it('forwards accessibilityLabel only when supplied', () => {
     expect(getInput(renderInput()).props.accessibilityLabel).toBeUndefined();
     expect(

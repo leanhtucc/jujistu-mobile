@@ -1,11 +1,7 @@
 /**
  * Authentication contracts and data transfer objects.
  *
- * NOTE: Backend API contracts for JUJISTU are not yet finalized.
- * The types defined below represent the architectural baseline for
- * token-based authentication (JWT access token + refresh token).
- *
- * TODO(BLOCKED): Align with finalized OpenAPI/Swagger specification when available.
+ * Backend contract: identity service (email + password, JWT access token and rotating refresh token).
  */
 
 export interface UserProfile {
@@ -13,6 +9,7 @@ export interface UserProfile {
   readonly email: string;
   readonly displayName: string;
   readonly avatarUrl?: string | null;
+  readonly phone?: string | null;
 }
 
 export interface AuthSession {
@@ -31,25 +28,11 @@ export interface LoginCredentials {
   readonly password: string;
 }
 
-export interface RequestOtpPayload {
-  readonly email: string;
-}
-
-export interface OtpChallenge {
-  readonly challengeId: string;
-  readonly expiresInSeconds: number;
-}
-
-export interface VerifyOtpPayload {
-  readonly challengeId: string;
-  readonly code: string;
-  readonly email: string;
-}
-
 export interface RegisterPayload {
   readonly email: string;
   readonly password: string;
-  readonly displayName: string;
+  readonly fullName: string;
+  readonly phone?: string;
 }
 
 export interface TokenResponse {

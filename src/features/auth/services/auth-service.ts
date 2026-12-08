@@ -6,66 +6,15 @@ import {
 } from '@jujistu/shared/services/api';
 
 import type {
-  AuthSession,
   LoginCredentials,
-  OtpChallenge,
   RegisterPayload,
-  RequestOtpPayload,
   TokenResponse,
   UserProfile,
-  VerifyOtpPayload,
 } from '../types/auth.types';
-import {
-  parseAuthSessionResponse,
-  parseOtpChallengeResponse,
-  parseTokenData,
-  parseUserProfile,
-} from './auth-api.types';
+import { parseTokenData, parseUserProfile } from './auth-api.types';
 
 export interface ServiceRequestOptions {
   signal?: AbortSignal;
-}
-
-/**
- * Request an OTP code sent to the specified email address.
- */
-export async function requestOtp(
-  payload: RequestOtpPayload,
-  options?: ServiceRequestOptions,
-): Promise<OtpChallenge> {
-  const response = await apiRequest<unknown>(AUTH_API_PATHS.requestOtp, {
-    method: 'POST',
-    body: { email: payload.email },
-    headers: {
-      [SKIP_ACCESS_TOKEN_HEADER]: 'true',
-    },
-    signal: options?.signal,
-  });
-
-  return parseOtpChallengeResponse(response);
-}
-
-/**
- * Verify submitted OTP code against challenge ID and establish session.
- */
-export async function verifyOtp(
-  payload: VerifyOtpPayload,
-  options?: ServiceRequestOptions,
-): Promise<AuthSession> {
-  const response = await apiRequest<unknown>(AUTH_API_PATHS.verifyOtp, {
-    method: 'POST',
-    body: {
-      challenge_id: payload.challengeId,
-      code: payload.code,
-      email: payload.email,
-    },
-    headers: {
-      [SKIP_ACCESS_TOKEN_HEADER]: 'true',
-    },
-    signal: options?.signal,
-  });
-
-  return parseAuthSessionResponse(response);
 }
 
 /**
@@ -114,64 +63,64 @@ export async function logout(options?: ServiceRequestOptions): Promise<void> {
 }
 
 /**
- * Request permanent deletion of user account and all personal data.
- * Compliant with Vietnam Law on Personal Data Protection (Luật 91/2025/QH15 Điều 14, NĐ 356/2025 Điều 5).
- * Acknowledged in 2 working days, completely fulfilled in 20 days.
+ * Account deletion (Luật 91/2025/QH15 Điều 14, NĐ 356/2025 Điều 5) needs a fan-facing
+ * backend route that does not exist yet. Fail loudly instead of reporting a fake success.
  */
-export async function deleteAccount(
-  options?: ServiceRequestOptions,
-): Promise<{ success: boolean; message: string }> {
-  // Errors propagate: never report a deletion request as received when it failed.
-  return apiRequest<{ success: boolean; message: string }>(
-    AUTH_API_PATHS.deleteAccount,
-    {
-      method: 'POST',
-      signal: options?.signal,
-    },
-  );
+export async function deleteAccount(): Promise<{
+  success: boolean;
+  message: string;
+}> {
+  throw new Error('Account deletion is not available on the backend yet.');
 }
 
 /**
- * Password login endpoint (scoped if retained).
+ * Email + password login. Returns tokens only; the profile comes from {@link getCurrentUser}
+ * once the tokens are stored.
  */
 export async function login(
   credentials: LoginCredentials,
   options?: ServiceRequestOptions,
-): Promise<AuthSession> {
+): Promise<TokenResponse> {
   const response = await apiRequest<unknown>(AUTH_API_PATHS.login, {
     method: 'POST',
-    body: credentials,
+    body: { email: credentials.email, password: credentials.password },
     headers: {
       [SKIP_ACCESS_TOKEN_HEADER]: 'true',
+      [SKIP_UNAUTHORIZED_HANDLER_HEADER]: 'true',
     },
     signal: options?.signal,
   });
 
-  return parseAuthSessionResponse(response);
+  return parseTokenData(response);
 }
 
 /**
- * User registration endpoint (scoped if retained).
+ * Creates a fan account. The backend returns the profile without tokens, so the caller
+ * signs in afterwards.
  */
 export async function register(
   payload: RegisterPayload,
   options?: ServiceRequestOptions,
-): Promise<AuthSession> {
+): Promise<UserProfile> {
   const response = await apiRequest<unknown>(AUTH_API_PATHS.register, {
     method: 'POST',
-    body: payload,
+    body: {
+      email: payload.email,
+      password: payload.password,
+      full_name: payload.fullName,
+      ...(payload.phone ? { phone: payload.phone } : {}),
+    },
     headers: {
       [SKIP_ACCESS_TOKEN_HEADER]: 'true',
+      [SKIP_UNAUTHORIZED_HANDLER_HEADER]: 'true',
     },
     signal: options?.signal,
   });
 
-  return parseAuthSessionResponse(response);
+  return parseUserProfile(response);
 }
 
 export const authService = {
-  requestOtp,
-  verifyOtp,
   refreshSession,
   getCurrentUser,
   logout,

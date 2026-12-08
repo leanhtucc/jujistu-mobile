@@ -1,240 +1,157 @@
 import {
-  getCurrentUser,
-  login,
-  logout,
-  refreshSession,
-  register,
-  requestOtp,
-  verifyOtp,
-} from '../src/features/auth/services/auth-service';
-import {
   apiRequest,
   AUTH_API_PATHS,
   SKIP_ACCESS_TOKEN_HEADER,
   SKIP_UNAUTHORIZED_HANDLER_HEADER,
 } from '@jujistu/shared/services/api';
 
+import {
+  deleteAccount,
+  getCurrentUser,
+  login,
+  logout,
+  refreshSession,
+  register,
+} from '../src/features/auth/services/auth-service';
+import * as A from './__mocks__/data/auth';
+
 jest.mock('@jujistu/shared/services/api', () => {
   const actual = jest.requireActual('@jujistu/shared/services/api');
-  return {
-    ...actual,
-    apiRequest: jest.fn(),
-  };
+  return { ...actual, apiRequest: jest.fn() };
 });
 
-describe('authService', () => {
+const mockApi = apiRequest as jest.Mock;
+
+describe('authService (identity API)', () => {
   afterEach(() => {
     jest.clearAllMocks();
   });
 
-  describe('requestOtp', () => {
-    it('sends request and parses response successfully', async () => {
-      (apiRequest as jest.Mock).mockResolvedValueOnce({
-        data: { challenge_id: 'challenge-xyz', expires_in: 60 },
-        message: 'OTP Sent',
-        status: 200,
-        success: true,
-      });
-
-      const result = await requestOtp({ email: 'athlete@jujistu.app' });
-
-      expect(apiRequest).toHaveBeenCalledWith(
-        AUTH_API_PATHS.requestOtp,
-        expect.objectContaining({
-          method: 'POST',
-          body: { email: 'athlete@jujistu.app' },
-          headers: expect.objectContaining({
-            [SKIP_ACCESS_TOKEN_HEADER]: 'true',
-          }),
-        }),
-      );
-
-      expect(result).toEqual({
-        challengeId: 'challenge-xyz',
-        expiresInSeconds: 60,
-      });
-    });
-
-    it('throws when challenge_id is missing in response', async () => {
-      (apiRequest as jest.Mock).mockResolvedValueOnce({
-        data: { expires_in: 60 },
-      });
-
-      await expect(
-        requestOtp({ email: 'athlete@jujistu.app' }),
-      ).rejects.toThrow(
-        'Malformed OTP challenge response: challenge_id is missing.',
-      );
+  it('uses the gateway paths', () => {
+    expect(AUTH_API_PATHS).toEqual({
+      login: '/api/identity/auth/login',
+      register: '/api/identity/auth/register',
+      refreshToken: '/api/identity/auth/refresh',
+      logout: '/api/identity/auth/logout',
+      me: '/api/identity/me',
     });
   });
 
-  describe('verifyOtp', () => {
-    it('verifies OTP and parses complete session with user profile', async () => {
-      (apiRequest as jest.Mock).mockResolvedValueOnce({
-        data: {
-          access_token: 'valid-access',
-          refresh_token: 'valid-refresh',
-          user: {
-            id: 'usr-123',
-            email: 'athlete@jujistu.app',
-            displayName: 'Athlete Name',
-            avatarUrl: 'https://jujistu.app/avatar.png',
-          },
-        },
-      });
+  describe('login', () => {
+    it('posts email + password without a token and returns the token pair', async () => {
+      mockApi.mockResolvedValueOnce(A.makeTokenDto());
 
-      const session = await verifyOtp({
-        challengeId: 'challenge-xyz',
-        code: '123456',
-        email: 'athlete@jujistu.app',
-      });
+      await expect(login(A.LOGIN_CREDENTIALS)).resolves.toEqual(A.TOKENS);
 
-      expect(session).toEqual({
-        accessToken: 'valid-access',
-        refreshToken: 'valid-refresh',
-        user: {
-          id: 'usr-123',
-          email: 'athlete@jujistu.app',
-          displayName: 'Athlete Name',
-          avatarUrl: 'https://jujistu.app/avatar.png',
-        },
-      });
-    });
-
-    it('rejects fake user fallback when user object is missing', async () => {
-      (apiRequest as jest.Mock).mockResolvedValueOnce({
-        data: {
-          access_token: 'valid-access',
-          refresh_token: 'valid-refresh',
-        },
-      });
-
-      await expect(
-        verifyOtp({
-          challengeId: 'challenge-xyz',
-          code: '123456',
-          email: 'athlete@jujistu.app',
-        }),
-      ).rejects.toThrow(/Fake user fallback is rejected/);
-    });
-  });
-
-  describe('refreshSession', () => {
-    it('sends refresh token with skip headers and normalizes token pair', async () => {
-      (apiRequest as jest.Mock).mockResolvedValueOnce({
-        data: {
-          access_token: 'new-access',
-          refresh_token: 'new-refresh',
-        },
-      });
-
-      const tokens = await refreshSession('old-refresh');
-
-      expect(apiRequest).toHaveBeenCalledWith(
-        AUTH_API_PATHS.refreshToken,
+      expect(mockApi).toHaveBeenCalledWith(
+        AUTH_API_PATHS.login,
         expect.objectContaining({
           method: 'POST',
-          body: { refresh_token: 'old-refresh' },
-          headers: expect.objectContaining({
+          body: A.LOGIN_CREDENTIALS,
+          headers: {
             [SKIP_ACCESS_TOKEN_HEADER]: 'true',
             [SKIP_UNAUTHORIZED_HANDLER_HEADER]: 'true',
-          }),
+          },
         }),
       );
+    });
 
-      expect(tokens).toEqual({
-        accessToken: 'new-access',
-        refreshToken: 'new-refresh',
-      });
+    it('rejects a response with an empty access_token', async () => {
+      mockApi.mockResolvedValueOnce(A.RESPONSE_MALFORMED_TOKENS);
+      await expect(login(A.LOGIN_CREDENTIALS)).rejects.toThrow(
+        'access_token is missing or empty',
+      );
+    });
+
+    it('propagates a 401 so the hook can show the credentials message', async () => {
+      const error = A.makeInvalidCredentialsError();
+      mockApi.mockRejectedValueOnce(error);
+      await expect(login(A.LOGIN_CREDENTIALS)).rejects.toBe(error);
+    });
+  });
+
+  describe('register', () => {
+    it('sends full_name (and phone when given) and maps the profile back', async () => {
+      mockApi.mockResolvedValueOnce(A.makeUserDto(A.USER_SECONDARY));
+
+      await expect(register(A.REGISTER_PAYLOAD)).resolves.toEqual(
+        A.USER_SECONDARY,
+      );
+
+      expect(mockApi).toHaveBeenCalledWith(
+        AUTH_API_PATHS.register,
+        expect.objectContaining({
+          method: 'POST',
+          body: {
+            email: A.REGISTER_PAYLOAD.email,
+            password: A.REGISTER_PAYLOAD.password,
+            full_name: A.REGISTER_PAYLOAD.fullName,
+            phone: A.REGISTER_PAYLOAD.phone,
+          },
+        }),
+      );
+    });
+
+    it('omits phone when it is not provided', async () => {
+      mockApi.mockResolvedValueOnce(A.makeUserDto());
+      await register({ ...A.REGISTER_PAYLOAD, phone: undefined });
+      expect(mockApi.mock.calls[0][1].body).not.toHaveProperty('phone');
     });
   });
 
   describe('getCurrentUser', () => {
-    it('fetches and normalizes current user profile', async () => {
-      (apiRequest as jest.Mock).mockResolvedValueOnce({
-        data: {
-          id: 'usr-me',
-          email: 'me@jujistu.app',
-          displayName: 'Current Athlete',
-          avatarUrl: null,
-        },
-      });
-
-      const user = await getCurrentUser();
-
-      expect(apiRequest).toHaveBeenCalledWith(
+    it('maps full_name to displayName', async () => {
+      mockApi.mockResolvedValueOnce(A.makeUserDto());
+      await expect(getCurrentUser()).resolves.toEqual(A.USER_PRIMARY);
+      expect(mockApi).toHaveBeenCalledWith(
         AUTH_API_PATHS.me,
-        expect.objectContaining({
-          method: 'GET',
-        }),
+        expect.objectContaining({ method: 'GET' }),
+      );
+    });
+
+    it('rejects a profile with an empty id', async () => {
+      mockApi.mockResolvedValueOnce(A.RESPONSE_MALFORMED_USER);
+      await expect(getCurrentUser()).rejects.toThrow('id is missing or empty');
+    });
+  });
+
+  describe('refreshSession', () => {
+    it('sends refresh_token with both skip headers and returns the rotated pair', async () => {
+      mockApi.mockResolvedValueOnce(A.makeTokenDto(A.TOKENS_REFRESHED));
+
+      await expect(refreshSession('old-refresh')).resolves.toEqual(
+        A.TOKENS_REFRESHED,
       );
 
-      expect(user).toEqual({
-        id: 'usr-me',
-        email: 'me@jujistu.app',
-        displayName: 'Current Athlete',
-        avatarUrl: null,
-      });
+      expect(mockApi).toHaveBeenCalledWith(
+        AUTH_API_PATHS.refreshToken,
+        expect.objectContaining({
+          method: 'POST',
+          body: { refresh_token: 'old-refresh' },
+          headers: {
+            [SKIP_ACCESS_TOKEN_HEADER]: 'true',
+            [SKIP_UNAUTHORIZED_HANDLER_HEADER]: 'true',
+          },
+        }),
+      );
     });
   });
 
   describe('logout', () => {
-    it('calls logout endpoint with POST', async () => {
-      (apiRequest as jest.Mock).mockResolvedValueOnce(undefined);
-
-      await logout();
-
-      expect(apiRequest).toHaveBeenCalledWith(
+    it('posts to the logout endpoint and tolerates the empty 204 body', async () => {
+      mockApi.mockResolvedValueOnce(undefined);
+      await expect(logout()).resolves.toBeUndefined();
+      expect(mockApi).toHaveBeenCalledWith(
         AUTH_API_PATHS.logout,
-        expect.objectContaining({
-          method: 'POST',
-        }),
+        expect.objectContaining({ method: 'POST' }),
       );
     });
   });
 
-  describe('login and register', () => {
-    it('normalizes login credentials response', async () => {
-      (apiRequest as jest.Mock).mockResolvedValueOnce({
-        data: {
-          access_token: 'login-acc',
-          refresh_token: 'login-ref',
-          user: {
-            id: 'u-1',
-            email: 'user@test.com',
-            displayName: 'Test',
-          },
-        },
-      });
-
-      const session = await login({
-        email: 'user@test.com',
-        password: 'secret',
-      });
-      expect(session.accessToken).toBe('login-acc');
-      expect(session.user.id).toBe('u-1');
-    });
-
-    it('normalizes register response', async () => {
-      (apiRequest as jest.Mock).mockResolvedValueOnce({
-        data: {
-          access_token: 'reg-acc',
-          refresh_token: 'reg-ref',
-          user: {
-            id: 'u-2',
-            email: 'new@test.com',
-            displayName: 'New User',
-          },
-        },
-      });
-
-      const session = await register({
-        displayName: 'New User',
-        email: 'new@test.com',
-        password: 'secret',
-      });
-      expect(session.accessToken).toBe('reg-acc');
-      expect(session.user.displayName).toBe('New User');
+  describe('deleteAccount', () => {
+    it('fails loudly because the backend has no fan deletion route yet', async () => {
+      await expect(deleteAccount()).rejects.toThrow('not available');
+      expect(mockApi).not.toHaveBeenCalled();
     });
   });
 });

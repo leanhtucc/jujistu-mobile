@@ -24,8 +24,6 @@ describe('AppIcon Infrastructure & Registry Safety', () => {
     'close',
     'close-circle',
     'alert-circle',
-    'eye',
-    'eye-off',
     // Unqualified tab names are blocked — only Active/Inactive variants are registered
     'home',
     'home-filled',
@@ -209,6 +207,11 @@ describe('AppIcon Infrastructure & Registry Safety', () => {
           'chevronLeft',
           'logOut',
           'mail',
+          'lock',
+          'eye',
+          'eyeOff',
+          'phone',
+          'user',
           'settings',
           'gem',
           'coin',
@@ -272,7 +275,7 @@ describe('AppIcon Infrastructure & Registry Safety', () => {
           'mapPin',
         ].sort(),
       );
-      expect(keys).toHaveLength(63);
+      expect(keys).toHaveLength(68);
       // Shared UI glyphs
       expect(typeof glyphs.chevronLeft).toBe('function');
       expect(typeof glyphs.logOut).toBe('function');

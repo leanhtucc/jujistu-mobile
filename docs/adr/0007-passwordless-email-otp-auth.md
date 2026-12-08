@@ -1,6 +1,6 @@
 # ADR-0007: Passwordless Email OTP Authentication
 
-- Status: Accepted
+- Status: Superseded by ADR-0020
 - Date: 2026-09-17
 - Owners: JUJISTU mobile team
 

@@ -9,6 +9,7 @@ export interface HomeHeaderProps {
   readonly coinBalance?: number;
   /** Shows the unread dot on the bell. Defaults to true. */
   readonly hasUnreadNotifications?: boolean;
+  readonly onLogout?: () => void;
   readonly onOpenCoins?: () => void;
   readonly onOpenNotifications?: () => void;
 }
@@ -19,6 +20,7 @@ export function HomeHeader({
   userName = 'Minh',
   coinBalance = 12500,
   hasUnreadNotifications = true,
+  onLogout,
   onOpenCoins,
   onOpenNotifications,
 }: HomeHeaderProps) {
@@ -109,6 +111,24 @@ export function HomeHeader({
             <View style={styles.unreadBadge} testID="home-unread-badge" />
           ) : null}
         </AppPressable>
+
+        {onLogout ? (
+          <AppPressable
+            accessibilityLabel="Đăng xuất"
+            accessibilityRole="button"
+            onPress={onLogout}
+            style={({ pressed }) => [
+              styles.iconButton,
+              pressed && styles.iconButtonPressed,
+            ]}
+          >
+            <AppIcon
+              color={primitiveColors.neutral[0]}
+              name="logOut"
+              size={18}
+            />
+          </AppPressable>
+        ) : null}
       </View>
     </View>
   );

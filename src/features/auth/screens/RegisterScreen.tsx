@@ -1,21 +1,20 @@
 /**
- * Registration screen (display name, email, password, explicit consent).
- * Flow: RegisterScreen -> useRegister -> auth-service.register.
+ * Registration screen: full name, email, optional phone, password and explicit consent.
+ * Flow: RegisterScreen -> useRegister -> signIn (register, login, store tokens, GET /me);
+ * on success the app shell leaves the auth stack for Home (no OTP step: the backend has none).
  * Legal: the submit button stays disabled until the consent box is ticked by the user
- * (never pre-checked) and the privacy policy is readable in a modal (Luật 91/2025).
+ * (never pre-checked) and the privacy policy is readable in a sheet (Luật 91/2025).
  */
-import { useAppTheme } from '@jujistu/shared/theme/useAppTheme';
 import {
   getResponsiveContentWidth,
   useResponsive,
 } from '@jujistu/shared/constants/responsive';
+import { fontFamilies, semanticColors } from '@jujistu/shared/theme';
 import { AppButton, AppCheckbox, AppInputField } from '@jujistu/ui';
-import { useNavigation } from '@react-navigation/native';
 import React, { useState } from 'react';
 import {
-  ActivityIndicator,
+  Keyboard,
   KeyboardAvoidingView,
-  Modal,
   Platform,
   Pressable,
   ScrollView,
@@ -23,368 +22,316 @@ import {
   Text,
   View,
 } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { AuthHero } from '../components/AuthHero';
+import { PrivacyPolicySheet } from '../components/PrivacyPolicySheet';
 import { useRegister } from '../hooks/use-register';
 
-/**
- * Creates an account. Submission needs all fields filled and consent accepted;
- * errors surface through the `error` state of useRegister.
- */
-export function RegisterScreen() {
-  const [displayName, setDisplayName] = useState('');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [acceptedConsent, setAcceptedConsent] = useState(false);
-  const [showPolicyModal, setShowPolicyModal] = useState(false);
-  const insets = useSafeAreaInsets();
+type RegisterScreenProps = {
+  onLogin?: () => void;
+};
+
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+// Same rule as the identity API's register DTO.
+const PHONE_PATTERN = /^\+?[0-9]{8,15}$/;
+const PASSWORD_MIN = 8;
+// The API caps the password at 72 bytes (bcrypt); count bytes, not characters.
+const PASSWORD_MAX_BYTES = 72;
+
+/** UTF-8 byte length without TextEncoder (not in the RN type lib). */
+function utf8Length(value: string): number {
+  let bytes = 0;
+  for (const char of value) {
+    const code = char.codePointAt(0) ?? 0;
+    bytes += code < 0x80 ? 1 : code < 0x800 ? 2 : code < 0x10000 ? 3 : 4;
+  }
+  return bytes;
+}
+
+function validate(fields: {
+  email: string;
+  phone: string;
+  password: string;
+}): string | null {
+  if (!EMAIL_PATTERN.test(fields.email)) {
+    return 'Định dạng email không đúng. Vui lòng kiểm tra lại';
+  }
+  if (fields.phone && !PHONE_PATTERN.test(fields.phone)) {
+    return 'Số điện thoại không hợp lệ (8–15 chữ số)';
+  }
+  if (fields.password.length < PASSWORD_MIN) {
+    return `Mật khẩu cần ít nhất ${PASSWORD_MIN} ký tự`;
+  }
+  if (utf8Length(fields.password) > PASSWORD_MAX_BYTES) {
+    return 'Mật khẩu quá dài. Vui lòng dùng tối đa 72 ký tự';
+  }
+  return null;
+}
+
+/** Collects the sign-up fields, validates them on the client and creates the account. */
+export function RegisterScreen({ onLogin }: RegisterScreenProps) {
   const responsive = useResponsive();
-  const contentWidth = Math.min(600, getResponsiveContentWidth(responsive, 24));
-  const theme = useAppTheme();
-  const navigation = useNavigation<any>();
+  const contentWidth = getResponsiveContentWidth(responsive);
+  const [fullName, setFullName] = useState('');
+  const [email, setEmail] = useState('');
+  const [phone, setPhone] = useState('');
+  const [password, setPassword] = useState('');
+  const [consent, setConsent] = useState(false);
+  const [policyVisible, setPolicyVisible] = useState(false);
+  const [validationError, setValidationError] = useState<string | null>(null);
+  const { register, isSubmitting, error, clearError } = useRegister();
+  const errorMessage = validationError ?? error?.message;
 
-  const { register, isSubmitting, error } = useRegister();
+  const canSubmit =
+    consent &&
+    fullName.trim().length > 0 &&
+    email.trim().length > 0 &&
+    password.length > 0 &&
+    !isSubmitting;
 
-  const handleRegister = async () => {
-    if (
-      !displayName.trim() ||
-      !email.trim() ||
-      !password.trim() ||
-      !acceptedConsent
-    ) {
+  const handleSubmit = async () => {
+    if (!canSubmit) {
       return;
     }
+    Keyboard.dismiss();
+    const normalizedEmail = email.trim().toLowerCase();
+    const normalizedPhone = phone.replace(/\s/g, '');
+    const problem = validate({
+      email: normalizedEmail,
+      phone: normalizedPhone,
+      password,
+    });
+    if (problem) {
+      setValidationError(problem);
+      return;
+    }
+
+    setValidationError(null);
     try {
       await register({
-        displayName: displayName.trim(),
-        email: email.trim(),
+        email: normalizedEmail,
+        fullName: fullName.trim(),
         password,
+        phone: normalizedPhone || undefined,
       });
     } catch {
-      // Error is captured in error state
+      // Error is captured in hook state
     }
   };
 
-  const isPending = isSubmitting;
-  const canSubmit =
-    acceptedConsent &&
-    Boolean(displayName.trim()) &&
-    Boolean(email.trim()) &&
-    Boolean(password.trim());
+  const handleChange = (setter: (value: string) => void) => (value: string) => {
+    setter(value);
+    if (validationError) setValidationError(null);
+    if (error) clearError();
+  };
 
   return (
-    <KeyboardAvoidingView
-      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-      style={[
-        styles.container,
-        {
-          backgroundColor: theme.colors.background,
-          paddingTop: insets.top + 24,
-          paddingBottom: insets.bottom + 24,
-        },
-      ]}
-    >
-      <ScrollView
-        contentContainerStyle={styles.scrollContent}
-        keyboardShouldPersistTaps="handled"
-        showsVerticalScrollIndicator={false}
+    <SafeAreaView style={styles.safeArea}>
+      <KeyboardAvoidingView
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        style={styles.keyboardAvoidingView}
       >
-        <View style={[styles.content, { width: contentWidth }]}>
-          <Text
-            accessibilityRole="header"
-            style={[styles.title, { color: theme.colors.text }]}
-          >
-            Create Account
-          </Text>
-          <Text
-            style={[styles.subtitle, { color: theme.colors.textSecondary }]}
-          >
-            Join Jujitsu today
-          </Text>
-
-          {Boolean(error) && (
-            <View
-              accessibilityLiveRegion="polite"
-              style={[
-                styles.errorBanner,
-                { backgroundColor: theme.colors.surface },
-              ]}
-            >
-              <Text style={[styles.errorText, { color: theme.colors.error }]}>
-                {error?.message || 'Registration failed. Please try again.'}
-              </Text>
+        <ScrollView
+          contentContainerStyle={styles.content}
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
+        >
+          <AuthHero compact />
+          <View style={[styles.form, { width: contentWidth }]}>
+            <Text accessibilityRole="header" style={styles.heading}>
+              Tạo tài khoản
+            </Text>
+            <View style={styles.field}>
+              <AppInputField
+                accessibilityLabel="Họ và tên"
+                autoCapitalize="words"
+                autoComplete="name"
+                error={Boolean(errorMessage)}
+                leadingIcon="user"
+                onChangeText={handleChange(setFullName)}
+                placeholder="Họ và tên"
+                size="md"
+                value={fullName}
+              />
+              <AppInputField
+                accessibilityLabel="Email"
+                autoCapitalize="none"
+                autoComplete="email"
+                error={Boolean(errorMessage)}
+                keyboardType="email-address"
+                leadingIcon="mail"
+                onChangeText={handleChange(setEmail)}
+                placeholder="Email"
+                size="md"
+                value={email}
+              />
+              <AppInputField
+                accessibilityLabel="Số điện thoại (không bắt buộc)"
+                autoComplete="tel"
+                error={Boolean(errorMessage)}
+                keyboardType="phone-pad"
+                leadingIcon="phone"
+                onChangeText={handleChange(setPhone)}
+                placeholder="Số điện thoại (không bắt buộc)"
+                size="md"
+                value={phone}
+              />
+              <AppInputField
+                accessibilityLabel="Mật khẩu"
+                autoCapitalize="none"
+                autoComplete="new-password"
+                error={Boolean(errorMessage)}
+                leadingIcon="lock"
+                onChangeText={handleChange(setPassword)}
+                onSubmitEditing={handleSubmit}
+                placeholder="Mật khẩu (tối thiểu 8 ký tự)"
+                returnKeyType="go"
+                secureTextEntry
+                size="md"
+                value={password}
+              />
+              {errorMessage ? (
+                <Text accessibilityLiveRegion="polite" style={styles.error}>
+                  {errorMessage}
+                </Text>
+              ) : null}
             </View>
-          )}
 
-          <View style={styles.form}>
-            <Text style={[styles.label, { color: theme.colors.text }]}>
-              Full Name
-            </Text>
-            <AppInputField
-              accessibilityLabel="Full name input"
-              containerStyle={styles.inputLayout}
-              onChangeText={setDisplayName}
-              placeholder="John Doe"
-              value={displayName}
-            />
-
-            <Text style={[styles.label, { color: theme.colors.text }]}>
-              Email
-            </Text>
-            <AppInputField
-              accessibilityLabel="Email input"
-              autoCapitalize="none"
-              autoComplete="email"
-              containerStyle={styles.inputLayout}
-              keyboardType="email-address"
-              onChangeText={setEmail}
-              placeholder="name@example.com"
-              value={email}
-            />
-
-            <Text style={[styles.label, { color: theme.colors.text }]}>
-              Password
-            </Text>
-            <AppInputField
-              accessibilityLabel="Password input"
-              autoCapitalize="none"
-              containerStyle={styles.inputLayout}
-              onChangeText={setPassword}
-              placeholder="••••••••"
-              secureTextEntry
-              value={password}
-            />
-
-            {/* vn-law-check: Điều 9 Luật 91/2025/QH15 & NĐ 356/2025/NĐ-CP: Consent không được tick sẵn */}
+            {/* vn-law-check: Điều 9 Luật 91/2025/QH15 & NĐ 356/2025: consent is never pre-ticked */}
             <View style={styles.consentRow}>
               <AppCheckbox
-                accessibilityLabel="Đồng ý điều khoản dịch vụ và chính sách bảo vệ dữ liệu"
-                checked={acceptedConsent}
-                onValueChange={setAcceptedConsent}
+                accessibilityLabel="Đồng ý điều khoản và chính sách bảo vệ dữ liệu cá nhân"
+                checked={consent}
+                onValueChange={setConsent}
                 size="sm"
               />
-              <Text
-                style={[
-                  styles.consentText,
-                  { color: theme.colors.textSecondary },
-                ]}
-              >
+              <Text style={styles.consentText}>
                 Tôi đồng ý với{' '}
                 <Text
-                  onPress={() => setShowPolicyModal(true)}
-                  style={[styles.linkText, { color: theme.colors.primary }]}
+                  accessibilityRole="link"
+                  onPress={() => setPolicyVisible(true)}
+                  style={styles.consentLink}
                 >
                   Điều khoản & Chính sách bảo vệ dữ liệu cá nhân
                 </Text>
               </Text>
             </View>
 
-            <Pressable
-              accessibilityLabel="Create account"
-              accessibilityRole="button"
-              accessibilityState={{ disabled: !canSubmit || isPending }}
-              disabled={!canSubmit || isPending}
-              onPress={handleRegister}
-              style={[
-                styles.button,
-                { backgroundColor: theme.colors.primary },
-                (!canSubmit || isPending) && styles.buttonDisabled,
-              ]}
-            >
-              {isPending ? (
-                <ActivityIndicator color="#FFFFFF" size="small" />
-              ) : (
-                <Text style={styles.buttonText}>Sign Up</Text>
-              )}
-            </Pressable>
-
-            <Pressable
-              accessibilityLabel="Navigate to login"
-              accessibilityRole="button"
-              onPress={() => navigation.navigate('Login')}
-              style={styles.switchAuthButton}
-            >
-              <Text
-                style={[
-                  styles.switchAuthText,
-                  { color: theme.colors.textSecondary },
-                ]}
-              >
-                Already have an account?{' '}
-                <Text style={{ color: theme.colors.primary }}>Sign In</Text>
-              </Text>
-            </Pressable>
-          </View>
-        </View>
-      </ScrollView>
-
-      {/* Modal Chính sách bảo vệ dữ liệu cá nhân theo vn-law-check */}
-      <Modal
-        animationType="slide"
-        onRequestClose={() => setShowPolicyModal(false)}
-        transparent
-        visible={showPolicyModal}
-      >
-        <View style={styles.modalOverlay}>
-          <View
-            style={[
-              styles.modalContent,
-              { backgroundColor: theme.colors.surface },
-            ]}
-          >
-            <Text style={[styles.modalTitle, { color: theme.colors.text }]}>
-              Chính Sách Bảo Vệ Dữ Liệu Cá Nhân
-            </Text>
-            <ScrollView style={styles.modalScroll}>
-              <Text
-                style={[
-                  styles.policyBody,
-                  { color: theme.colors.textSecondary },
-                ]}
-              >
-                Theo Luật Bảo vệ dữ liệu cá nhân 91/2025/QH15 và Nghị định
-                356/2025/NĐ-CP:{'\n\n'}
-                1. <Text style={{ fontWeight: '700' }}>
-                  Mục đích thu thập:
-                </Text>{' '}
-                Chúng tôi chỉ thu thập email và tên hiển thị nhằm phục vụ việc
-                quản lý tài khoản, tích lũy xu thưởng, và tham gia giải đấu.
-                {'\n\n'}
-                2. <Text style={{ fontWeight: '700' }}>Quyền của bạn:</Text> Bạn
-                có quyền yêu cầu xem, chỉnh sửa hoặc{' '}
-                <Text style={{ fontWeight: '700' }}>
-                  xóa bỏ tài khoản & dữ liệu
-                </Text>{' '}
-                bất kỳ lúc nào trực tiếp trong ứng dụng.{'\n\n'}
-                3.{' '}
-                <Text style={{ fontWeight: '700' }}>
-                  Thời hạn xử lý xóa dữ liệu:
-                </Text>{' '}
-                Yêu cầu xóa sẽ được phản hồi tiếp nhận trong 2 ngày làm việc và
-                hoàn tất xóa vĩnh viễn trong vòng tối đa 20 ngày theo quy định
-                pháp luật Việt Nam.{'\n\n'}
-                4. <Text style={{ fontWeight: '700' }}>
-                  Đơn vị vận hành:
-                </Text>{' '}
-                Hệ sinh thái JUJISTU Vietnam. Email hỗ trợ: support@jujistu.vn.
-              </Text>
-            </ScrollView>
             <AppButton
-              label="Đóng"
-              onPress={() => setShowPolicyModal(false)}
-              size="sm"
+              accessibilityLabel="Đăng ký"
+              containerStyle={styles.button}
+              disabled={!canSubmit}
+              label="Đăng Ký"
+              labelStyle={styles.buttonLabel}
+              loading={isSubmitting}
+              onPress={handleSubmit}
+              size="md"
             />
+
+            {onLogin ? (
+              <Pressable
+                accessibilityLabel="Quay lại đăng nhập"
+                accessibilityRole="button"
+                hitSlop={8}
+                onPress={onLogin}
+                style={styles.loginLink}
+              >
+                <Text style={styles.loginText}>
+                  Đã có tài khoản?{' '}
+                  <Text style={styles.loginAction}>Đăng nhập</Text>
+                </Text>
+              </Pressable>
+            ) : null}
+
+            <Text style={styles.operatorInfo}>
+              Đơn vị vận hành: JUJISTU Vietnam · support@jujistu.vn
+            </Text>
           </View>
-        </View>
-      </Modal>
-    </KeyboardAvoidingView>
+        </ScrollView>
+      </KeyboardAvoidingView>
+      <PrivacyPolicySheet
+        onClose={() => setPolicyVisible(false)}
+        visible={policyVisible}
+      />
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
   button: {
-    alignItems: 'center',
-    borderRadius: 8,
-    justifyContent: 'center',
-    marginTop: 16,
-    paddingVertical: 14,
-  },
-  buttonDisabled: {
-    opacity: 0.6,
-  },
-  buttonText: {
-    color: '#FFFFFF',
-    fontSize: 16,
-    fontWeight: '600',
-  },
-  container: {
-    flex: 1,
-    alignItems: 'center',
-    paddingHorizontal: 24,
-  },
-  content: {
-    justifyContent: 'center',
     width: '100%',
   },
-  errorBanner: {
-    borderRadius: 8,
-    marginBottom: 16,
-    padding: 12,
+  buttonLabel: {
+    fontSize: 18,
+    lineHeight: 24,
   },
-  errorText: {
-    fontSize: 14,
-  },
-  form: {
-    width: '100%',
-  },
-  inputLayout: {
-    marginBottom: 16,
-  },
-  label: {
-    fontSize: 14,
-    fontWeight: '500',
-    marginBottom: 6,
-  },
-  scrollContent: {
-    alignItems: 'center',
-    flexGrow: 1,
-    justifyContent: 'center',
-  },
-  subtitle: {
-    fontSize: 16,
-    marginBottom: 24,
-  },
-  switchAuthButton: {
-    alignItems: 'center',
-    marginTop: 20,
-    padding: 8,
-  },
-  switchAuthText: {
-    fontSize: 14,
-  },
-  title: {
-    fontSize: 32,
-    fontWeight: '700',
-    marginBottom: 8,
+  consentLink: {
+    color: semanticColors.text.primary,
+    textDecorationLine: 'underline',
   },
   consentRow: {
     alignItems: 'center',
     flexDirection: 'row',
     gap: 10,
-    marginTop: 6,
-    marginBottom: 12,
   },
   consentText: {
+    color: semanticColors.text.secondary,
     flex: 1,
-    fontSize: 12,
-    lineHeight: 18,
+    fontFamily: fontFamilies.primary.regular,
+    fontSize: 13,
+    lineHeight: 19,
   },
-  linkText: {
-    fontWeight: '600',
+  content: {
+    alignItems: 'center',
+    flexGrow: 1,
+    justifyContent: 'center',
+    paddingHorizontal: 16,
+    paddingVertical: 24,
+  },
+  error: {
+    color: semanticColors.text.error,
+    fontFamily: fontFamilies.primary.regular,
+    fontSize: 14,
+    lineHeight: 20,
+    marginLeft: 4,
+  },
+  field: {
+    gap: 12,
+  },
+  form: {
+    gap: 18,
+    marginTop: 24,
+    width: '100%',
+  },
+  heading: {
+    color: semanticColors.text.primary,
+    fontFamily: fontFamilies.primary.bold,
+    fontSize: 22,
+    lineHeight: 28,
+  },
+  keyboardAvoidingView: {
+    flex: 1,
+  },
+  loginAction: {
+    color: semanticColors.text.primary,
     textDecorationLine: 'underline',
   },
-  modalOverlay: {
-    backgroundColor: 'rgba(0, 0, 0, 0.75)',
-    flex: 1,
-    justifyContent: 'center',
-    padding: 20,
+  loginLink: {
+    alignItems: 'center',
   },
-  modalContent: {
-    borderRadius: 16,
-    gap: 16,
-    maxHeight: '80%',
-    padding: 20,
+  loginText: {
+    color: semanticColors.text.secondary,
+    fontFamily: fontFamilies.primary.regular,
+    fontSize: 14,
+    lineHeight: 20,
   },
-  modalTitle: {
-    fontSize: 18,
-    fontWeight: '700',
+  operatorInfo: {
+    color: semanticColors.text.tertiary,
+    fontSize: 10,
     textAlign: 'center',
   },
-  modalScroll: {
-    maxHeight: 320,
-  },
-  policyBody: {
-    fontSize: 13,
-    lineHeight: 20,
+  safeArea: {
+    flex: 1,
   },
 });

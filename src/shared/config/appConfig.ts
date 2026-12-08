@@ -22,11 +22,11 @@ declare const process: {
 
 const settings: Record<AppEnvironment, EnvironmentSettings> = {
   development: {
-    apiBaseUrl: null,
+    apiBaseUrl: 'https://api.anhpddev.com',
     enableDebugLogging: true,
   },
   staging: {
-    apiBaseUrl: null,
+    apiBaseUrl: 'https://api.anhpddev.com',
     enableDebugLogging: true,
   },
   production: {

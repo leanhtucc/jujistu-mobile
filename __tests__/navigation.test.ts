@@ -22,12 +22,14 @@ describe('navigation contract', () => {
   it('defines stable auth route names', () => {
     const welcomeRoute: keyof AuthStackParamList = AUTH_ROUTES.WELCOME;
     const loginRoute: keyof AuthStackParamList = AUTH_ROUTES.LOGIN;
-    const otpRoute: keyof AuthStackParamList = AUTH_ROUTES.OTP;
 
     expect(welcomeRoute).toBe('Welcome');
     expect(loginRoute).toBe('Login');
-    expect(otpRoute).toBe('Otp');
-    expect(Object.values(AUTH_ROUTES)).toEqual(['Welcome', 'Login', 'Otp']);
+    expect(Object.values(AUTH_ROUTES)).toEqual([
+      'Welcome',
+      'Login',
+      'Register',
+    ]);
   });
 
   it('defines stable main route names', () => {
