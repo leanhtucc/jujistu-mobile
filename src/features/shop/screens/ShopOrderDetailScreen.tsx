@@ -69,7 +69,7 @@ export function ShopOrderDetailScreen({
             </Text>
             <Text style={styles.status}>{ORDER_STATUS_LABELS[status]}</Text>
             {status === 'PENDING_PAYMENT' ? (
-              <PendingCountdown expiresAt={order.expiresAt} />
+              <PendingCountdown align="left" expiresAt={order.expiresAt} />
             ) : null}
             {status === 'SHIPPING' && order.shippingNote ? (
               <Text style={styles.note}>Mã vận đơn: {order.shippingNote}</Text>
