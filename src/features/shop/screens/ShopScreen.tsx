@@ -96,7 +96,12 @@ export function ShopScreen({ onBack, onCheckout }: ShopScreenProps) {
                 variant="secondaryDark"
               />
               {shop.cartCount > 0 ? (
-                <View style={styles.badge} testID="shop-cart-badge">
+                <View
+                  accessibilityElementsHidden
+                  importantForAccessibility="no-hide-descendants"
+                  style={styles.badge}
+                  testID="shop-cart-badge"
+                >
                   <Text style={styles.badgeText}>{shop.cartCount}</Text>
                 </View>
               ) : null}
@@ -287,7 +292,14 @@ const styles = StyleSheet.create({
     color: semanticColors.text.secondary,
     textAlign: 'center',
   },
-  clear: { ...dsTypography.bodyStrong, color: semanticColors.text.accent },
+  clear: {
+    ...dsTypography.bodyStrong,
+    color: semanticColors.text.accent,
+    minHeight: 44,
+    paddingHorizontal: 12,
+    paddingVertical: 12,
+    textAlignVertical: 'center',
+  },
   toast: {
     bottom: 16,
     left: spacing.gutter,
