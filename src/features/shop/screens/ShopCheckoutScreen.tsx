@@ -137,11 +137,9 @@ export function ShopCheckoutScreen({
           ) : (
             <AppButton
               label={
-                step.order.status === 'CANCELLED' ? 'Quay lại giỏ' : 'Xong'
+                step.order.status === 'CANCELLED' ? 'Quay lại Shop' : 'Xong'
               }
-              onPress={
-                step.order.status === 'CANCELLED' ? checkout.reset : onBack
-              }
+              onPress={onBack}
               size="lg"
             />
           )}

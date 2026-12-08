@@ -109,7 +109,7 @@ export function ShopScreen({ onBack, onCheckout }: ShopScreenProps) {
               autoCapitalize="none"
               leadingIcon="search"
               onChangeText={shop.setQuery}
-              placeholder="Tìm gi, rashguard, đai…"
+              placeholder="Tìm sản phẩm…"
               size="md"
               value={shop.query}
             />

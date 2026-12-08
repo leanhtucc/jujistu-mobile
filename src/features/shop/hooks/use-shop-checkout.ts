@@ -40,8 +40,6 @@ export interface UseShopCheckoutResult {
   readonly handleNavigation: (url: string) => boolean;
   readonly retryPayment: () => void;
   readonly cancel: () => void;
-  /** Leaves an unpaid order and returns to the form for a new attempt. */
-  readonly reset: () => void;
 }
 
 function newIdempotencyKey(): string {
@@ -162,13 +160,6 @@ export function useShopCheckout(): UseShopCheckoutResult {
     [pay, run],
   );
 
-  const reset = useCallback(() => {
-    order.current = null;
-    key.current = newIdempotencyKey();
-    setError(null);
-    setStep({ kind: 'form' });
-  }, []);
-
   const cancel = useCallback(
     () =>
       run(async () => {
@@ -191,6 +182,5 @@ export function useShopCheckout(): UseShopCheckoutResult {
     handleNavigation,
     retryPayment,
     cancel,
-    reset,
   };
 }
