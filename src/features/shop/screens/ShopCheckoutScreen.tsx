@@ -6,7 +6,7 @@ import {
   AppInputField,
   AppStampIn,
 } from '@jujistu/ui';
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import {
   ActivityIndicator,
   Keyboard,
@@ -23,11 +23,14 @@ import { WebView } from 'react-native-webview';
 import { formatVnd } from '../data/shop-selectors';
 import { useShopCheckout } from '../hooks/use-shop-checkout';
 import type { Order } from '../types/shop.types';
+import { PendingCountdown } from './PendingCountdown';
 
 const PHONE_PATTERN = /^(0|\+84)\d{9,10}$/;
 
 export interface ShopCheckoutScreenProps {
   readonly onBack: () => void;
+  /** Pay this existing unpaid order instead of ordering the cart. */
+  readonly orderCode?: string;
   /** Delivery fields prefilled from the signed-in profile. */
   readonly defaultName?: string;
   readonly defaultPhone?: string;
@@ -59,41 +62,6 @@ function resultCopy(order: Order): ResultCopy {
     title: 'Thanh toán thành công',
     note: 'Cảm ơn bạn. Chúng tôi sẽ duyệt và chuẩn bị đơn hàng sớm nhất.',
   };
-}
-
-/** Seconds left until the order expires; ticks once a second. */
-function useSecondsLeft(expiresAt: string): number {
-  const target = Date.parse(expiresAt);
-  const calc = () =>
-    Number.isNaN(target)
-      ? 0
-      : Math.max(0, Math.ceil((target - Date.now()) / 1000));
-  const [left, setLeft] = useState(calc);
-  useEffect(() => {
-    const id = setInterval(() => setLeft(calc()), 1000);
-    return () => clearInterval(id);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [expiresAt]);
-  return left;
-}
-
-function PendingCountdown({ expiresAt }: { readonly expiresAt: string }) {
-  const left = useSecondsLeft(expiresAt);
-  const mm = String(Math.floor(left / 60)).padStart(2, '0');
-  const ss = String(left % 60).padStart(2, '0');
-  return (
-    <Text
-      accessibilityLabel={
-        left > 0
-          ? `Còn ${mm} phút ${ss} giây để thanh toán`
-          : 'Đơn đã hết hạn thanh toán'
-      }
-      style={styles.statusNote}
-      testID="shop-countdown"
-    >
-      {left > 0 ? `Còn ${mm}:${ss} để thanh toán` : 'Đơn đã hết hạn thanh toán'}
-    </Text>
-  );
 }
 
 /** Centered status block with a stamp ring; actions are passed as children and pinned below. */
@@ -156,11 +124,12 @@ function StatusLayout({
  */
 export function ShopCheckoutScreen({
   onBack,
+  orderCode,
   defaultName = '',
   defaultPhone = '',
 }: ShopCheckoutScreenProps) {
   const insets = useSafeAreaInsets();
-  const checkout = useShopCheckout();
+  const checkout = useShopCheckout(orderCode);
   const [fullName, setFullName] = useState(defaultName);
   const [phone, setPhone] = useState(defaultPhone);
   const [address, setAddress] = useState('');
@@ -210,6 +179,15 @@ export function ShopCheckoutScreen({
         startInLoadingState
         style={styles.web}
         testID="shop-payment-webview"
+      />
+    );
+  } else if (step.kind === 'opening') {
+    body = (
+      <StatusLayout
+        icon="spinner"
+        note="Vui lòng chờ trong giây lát"
+        testID="shop-opening"
+        title="Đang mở trang thanh toán"
       />
     );
   } else if (step.kind === 'confirming') {

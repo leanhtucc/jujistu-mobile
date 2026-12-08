@@ -30,13 +30,19 @@ export interface ShopScreenProps {
   readonly onBack?: () => void;
   /** Starts ordering for the current cart (delivery details and payment). */
   readonly onCheckout?: () => void;
+  /** Opens the order history. */
+  readonly onOpenOrders?: () => void;
 }
 
 /**
  * Route entry for the shop: search, category filter, drop banner, product grid, and the
  * product and cart sheets, all driven by useShop.
  */
-export function ShopScreen({ onBack, onCheckout }: ShopScreenProps) {
+export function ShopScreen({
+  onOpenOrders,
+  onBack,
+  onCheckout,
+}: ShopScreenProps) {
   const insets = useSafeAreaInsets();
   const shop = useShop();
 
@@ -86,6 +92,16 @@ export function ShopScreen({ onBack, onCheckout }: ShopScreenProps) {
                 Shop
               </Text>
             </View>
+            {onOpenOrders ? (
+              <AppIconButton
+                shape="pill"
+                accessibilityLabel="Đơn hàng của tôi"
+                appearance="soft"
+                icon="clock"
+                onPress={onOpenOrders}
+                variant="secondaryDark"
+              />
+            ) : null}
             <Animated.View style={{ transform: [{ scale: cartScale }] }}>
               <AppIconButton
                 shape="pill"

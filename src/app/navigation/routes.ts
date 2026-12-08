@@ -13,6 +13,8 @@ export const MAIN_ROUTES = {
   HOME: 'Home',
   SHOP: 'Shop',
   SHOP_CHECKOUT: 'ShopCheckout',
+  SHOP_ORDERS: 'ShopOrders',
+  SHOP_ORDER_DETAIL: 'ShopOrderDetail',
   TOURNAMENTS: 'Tournaments',
   TOURNAMENT_DETAIL: 'TournamentDetail',
   ATHLETES: 'Athletes',

@@ -5,6 +5,8 @@
  */
 import type {
   Cart,
+  DeliveryInfo,
+  OrderItem,
   CartLine,
   Order,
   OrderStatus,
@@ -128,6 +130,28 @@ const STATUSES: readonly string[] = [
   'REFUNDED',
 ];
 
+function parseOrderItem(value: unknown): OrderItem {
+  const data = record(value, 'order item');
+  return {
+    variantId: num(data, 'variant_id', 'order item'),
+    productName: str(data, 'product_name', 'order item'),
+    variantName: str(data, 'variant_name', 'order item'),
+    unitPrice: num(data, 'unit_price', 'order item'),
+    quantity: num(data, 'quantity', 'order item'),
+    lineTotal: num(data, 'line_total', 'order item'),
+  };
+}
+
+function parseDelivery(value: unknown): DeliveryInfo {
+  const data = record(value, 'delivery info');
+  return {
+    fullName: str(data, 'full_name', 'delivery info'),
+    phone: str(data, 'phone', 'delivery info'),
+    address: str(data, 'address', 'delivery info'),
+    note: typeof data.note === 'string' ? data.note : undefined,
+  };
+}
+
 /** Parses an order; an unknown status is rejected so the UI never shows a made-up state. */
 export function parseOrder(value: unknown): Order {
   const data = record(value, 'order');
@@ -138,11 +162,41 @@ export function parseOrder(value: unknown): Order {
   return {
     code: str(data, 'code', 'order'),
     status: status as OrderStatus,
+    items: list(data.items, 'order').map(parseOrderItem),
+    itemsTotal: num(data, 'items_total', 'order'),
+    shippingFee: num(data, 'shipping_fee', 'order'),
     total: num(data, 'total', 'order'),
+    delivery: parseDelivery(data.delivery_info),
+    shippingNote:
+      typeof data.shipping_note === 'string' ? data.shipping_note : null,
+    createdAt: str(data, 'created_at', 'order'),
     expiresAt: str(data, 'expires_at', 'order'),
     cancelReason:
       typeof data.cancel_reason === 'string' ? data.cancel_reason : null,
   };
+}
+
+export type OrderListPage = {
+  readonly items: readonly Order[];
+  readonly total: number;
+  readonly page: number;
+  readonly limit: number;
+};
+
+/** Parses GET /me/orders. */
+export function parseOrderPage(value: unknown): OrderListPage {
+  const data = record(value, 'order list');
+  return {
+    items: list(data.items, 'order list').map(parseOrder),
+    total: num(data, 'total', 'order list'),
+    page: num(data, 'page', 'order list'),
+    limit: num(data, 'limit', 'order list'),
+  };
+}
+
+/** Parses GET /public/products/:id (same shape as one list item). */
+export function parseProductDetail(value: unknown): Product {
+  return parseProduct(value);
 }
 
 /** Parses POST /checkout; only the self-submitting HTML page is used. */

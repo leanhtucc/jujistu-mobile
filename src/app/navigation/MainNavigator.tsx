@@ -4,7 +4,12 @@ import {
   VideoLibraryScreen,
   VideoPlayerScreen,
 } from '@jujistu/features/videos';
-import { ShopCheckoutScreen, ShopScreen } from '@jujistu/features/shop';
+import {
+  ShopCheckoutScreen,
+  ShopOrderDetailScreen,
+  ShopOrdersScreen,
+  ShopScreen,
+} from '@jujistu/features/shop';
 import {
   TournamentListScreen,
   TournamentDetailScreen,
@@ -221,6 +226,9 @@ function MainNavigationContent({
             onCheckout={() =>
               mainNavigation.navigate(MAIN_ROUTES.SHOP_CHECKOUT)
             }
+            onOpenOrders={() =>
+              mainNavigation.navigate(MAIN_ROUTES.SHOP_ORDERS)
+            }
           />,
         )}
         {renderPane(
@@ -301,12 +309,36 @@ export function MainNavigator({ onLogin, onReady, user }: MainNavigatorProps) {
           <ShopScreen
             onBack={() => navigation.goBack()}
             onCheckout={() => navigation.navigate(MAIN_ROUTES.SHOP_CHECKOUT)}
+            onOpenOrders={() => navigation.navigate(MAIN_ROUTES.SHOP_ORDERS)}
+          />
+        )}
+      </Stack.Screen>
+      <Stack.Screen name={MAIN_ROUTES.SHOP_ORDERS}>
+        {({ navigation }) => (
+          <ShopOrdersScreen
+            onBack={() => navigation.goBack()}
+            onOpenOrder={code =>
+              navigation.navigate(MAIN_ROUTES.SHOP_ORDER_DETAIL, { code })
+            }
+          />
+        )}
+      </Stack.Screen>
+      <Stack.Screen name={MAIN_ROUTES.SHOP_ORDER_DETAIL}>
+        {({ navigation, route }) => (
+          <ShopOrderDetailScreen
+            code={route.params.code}
+            onBack={() => navigation.goBack()}
+            onPay={orderCode =>
+              navigation.navigate(MAIN_ROUTES.SHOP_CHECKOUT, { orderCode })
+            }
+            onShop={() => navigation.navigate(MAIN_ROUTES.SHOP)}
           />
         )}
       </Stack.Screen>
       <Stack.Screen name={MAIN_ROUTES.SHOP_CHECKOUT}>
-        {({ navigation }) => (
+        {({ navigation, route }) => (
           <ShopCheckoutScreen
+            orderCode={route.params?.orderCode}
             defaultName={user?.displayName}
             defaultPhone={user?.phone ?? undefined}
             onBack={() => navigation.goBack()}

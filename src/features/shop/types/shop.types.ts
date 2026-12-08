@@ -58,10 +58,27 @@ export type OrderStatus =
   | 'REFUND_PENDING'
   | 'REFUNDED';
 
+export interface OrderItem {
+  readonly variantId: number;
+  readonly productName: string;
+  readonly variantName: string;
+  readonly unitPrice: number;
+  readonly quantity: number;
+  readonly lineTotal: number;
+}
+
 export interface Order {
   readonly code: string;
   readonly status: OrderStatus;
+  readonly items: readonly OrderItem[];
+  readonly itemsTotal: number;
+  readonly shippingFee: number;
   readonly total: number;
+  readonly delivery: DeliveryInfo;
+  /** Tracking code while SHIPPING. */
+  readonly shippingNote: string | null;
+  /** ISO time the order was placed. */
+  readonly createdAt: string;
   /** ISO time the unpaid order is cancelled (15 minutes after ordering). */
   readonly expiresAt: string;
   readonly cancelReason: string | null;

@@ -46,3 +46,15 @@ export function chunk<T>(items: readonly T[], size: number): readonly T[][] {
   }
   return rows;
 }
+
+/** `08/12/2026 19:11` in the device's local time. */
+export function formatDateTime(iso: string): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) {
+    return '';
+  }
+  const pad = (value: number) => String(value).padStart(2, '0');
+  return `${pad(date.getDate())}/${pad(
+    date.getMonth() + 1,
+  )}/${date.getFullYear()} ${pad(date.getHours())}:${pad(date.getMinutes())}`;
+}

@@ -34,7 +34,16 @@ const order = (status: string, extra: object = {}) =>
   parseOrder({
     code: 'DH1',
     status,
+    items: [],
+    items_total: 900000,
+    shipping_fee: 30000,
     total: 930000,
+    delivery_info: {
+      full_name: 'A',
+      phone: '0912345678',
+      address: 'Hà Nội',
+    },
+    created_at: '2026-12-08T12:11:32.649Z',
     expires_at: '2026-12-08T12:26:26.183Z',
     ...extra,
   });
