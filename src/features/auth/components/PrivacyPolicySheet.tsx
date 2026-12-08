@@ -1,0 +1,117 @@
+/**
+ * Privacy policy sheet shown from the register consent line and the login footer.
+ * Content mirrors Luật 91/2025/QH15 and NĐ 356/2025/NĐ-CP (purpose, rights, deletion window).
+ * Responsibility: presentation only; the consent state lives in the screen.
+ */
+import { fontFamilies, semanticColors } from '@jujistu/shared/theme';
+import { AppBottomSheet, AppButton } from '@jujistu/ui';
+import React from 'react';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
+
+type PolicySection = { readonly title: string; readonly body: string };
+
+const POLICY_SECTIONS: readonly PolicySection[] = [
+  {
+    title: 'Mục đích thu thập',
+    body: 'Chúng tôi chỉ thu thập họ tên, email và số điện thoại (nếu bạn cung cấp) để quản lý tài khoản, tích lũy xu thưởng và tham gia giải đấu.',
+  },
+  {
+    title: 'Quyền của bạn',
+    body: 'Bạn có quyền yêu cầu xem, chỉnh sửa hoặc xóa tài khoản và dữ liệu bất kỳ lúc nào.',
+  },
+  {
+    title: 'Thời hạn xử lý xóa dữ liệu',
+    body: 'Yêu cầu xóa được phản hồi trong 2 ngày làm việc và hoàn tất xóa vĩnh viễn trong tối đa 20 ngày theo quy định pháp luật Việt Nam.',
+  },
+  {
+    title: 'Đơn vị vận hành',
+    body: 'JUJISTU Vietnam. Email hỗ trợ: support@jujistu.vn.',
+  },
+];
+
+type PrivacyPolicySheetProps = {
+  visible: boolean;
+  onClose: () => void;
+};
+
+/** Bottom sheet with the privacy policy; closes from the button, backdrop or hardware back. */
+export function PrivacyPolicySheet({
+  visible,
+  onClose,
+}: PrivacyPolicySheetProps) {
+  return (
+    <AppBottomSheet
+      closeAccessibilityLabel="Đóng chính sách"
+      onClose={onClose}
+      title="Chính sách bảo vệ dữ liệu cá nhân"
+      visible={visible}
+    >
+      <Text style={styles.legalBasis}>
+        Theo Luật Bảo vệ dữ liệu cá nhân 91/2025/QH15 và Nghị định
+        356/2025/NĐ-CP
+      </Text>
+      <ScrollView showsVerticalScrollIndicator={false} style={styles.scroll}>
+        {POLICY_SECTIONS.map((section, index) => (
+          <View key={section.title} style={styles.section}>
+            <Text style={styles.index}>{index + 1}</Text>
+            <View style={styles.sectionText}>
+              <Text style={styles.sectionTitle}>{section.title}</Text>
+              <Text style={styles.sectionBody}>{section.body}</Text>
+            </View>
+          </View>
+        ))}
+      </ScrollView>
+      <AppButton
+        containerStyle={styles.button}
+        label="Đã hiểu"
+        onPress={onClose}
+        size="md"
+      />
+    </AppBottomSheet>
+  );
+}
+
+const styles = StyleSheet.create({
+  button: {
+    marginTop: 8,
+    width: '100%',
+  },
+  index: {
+    color: semanticColors.text.accent,
+    fontFamily: fontFamilies.primary.bold,
+    fontSize: 16,
+    lineHeight: 22,
+    width: 18,
+  },
+  legalBasis: {
+    color: semanticColors.text.tertiary,
+    fontFamily: fontFamilies.primary.regular,
+    fontSize: 12,
+    lineHeight: 18,
+    marginBottom: 16,
+  },
+  scroll: {
+    maxHeight: 420,
+  },
+  section: {
+    flexDirection: 'row',
+    gap: 8,
+    marginBottom: 16,
+  },
+  sectionBody: {
+    color: semanticColors.text.secondary,
+    fontFamily: fontFamilies.primary.regular,
+    fontSize: 14,
+    lineHeight: 21,
+    marginTop: 2,
+  },
+  sectionText: {
+    flex: 1,
+  },
+  sectionTitle: {
+    color: semanticColors.text.primary,
+    fontFamily: fontFamilies.primary.bold,
+    fontSize: 15,
+    lineHeight: 22,
+  },
+});

@@ -3,7 +3,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useCallback } from 'react';
 
 import { deleteAccount as deleteAccountService } from '../services/auth-service';
-import { authQueryKeys } from './auth-query-keys';
+import { clearAuthCache } from './auth-query-keys';
 
 export interface UseDeleteAccountResult {
   deleteAccount: () => Promise<{ success: boolean; message: string }>;
@@ -30,7 +30,7 @@ export function useDeleteAccount(): UseDeleteAccountResult {
     },
     onSettled: async () => {
       await tokenManager.clearTokens();
-      queryClient.removeQueries({ queryKey: authQueryKeys.all });
+      clearAuthCache(queryClient);
     },
   });
 

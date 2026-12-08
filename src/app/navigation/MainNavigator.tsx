@@ -1,4 +1,4 @@
-import type { UserProfile } from '@jujistu/features/auth';
+import { useLogout, type UserProfile } from '@jujistu/features/auth';
 import { HomeScreen } from '@jujistu/features/home';
 import {
   VideoLibraryScreen,
@@ -24,7 +24,7 @@ import {
   MyTicketsScreen,
 } from '@jujistu/features/tickets';
 import { primitiveColors } from '@jujistu/shared/theme';
-import { AppBottomNavigation } from '@jujistu/ui';
+import { AppBottomNavigation, AppConfirmSheet } from '@jujistu/ui';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
@@ -114,6 +114,13 @@ function MainNavigationContent({
     }
   }, [navigation, onLogin]);
 
+  const { logout } = useLogout();
+  const [logoutConfirmVisible, setLogoutConfirmVisible] = useState(false);
+  const handleConfirmLogout = useCallback(() => {
+    setLogoutConfirmVisible(false);
+    logout().catch(() => undefined);
+  }, [logout]);
+
   const handleBottomNavigationPress = useCallback(
     (key: BottomNavigationProductKey) => {
       setActiveTab(key);
@@ -130,6 +137,7 @@ function MainNavigationContent({
             coinBalance={coins}
             hasUnreadNotifications={notifications.hasUnread}
             onLogin={handleLogin}
+            onLogout={() => setLogoutConfirmVisible(true)}
             onPressNews={item => {
               if (item.id === 'news-ath-da') {
                 mainNavigation.navigate(MAIN_ROUTES.ATHLETE_JOURNEY, {
@@ -252,6 +260,14 @@ function MainNavigationContent({
         onSelect={item => notifications.select(item, handleNotificationTarget)}
         visible={notifications.isOpen}
       />
+      <AppConfirmSheet
+        confirmLabel="Đăng xuất"
+        message="Bạn có chắc muốn đăng xuất khỏi tài khoản?"
+        onCancel={() => setLogoutConfirmVisible(false)}
+        onConfirm={handleConfirmLogout}
+        title="Đăng xuất"
+        visible={logoutConfirmVisible}
+      />
     </View>
   );
 }
@@ -266,7 +282,11 @@ export function MainNavigator({ onLogin, onReady, user }: MainNavigatorProps) {
   return (
     <Stack.Navigator
       initialRouteName={MAIN_ROUTES.HOME}
-      screenOptions={{ headerShown: false }}
+      screenOptions={{
+        animation: 'slide_from_right',
+        animationDuration: 300,
+        headerShown: false,
+      }}
     >
       <Stack.Screen name={MAIN_ROUTES.HOME}>
         {() => (

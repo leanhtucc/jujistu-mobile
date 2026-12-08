@@ -37,6 +37,8 @@ export type {
 export { AppCard } from './app-card';
 export type { CardProps, CardVariant } from './app-card';
 export { AppBottomSheet } from './app-bottom-sheet';
+export { AppConfirmSheet } from './app-confirm-sheet';
+export type { ConfirmSheetProps } from './app-confirm-sheet';
 export type { BottomSheetProps } from './app-bottom-sheet';
 export { AppQuantityStepper } from './app-quantity-stepper';
 export type { QuantityStepperProps } from './app-quantity-stepper';

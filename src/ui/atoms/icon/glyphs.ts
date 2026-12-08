@@ -58,6 +58,11 @@ import { ClockGlyph } from './glyphs/phosphor/ic_clock';
 import { PlusGlyph } from './glyphs/common/ic_plus';
 import { MinusGlyph } from './glyphs/common/ic_minus';
 import { CheckGlyph } from './glyphs/common/ic_check';
+import { EyeGlyph } from './glyphs/common/ic_eye';
+import { EyeOffGlyph } from './glyphs/common/ic_eye_off';
+import { LockGlyph } from './glyphs/common/ic_lock';
+import { PhoneGlyph } from './glyphs/common/ic_phone';
+import { UserGlyph } from './glyphs/common/ic_user';
 import { ShoppingBagGlyph } from './glyphs/common/ic_shopping_bag';
 import { GiftMonoGlyph } from './glyphs/common/ic_gift_mono';
 import { MapPinGlyph } from './glyphs/common/ic_map_pin';
@@ -70,6 +75,11 @@ export const glyphs = {
   chevronLeft: ChevronLeftGlyph,
   logOut: LogOutGlyph,
   mail: MailGlyph,
+  lock: LockGlyph,
+  phone: PhoneGlyph,
+  user: UserGlyph,
+  eye: EyeGlyph,
+  eyeOff: EyeOffGlyph,
   settings: SettingsGlyph,
   gem: GemGlyph,
   coin: CoinGlyph,

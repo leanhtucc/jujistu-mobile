@@ -116,7 +116,10 @@ export function RootNavigator() {
               )}
             </Stack.Screen>
             {!isAuthenticated ? (
-              <Stack.Screen name={ROOT_ROUTES.AUTH}>
+              <Stack.Screen
+                name={ROOT_ROUTES.AUTH}
+                options={{ animation: 'slide_from_bottom' }}
+              >
                 {() => <AuthNavigator />}
               </Stack.Screen>
             ) : null}

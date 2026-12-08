@@ -5,10 +5,7 @@ import { AUTH_ROUTES, MAIN_ROUTES, ROOT_ROUTES } from './routes';
 export type AuthStackParamList = {
   [AUTH_ROUTES.WELCOME]: undefined;
   [AUTH_ROUTES.LOGIN]: undefined;
-  [AUTH_ROUTES.OTP]: {
-    challengeId: string;
-    email: string;
-  };
+  [AUTH_ROUTES.REGISTER]: undefined;
 };
 
 export type MainStackParamList = {

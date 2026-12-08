@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { StyleSheet, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 import Svg, {
   Defs,
   LinearGradient as SvgLinearGradient,
@@ -70,10 +70,14 @@ export function AppInputField({
   accessibilityLabel,
   autoFocus = false,
   onBlur,
+  returnKeyType,
+  onSubmitEditing,
   containerStyle,
   leadingIcon,
 }: InputFieldProps) {
   const [focused, setFocused] = useState(false);
+  // Password fields start hidden; the show/hide toggle only exists for them.
+  const [revealed, setRevealed] = useState(false);
   const state = resolveInputVisualState({
     error: error || status === 'error',
     focused,
@@ -138,6 +142,8 @@ export function AppInputField({
             onBlur?.();
           }}
           onChangeText={disabled ? undefined : onChangeText}
+          onSubmitEditing={onSubmitEditing}
+          returnKeyType={returnKeyType}
           onFocus={() => {
             if (!disabled) {
               setFocused(true);
@@ -145,7 +151,7 @@ export function AppInputField({
           }}
           placeholder={placeholder}
           placeholderTextColor={visualRecipe.placeholderColor}
-          secureTextEntry={secureTextEntry}
+          secureTextEntry={secureTextEntry && !revealed}
           style={[
             styles.input,
             componentTypography.inputPlaceholder,
@@ -158,6 +164,22 @@ export function AppInputField({
           ]}
           value={value}
         />
+        {secureTextEntry && !disabled ? (
+          <Pressable
+            accessibilityLabel={revealed ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
+            accessibilityRole="button"
+            hitSlop={8}
+            onPress={() => setRevealed(current => !current)}
+            style={styles.revealToggle}
+          >
+            <AppIcon
+              accessible={false}
+              color={primitiveColors.neutral[200]}
+              name={revealed ? 'eyeOff' : 'eye'}
+              size={20}
+            />
+          </Pressable>
+        ) : null}
       </View>
     </View>
   );
@@ -180,6 +202,11 @@ const styles = StyleSheet.create({
   },
   inputWithLeadingIcon: {
     paddingLeft: 0,
+  },
+  revealToggle: {
+    alignSelf: 'center',
+    paddingRight: 16,
+    zIndex: 1,
   },
   leadingIcon: {
     alignSelf: 'center',

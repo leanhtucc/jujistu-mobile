@@ -1,9 +1,9 @@
 /**
- * Login screen (step 1 of the passwordless email-OTP flow, ADR-0007).
- * Flow: LoginScreen -> useRequestOtp -> auth-service.requestOtp -> onOtpRequested
- * (navigator opens OtpScreen with the challenge).
- * Responsibility: email input, client-side format check, hardware back handling.
- * Not here: the HTTP call (service) or the OTP entry (OtpScreen).
+ * Login screen: email + password against the identity API.
+ * Flow: LoginScreen -> useLogin -> signIn (login, store tokens, GET /me). On success the
+ * currentUser cache is seeded and the app shell leaves the auth stack for Home.
+ * Responsibility: input, client-side format check, hardware back handling.
+ * Not here: the HTTP calls (service) or token storage (hook).
  */
 import {
   getResponsiveContentWidth,
@@ -17,6 +17,7 @@ import {
   Keyboard,
   KeyboardAvoidingView,
   Platform,
+  Pressable,
   ScrollView,
   StyleSheet,
   Text,
@@ -25,20 +26,18 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AuthHero } from '../components/AuthHero';
-import { useRequestOtp } from '../hooks/use-request-otp';
+import { PrivacyPolicySheet } from '../components/PrivacyPolicySheet';
+import { useLogin } from '../hooks/use-login';
 
 type LoginScreenProps = {
   onBack?: () => void;
-  onOtpRequested: (params: { challengeId: string; email: string }) => void;
+  onRegister?: () => void;
 };
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-/**
- * Collects the email, validates its format and asks the backend to send an OTP.
- * On success it hands `{ challengeId, email }` to `onOtpRequested`.
- */
-export function LoginScreen({ onBack, onOtpRequested }: LoginScreenProps) {
+/** Collects email and password, validates the email format and signs the user in. */
+export function LoginScreen({ onBack, onRegister }: LoginScreenProps) {
   const responsive = useResponsive();
   const contentWidth = getResponsiveContentWidth(responsive);
 
@@ -56,8 +55,10 @@ export function LoginScreen({ onBack, onOtpRequested }: LoginScreenProps) {
     return () => subscription.remove();
   }, [onBack]);
   const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [validationError, setValidationError] = useState<string | null>(null);
-  const { requestOtp, isSubmitting, error, clearError } = useRequestOtp();
+  const [policyVisible, setPolicyVisible] = useState(false);
+  const { login, isSubmitting, error, clearError } = useLogin();
   const normalizedEmail = email.trim().toLowerCase();
   const errorMessage = validationError ?? error?.message;
 
@@ -70,14 +71,16 @@ export function LoginScreen({ onBack, onOtpRequested }: LoginScreenProps) {
 
     setValidationError(null);
     try {
-      const challenge = await requestOtp({ email: normalizedEmail });
-      onOtpRequested({
-        challengeId: challenge.challengeId,
-        email: normalizedEmail,
-      });
+      await login({ email: normalizedEmail, password });
     } catch {
       // Error is captured in hook state
     }
+  };
+
+  const handleChange = (setter: (value: string) => void) => (value: string) => {
+    setter(value);
+    if (validationError) setValidationError(null);
+    if (error) clearError();
   };
 
   const handleBlur = () => {
@@ -108,14 +111,24 @@ export function LoginScreen({ onBack, onOtpRequested }: LoginScreenProps) {
                 keyboardType="email-address"
                 leadingIcon="mail"
                 onBlur={handleBlur}
-                onChangeText={value => {
-                  setEmail(value);
-                  if (validationError) setValidationError(null);
-                  if (error) clearError();
-                }}
+                onChangeText={handleChange(setEmail)}
                 placeholder="Email"
                 size="md"
                 value={email}
+              />
+              <AppInputField
+                accessibilityLabel="Mật khẩu"
+                autoCapitalize="none"
+                autoComplete="password"
+                leadingIcon="lock"
+                error={Boolean(errorMessage)}
+                onChangeText={handleChange(setPassword)}
+                onSubmitEditing={handleSubmit}
+                placeholder="Mật khẩu"
+                returnKeyType="go"
+                secureTextEntry
+                size="md"
+                value={password}
               />
               {errorMessage ? (
                 <Text accessibilityLiveRegion="polite" style={styles.error}>
@@ -124,9 +137,13 @@ export function LoginScreen({ onBack, onOtpRequested }: LoginScreenProps) {
               ) : null}
             </View>
             <AppButton
-              accessibilityLabel="Gửi mã OTP"
+              accessibilityLabel="Đăng nhập"
               containerStyle={styles.button}
-              disabled={email.trim().length === 0 || isSubmitting}
+              disabled={
+                email.trim().length === 0 ||
+                password.length === 0 ||
+                isSubmitting
+              }
               label="Đăng Nhập"
               labelStyle={styles.buttonLabel}
               loading={isSubmitting}
@@ -134,12 +151,38 @@ export function LoginScreen({ onBack, onOtpRequested }: LoginScreenProps) {
               size="md"
             />
 
+            {onRegister ? (
+              <Pressable
+                accessibilityLabel="Đăng ký tài khoản mới"
+                accessibilityRole="button"
+                hitSlop={8}
+                onPress={onRegister}
+                style={styles.registerLink}
+              >
+                <Text style={styles.registerText}>
+                  Chưa có tài khoản?{' '}
+                  <Text style={styles.registerAction}>Đăng ký</Text>
+                </Text>
+              </Pressable>
+            ) : null}
+
             {/* vn-law-check: Điều 5 khoản 2 42/VBHN-BCT & Luật 91/2025/QH15 */}
             <View style={styles.legalFooter}>
               <Text style={styles.legalNotice}>
                 Bằng việc đăng nhập, bạn đồng ý với{' '}
-                <Text style={styles.legalLink}>Điều khoản</Text> &{' '}
-                <Text style={styles.legalLink}>
+                <Text
+                  accessibilityRole="link"
+                  onPress={() => setPolicyVisible(true)}
+                  style={styles.legalLink}
+                >
+                  Điều khoản
+                </Text>{' '}
+                &{' '}
+                <Text
+                  accessibilityRole="link"
+                  onPress={() => setPolicyVisible(true)}
+                  style={styles.legalLink}
+                >
                   Chính sách bảo vệ dữ liệu cá nhân
                 </Text>
               </Text>
@@ -150,6 +193,10 @@ export function LoginScreen({ onBack, onOtpRequested }: LoginScreenProps) {
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
+      <PrivacyPolicySheet
+        onClose={() => setPolicyVisible(false)}
+        visible={policyVisible}
+      />
     </SafeAreaView>
   );
 }
@@ -168,6 +215,19 @@ const styles = StyleSheet.create({
     fontSize: 11,
     lineHeight: 16,
     textAlign: 'center',
+  },
+  registerLink: {
+    alignItems: 'center',
+  },
+  registerText: {
+    color: semanticColors.text.secondary,
+    fontFamily: fontFamilies.primary.regular,
+    fontSize: 14,
+    lineHeight: 20,
+  },
+  registerAction: {
+    color: semanticColors.text.primary,
+    textDecorationLine: 'underline',
   },
   legalLink: {
     color: semanticColors.text.secondary,
@@ -198,7 +258,7 @@ const styles = StyleSheet.create({
     marginLeft: 4,
   },
   field: {
-    gap: 6,
+    gap: 12,
   },
   form: {
     gap: 18,

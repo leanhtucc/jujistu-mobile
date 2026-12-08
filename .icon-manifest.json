@@ -197,6 +197,41 @@
       "outputHash": "sha256:8610cd8f6863192814ab4453c640e9bfab19169f7ac6f37e19f75ecba9f6585d",
       "classification": "MONOCHROME_VECTOR",
       "lastGenerated": "2026-09-27T18:02:54.633Z"
+    },
+    "common/ic_eye.svg": {
+      "sourceHash": "sha256:129054f94a78250968a44dfaac38ce2a019dce38330ef28737155361822d55cb",
+      "targetPath": "src/ui/atoms/icon/glyphs/common/ic_eye.tsx",
+      "outputHash": "sha256:4ac9fc8293e3cfb3654e863785941672311f56417b3fc8d72e77f39a5465761c",
+      "classification": "MONOCHROME_VECTOR",
+      "lastGenerated": "2026-12-08T12:30:27.693Z"
+    },
+    "common/ic_eye_off.svg": {
+      "sourceHash": "sha256:bbf1a06a25bea8e1768430ba201e5714b88b027d700d2af44c0f9c68f7ff0ecf",
+      "targetPath": "src/ui/atoms/icon/glyphs/common/ic_eye_off.tsx",
+      "outputHash": "sha256:094f9eadf4a4f2c0f0265c5da1a77a6a1b6d7df117c1c64700708c2bbfdcf042",
+      "classification": "MONOCHROME_VECTOR",
+      "lastGenerated": "2026-12-08T12:30:27.713Z"
+    },
+    "common/ic_lock.svg": {
+      "sourceHash": "sha256:75243ec4239233ad67596733ae1b0dd1aed7e0484916a625d08a6847cdbc0710",
+      "targetPath": "src/ui/atoms/icon/glyphs/common/ic_lock.tsx",
+      "outputHash": "sha256:ee8e7e8823023633f4a27bd1806c221ef8075277a44b562c7836e03e4c912f51",
+      "classification": "MONOCHROME_VECTOR",
+      "lastGenerated": "2026-12-08T12:30:27.739Z"
+    },
+    "common/ic_phone.svg": {
+      "sourceHash": "sha256:dd14f821925e434cb39fcfbd9068ee7ede101b9f5f16f4d5ecb5695005a1c5e6",
+      "targetPath": "src/ui/atoms/icon/glyphs/common/ic_phone.tsx",
+      "outputHash": "sha256:7d5e232724cc37e28796b68b2957fed34334ce62e460c0fee87cf7e70b25376f",
+      "classification": "MONOCHROME_VECTOR",
+      "lastGenerated": "2026-12-08T14:36:23.800Z"
+    },
+    "common/ic_user.svg": {
+      "sourceHash": "sha256:c1553983d52aac23741e7ec38d4a0c4d0033528f467cf324fd268d239beea221",
+      "targetPath": "src/ui/atoms/icon/glyphs/common/ic_user.tsx",
+      "outputHash": "sha256:b3e45e35829d5855cf0fcabcddaed6c2a0c6a4c458f2dbc88c59b66e6d9b66d1",
+      "classification": "MONOCHROME_VECTOR",
+      "lastGenerated": "2026-12-08T14:36:23.819Z"
     }
   }
 }

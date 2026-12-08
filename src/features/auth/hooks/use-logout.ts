@@ -3,7 +3,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useCallback } from 'react';
 
 import { logout as logoutService } from '../services/auth-service';
-import { authQueryKeys } from './auth-query-keys';
+import { clearAuthCache } from './auth-query-keys';
 
 export interface UseLogoutResult {
   logout: () => Promise<void>;
@@ -28,7 +28,7 @@ export function useLogout(): UseLogoutResult {
     },
     onSettled: async () => {
       await tokenManager.clearTokens();
-      queryClient.removeQueries({ queryKey: authQueryKeys.all });
+      clearAuthCache(queryClient);
     },
   });
 

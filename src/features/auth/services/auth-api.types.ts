@@ -1,151 +1,66 @@
-import type {
-  AuthSession,
-  OtpChallenge,
-  TokenResponse,
-  UserProfile,
-} from '../types/auth.types';
+/**
+ * Auth wire format (identity service) and its mapping to feature models.
+ * Flow: auth-service -> apiRequest -> parse* here -> feature types.
+ * Responsibility: boundary validation of snake_case DTOs. Not here: HTTP calls.
+ */
+import type { TokenResponse, UserProfile } from '../types/auth.types';
 
+/** POST /auth/login and /auth/refresh body. `refresh_expires_at` is epoch milliseconds. */
 export type AuthTokenDataDto = {
   access_token: string;
+  token_type: string;
+  expires_in: number;
   refresh_token: string;
-  expire_in?: number;
-  auth_type?: string;
+  refresh_expires_at: number;
 };
 
+/** GET /me and POST /auth/register body. */
 export type UserProfileDataDto = {
   id: string;
   email: string;
-  displayName: string;
-  avatarUrl?: string | null;
-  createdAt?: string;
-  updatedAt?: string;
-};
-
-export type OtpChallengeDataDto = {
-  challenge_id: string;
-  expires_in: number;
+  full_name: string;
+  phone: string | null;
+  status?: string;
 };
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-export function unwrapData(response: unknown): unknown {
-  if (isRecord(response) && 'data' in response && response.data !== undefined) {
-    return response.data;
+function requireString(
+  data: Record<string, unknown>,
+  key: string,
+  what: string,
+): string {
+  const value = data[key];
+  if (typeof value !== 'string' || value.trim().length === 0) {
+    throw new Error(`Malformed ${what}: ${key} is missing or empty.`);
   }
-  return response;
+  return value;
 }
 
+/** Parses a login/refresh response into the token pair the session stores. */
 export function parseTokenData(value: unknown): TokenResponse {
-  const data = unwrapData(value);
-  if (!isRecord(data)) {
+  if (!isRecord(value)) {
     throw new Error('Malformed token response: expected an object.');
   }
 
-  const accessToken = data.access_token ?? data.accessToken;
-  const refreshToken = data.refresh_token ?? data.refreshToken;
-
-  if (typeof accessToken !== 'string' || accessToken.trim().length === 0) {
-    throw new Error(
-      'Malformed token response: access_token is missing or empty.',
-    );
-  }
-
-  if (typeof refreshToken !== 'string' || refreshToken.trim().length === 0) {
-    throw new Error(
-      'Malformed token response: refresh_token is missing or empty.',
-    );
-  }
-
   return {
-    accessToken,
-    refreshToken,
+    accessToken: requireString(value, 'access_token', 'token response'),
+    refreshToken: requireString(value, 'refresh_token', 'token response'),
   };
 }
 
+/** Parses a /me or register response; `full_name` becomes `displayName`. */
 export function parseUserProfile(value: unknown): UserProfile {
-  const data = unwrapData(value);
-  if (!isRecord(data)) {
+  if (!isRecord(value)) {
     throw new Error('Malformed user profile response: expected an object.');
   }
 
-  const id = data.id;
-  const email = data.email;
-  const displayName = data.displayName ?? data.display_name;
-  const avatarUrl =
-    data.avatarUrl !== undefined
-      ? (data.avatarUrl as string | null)
-      : data.avatar_url !== undefined
-      ? (data.avatar_url as string | null)
-      : null;
-
-  if (typeof id !== 'string' || id.trim().length === 0) {
-    throw new Error('Malformed user profile: id is missing or empty.');
-  }
-
-  if (typeof email !== 'string' || email.trim().length === 0) {
-    throw new Error('Malformed user profile: email is missing or empty.');
-  }
-
-  if (typeof displayName !== 'string' || displayName.trim().length === 0) {
-    throw new Error('Malformed user profile: displayName is missing or empty.');
-  }
-
   return {
-    id,
-    email,
-    displayName,
-    avatarUrl,
-  };
-}
-
-export function parseOtpChallengeResponse(response: unknown): OtpChallenge {
-  const data = unwrapData(response);
-  if (!isRecord(data)) {
-    throw new Error('Malformed OTP challenge response: expected an object.');
-  }
-
-  const challengeId = data.challenge_id ?? data.challengeId;
-  const expiresIn = data.expires_in ?? data.expiresIn;
-
-  if (typeof challengeId !== 'string' || challengeId.trim().length === 0) {
-    throw new Error(
-      'Malformed OTP challenge response: challenge_id is missing.',
-    );
-  }
-
-  if (typeof expiresIn !== 'number' || Number.isNaN(expiresIn)) {
-    throw new Error(
-      'Malformed OTP challenge response: expires_in must be a number.',
-    );
-  }
-
-  return {
-    challengeId,
-    expiresInSeconds: expiresIn,
-  };
-}
-
-export function parseAuthSessionResponse(response: unknown): AuthSession {
-  const data = unwrapData(response);
-  if (!isRecord(data)) {
-    throw new Error('Malformed auth session response: expected an object.');
-  }
-
-  const tokens = parseTokenData(data);
-
-  if (!data.user) {
-    throw new Error(
-      'Malformed auth session response: user profile is missing. Fake user fallback is rejected.',
-    );
-  }
-
-  const user = parseUserProfile(data.user);
-
-  return {
-    user,
-    accessToken: tokens.accessToken,
-    refreshToken: tokens.refreshToken,
+    id: requireString(value, 'id', 'user profile'),
+    email: requireString(value, 'email', 'user profile'),
+    displayName: requireString(value, 'full_name', 'user profile'),
+    phone: typeof value.phone === 'string' ? value.phone : null,
   };
 }

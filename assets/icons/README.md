@@ -5,7 +5,7 @@ They are transformed into typed React Native TSX glyph components under `src/ui/
 
 ## Workflow
 
-1. **Export SVG from Figma**: Export vector icon directly from Figma (do not optimize or simplify paths).
+1. **Get the SVG**: Export the vector icon from Figma (do not optimize or simplify paths), or draw a simple monochrome icon by hand when no Figma export exists yet (single `fill="black"`, 24x24 `viewBox`). Hand-drawn icons (`ic_lock`, `ic_eye`, `ic_eye_off`) are placeholders; replace them with the Figma export when the design provides one.
 2. **Place in Folder**: Put the raw `.svg` file into the appropriate category folder:
    - `common/`: Shared icons used across multiple features (e.g. settings, add, close).
    - `home/`: Home-feature-specific icons.

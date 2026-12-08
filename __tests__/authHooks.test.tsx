@@ -10,8 +10,7 @@ import { authQueryKeys } from '../src/features/auth/hooks/auth-query-keys';
 import { useAuthSession } from '../src/features/auth/hooks/use-auth-session';
 import { useCurrentUser } from '../src/features/auth/hooks/use-current-user';
 import { useLogout } from '../src/features/auth/hooks/use-logout';
-import { useRequestOtp } from '../src/features/auth/hooks/use-request-otp';
-import { useVerifyOtp } from '../src/features/auth/hooks/use-verify-otp';
+import { useLogin } from '../src/features/auth/hooks/use-login';
 import * as authService from '../src/features/auth/services/auth-service';
 import { tokenManager } from '@jujistu/shared/services/api';
 
@@ -20,8 +19,7 @@ beforeAll(() => {
 });
 
 jest.mock('../src/features/auth/services/auth-service', () => ({
-  requestOtp: jest.fn(),
-  verifyOtp: jest.fn(),
+  login: jest.fn(),
   getCurrentUser: jest.fn(),
   logout: jest.fn(),
 }));
@@ -58,132 +56,107 @@ describe('Auth Feature Hooks', () => {
     jest.clearAllMocks();
   });
 
-  describe('useRequestOtp', () => {
-    it('executes requestOtp action and tracks submitting state', async () => {
-      (authService.requestOtp as jest.Mock).mockResolvedValueOnce({
-        challengeId: 'c-1',
-        expiresInSeconds: 60,
-      });
+  describe('useLogin', () => {
+    const credentials = {
+      email: 'athlete@jujistu.app',
+      password: 'secret-pass',
+    };
+    const user = {
+      id: 'us_1',
+      email: credentials.email,
+      displayName: 'Athlete',
+    };
 
-      const { Wrapper } = createTestWrapper();
-      let hookResult!: ReturnType<typeof useRequestOtp>;
-
+    function renderLogin() {
+      const { queryClient, Wrapper } = createTestWrapper();
+      const result = {} as { current: ReturnType<typeof useLogin> };
       function TestComponent() {
-        hookResult = useRequestOtp();
+        result.current = useLogin();
         return null;
       }
-
-      await act(async () => {
-        ReactTestRenderer.create(
-          <Wrapper>
-            <TestComponent />
-          </Wrapper>,
-        );
-      });
-
-      expect(hookResult.isSubmitting).toBe(false);
-      expect(hookResult.error).toBeNull();
-
-      let challengeResult: any;
-      await act(async () => {
-        challengeResult = await hookResult.requestOtp({
-          email: 'user@test.com',
-        });
-      });
-
-      expect(challengeResult).toEqual({
-        challengeId: 'c-1',
-        expiresInSeconds: 60,
-      });
-      expect(authService.requestOtp).toHaveBeenCalledWith({
-        email: 'user@test.com',
-      });
-    });
-
-    it('sets error on failure and resets on clearError', async () => {
-      (authService.requestOtp as jest.Mock).mockRejectedValueOnce(
-        new Error('Network failure'),
-      );
-
-      const { Wrapper } = createTestWrapper();
-      let hookResult!: ReturnType<typeof useRequestOtp>;
-
-      function TestComponent() {
-        hookResult = useRequestOtp();
-        return null;
-      }
-
-      await act(async () => {
-        ReactTestRenderer.create(
-          <Wrapper>
-            <TestComponent />
-          </Wrapper>,
-        );
-      });
-
-      await act(async () => {
-        try {
-          await hookResult.requestOtp({ email: 'user@test.com' });
-        } catch {
-          // Expected
-        }
-      });
-
-      expect(hookResult.error?.message).toBe('Network failure');
-
       act(() => {
-        hookResult.clearError();
+        ReactTestRenderer.create(
+          <Wrapper>
+            <TestComponent />
+          </Wrapper>,
+        );
       });
+      return { queryClient, result };
+    }
 
-      expect(hookResult.error).toBeNull();
-    });
-  });
-
-  describe('useVerifyOtp', () => {
-    it('saves tokens and seeds currentUser query on success', async () => {
-      const mockSession = {
+    it('saves tokens, then loads the profile and seeds the currentUser cache', async () => {
+      (authService.login as jest.Mock).mockResolvedValueOnce({
         accessToken: 'access-123',
         refreshToken: 'refresh-456',
-        user: {
-          id: 'u-1',
-          email: 'athlete@jujistu.app',
-          displayName: 'Athlete',
-        },
-      };
-      (authService.verifyOtp as jest.Mock).mockResolvedValueOnce(mockSession);
-
-      const { queryClient, Wrapper } = createTestWrapper();
-      let hookResult!: ReturnType<typeof useVerifyOtp>;
-
-      function TestComponent() {
-        hookResult = useVerifyOtp();
-        return null;
-      }
-
-      await act(async () => {
-        ReactTestRenderer.create(
-          <Wrapper>
-            <TestComponent />
-          </Wrapper>,
-        );
       });
+      (authService.getCurrentUser as jest.Mock).mockResolvedValueOnce(user);
+      const { queryClient, result } = renderLogin();
 
       await act(async () => {
-        await hookResult.verifyOtp({
-          challengeId: 'c-1',
-          code: '123456',
-          email: 'athlete@jujistu.app',
-        });
+        await result.current.login(credentials);
       });
 
       expect(tokenManager.saveTokens).toHaveBeenCalledWith({
         accessToken: 'access-123',
         refreshToken: 'refresh-456',
       });
-
-      const cachedUser = queryClient.getQueryData(authQueryKeys.currentUser());
-      expect(cachedUser).toEqual(mockSession.user);
+      const saveOrder = (tokenManager.saveTokens as jest.Mock).mock
+        .invocationCallOrder[0];
+      const meOrder = (authService.getCurrentUser as jest.Mock).mock
+        .invocationCallOrder[0];
+      expect(saveOrder).toBeLessThan(meOrder);
+      expect(queryClient.getQueryData(authQueryKeys.currentUser())).toEqual(
+        user,
+      );
     });
+
+    it('clears the tokens again when the profile call fails', async () => {
+      (authService.login as jest.Mock).mockResolvedValueOnce({
+        accessToken: 'a',
+        refreshToken: 'r',
+      });
+      (authService.getCurrentUser as jest.Mock).mockRejectedValueOnce(
+        new Error('NOT_FOUND'),
+      );
+      const { queryClient, result } = renderLogin();
+
+      await act(async () => {
+        await result.current.login(credentials).catch(() => undefined);
+      });
+
+      expect(tokenManager.clearTokens).toHaveBeenCalled();
+      expect(
+        queryClient.getQueryData(authQueryKeys.currentUser()),
+      ).toBeUndefined();
+      expect(result.current.error?.message).toBe(
+        'Không thể đăng nhập. Vui lòng thử lại',
+      );
+    });
+
+    it.each([
+      ['INVALID_CREDENTIALS', 'Email hoặc mật khẩu không đúng'],
+      [
+        'LOGIN_LOCKED',
+        'Bạn đã nhập sai quá nhiều lần. Vui lòng thử lại sau 10 phút',
+      ],
+      ['AUTH_UNAVAILABLE', 'Hệ thống đang bận. Vui lòng thử lại sau'],
+    ])(
+      'shows friendly copy for %s and never saves tokens',
+      async (code, copy) => {
+        (authService.login as jest.Mock).mockRejectedValueOnce(new Error(code));
+        const { result } = renderLogin();
+
+        await act(async () => {
+          await result.current.login(credentials).catch(() => undefined);
+        });
+
+        expect(result.current.error?.message).toBe(copy);
+        expect(tokenManager.saveTokens).not.toHaveBeenCalled();
+
+        act(() => result.current.clearError());
+        expect(result.current.error).toBeNull();
+      },
+    );
   });
 
   describe('useLogout', () => {
@@ -215,9 +188,7 @@ describe('Auth Feature Hooks', () => {
       });
 
       expect(tokenManager.clearTokens).toHaveBeenCalled();
-      expect(
-        queryClient.getQueryData(authQueryKeys.currentUser()),
-      ).toBeUndefined();
+      expect(queryClient.getQueryData(authQueryKeys.currentUser())).toBeNull();
     });
   });
 

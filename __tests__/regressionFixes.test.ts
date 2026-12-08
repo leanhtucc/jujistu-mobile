@@ -13,11 +13,6 @@ import {
 } from '../src/features/shop/data/shop-selectors';
 import { MAX_LINE_QUANTITY } from '../src/features/shop/data/shop-content';
 import { priceFrom } from '../src/features/tickets/data/ticket-selectors';
-import { AUTH_API_PATHS } from '@jujistu/shared/services/api/paths';
-import {
-  hasMockApiResponse,
-  mockApiRequest,
-} from '@jujistu/shared/services/api/mock-api';
 import { SESSION_SOLD_OUT } from './__mocks__/data/tickets';
 
 describe('regression fixes', () => {
@@ -51,12 +46,5 @@ describe('regression fixes', () => {
 
   it('gives a finite price label for a sold-out session', () => {
     expect(Number.isFinite(priceFrom(SESSION_SOLD_OUT))).toBe(true);
-  });
-
-  it('serves a mock response for delete-account', async () => {
-    expect(hasMockApiResponse(AUTH_API_PATHS.deleteAccount)).toBe(true);
-    await expect(
-      mockApiRequest(AUTH_API_PATHS.deleteAccount),
-    ).resolves.toMatchObject({ success: true });
   });
 });

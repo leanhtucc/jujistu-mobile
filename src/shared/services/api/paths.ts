@@ -6,15 +6,11 @@
  */
 
 export const AUTH_API_PATHS = {
-  requestOtp: '/api/auth/request-otp',
-  verifyOtp: '/api/auth/verify-otp',
-  login: '/api/auth/login',
-  register: '/api/auth/register',
-  refreshToken: '/api/auth/refresh-token',
-  me: '/api/auth/me',
-  logout: '/api/auth/logout',
-  deleteAccount: '/api/auth/delete-account',
-  forgotPassword: '/api/auth/forgot-password',
+  login: '/api/identity/auth/login',
+  register: '/api/identity/auth/register',
+  refreshToken: '/api/identity/auth/refresh',
+  logout: '/api/identity/auth/logout',
+  me: '/api/identity/me',
 } as const;
 
 export const USER_API_PATHS = {
