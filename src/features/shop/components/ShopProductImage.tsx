@@ -16,6 +16,11 @@ export interface ShopProductImageProps {
   readonly style?: StyleProp<ViewStyle>;
 }
 
+// Wikimedia (where the catalogue photos live) answers 403 to Android's default okhttp User-Agent.
+const IMAGE_HEADERS = {
+  'User-Agent': 'JujistuApp/1.0 (Android; React Native)',
+};
+
 /** Product photo, or a quiet bag icon on a surface when there is no photo. */
 export function ShopProductImage({
   uri,
@@ -28,7 +33,7 @@ export function ShopProductImage({
         <Image
           accessibilityIgnoresInvertColors
           resizeMode="cover"
-          source={{ uri }}
+          source={{ uri, headers: IMAGE_HEADERS }}
           style={StyleSheet.absoluteFill}
         />
       ) : (

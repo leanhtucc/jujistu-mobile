@@ -50,7 +50,9 @@ export function ShopProductCard({
         >
           {product.name}
         </Text>
-        <Text style={styles.subtitle}>{product.subtitle}</Text>
+        <Text numberOfLines={2} style={styles.subtitle}>
+          {product.subtitle}
+        </Text>
         <View style={styles.footer}>
           <View style={styles.prices}>
             <Text adjustsFontSizeToFit numberOfLines={1} style={styles.price}>
