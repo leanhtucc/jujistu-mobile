@@ -34,7 +34,7 @@ export function PendingCountdown({
           ? `Còn ${mm} phút ${ss} giây để thanh toán`
           : 'Đơn đã hết hạn thanh toán'
       }
-      style={styles.note}
+      style={[styles.note, { textAlign: align }]}
       testID="shop-countdown"
     >
       {left > 0 ? `Còn ${mm}:${ss} để thanh toán` : 'Đơn đã hết hạn thanh toán'}
