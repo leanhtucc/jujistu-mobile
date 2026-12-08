@@ -8,11 +8,17 @@ import {
   AppToast,
 } from '@jujistu/ui';
 import React, { useEffect, useRef } from 'react';
-import { Animated, ScrollView, StyleSheet, Text, View } from 'react-native';
+import {
+  ActivityIndicator,
+  Animated,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ShopCartSheet } from '../components/ShopCartSheet';
-import { ShopDropCard } from '../components/ShopDropCard';
 import { ShopProductCard } from '../components/ShopProductCard';
 import { ShopProductSheet } from '../components/ShopProductSheet';
 import { chunk } from '../data/shop-selectors';
@@ -22,17 +28,17 @@ const CONTENT_MAX_WIDTH = 720;
 
 export interface ShopScreenProps {
   readonly onBack?: () => void;
-  /** Opens the ticket purchase flow, preselecting a stand. */
-  readonly onOpenTicket?: (zone: 'vip' | 'a') => void;
+  /** Starts ordering for the current cart (delivery details and payment). */
+  readonly onCheckout?: () => void;
 }
 
 /**
  * Route entry for the shop: search, category filter, drop banner, product grid, and the
  * product and cart sheets, all driven by useShop.
  */
-export function ShopScreen({ onBack, onOpenTicket }: ShopScreenProps) {
+export function ShopScreen({ onBack, onCheckout }: ShopScreenProps) {
   const insets = useSafeAreaInsets();
-  const shop = useShop({ onOpenTicket });
+  const shop = useShop();
 
   const cartScale = useRef(new Animated.Value(1)).current;
   const prevCount = useRef(shop.cartCount);
@@ -109,33 +115,45 @@ export function ShopScreen({ onBack, onOpenTicket }: ShopScreenProps) {
             />
           </View>
 
-          {shop.showDrop && shop.dropProduct ? (
-            <View style={styles.gutter}>
-              <ShopDropCard
-                onPress={shop.openProduct}
-                product={shop.dropProduct}
-              />
-            </View>
-          ) : null}
-
           <ScrollView
             contentContainerStyle={styles.chips}
             horizontal
             showsHorizontalScrollIndicator={false}
             style={styles.chipScroll}
           >
-            {shop.categories.map(item => (
+            {shop.tags.map(item => (
               <AppChip
-                key={item}
-                label={item}
-                onPress={() => shop.selectCategory(item)}
-                selected={item === shop.category}
-                testID={`shop-category-${item}`}
+                key={item.key}
+                label={item.label}
+                onPress={() => shop.selectTag(item.key)}
+                selected={item.key === shop.tag}
+                testID={`shop-tag-${item.key}`}
               />
             ))}
           </ScrollView>
 
-          {shop.products.length > 0 ? (
+          {shop.isLoading ? (
+            <View style={styles.gutter}>
+              <ActivityIndicator
+                accessibilityLabel="Đang tải sản phẩm"
+                color={semanticColors.text.accent}
+                testID="shop-loading"
+              />
+            </View>
+          ) : shop.isError ? (
+            <View style={styles.gutter}>
+              <View style={styles.empty} testID="shop-error">
+                <Text style={styles.emptyText}>Không tải được sản phẩm</Text>
+                <Text
+                  accessibilityRole="button"
+                  onPress={shop.reload}
+                  style={styles.clear}
+                >
+                  Thử lại
+                </Text>
+              </View>
+            </View>
+          ) : shop.products.length > 0 ? (
             <View style={[styles.gutter, styles.grid]}>
               {rows.map(row => (
                 <View key={row[0].id} style={styles.gridRow}>
@@ -161,15 +179,19 @@ export function ShopScreen({ onBack, onOpenTicket }: ShopScreenProps) {
                   size={30}
                 />
                 <Text style={styles.emptyText}>
-                  Không tìm thấy sản phẩm cho "{shop.query}"
+                  {shop.query.trim() === ''
+                    ? 'Chưa có sản phẩm nào'
+                    : `Không tìm thấy sản phẩm cho "${shop.query}"`}
                 </Text>
-                <Text
-                  accessibilityRole="button"
-                  onPress={shop.clearQuery}
-                  style={styles.clear}
-                >
-                  Xoá tìm kiếm
-                </Text>
+                {shop.query.trim() === '' ? null : (
+                  <Text
+                    accessibilityRole="button"
+                    onPress={shop.clearQuery}
+                    style={styles.clear}
+                  >
+                    Xoá tìm kiếm
+                  </Text>
+                )}
               </View>
             </View>
           )}
@@ -180,18 +202,23 @@ export function ShopScreen({ onBack, onOpenTicket }: ShopScreenProps) {
         onAdd={shop.addFromSheet}
         onChangeQuantity={shop.changeQuantity}
         onClose={shop.closeSheet}
-        onSelectSize={shop.selectSize}
+        onSelectVariant={shop.selectVariant}
         sheet={shop.sheet}
       />
       <ShopCartSheet
+        busy={shop.isCartUpdating}
+        cart={shop.cart}
         itemCount={shop.cartCount}
-        lines={shop.cartLines}
         onChangeLine={shop.changeCartLine}
-        onCheckout={shop.checkout}
+        onCheckout={
+          onCheckout
+            ? () => {
+                shop.closeCart();
+                onCheckout();
+              }
+            : undefined
+        }
         onClose={shop.closeCart}
-        onFinish={shop.finishOrder}
-        status={shop.checkoutStatus}
-        totals={shop.totals}
         visible={shop.cartOpen}
       />
 

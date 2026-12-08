@@ -1,38 +1,74 @@
-export type ShopCategory = 'Gi' | 'Rashguard' | 'Đai' | 'Phụ kiện' | 'Vé';
+export type ShopTag = 'HOT' | 'POPULAR' | 'NEW';
 
-export type ShopCategoryFilter = 'Tất cả' | ShopCategory;
+export type ShopTagFilter = 'ALL' | ShopTag;
 
 export type ProductTagVariant = 'accent' | 'solid' | 'neutral';
 
+export interface ProductVariant {
+  readonly id: number;
+  readonly name: string;
+  readonly price: number;
+  readonly stock: number;
+  readonly inStock: boolean;
+}
+
 export interface Product {
   readonly id: string;
-  readonly category: ShopCategory;
   readonly name: string;
   readonly subtitle: string;
+  /** Selling price shown on the card; each variant carries its own price. */
   readonly price: number;
+  /** Struck-through price; only set when it is above `price`. */
   readonly oldPrice?: number;
-  readonly tag?: string;
-  readonly tagVariant?: ProductTagVariant;
-  readonly sizes: readonly string[];
-  /** Caption of the product photo placeholder. */
-  readonly imageLabel: string;
+  readonly tag?: ShopTag;
+  /** Group label of the variants, e.g. "Size". */
+  readonly optionLabel: string;
+  readonly variants: readonly ProductVariant[];
+  readonly imageUrl: string | null;
 }
 
+/** One cart line as the server returns it; `available: false` lines cost nothing. */
 export interface CartLine {
-  readonly productId: string;
-  readonly size: string;
+  readonly variantId: number;
+  readonly productName: string;
+  readonly variantName: string;
+  readonly price: number;
+  readonly stock: number;
   readonly quantity: number;
-}
-
-export interface CartLineModel extends CartLine {
-  readonly product: Product;
   readonly lineTotal: number;
+  readonly available: boolean;
 }
 
-export interface CartTotals {
-  readonly subtotal: number;
-  readonly shipping: number;
+export interface Cart {
+  readonly lines: readonly CartLine[];
+  readonly itemsTotal: number;
+  readonly shippingFee: number;
   readonly total: number;
 }
 
-export type CheckoutStatus = 'idle' | 'paying' | 'done';
+export type OrderStatus =
+  | 'PENDING_PAYMENT'
+  | 'PAID'
+  | 'APPROVED'
+  | 'SHIPPING'
+  | 'DELIVERED'
+  | 'COMPLETED'
+  | 'CANCELLED'
+  | 'REFUND_PENDING'
+  | 'REFUNDED';
+
+export interface Order {
+  readonly code: string;
+  readonly status: OrderStatus;
+  readonly total: number;
+  /** ISO time the unpaid order is cancelled (15 minutes after ordering). */
+  readonly expiresAt: string;
+  readonly cancelReason: string | null;
+}
+
+export interface DeliveryInfo {
+  readonly fullName: string;
+  readonly phone: string;
+  readonly address: string;
+  readonly note?: string;
+}

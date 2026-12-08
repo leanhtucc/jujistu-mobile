@@ -1,21 +1,27 @@
 # shop
 
-Browse merchandise, add to cart and check out.
+Browse the commerce catalogue and keep a server-side cart.
 
 ```mermaid
 flowchart LR
   A[ShopScreen] --> B[useShop]
-  B --> C[ShopProductCard]
-  C -->|press| D[ShopProductSheet: size + quantity]
-  C -->|quick add| E[cart]
+  B -->|GET /public/products| C[ShopProductCard]
+  C -->|press| D[ShopProductSheet: variant + quantity]
+  C -->|quick add, one variant| E[PUT /me/cart/items/:variantId]
   D --> E
-  E --> F[ShopCartSheet]
-  F -->|checkout| G[status: idle, paying, done]
-  C -->|ticket product| H[onOpenTicket -> tickets feature]
+  E --> F[ShopCartSheet: server totals]
+  F -->|onCheckout| G[ShopCheckoutScreen: delivery form]
+  G -->|POST /me/orders + Idempotency-Key| H[POST /checkout -> SePay WebView]
+  H -->|return URL| I[poll GET /me/orders/:code -> PAID / CANCELLED]
 ```
 
-- `useShop` owns category, search, cart, product sheet, checkout status and toast.
-- Ticket products do not open the sheet; they call `onOpenTicket(zone)` and the app
-  shell navigates to the tickets feature (features never import each other).
-- Totals come from `data/shop-selectors.ts`.
-- **Mock seam (ADR-0019):** checkout is a timer, no payment is taken.
+- Backend: `docs` from `api-commerce-user.md`; routes live in `COMMERCE_API_PATHS`.
+- The unit sold is a **variant** (`variants[].id`), never the product id. Cart routes return
+  the whole cart, so the UI redraws from the response; quantity is absolute (0 removes).
+- `available: false` lines cost nothing and block checkout until removed.
+- Category chips became tag chips (HOT / POPULAR / NEW); the API has no categories. Tickets
+  are not sold here, the tickets feature owns them.
+- The WebView `success` page does not mean paid: after it closes the hook polls the order every
+  2 s (max 30 s). Retrying after a failed checkout reuses the created order, never a second one.
+- Not done: order list / tracking screens, `complete` (received goods).
+- Needs `react-native-webview` (native; rebuild the app after installing).

@@ -39,6 +39,7 @@ describe('navigation contract', () => {
     expect(Object.values(MAIN_ROUTES)).toEqual([
       'Home',
       'Shop',
+      'ShopCheckout',
       'Tournaments',
       'TournamentDetail',
       'Athletes',

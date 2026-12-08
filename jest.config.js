@@ -10,6 +10,6 @@ module.exports = {
   },
   testPathIgnorePatterns: ['/node_modules/', '/__mocks__/'],
   transformIgnorePatterns: [
-    'node_modules/(?!(@react-native|react-native|@react-navigation|@tanstack|react-native-reanimated|react-native-worklets)/)',
+    'node_modules/(?!(@react-native|react-native|@react-navigation|@tanstack|react-native-reanimated|react-native-worklets|react-native-webview)/)',
   ],
 };

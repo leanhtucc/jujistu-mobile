@@ -1,8 +1,9 @@
 import { dsTypography, radius, semanticColors } from '@jujistu/shared/theme';
 import { AppIconButton, AppTag } from '@jujistu/ui';
 import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { TAG_LABELS, TAG_VARIANTS } from '../data/shop-content';
 import { formatVnd } from '../data/shop-selectors';
 import type { Product } from '../types/shop.types';
 
@@ -27,10 +28,19 @@ export function ShopProductCard({
         style={styles.image}
         testID={`shop-product-open-${product.id}`}
       >
-        <Text style={styles.imageLabel}>{product.imageLabel}</Text>
+        {product.imageUrl ? (
+          <Image
+            accessibilityIgnoresInvertColors
+            source={{ uri: product.imageUrl }}
+            style={StyleSheet.absoluteFill}
+          />
+        ) : null}
         {product.tag ? (
           <View style={styles.tag}>
-            <AppTag label={product.tag} variant={product.tagVariant} />
+            <AppTag
+              label={TAG_LABELS[product.tag]}
+              variant={TAG_VARIANTS[product.tag]}
+            />
           </View>
         ) : null}
       </Pressable>
@@ -75,7 +85,6 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
     padding: 10,
   },
-  imageLabel: { ...dsTypography.overline, color: semanticColors.text.tertiary },
   tag: { left: 10, position: 'absolute', top: 10 },
   body: { flex: 1, gap: 4, padding: 12 },
   name: { ...dsTypography.bodyStrong, color: semanticColors.text.primary },

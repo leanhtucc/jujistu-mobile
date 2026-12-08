@@ -8,7 +8,6 @@ export * from './athletes';
 export * from './home';
 export * from './missions';
 export * from './notifications';
-export * from './shop';
 export * from './tickets';
 export * from './tournaments';
 export * from './videos';

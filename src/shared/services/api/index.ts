@@ -8,7 +8,12 @@ export {
   SKIP_ACCESS_TOKEN_HEADER,
   SKIP_UNAUTHORIZED_HANDLER_HEADER,
 } from './http-client';
-export { AUTH_API_PATHS, USER_API_PATHS, SYSTEM_API_PATHS } from './paths';
+export {
+  AUTH_API_PATHS,
+  COMMERCE_API_PATHS,
+  USER_API_PATHS,
+  SYSTEM_API_PATHS,
+} from './paths';
 export type { ApiEnvelope } from './schema';
 export { ApiError, type ApiErrorBody, type ApiRequestOptions } from './types';
 export { hasMockApiResponse, mockApiRequest } from './mock-api';

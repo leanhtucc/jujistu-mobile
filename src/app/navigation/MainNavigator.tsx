@@ -4,7 +4,7 @@ import {
   VideoLibraryScreen,
   VideoPlayerScreen,
 } from '@jujistu/features/videos';
-import { ShopScreen } from '@jujistu/features/shop';
+import { ShopCheckoutScreen, ShopScreen } from '@jujistu/features/shop';
 import {
   TournamentListScreen,
   TournamentDetailScreen,
@@ -218,11 +218,8 @@ function MainNavigationContent({
         {renderPane(
           'shop',
           <ShopScreen
-            onOpenTicket={zone =>
-              mainNavigation.navigate(MAIN_ROUTES.TICKETS, {
-                tournamentId: 'nat26',
-                zone,
-              })
+            onCheckout={() =>
+              mainNavigation.navigate(MAIN_ROUTES.SHOP_CHECKOUT)
             }
           />,
         )}
@@ -303,12 +300,16 @@ export function MainNavigator({ onLogin, onReady, user }: MainNavigatorProps) {
         {({ navigation }) => (
           <ShopScreen
             onBack={() => navigation.goBack()}
-            onOpenTicket={zone =>
-              navigation.navigate(MAIN_ROUTES.TICKETS, {
-                tournamentId: 'nat26',
-                zone,
-              })
-            }
+            onCheckout={() => navigation.navigate(MAIN_ROUTES.SHOP_CHECKOUT)}
+          />
+        )}
+      </Stack.Screen>
+      <Stack.Screen name={MAIN_ROUTES.SHOP_CHECKOUT}>
+        {({ navigation }) => (
+          <ShopCheckoutScreen
+            defaultName={user?.displayName}
+            defaultPhone={user?.phone ?? undefined}
+            onBack={() => navigation.goBack()}
           />
         )}
       </Stack.Screen>
