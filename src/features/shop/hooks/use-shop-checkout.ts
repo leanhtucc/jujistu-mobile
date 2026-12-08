@@ -18,6 +18,7 @@ import {
 import type { Cart, DeliveryInfo, Order } from '../types/shop.types';
 import { toShopError } from './shop-error-message';
 import { shopQueryKeys } from './use-shop';
+import { shopOrderKeys } from './use-shop-orders';
 
 const POLL_MS = 2000;
 const POLL_TRIES = 15;
@@ -25,6 +26,7 @@ const RETURN_MARKER = '/payments/sepay/return/';
 
 export type CheckoutStep =
   | { readonly kind: 'form' }
+  | { readonly kind: 'opening' }
   | { readonly kind: 'paying'; readonly html: string }
   | { readonly kind: 'confirming' }
   | { readonly kind: 'result'; readonly order: Order };
@@ -49,13 +51,19 @@ function newIdempotencyKey(): string {
 }
 
 /** Drives one order from delivery form to a confirmed status. Polling stops on unmount. */
-export function useShopCheckout(): UseShopCheckoutResult {
+/**
+ * Pass `orderCode` to pay an existing unpaid order (from the order screens) instead of
+ * creating one from the cart.
+ */
+export function useShopCheckout(orderCode?: string): UseShopCheckoutResult {
   const queryClient = useQueryClient();
   const cartQuery = useQuery({
     queryKey: shopQueryKeys.cart,
     queryFn: ({ signal }) => getCart({ signal }),
   });
-  const [step, setStep] = useState<CheckoutStep>({ kind: 'form' });
+  const [step, setStep] = useState<CheckoutStep>({
+    kind: orderCode ? 'opening' : 'form',
+  });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const key = useRef(newIdempotencyKey());
@@ -71,10 +79,10 @@ export function useShopCheckout(): UseShopCheckoutResult {
     };
   }, []);
 
-  const refreshCart = useCallback(
-    () => queryClient.invalidateQueries({ queryKey: shopQueryKeys.cart }),
-    [queryClient],
-  );
+  const refreshCart = useCallback(() => {
+    queryClient.invalidateQueries({ queryKey: shopQueryKeys.cart });
+    queryClient.invalidateQueries({ queryKey: shopOrderKeys.all });
+  }, [queryClient]);
 
   const pay = useCallback(async (code: string) => {
     const html = await startCheckout(code);
@@ -98,6 +106,34 @@ export function useShopCheckout(): UseShopCheckoutResult {
       }
     }
   }, []);
+
+  useEffect(() => {
+    if (!orderCode) {
+      return;
+    }
+    run(async () => {
+      try {
+        const existing =
+          queryClient.getQueryData<Order>(shopOrderKeys.detail(orderCode)) ??
+          (await getOrder(orderCode));
+        order.current = existing;
+        if (existing.status !== 'PENDING_PAYMENT') {
+          setStep({ kind: 'result', order: existing });
+          return;
+        }
+        await pay(orderCode);
+      } catch (failure) {
+        if (alive.current) {
+          setStep(
+            order.current
+              ? { kind: 'result', order: order.current }
+              : { kind: 'form' },
+          );
+        }
+        throw failure;
+      }
+    });
+  }, [orderCode, pay, queryClient, run]);
 
   const submit = useCallback(
     (delivery: DeliveryInfo) =>

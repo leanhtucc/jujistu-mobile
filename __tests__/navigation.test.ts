@@ -40,6 +40,8 @@ describe('navigation contract', () => {
       'Home',
       'Shop',
       'ShopCheckout',
+      'ShopOrders',
+      'ShopOrderDetail',
       'Tournaments',
       'TournamentDetail',
       'Athletes',

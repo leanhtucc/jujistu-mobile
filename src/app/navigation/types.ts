@@ -11,7 +11,14 @@ export type AuthStackParamList = {
 export type MainStackParamList = {
   [MAIN_ROUTES.HOME]: undefined;
   [MAIN_ROUTES.SHOP]: undefined;
-  [MAIN_ROUTES.SHOP_CHECKOUT]: undefined;
+  [MAIN_ROUTES.SHOP_CHECKOUT]:
+    | {
+        /** Pay this existing unpaid order instead of ordering the cart. */
+        orderCode?: string;
+      }
+    | undefined;
+  [MAIN_ROUTES.SHOP_ORDERS]: undefined;
+  [MAIN_ROUTES.SHOP_ORDER_DETAIL]: { code: string };
   [MAIN_ROUTES.TOURNAMENTS]: undefined;
   [MAIN_ROUTES.TOURNAMENT_DETAIL]: {
     tournamentId: string;

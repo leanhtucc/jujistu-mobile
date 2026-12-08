@@ -1,11 +1,14 @@
 import { apiRequest, COMMERCE_API_PATHS } from '@jujistu/shared/services/api';
 
-import type { Cart, DeliveryInfo, Order } from '../types/shop.types';
+import type { Cart, DeliveryInfo, Order, Product } from '../types/shop.types';
 import {
   parseCart,
   parseCheckoutHtml,
   parseOrder,
+  parseOrderPage,
+  parseProductDetail,
   parseProductPage,
+  type OrderListPage,
   type ProductListPage,
 } from './shop-api.types';
 
@@ -98,14 +101,54 @@ export async function getOrder(
 /** Cancels an unpaid order; its stock goes back immediately. */
 export async function cancelOrder(
   code: string,
+  note?: string,
   options?: ServiceRequestOptions,
 ): Promise<Order> {
   const response = await apiRequest<unknown>(
     COMMERCE_API_PATHS.orderCancel(code),
     {
       method: 'POST',
+      ...(note ? { body: { note } } : {}),
       signal: options?.signal,
     },
   );
   return parseOrder(response);
+}
+
+/** Confirms a DELIVERED order as received (-> COMPLETED). */
+export async function completeOrder(
+  code: string,
+  options?: ServiceRequestOptions,
+): Promise<Order> {
+  const response = await apiRequest<unknown>(
+    COMMERCE_API_PATHS.orderComplete(code),
+    { method: 'POST', signal: options?.signal },
+  );
+  return parseOrder(response);
+}
+
+/** One page of the fan's orders, newest first. */
+export async function listOrders(
+  page: number,
+  limit = 20,
+  options?: ServiceRequestOptions,
+): Promise<OrderListPage> {
+  const response = await apiRequest<unknown>(
+    `${COMMERCE_API_PATHS.orders}?page=${page}&limit=${limit}`,
+    { method: 'GET', signal: options?.signal },
+  );
+  return parseOrderPage(response);
+}
+
+/** One product by id; 404 PRODUCT_NOT_FOUND when it is no longer sold. */
+export async function getProduct(
+  id: string,
+  options?: ServiceRequestOptions,
+): Promise<Product> {
+  const response = await apiRequest<unknown>(COMMERCE_API_PATHS.product(id), {
+    method: 'GET',
+    signal: options?.signal,
+    skipAuth: true,
+  });
+  return parseProductDetail(response);
 }

@@ -15,12 +15,14 @@ export const AUTH_API_PATHS = {
 
 export const COMMERCE_API_PATHS = {
   products: '/api/commerce/public/products',
+  product: (id: string) => `/api/commerce/public/products/${id}`,
   cart: '/api/commerce/me/cart',
   cartItem: (variantId: number) => `/api/commerce/me/cart/items/${variantId}`,
   orders: '/api/commerce/me/orders',
   order: (code: string) => `/api/commerce/me/orders/${code}`,
   orderCheckout: (code: string) => `/api/commerce/me/orders/${code}/checkout`,
   orderCancel: (code: string) => `/api/commerce/me/orders/${code}/cancel`,
+  orderComplete: (code: string) => `/api/commerce/me/orders/${code}/complete`,
 } as const;
 
 export const USER_API_PATHS = {

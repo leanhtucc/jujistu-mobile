@@ -8,6 +8,7 @@ const MESSAGES_BY_CODE: Record<string, string> = {
   VARIANT_NOT_FOUND: 'Sản phẩm không còn tồn tại',
   VARIANT_NOT_FOR_SALE: 'Sản phẩm đang ngừng bán. Hãy bỏ khỏi giỏ để tiếp tục',
   OUT_OF_STOCK: 'Không đủ hàng trong kho',
+  PRODUCT_NOT_FOUND: 'Sản phẩm không còn được bán',
   ORDER_NOT_FOUND: 'Không tìm thấy đơn hàng',
   ORDER_STATUS_INVALID: 'Đơn đã đổi trạng thái. Vui lòng tải lại đơn',
   ORDER_PAYMENT_EXPIRED: 'Đơn đã quá hạn thanh toán. Vui lòng đặt lại',
