@@ -11,6 +11,8 @@ export {
 export {
   AUTH_API_PATHS,
   COMMERCE_API_PATHS,
+  MISSION_API_PATHS,
+  ATHLETE_API_PATHS,
   USER_API_PATHS,
   SYSTEM_API_PATHS,
 } from './paths';

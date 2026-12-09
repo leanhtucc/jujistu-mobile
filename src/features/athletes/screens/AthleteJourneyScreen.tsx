@@ -1,14 +1,19 @@
 import { dsTypography, semanticColors, spacing } from '@jujistu/shared/theme';
 import { AppButton, AppChip, AppHeader } from '@jujistu/ui';
 import React from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import {
+  ActivityIndicator,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AthleteCareerTimeline } from '../components/AthleteCareerTimeline';
 import { AthleteProfileHero } from '../components/AthleteProfileHero';
 import { AthleteRivalsList } from '../components/AthleteRivalsList';
 import { AthleteStatsSection } from '../components/AthleteStatsSection';
-import { FEATURED_ATHLETE_ID } from '../data/athlete-content';
 import { useAthleteProfile } from '../hooks/use-athlete-profile';
 
 const CONTENT_MAX_WIDTH = 720;
@@ -22,7 +27,7 @@ export interface AthleteJourneyScreenProps {
 
 /** Route entry for one athlete: hero, stats, rivals and the career timeline (data from useAthleteProfile). */
 export function AthleteJourneyScreen({
-  athleteId = FEATURED_ATHLETE_ID,
+  athleteId,
   onBack,
   onPressVideo,
 }: AthleteJourneyScreenProps) {
@@ -38,16 +43,31 @@ export function AthleteJourneyScreen({
           onBackPress={onBack}
           title="Hành trình VĐV"
         />
-        <View style={styles.empty} testID="athlete-not-found">
-          <Text style={styles.emptyTitle}>
-            {athlete ? 'Hồ sơ đang được cập nhật' : 'Không tìm thấy VĐV'}
-          </Text>
-          <Text style={styles.emptyBody}>
-            {athlete
-              ? `Hành trình của ${athlete.name} sẽ sớm có trên ứng dụng.`
-              : 'Hồ sơ này có thể đã bị gỡ.'}
-          </Text>
-        </View>
+        {journey.isLoading ? (
+          <View style={styles.empty}>
+            <ActivityIndicator
+              accessibilityLabel="Đang tải hồ sơ VĐV"
+              color={semanticColors.text.accent}
+              testID="athlete-loading"
+            />
+          </View>
+        ) : journey.isError ? (
+          <View style={styles.empty} testID="athlete-error">
+            <Text style={styles.emptyTitle}>Không tải được hồ sơ</Text>
+            <AppButton label="Thử lại" onPress={journey.retry} size="md" />
+          </View>
+        ) : (
+          <View style={styles.empty} testID="athlete-not-found">
+            <Text style={styles.emptyTitle}>
+              {athlete ? 'Hồ sơ đang được cập nhật' : 'Không tìm thấy VĐV'}
+            </Text>
+            <Text style={styles.emptyBody}>
+              {athlete
+                ? `Hành trình của ${athlete.name} sẽ sớm có trên ứng dụng.`
+                : 'Hồ sơ này có thể đã bị gỡ.'}
+            </Text>
+          </View>
+        )}
       </View>
     );
   }

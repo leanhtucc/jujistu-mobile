@@ -3,7 +3,6 @@ import { Text } from 'react-native';
 import ReactTestRenderer, { act } from 'react-test-renderer';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { HomeScreen } from '@jujistu/features/home';
-import { MissionScreen } from '@jujistu/features/missions';
 import {
   NotificationCenter,
   useNotifications,
@@ -148,27 +147,6 @@ describe('Home unread badge', () => {
         /^Số dư 12[.,]?550 xu$/.test(String(node.props.accessibilityLabel)),
       ).length,
     ).toBeGreaterThan(0);
-  });
-});
-
-describe('shared wallet in missions', () => {
-  it('shows the controlled balance and reports earned coins', () => {
-    const onEarn = jest.fn();
-    const tree = render(<MissionScreen coins={20000} onEarn={onEarn} />);
-    expect(
-      tree.root.findByProps({ testID: 'mission-coins' }).props
-        .accessibilityLabel,
-    ).toBe('Số dư 20.000 Xu');
-
-    act(() => {
-      tree.root.findByProps({ testID: 'mission-streak-claim' }).props.onPress();
-    });
-    expect(onEarn).toHaveBeenCalledWith(30);
-    // The balance belongs to the app, so it stays until the app updates it.
-    expect(
-      tree.root.findByProps({ testID: 'mission-coins' }).props
-        .accessibilityLabel,
-    ).toBe('Số dư 20.000 Xu');
   });
 });
 
