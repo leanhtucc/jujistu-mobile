@@ -10,7 +10,7 @@ pull request.
 
 | Tool                       | Project baseline                  | Verified on this workstation           |
 | -------------------------- | --------------------------------- | -------------------------------------- |
-| Node.js                    | `22.16.0`                         | `22.16.0`                              |
+| Node.js                    | `22.22.2`                         | `22.22.2`                              |
 | npm                        | `10.9.2`                          | `10.9.2`                               |
 | Git                        | Modern supported release          | `2.48.1.windows.1`                     |
 | Java                       | JDK 17                            | Microsoft OpenJDK `17.0.15`            |
