@@ -18,6 +18,7 @@ import {
   AppProgressBar,
   AppSegmentedControl,
   AppToast,
+  SignInPrompt,
 } from '@jujistu/ui';
 import React, { useEffect, useRef } from 'react';
 import {
@@ -78,28 +79,7 @@ export function MissionScreen({
   }, [missions.coins, coinScale]);
 
   if (!signedIn) {
-    return (
-      <View style={[styles.root, { paddingTop: insets.top }]}>
-        {onBack ? (
-          <AppHeader
-            backAccessibilityLabel="Quay lại"
-            onBackPress={onBack}
-            title="Nhiệm vụ"
-          />
-        ) : null}
-        <View style={[styles.gutter, styles.state]} testID="mission-signed-out">
-          <Text accessibilityRole="header" style={styles.title}>
-            Tích Xu mỗi ngày
-          </Text>
-          <Text style={styles.stateText}>
-            Đăng nhập để làm nhiệm vụ và nhận Xu.
-          </Text>
-          {onLogin ? (
-            <AppButton label="Đăng nhập" onPress={onLogin} size="md" />
-          ) : null}
-        </View>
-      </View>
-    );
+    return <SignInPrompt kind="mission" onBack={onBack} onLogin={onLogin} />;
   }
 
   return (

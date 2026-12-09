@@ -13,3 +13,9 @@ export type {
   HeaderBackground,
   HeaderProps,
 } from './header.types';
+export { SignInGate, SignInPrompt } from './sign-in-gate';
+export type {
+  SignInGateKind,
+  SignInGateProps,
+  SignInPromptProps,
+} from './sign-in-gate';

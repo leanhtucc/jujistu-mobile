@@ -3,7 +3,6 @@ import { useCallback, useMemo, useState } from 'react';
 import {
   NATIONAL_TODAY_INDEX,
   TOURNAMENT_MOCK_NOW_MINUTES,
-  TOURNAMENT_MOCK_TODAY,
 } from '../data/tournament-content';
 import {
   buildMedalTable,
@@ -15,7 +14,9 @@ import {
   getTournamentDays,
   getTournamentStatus,
   parseIsoDate,
+  todayIso,
 } from '../data/tournament-selectors';
+import { useTournamentSchedule, useTournaments } from './use-tournaments';
 import type {
   DivisionResult,
   MedalTableRow,
@@ -31,6 +32,9 @@ export const TOURNAMENT_DETAIL_TABS: readonly TournamentDetailTab[] = [
   'Kết quả',
   'Tổng sắp',
 ];
+
+const REMOTE_TABS: readonly TournamentDetailTab[] = ['Lịch thi đấu'];
+const NO_DAY: TournamentDay = { index: 0, dateLabel: '', focus: '' };
 
 export type TournamentCtaKind = 'watch' | 'remind' | 'replay';
 
@@ -57,6 +61,8 @@ export interface UseTournamentDetailResult {
   readonly status: TournamentStatus;
   readonly statusLabel: string;
   readonly dateRange: string;
+  /** True when there is a schedule to show (static full tournaments, or a published API schedule). */
+  readonly hasSchedule: boolean;
   readonly tabs: readonly TournamentDetailTab[];
   readonly activeTab: TournamentDetailTab;
   readonly selectTab: (tab: TournamentDetailTab) => void;
@@ -106,14 +112,21 @@ function resolveCta(
 export function useTournamentDetail({
   tournamentId,
   initialTab,
-  today = TOURNAMENT_MOCK_TODAY,
+  today = todayIso(),
   nowMinutes = TOURNAMENT_MOCK_NOW_MINUTES,
 }: UseTournamentDetailOptions): UseTournamentDetailResult {
+  const { tournaments } = useTournaments();
   const tournament = useMemo(
-    () => findTournament(tournamentId) ?? null,
-    [tournamentId],
+    () => findTournament(tournamentId, tournaments) ?? null,
+    [tournamentId, tournaments],
   );
-  const days = useMemo(() => getTournamentDays(), []);
+  // API tournaments have a status from the server and only a schedule tab; static ones keep the prototype tabs.
+  const remote = tournament?.status !== undefined;
+  const remoteSchedule = useTournamentSchedule(tournamentId, remote);
+  const days = useMemo(
+    () => (remote ? remoteSchedule?.days ?? [] : getTournamentDays()),
+    [remote, remoteSchedule],
+  );
 
   const resolved = useMemo(
     () =>
@@ -123,34 +136,48 @@ export function useTournamentDetail({
     [tournament, today],
   );
   const status = resolved.status;
-  const todayIndex = status === 'live' ? NATIONAL_TODAY_INDEX : null;
+  const remoteToday = remote
+    ? days.findIndex(day => day.isoDate === today)
+    : -1;
+  const todayIndex = remote
+    ? remoteToday >= 0
+      ? remoteToday
+      : null
+    : status === 'live'
+    ? NATIONAL_TODAY_INDEX
+    : null;
 
   const [activeTab, setActiveTab] = useState<TournamentDetailTab>(() =>
     resolveInitialTab(initialTab),
   );
-  const [dayIndex, setDayIndex] = useState<number>(
-    todayIndex ?? days.length - 1,
-  );
+  const [pickedDay, setDayIndex] = useState<number | null>(null);
+  const dayIndex = pickedDay ?? todayIndex ?? (remote ? 0 : days.length - 1);
   const [reminded, setReminded] = useState(false);
   const toggleReminder = useCallback(() => setReminded(value => !value), []);
 
   const sessions = useMemo(
-    () => buildSessionEntries(dayIndex, { todayIndex, nowMinutes }),
-    [dayIndex, todayIndex, nowMinutes],
+    () =>
+      remote
+        ? remoteSchedule?.entriesByDay[dayIndex] ?? []
+        : buildSessionEntries(dayIndex, { todayIndex, nowMinutes }),
+    [remote, remoteSchedule, dayIndex, todayIndex, nowMinutes],
   );
-  const results = useMemo(() => buildResults(status), [status]);
-  const medalTable = useMemo(() => buildMedalTable(), []);
+  const results = useMemo(
+    () => (remote ? [] : buildResults(status)),
+    [remote, status],
+  );
+  const medalTable = useMemo(() => (remote ? [] : buildMedalTable()), [remote]);
 
   const infoRows = useMemo<readonly TournamentInfoRow[]>(
     () =>
       tournament
         ? [
-            { label: 'Cấp giải', value: tournament.level },
+            { label: 'Cấp giải', value: tournament.level ?? '' },
             { label: 'Thời gian', value: formatDateRange(tournament) },
             { label: 'Địa điểm', value: tournament.place },
             { label: 'Nội dung', value: tournament.disciplines.join(', ') },
             { label: 'Đơn vị tổ chức', value: tournament.organizer },
-          ]
+          ].filter(row => row.value !== '')
         : [],
     [tournament],
   );
@@ -160,11 +187,12 @@ export function useTournamentDetail({
     status,
     statusLabel: getStatusLabel(status, resolved.daysUntilStart),
     dateRange: tournament ? formatDateRange(tournament) : '',
-    tabs: TOURNAMENT_DETAIL_TABS,
+    hasSchedule: remote ? days.length > 0 : tournament?.hasFullDetail === true,
+    tabs: remote ? REMOTE_TABS : TOURNAMENT_DETAIL_TABS,
     activeTab,
     selectTab: setActiveTab,
     days,
-    activeDay: days[dayIndex],
+    activeDay: days[dayIndex] ?? NO_DAY,
     todayIndex,
     selectDay: setDayIndex,
     sessions,

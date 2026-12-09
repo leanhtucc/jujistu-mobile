@@ -75,6 +75,9 @@ export interface MissionList {
   readonly resetsAt: string;
   readonly done: number;
   readonly total: number;
+  /** Whole-week claimed / total; absent on servers that predate the week summary. */
+  readonly weekDone?: number;
+  readonly weekTotal?: number;
   readonly items: readonly RemoteMission[];
 }
 

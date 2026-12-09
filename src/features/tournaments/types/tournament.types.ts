@@ -19,7 +19,10 @@ export interface TournamentStat {
 
 export interface Tournament {
   readonly id: string;
-  readonly level: TournamentLevel;
+  /** Absent for tournaments from the API: the server has no level field. */
+  readonly level?: TournamentLevel;
+  /** Set by the server for API tournaments; static ones derive it from the dates. */
+  readonly status?: TournamentStatus;
   readonly name: string;
   readonly shortName: string;
   readonly place: string;
@@ -59,7 +62,8 @@ export type TournamentSessionKind =
 
 export interface TournamentSession {
   readonly time: string;
-  readonly kind: TournamentSessionKind;
+  /** Static sessions use {@link TournamentSessionKind}; API matches use the round label. */
+  readonly kind: TournamentSessionKind | string;
   readonly title: string;
   readonly mats: string;
   /** Marks the headline face-off of the day. */
@@ -103,4 +107,12 @@ export interface TournamentDay {
   readonly index: number;
   readonly dateLabel: string;
   readonly focus: string;
+  /** ISO date YYYY-MM-DD; only API days carry it. */
+  readonly isoDate?: string;
+}
+
+/** Days and per-day session rows of a tournament loaded from the API. */
+export interface TournamentSchedule {
+  readonly days: readonly TournamentDay[];
+  readonly entriesByDay: readonly (readonly TournamentSessionEntry[])[];
 }

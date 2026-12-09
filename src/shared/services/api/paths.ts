@@ -36,6 +36,12 @@ export const MISSION_API_PATHS = {
   streakClaim: '/api/identity/me/streak/claim',
 } as const;
 
+export const TOURNAMENT_API_PATHS = {
+  events: '/api/competition/public/events',
+  schedule: (id: string) =>
+    `/api/competition/public/events/${encodeURIComponent(id)}/schedule`,
+} as const;
+
 export const ATHLETE_API_PATHS = {
   athletes: '/api/competition/public/athletes',
   athlete: (id: string) =>
