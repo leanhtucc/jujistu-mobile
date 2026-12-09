@@ -15,6 +15,9 @@ import type {
   CareerYear,
 } from '../types/athlete.types';
 
+const PAGE_SIZE = 100;
+const MAX_PAGES = 10;
+
 type Wire = Record<string, unknown>;
 
 function obj(value: unknown, what: string): Wire {
@@ -32,8 +35,18 @@ const text = (value: unknown): string =>
 const count = (value: unknown): number =>
   typeof value === 'number' && Number.isFinite(value) ? value : 0;
 
+/** Names the organiser uses on the schedule, so the filter chips match what the fan sees there. */
+const DISCIPLINE_LABELS: Record<string, string> = {
+  JJ_GI: 'Jiu-Jitsu Gi',
+  JJ_NOGI: 'Jiu-Jitsu NoGi',
+};
+
 /** `NE_WAZA` -> `Ne Waza`: discipline codes are set by the organiser, so labels are derived. */
 export function disciplineLabel(code: string): string {
+  const known = DISCIPLINE_LABELS[code];
+  if (known) {
+    return known;
+  }
   return code
     .toLowerCase()
     .split('_')
@@ -190,19 +203,27 @@ export function parseAthleteProfile(value: unknown): {
   };
 }
 
-/** Athletes with a confirmed entry at a public event; one page of 100, filtered on the client. */
+/** Athletes with a confirmed entry at a public event, all pages; search and filter run on the client. */
 export async function listAthletes(
   signal?: AbortSignal,
 ): Promise<readonly AthleteSummary[]> {
-  const page = obj(
-    await apiRequest<unknown>(`${ATHLETE_API_PATHS.athletes}?limit=100`, {
-      method: 'GET',
-      signal,
-      skipAuth: true,
-    }),
-    'athlete page',
-  );
-  return arr(page.items).map(parseAthleteSummary);
+  const athletes: AthleteSummary[] = [];
+  // The server caps a page at 100, so read pages until the reported total is reached (10 pages is a safety stop).
+  for (let pageNumber = 1; pageNumber <= MAX_PAGES; pageNumber += 1) {
+    const page = obj(
+      await apiRequest<unknown>(
+        `${ATHLETE_API_PATHS.athletes}?limit=${PAGE_SIZE}&page=${pageNumber}`,
+        { method: 'GET', signal, skipAuth: true },
+      ),
+      'athlete page',
+    );
+    const items = arr(page.items);
+    athletes.push(...items.map(parseAthleteSummary));
+    if (items.length < PAGE_SIZE || athletes.length >= count(page.total)) {
+      break;
+    }
+  }
+  return athletes;
 }
 
 /** One athlete's public profile; 404 ATHLETE_NOT_FOUND when there is none. */

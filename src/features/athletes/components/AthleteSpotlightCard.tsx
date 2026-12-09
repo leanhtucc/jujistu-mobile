@@ -33,7 +33,9 @@ export function AthleteSpotlightCard({
               style={styles.photo}
             />
           ) : (
-            <AppAvatar belt={athlete.belt} name={athlete.name} size={88} />
+            <View style={styles.avatar}>
+              <AppAvatar belt={athlete.belt} name={athlete.name} size={88} />
+            </View>
           )}
           <View style={styles.body}>
             <Text style={styles.overline}>VĐV NỔI BẬT TUẦN</Text>
@@ -62,6 +64,8 @@ const styles = StyleSheet.create({
   card: { minHeight: 160 },
   // A fixed height keeps the photo's intrinsic size from stretching the card.
   row: { flexDirection: 'row', height: 168 },
+  // Without a photo the initials avatar needs the card inner padding, or it touches the corner.
+  avatar: { paddingLeft: 16, paddingTop: 16 },
   photo: {
     backgroundColor: semanticColors.background.eventSurface,
     borderRightColor: semanticColors.border.subtle,
