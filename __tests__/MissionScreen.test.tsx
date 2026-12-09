@@ -1,102 +1,167 @@
-import React from 'react';
-import ReactTestRenderer, { act } from 'react-test-renderer';
-import { SafeAreaProvider } from 'react-native-safe-area-context';
+/**
+ * Missions screen against a mocked mission service.
+ * Flow: MissionScreen -> useMissions / useWallet -> mission-service (mocked here).
+ */
 import { MissionScreen } from '@jujistu/features/missions';
+import {
+  notifyManager,
+  QueryClient,
+  QueryClientProvider,
+} from '@tanstack/react-query';
+import React from 'react';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import ReactTestRenderer, { act } from 'react-test-renderer';
 
 import {
-  advanceMission,
   buildStreak,
   formatCoins,
   formatCountdown,
+  fromRemoteMission,
 } from '../src/features/missions/data/mission-selectors';
+import * as missionService from '../src/features/missions/services/mission-service';
+import type { RemoteMission } from '../src/features/missions/types/mission.types';
 
+jest.mock('../src/features/missions/services/mission-service', () => ({
+  listMissions: jest.fn(),
+  reportProgress: jest.fn(),
+  claimMission: jest.fn(),
+  getWallet: jest.fn(),
+  getStreak: jest.fn(),
+  claimStreak: jest.fn(),
+}));
+
+const service = missionService as jest.Mocked<typeof missionService>;
 const metrics = {
   frame: { x: 0, y: 0, width: 390, height: 844 },
   insets: { top: 0, left: 0, right: 0, bottom: 0 },
 };
 
-const mounted: ReactTestRenderer.ReactTestRenderer[] = [];
+const mission = (over: Partial<RemoteMission>): RemoteMission => ({
+  code: 'DAILY_LOGIN',
+  title: 'Đăng nhập hôm nay',
+  reward: 10,
+  target: 1,
+  action: 'LOGIN',
+  systemTracked: true,
+  progress: 1,
+  status: 'CLAIMABLE',
+  ...over,
+});
+const DAILY = [
+  mission({}),
+  mission({
+    code: 'WATCH_VIDEO_3',
+    title: 'Xem 3 video',
+    reward: 20,
+    target: 3,
+    action: 'WATCH_VIDEO',
+    systemTracked: false,
+    progress: 1,
+    status: 'IN_PROGRESS',
+  }),
+  mission({
+    code: 'READ_RULES',
+    title: 'Đọc luật thi đấu',
+    action: 'READ_RULES',
+    systemTracked: false,
+    progress: 0,
+    status: 'IN_PROGRESS',
+  }),
+];
+const WEEKLY = [
+  mission({
+    code: 'LOGIN_5_DAYS',
+    title: 'Đăng nhập 5 ngày',
+    reward: 100,
+    target: 5,
+    progress: 2,
+    status: 'IN_PROGRESS',
+  }),
+];
+// Resets 3 seconds after the fake clock's start.
+const RESETS_AT = new Date(Date.parse('2026-12-09T10:00:03Z')).toISOString();
 
-function render(element: React.ReactElement) {
-  let tree!: ReactTestRenderer.ReactTestRenderer;
-  act(() => {
+let tree: ReactTestRenderer.ReactTestRenderer;
+
+async function render(element: React.ReactElement) {
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+  });
+  await act(async () => {
     tree = ReactTestRenderer.create(
-      <SafeAreaProvider initialMetrics={metrics}>{element}</SafeAreaProvider>,
+      <QueryClientProvider client={queryClient}>
+        <SafeAreaProvider initialMetrics={metrics}>{element}</SafeAreaProvider>
+      </QueryClientProvider>,
     );
   });
-  mounted.push(tree);
-  return tree;
-}
-
-function has(tree: ReactTestRenderer.ReactTestRenderer, testID: string) {
-  return tree.root.findAllByProps({ testID }).length > 0;
-}
-
-function coinLabel(tree: ReactTestRenderer.ReactTestRenderer) {
-  return tree.root.findByProps({ testID: 'mission-coins' }).props
-    .accessibilityLabel;
-}
-
-function pressMissionButton(
-  tree: ReactTestRenderer.ReactTestRenderer,
-  missionId: string,
-  label: string,
-) {
-  const row = tree.root.findByProps({ testID: `mission-row-${missionId}` });
-  const button = row.findAllByProps({ accessibilityRole: 'button' })[0];
-  expect(button).toBeDefined();
-  expect(row.findAllByProps({ children: label }).length).toBeGreaterThan(0);
-  act(() => {
-    button.props.onPress();
+  await act(async () => {
+    await Promise.resolve();
   });
 }
 
+const has = (testID: string) => tree.root.findAllByProps({ testID }).length > 0;
+const coinLabel = () =>
+  tree.root.findByProps({ testID: 'mission-coins' }).props.accessibilityLabel;
+
+async function pressRow(code: string) {
+  const row = tree.root.findByProps({ testID: `mission-row-${code}` });
+  await act(async () => {
+    row.findAllByProps({ accessibilityRole: 'button' })[0].props.onPress();
+  });
+  await act(async () => {
+    await Promise.resolve();
+  });
+}
+
+beforeAll(() => {
+  notifyManager.setScheduler(callback => callback());
+});
+
 beforeEach(() => {
-  jest.useFakeTimers();
+  jest.useFakeTimers({ now: Date.parse('2026-12-09T10:00:00Z') });
+  service.listMissions.mockImplementation(async period => ({
+    resetsAt: RESETS_AT,
+    done: period === 'DAILY' ? 0 : 1,
+    total: period === 'DAILY' ? 3 : 4,
+    items: period === 'DAILY' ? DAILY : WEEKLY,
+  }));
+  service.getWallet.mockResolvedValue({ balance: 12500 });
+  service.getStreak.mockResolvedValue({
+    day: 4,
+    claimedToday: false,
+    rewards: [10, 10, 20, 20, 30, 30, 100],
+  });
+  service.claimMission.mockResolvedValue(10);
+  service.claimStreak.mockResolvedValue(30);
+  service.reportProgress.mockResolvedValue();
 });
 
 afterEach(() => {
-  act(() => {
-    mounted.splice(0).forEach(tree => tree.unmount());
-  });
+  act(() => tree?.unmount());
   jest.useRealTimers();
+  jest.clearAllMocks();
 });
 
 describe('mission selectors', () => {
-  it('formats coins with Vietnamese grouping', () => {
+  it('formats coins and the reset countdown', () => {
     expect(formatCoins(12500)).toBe('12.500');
-    expect(formatCoins(50)).toBe('50');
     expect(formatCoins(1234567)).toBe('1.234.567');
-  });
-
-  it('formats the refresh countdown', () => {
     expect(formatCountdown(16071)).toBe('04:27:51');
     expect(formatCountdown(-5)).toBe('00:00:00');
   });
 
-  it('completes a mission on its last step', () => {
-    const definition = {
-      id: 'video',
-      icon: 'play' as const,
-      title: 'Xem video',
-      reward: 100,
-      target: 2,
-    };
-    const base = { progress: 1, status: 'todo' as const, busy: true };
-    expect(advanceMission(definition, base)).toEqual({
-      progress: 2,
-      status: 'claimable',
-      busy: false,
-    });
-    expect(advanceMission(definition, { ...base, progress: 0 }).status).toBe(
-      'todo',
-    );
+  it('maps server statuses to row states', () => {
+    expect(fromRemoteMission(DAILY[0]).progress.status).toBe('claimable');
+    expect(fromRemoteMission(DAILY[1]).progress.status).toBe('todo');
+    expect(fromRemoteMission(WEEKLY[0]).progress.status).toBe('pending');
+    expect(
+      fromRemoteMission(mission({ status: 'CLAIMED' })).progress.status,
+    ).toBe('claimed');
   });
 
-  it('marks today and locks the remaining streak days', () => {
-    const states = (claimed: boolean) =>
-      buildStreak(claimed).map(day => day.state);
-    expect(states(false)).toEqual([
+  it('marks today after the claimed days and locks the rest', () => {
+    const rewards = [10, 10, 20, 20, 30, 30, 100];
+    expect(buildStreak(4, false, rewards).map(day => day.state)).toEqual([
       'done',
       'done',
       'done',
@@ -105,92 +170,94 @@ describe('mission selectors', () => {
       'locked',
       'locked',
     ]);
-    expect(states(true)[4]).toBe('done');
-    expect(buildStreak(false)[6].isFinal).toBe(true);
+    expect(buildStreak(5, true, rewards)[4].state).toBe('done');
+    expect(buildStreak(5, true, rewards)[5].state).toBe('locked');
+    expect(buildStreak(0, false, rewards)[6].isFinal).toBe(true);
   });
 });
 
 describe('MissionScreen', () => {
-  it('renders the balance, streak, weekly progress and daily missions', () => {
-    const tree = render(<MissionScreen />);
-    expect(coinLabel(tree)).toBe('Số dư 12.500 Xu');
-    expect(has(tree, 'mission-streak')).toBe(true);
-    expect(has(tree, 'mission-week')).toBe(true);
-    ['login', 'video', 'live5', 'rules'].forEach(id =>
-      expect(has(tree, `mission-row-${id}`)).toBe(true),
+  it('asks a signed-out fan to sign in and requests nothing', async () => {
+    const onLogin = jest.fn();
+    await render(<MissionScreen onLogin={onLogin} signedIn={false} />);
+    expect(has('sign-in-gate')).toBe(true);
+    expect(service.listMissions).not.toHaveBeenCalled();
+  });
+
+  it('renders the server balance, streak, week and daily missions', async () => {
+    await render(<MissionScreen />);
+    expect(coinLabel()).toBe('Số dư 12.500 Xu');
+    expect(has('mission-streak-claim')).toBe(true);
+    ['DAILY_LOGIN', 'WATCH_VIDEO_3', 'READ_RULES'].forEach(code =>
+      expect(has(`mission-row-${code}`)).toBe(true),
     );
-    expect(has(tree, 'mission-claimed-rules')).toBe(true);
-  });
-
-  it('claims a mission reward and shows a toast', () => {
-    const tree = render(<MissionScreen />);
-    pressMissionButton(tree, 'login', 'Nhận');
-
-    expect(coinLabel(tree)).toBe('Số dư 12.550 Xu');
-    expect(has(tree, 'mission-claimed-login')).toBe(true);
-    expect(has(tree, 'mission-toast')).toBe(true);
-
-    act(() => {
-      jest.advanceTimersByTime(2500);
-    });
-    expect(has(tree, 'mission-toast')).toBe(false);
-  });
-
-  it('records progress after the content opens, then allows claiming', () => {
-    const tree = render(<MissionScreen />);
-    pressMissionButton(tree, 'video', 'Thực hiện');
-    // While opening, the button reads "Đang mở…" and the step is not counted.
     expect(
-      tree.root
-        .findByProps({ testID: 'mission-row-video' })
-        .findAllByProps({ children: 'Đang mở…' }).length,
+      tree.root.findAllByProps({ children: '1 / 4' }).length +
+        tree.root.findAll(
+          node =>
+            Array.isArray(node.props.children) &&
+            node.props.children.join('') === '1 / 4',
+        ).length,
     ).toBeGreaterThan(0);
-
-    act(() => {
-      jest.advanceTimersByTime(1200);
-    });
-    const row = tree.root.findByProps({ testID: 'mission-row-video' });
-    expect(row.findAllByProps({ children: 'Nhận' }).length).toBeGreaterThan(0);
-
-    pressMissionButton(tree, 'video', 'Nhận');
-    expect(coinLabel(tree)).toBe('Số dư 12.600 Xu');
   });
 
-  it('claims the login streak once', () => {
-    const tree = render(<MissionScreen />);
-    act(() => {
+  it('claims a finished mission and refetches the wallet', async () => {
+    await render(<MissionScreen />);
+    service.getWallet.mockResolvedValue({ balance: 12510 });
+    await pressRow('DAILY_LOGIN');
+    expect(service.claimMission).toHaveBeenCalledWith('DAILY_LOGIN');
+    expect(has('mission-toast')).toBe(true);
+    expect(coinLabel()).toBe('Số dư 12.510 Xu');
+  });
+
+  it('opens the content screen for a mission that has one', async () => {
+    const onOpenAction = jest.fn();
+    await render(<MissionScreen onOpenAction={onOpenAction} />);
+    await pressRow('WATCH_VIDEO_3');
+    expect(onOpenAction).toHaveBeenCalledWith('WATCH_VIDEO');
+    expect(service.reportProgress).not.toHaveBeenCalled();
+  });
+
+  it('counts a step on press when the mission has no screen', async () => {
+    await render(<MissionScreen onOpenAction={jest.fn()} />);
+    await pressRow('READ_RULES');
+    expect(service.reportProgress).toHaveBeenCalledWith(
+      'READ_RULES',
+      expect.stringMatching(/^app:\d{4}-\d{2}-\d{2}$/),
+    );
+  });
+
+  it('claims the login streak', async () => {
+    await render(<MissionScreen />);
+    await act(async () => {
       tree.root.findByProps({ testID: 'mission-streak-claim' }).props.onPress();
     });
-    expect(coinLabel(tree)).toBe('Số dư 12.530 Xu');
-    expect(has(tree, 'mission-streak-claim')).toBe(false);
-    expect(has(tree, 'mission-streak-done-4')).toBe(true);
+    expect(service.claimStreak).toHaveBeenCalledTimes(1);
   });
 
-  it('switches to the weekly missions', () => {
-    const tree = render(<MissionScreen />);
-    act(() => {
+  it('shows server-tracked weekly missions without an action button', async () => {
+    await render(<MissionScreen />);
+    await act(async () => {
       tree.root.findByProps({ testID: 'mission-tabs-week' }).props.onPress();
     });
-    expect(has(tree, 'mission-row-w1')).toBe(true);
-    expect(has(tree, 'mission-row-login')).toBe(false);
-  });
-
-  it('shows system-recorded missions without an action button', () => {
-    const tree = render(<MissionScreen />);
-    const row = tree.root.findByProps({ testID: 'mission-row-live5' });
+    const row = tree.root.findByProps({ testID: 'mission-row-LOGIN_5_DAYS' });
     expect(row.findAllByProps({ accessibilityRole: 'button' })).toHaveLength(0);
-    expect(
-      row.findAllByProps({ children: 'Tự ghi nhận' }).length,
-    ).toBeGreaterThan(0);
+    expect(has('mission-row-DAILY_LOGIN')).toBe(false);
   });
 
-  it('counts down to the next refresh', () => {
-    const tree = render(<MissionScreen />);
+  it('counts down to the reset time from the server', async () => {
+    await render(<MissionScreen />);
     act(() => {
-      jest.advanceTimersByTime(3000);
+      jest.advanceTimersByTime(1000);
     });
     expect(
-      tree.root.findAllByProps({ children: '04:27:48' }).length,
+      tree.root.findAllByProps({ children: '00:00:02' }).length,
     ).toBeGreaterThan(0);
+  });
+
+  it('offers a retry when the missions fail to load', async () => {
+    service.listMissions.mockRejectedValue(new Error('offline'));
+    await render(<MissionScreen />);
+    expect(has('mission-error')).toBe(true);
   });
 });

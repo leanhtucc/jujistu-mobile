@@ -1,51 +1,54 @@
 /**
  * Missions feature, hook layer.
- * Flow: MissionScreen -> useMissions (this file) -> MissionRow / MissionStreakCard.
- * Owns tab, per-mission progress, streak claim, refresh countdown, toast and shake.
- * Mock seam (ADR-0019): progress is simulated locally; rewards leave through `onEarn`.
+ * Flow: MissionScreen -> useMissions (this file) -> mission-service -> identity /me/missions.
+ * Owns the tab, claims, the streak claim, the reset countdown, toast and shake. The server
+ * owns progress, rewards and the balance; every change refetches the missions queries.
  */
+import { useMutation, useQueries, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import {
-  INITIAL_COINS,
-  INITIAL_MISSION_PROGRESS,
-  INITIAL_REFRESH_SECONDS,
+  MISSION_OPENABLE_ACTIONS,
   MISSION_TABS,
-  MISSIONS_BY_TAB,
-  STREAK_BASE_DONE,
-  STREAK_CLAIM_REWARD,
-  WEEK_BASE_DONE,
-  WEEK_MISSION_TOTAL,
 } from '../data/mission-content';
 import {
-  advanceMission,
   buildMissionRows,
   buildStreak,
   formatCoins,
   formatCountdown,
+  fromRemoteMission,
+  localDayKey,
 } from '../data/mission-selectors';
+import {
+  claimMission,
+  claimStreak as claimStreakRequest,
+  getStreak,
+  listMissions,
+  reportProgress,
+} from '../services/mission-service';
 import type {
-  MissionProgress,
+  MissionAction,
   MissionRowModel,
   MissionTab,
   MissionToast,
   StreakDay,
 } from '../types/mission.types';
+import { missionKeys, useWallet } from './use-wallet';
 
-/** Time the mission content takes to open before progress is recorded. */
-const OPEN_CONTENT_MS = 1100;
 const TOAST_MS = 2400;
+const SHAKE_MS = 600;
 
 export interface UseMissionsOptions {
-  /**
-   * Wallet balance owned by the app. When given, the hook shows it and reports
-   * rewards through `onEarn` instead of keeping its own balance.
-   */
-  readonly coins?: number;
-  readonly onEarn?: (amount: number) => void;
+  /** Signed-out fans see a sign-in prompt and nothing is requested. */
+  readonly signedIn?: boolean;
+  /** Opens the screen where a mission's action happens (videos, athletes, shop). */
+  readonly onOpenAction?: (action: MissionAction) => void;
 }
 
 export interface UseMissionsResult {
+  readonly isLoading: boolean;
+  readonly isError: boolean;
+  readonly retry: () => void;
   readonly coins: number;
   readonly coinsLabel: string;
   readonly tabs: typeof MISSION_TABS;
@@ -67,41 +70,49 @@ export interface UseMissionsResult {
 }
 
 /**
- * Mission state machine: `todo` -> (open content, busy) -> `claimable` -> `claimed`.
- * With `coins` + `onEarn` the wallet is owned by the app shell; without them the hook
- * keeps a local balance. All timers are tracked and cleared on unmount.
+ * Mission rows: `todo` -> open the content (or count one step for missions with no screen)
+ * -> `claimable` -> claim -> `claimed`. Server-tracked missions show as `pending`.
  */
 export function useMissions({
-  coins: controlledCoins,
-  onEarn,
+  signedIn = true,
+  onOpenAction,
 }: UseMissionsOptions = {}): UseMissionsResult {
-  const [localCoins, setLocalCoins] = useState(INITIAL_COINS);
-  const coins = controlledCoins ?? localCoins;
+  const queryClient = useQueryClient();
+  const wallet = useWallet(signedIn);
+  const [daily, weekly, streakQuery] = useQueries({
+    queries: [
+      {
+        queryKey: missionKeys.list('DAILY'),
+        queryFn: ({ signal }: { signal: AbortSignal }) =>
+          listMissions('DAILY', signal),
+        enabled: signedIn,
+      },
+      {
+        queryKey: missionKeys.list('WEEKLY'),
+        queryFn: ({ signal }: { signal: AbortSignal }) =>
+          listMissions('WEEKLY', signal),
+        enabled: signedIn,
+      },
+      {
+        queryKey: missionKeys.streak,
+        queryFn: ({ signal }: { signal: AbortSignal }) => getStreak(signal),
+        enabled: signedIn,
+      },
+    ],
+  });
   const [activeTab, setActiveTab] = useState<MissionTab>('today');
-  const [progress, setProgress] = useState<Record<string, MissionProgress>>(
-    INITIAL_MISSION_PROGRESS,
-  );
-  const [streakClaimed, setStreakClaimed] = useState(false);
-  const [refreshSeconds, setRefreshSeconds] = useState(INITIAL_REFRESH_SECONDS);
+  const [busyId, setBusyId] = useState<string | null>(null);
+  const [now, setNow] = useState(() => Date.now());
   const [toast, setToast] = useState<MissionToast | null>(null);
   const [shakingId, setShakingId] = useState<string | null>(null);
-
-  const timers = useRef(new Set<ReturnType<typeof setTimeout>>());
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const shakeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const toastKey = useRef(0);
 
   useEffect(() => {
-    const interval = setInterval(
-      () => setRefreshSeconds(seconds => Math.max(0, seconds - 1)),
-      1000,
-    );
-    const pending = timers.current;
-
+    const interval = setInterval(() => setNow(Date.now()), 1000);
     return () => {
       clearInterval(interval);
-      pending.forEach(clearTimeout);
-      pending.clear();
       if (toastTimer.current) {
         clearTimeout(toastTimer.current);
       }
@@ -110,14 +121,6 @@ export function useMissions({
       }
     };
   }, []);
-
-  const earn = useCallback(
-    (amount: number) => {
-      setLocalCoins(value => value + amount);
-      onEarn?.(amount);
-    },
-    [onEarn],
-  );
 
   const showToast = useCallback((message: string) => {
     if (toastTimer.current) {
@@ -128,100 +131,125 @@ export function useMissions({
     toastTimer.current = setTimeout(() => setToast(null), TOAST_MS);
   }, []);
 
-  const later = useCallback((callback: () => void, delay: number) => {
-    const timer = setTimeout(() => {
-      timers.current.delete(timer);
-      callback();
-    }, delay);
-    timers.current.add(timer);
+  const shake = useCallback((id: string) => {
+    setShakingId(id);
+    if (shakeTimer.current) {
+      clearTimeout(shakeTimer.current);
+    }
+    shakeTimer.current = setTimeout(() => setShakingId(null), SHAKE_MS);
   }, []);
 
-  const allDefinitions = useMemo(
-    () => [...MISSIONS_BY_TAB.today, ...MISSIONS_BY_TAB.week],
-    [],
+  const refresh = useCallback(
+    () => queryClient.invalidateQueries({ queryKey: missionKeys.all }),
+    [queryClient],
   );
+
+  const claim = useMutation({
+    mutationFn: (code: string) => claimMission(code),
+    onMutate: code => setBusyId(code),
+    onSuccess: (reward, code) => {
+      shake(code);
+      showToast(`Đã nhận ${formatCoins(reward)} Xu`);
+    },
+    onError: () => showToast('Chưa nhận được Xu, thử lại sau'),
+    onSettled: () => {
+      setBusyId(null);
+      refresh();
+    },
+  });
+  const step = useMutation({
+    mutationFn: (code: string) =>
+      reportProgress(code, `app:${localDayKey(new Date())}`),
+    onMutate: code => setBusyId(code),
+    onError: () => showToast('Chưa ghi nhận được, thử lại sau'),
+    onSettled: () => {
+      setBusyId(null);
+      refresh();
+    },
+  });
+  const streakClaim = useMutation({
+    mutationFn: claimStreakRequest,
+    onSuccess: reward => showToast(`Đã nhận ${formatCoins(reward)} Xu`),
+    onError: () => showToast('Hôm nay bạn đã nhận thưởng đăng nhập'),
+    onSettled: refresh,
+  });
+
+  const active = activeTab === 'today' ? daily.data : weekly.data;
+  const remote = useMemo(() => active?.items ?? [], [active]);
 
   const onPressMission = useCallback(
     (missionId: string) => {
-      const definition = allDefinitions.find(item => item.id === missionId);
-      const current = progress[missionId];
-      if (!definition || !current || current.busy) {
+      const mission = remote.find(item => item.code === missionId);
+      if (!mission || busyId) {
         return;
       }
-
-      // FLOW: claimable -> grant the reward, mark claimed, shake the row.
-      if (current.status === 'claimable') {
-        setShakingId(missionId);
-        if (shakeTimer.current) {
-          clearTimeout(shakeTimer.current);
-        }
-        shakeTimer.current = setTimeout(() => setShakingId(null), 600);
-        earn(definition.reward);
-        setProgress(state => ({
-          ...state,
-          [missionId]: { ...current, status: 'claimed' },
-        }));
-        showToast(`Đã nhận ${formatCoins(definition.reward)} Xu`);
+      if (mission.status === 'CLAIMABLE') {
+        claim.mutate(mission.code);
         return;
       }
-
-      // FLOW: todo -> lock the row (busy) while the content "opens", then advance
-      // the progress after OPEN_CONTENT_MS and show how far the mission got.
-      if (current.status === 'todo') {
-        setProgress(state => ({
-          ...state,
-          [missionId]: { ...current, busy: true },
-        }));
-        later(() => {
-          const next = advanceMission(definition, current);
-          setProgress(state => ({ ...state, [missionId]: next }));
-          showToast(
-            next.status === 'claimable'
-              ? 'Hoàn thành, bạn có thể nhận Xu'
-              : `Tiến độ ${next.progress}/${definition.target}`,
-          );
-        }, OPEN_CONTENT_MS);
+      // Server-tracked missions (login, purchase) only become claimable on their own.
+      if (mission.status !== 'IN_PROGRESS' || mission.systemTracked) {
+        return;
       }
+      if (onOpenAction && MISSION_OPENABLE_ACTIONS.includes(mission.action)) {
+        onOpenAction(mission.action);
+        return;
+      }
+      // No screen for this action yet (rules, live): the press itself is the step.
+      step.mutate(mission.code);
     },
-    [allDefinitions, earn, later, progress, showToast],
+    [busyId, claim, onOpenAction, remote, step],
   );
 
-  const claimStreak = useCallback(() => {
-    if (streakClaimed) {
-      return;
-    }
-    setStreakClaimed(true);
-    earn(STREAK_CLAIM_REWARD);
-    showToast(`Đã nhận ${formatCoins(STREAK_CLAIM_REWARD)} Xu`);
-  }, [earn, showToast, streakClaimed]);
-
-  const missions = useMemo(
-    () => buildMissionRows(MISSIONS_BY_TAB[activeTab], progress),
-    [activeTab, progress],
+  const states = remote.map(fromRemoteMission);
+  const progress = Object.fromEntries(
+    states.map(({ definition, progress: state }) => [
+      definition.id,
+      { ...state, busy: definition.id === busyId },
+    ]),
   );
-  const streak = useMemo(() => buildStreak(streakClaimed), [streakClaimed]);
+  const missions = buildMissionRows(
+    states.map(state => state.definition),
+    progress,
+  );
 
-  const claimedCount = allDefinitions.filter(
-    definition => progress[definition.id]?.status === 'claimed',
-  ).length;
-  const weekDone = Math.min(WEEK_MISSION_TOTAL, claimedCount + WEEK_BASE_DONE);
+  const streakInfo = streakQuery.data;
+  const streakDays = streakInfo?.rewards.length ?? 7;
+  const resetsAt = active ? Date.parse(active.resetsAt) : NaN;
+  // The server's week summary spans every day of the week; the weekly list alone is the fallback for older servers.
+  const weekSource =
+    daily.data?.weekTotal !== undefined ? daily.data : weekly.data;
+  const weekDone = weekSource?.weekDone ?? weekSource?.done ?? 0;
+  const weekTotal = weekSource?.weekTotal ?? weekSource?.total ?? 0;
+  const queries = [daily, weekly, streakQuery];
 
   return {
-    coins,
-    coinsLabel: formatCoins(coins),
+    isLoading: signedIn && queries.some(query => query.isLoading),
+    isError: signedIn && queries.some(query => query.isError),
+    retry: refresh,
+    coins: wallet.coins,
+    coinsLabel: wallet.coinsLabel,
     tabs: MISSION_TABS,
     activeTab,
     selectTab: setActiveTab,
     missions,
     onPressMission,
-    streak,
-    streakClaimed,
-    streakLabel: `${STREAK_BASE_DONE + (streakClaimed ? 1 : 0)} / 7 ngày`,
-    claimStreak,
+    streak: streakInfo
+      ? buildStreak(streakInfo.day, streakInfo.claimedToday, streakInfo.rewards)
+      : [],
+    streakClaimed: streakInfo?.claimedToday ?? false,
+    streakLabel: `${streakInfo?.day ?? 0} / ${streakDays} ngày`,
+    claimStreak: () => {
+      if (!streakInfo?.claimedToday && !streakClaim.isPending) {
+        streakClaim.mutate();
+      }
+    },
     weekDone,
-    weekTotal: WEEK_MISSION_TOTAL,
-    weekFraction: weekDone / WEEK_MISSION_TOTAL,
-    refreshLabel: formatCountdown(refreshSeconds),
+    weekTotal,
+    weekFraction: weekTotal > 0 ? weekDone / weekTotal : 0,
+    refreshLabel: formatCountdown(
+      Number.isFinite(resetsAt) ? (resetsAt - now) / 1000 : 0,
+    ),
     toast,
     shakingId,
   };

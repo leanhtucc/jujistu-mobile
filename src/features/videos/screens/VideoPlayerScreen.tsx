@@ -4,6 +4,7 @@ import {
   scaleResponsiveValue,
   useResponsive,
 } from '@jujistu/shared/constants/responsive';
+import { useTrackMission } from '@jujistu/shared/hooks/use-track-mission';
 import { AppHeader } from '@jujistu/ui';
 import React from 'react';
 import { Image, StyleSheet, Text, View } from 'react-native';
@@ -29,6 +30,8 @@ export function VideoPlayerScreen({ onBack, videoId }: VideoPlayerScreenProps) {
     roundToPixel: false,
   });
   const video = getFeaturedVideo(videoId);
+  // A video counts for the watch mission once it has been open for 30 seconds.
+  useTrackMission('WATCH_VIDEO', video ? `video:${videoId}` : null, 30_000);
 
   return (
     <View style={styles.root}>

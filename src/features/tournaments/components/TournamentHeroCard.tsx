@@ -25,7 +25,9 @@ export function TournamentHeroCard({
       <AppEmberGlow />
       <View style={styles.content}>
         <View style={styles.statusRow}>
-          <AppTag label={tournament.level} variant="outline" />
+          {tournament.level ? (
+            <AppTag label={tournament.level} variant="outline" />
+          ) : null}
           <TournamentStatusLabel label={statusLabel} status={status} />
         </View>
         <Text accessibilityRole="header" style={styles.name}>

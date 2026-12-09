@@ -1,23 +1,32 @@
 /**
  * Athletes feature, list hook.
  * Flow: AthleteListScreen -> useAthleteList (this file) -> AthleteSpotlightCard / AthleteListRow.
- * Data is static (ADR-0019 mock seam); filtering is done locally by query and discipline.
+ * Athletes come from `/public/athletes` (one page of 100); search and discipline filter run locally.
  */
+import { useQuery } from '@tanstack/react-query';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
+import { ALL_DISCIPLINES } from '../data/athlete-content';
 import {
-  ATHLETE_DISCIPLINE_FILTERS,
-  ATHLETES,
-  FEATURED_ATHLETE_ID,
-  FEATURED_TEASER,
-} from '../data/athlete-content';
-import { filterAthletes } from '../data/athlete-selectors';
+  disciplineFilters,
+  filterAthletes,
+  pickSpotlight,
+} from '../data/athlete-selectors';
+import { listAthletes } from '../services/athlete-service';
 import type {
   AthleteDisciplineFilter,
   AthleteSummary,
 } from '../types/athlete.types';
 
+export const athleteKeys = {
+  list: ['athletes', 'list'] as const,
+  profile: (id: string) => ['athletes', 'profile', id] as const,
+};
+
 export interface UseAthleteListResult {
+  readonly isLoading: boolean;
+  readonly isError: boolean;
+  readonly retry: () => void;
   readonly query: string;
   readonly setQuery: (value: string) => void;
   readonly disciplines: readonly AthleteDisciplineFilter[];
@@ -46,14 +55,20 @@ const NOTICE_DURATION_MS = 2400;
  * while no filter is active. `openAthlete` raises a timed notice when the athlete has no journey.
  */
 export function useAthleteList(): UseAthleteListResult {
+  const listQuery = useQuery({
+    queryKey: athleteKeys.list,
+    queryFn: ({ signal }) => listAthletes(signal),
+  });
+  const all = listQuery.data;
   const [query, setQuery] = useState('');
   const [activeDiscipline, setActiveDiscipline] =
-    useState<AthleteDisciplineFilter>('Tất cả');
+    useState<AthleteDisciplineFilter>(ALL_DISCIPLINES);
 
   const athletes = useMemo(
-    () => filterAthletes(query, activeDiscipline),
-    [query, activeDiscipline],
+    () => filterAthletes(all ?? [], query, activeDiscipline),
+    [all, query, activeDiscipline],
   );
+  const spotlight = useMemo(() => pickSpotlight(all ?? []), [all]);
   const [notice, setNotice] = useState<string | null>(null);
   const noticeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -84,25 +99,33 @@ export function useAthleteList(): UseAthleteListResult {
     [],
   );
 
-  const showSpotlight = query.trim() === '' && activeDiscipline === 'Tất cả';
+  const showSpotlight =
+    query.trim() === '' && activeDiscipline === ALL_DISCIPLINES;
 
   return {
+    isLoading: listQuery.isLoading,
+    isError: listQuery.isError,
+    retry: () => {
+      listQuery.refetch();
+    },
     query,
     setQuery,
-    disciplines: ATHLETE_DISCIPLINE_FILTERS,
+    disciplines: useMemo(() => disciplineFilters(all ?? []), [all]),
     activeDiscipline,
     selectDiscipline: setActiveDiscipline,
-    spotlight: showSpotlight
-      ? ATHLETES.find(athlete => athlete.id === FEATURED_ATHLETE_ID) ?? null
-      : null,
-    spotlightTeaser: FEATURED_TEASER,
+    spotlight: showSpotlight ? spotlight : null,
+    spotlightTeaser: spotlight
+      ? [`${spotlight.goldMedals} HCV`, spotlight.team]
+          .filter(Boolean)
+          .join(' · ')
+      : '',
     listTitle:
-      activeDiscipline === 'Tất cả'
+      activeDiscipline === ALL_DISCIPLINES
         ? 'TẤT CẢ VĐV · MÙA 2026'
         : activeDiscipline.toUpperCase(),
     countLabel: `${athletes.length} VĐV`,
     athletes,
-    isEmpty: athletes.length === 0,
+    isEmpty: !listQuery.isLoading && athletes.length === 0,
     notice,
     openAthlete,
   };

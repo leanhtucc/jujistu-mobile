@@ -6,7 +6,7 @@ JUJISTU is a React Native CLI application for Android and iOS.
 
 - React Native `0.87.1`
 - React `19.2.3`
-- Node.js `22.16.0`
+- Node.js `22.22.2`
 - npm `10.9.2`
 - JDK 17
 - Android application ID `com.jujistu.app`

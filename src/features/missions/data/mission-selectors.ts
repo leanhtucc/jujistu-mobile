@@ -1,8 +1,10 @@
-import { STREAK_BASE_DONE, STREAK_REWARDS } from './mission-content';
+import { MISSION_ACTION_ICONS } from './mission-content';
 import type {
   MissionDefinition,
   MissionProgress,
   MissionRowModel,
+  MissionStatus,
+  RemoteMission,
   StreakDay,
 } from '../types/mission.types';
 
@@ -49,33 +51,58 @@ export function buildMissionRows(
   });
 }
 
-/** Progress of a mission after one more step has been completed. */
-export function advanceMission(
-  definition: MissionDefinition,
-  current: MissionProgress,
-): MissionProgress {
-  const target = definition.target || 1;
-  const progress = Math.min(target, current.progress + 1);
-
+/** Splits a server mission into its definition and the fan's progress. */
+export function fromRemoteMission(mission: RemoteMission): {
+  definition: MissionDefinition;
+  progress: MissionProgress;
+} {
+  const status: MissionStatus =
+    mission.status === 'CLAIMED'
+      ? 'claimed'
+      : mission.status === 'CLAIMABLE'
+      ? 'claimable'
+      : mission.systemTracked
+      ? 'pending'
+      : 'todo';
   return {
-    progress,
-    status: progress >= target ? 'claimable' : 'todo',
-    busy: false,
+    definition: {
+      id: mission.code,
+      icon: MISSION_ACTION_ICONS[mission.action] ?? 'target',
+      title: mission.title,
+      reward: mission.reward,
+      target: mission.target,
+    },
+    progress: { progress: mission.progress, status, busy: false },
   };
 }
 
-export function buildStreak(claimedToday: boolean): readonly StreakDay[] {
-  const done = STREAK_BASE_DONE + (claimedToday ? 1 : 0);
-
-  return STREAK_REWARDS.map((reward, index) => ({
+/**
+ * Seven streak days: `day` days already claimed; today's slot is the next one unless it is
+ * claimed already.
+ */
+export function buildStreak(
+  day: number,
+  claimedToday: boolean,
+  rewards: readonly number[],
+): readonly StreakDay[] {
+  return rewards.map((reward, index) => ({
     index,
     reward,
-    isFinal: index === STREAK_REWARDS.length - 1,
+    isFinal: index === rewards.length - 1,
     state:
-      index < done
+      index < day
         ? ('done' as const)
-        : index === STREAK_BASE_DONE
+        : index === day && !claimedToday
         ? ('today' as const)
         : ('locked' as const),
   }));
+}
+
+/** Local calendar day (YYYY-MM-DD), used as the progress ref of missions counted on press. */
+export function localDayKey(now: Date): string {
+  return [
+    now.getFullYear(),
+    String(now.getMonth() + 1).padStart(2, '0'),
+    String(now.getDate()).padStart(2, '0'),
+  ].join('-');
 }

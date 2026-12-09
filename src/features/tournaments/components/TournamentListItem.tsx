@@ -48,7 +48,9 @@ export function TournamentListItem({
       </View>
       <View style={styles.info}>
         <View style={styles.statusRow}>
-          <AppTag label={tournament.level} variant="outline" />
+          {tournament.level ? (
+            <AppTag label={tournament.level} variant="outline" />
+          ) : null}
           <TournamentStatusLabel label={statusLabel} status={status} />
         </View>
         <Text style={styles.name}>{tournament.name}</Text>

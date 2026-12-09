@@ -74,7 +74,7 @@ export function TournamentDetailScreen({
                 />
               </View>
 
-              {tournament.hasFullDetail ? (
+              {detail.hasSchedule ? (
                 <>
                   <ScrollView
                     contentContainerStyle={styles.chips}

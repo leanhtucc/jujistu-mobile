@@ -28,6 +28,7 @@ import {
   filterCareer,
 } from '../src/features/athletes/data/athlete-selectors';
 import { useAthleteList } from '../src/features/athletes/hooks/use-athlete-list';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import type { VideoPlaybackController } from '../src/features/videos/hooks/use-video-playback';
 import {
   HOME_HEADER_SIGNED_IN,
@@ -84,6 +85,11 @@ jest.mock('@jujistu/shared/logger/logger', () => ({
   }),
 }));
 
+jest.mock('../src/features/athletes/services/athlete-service', () => ({
+  ...jest.requireActual('../src/features/athletes/services/athlete-service'),
+  listAthletes: jest.fn().mockResolvedValue([]),
+}));
+
 const metrics = {
   frame: { x: 0, y: 0, width: 390, height: 844 },
   insets: { top: 0, left: 0, right: 0, bottom: 0 },
@@ -126,7 +132,11 @@ function renderHook<T>(useHook: () => T): { readonly current: () => T } {
     latest = useHook();
     return null;
   }
-  render(<Probe />);
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <Probe />
+    </QueryClientProvider>,
+  );
   return { current: () => latest };
 }
 
@@ -381,17 +391,17 @@ describe('athlete fixtures', () => {
 
   it('searches the roster with diacritic-free, team, miss and blank queries', () => {
     const ids = (query: string) =>
-      filterAthletes(query, 'Tất cả').map(a => a.id);
+      filterAthletes(ATHLETE_LIST, query, 'Tất cả').map(a => a.id);
     expect(ids(ATHLETE_SEARCH_QUERIES.withoutDiacritics)).toContain(
-      'tran-duc-anh',
+      'fx-ath-dd',
     );
     expect(ids(ATHLETE_SEARCH_QUERIES.byTeam).length).toBeGreaterThan(1);
     expect(ids(ATHLETE_SEARCH_QUERIES.noHit)).toEqual([]);
     expect(ids(ATHLETE_SEARCH_QUERIES.blank)).toEqual(ids(''));
     // A query that matches yet is excluded by the discipline filter.
-    expect(filterAthletes('thai nguyen', 'Duo').length).toBeLessThan(
-      ids(ATHLETE_SEARCH_QUERIES.byTeam).length,
-    );
+    expect(
+      filterAthletes(ATHLETE_LIST, 'thai nguyen', 'Duo').length,
+    ).toBeLessThan(ids(ATHLETE_SEARCH_QUERIES.byTeam).length);
   });
 
   it('raises a notice for an athlete without a journey and opens one with it', () => {

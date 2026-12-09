@@ -1,7 +1,13 @@
 import { dsTypography, semanticColors, spacing } from '@jujistu/shared/theme';
-import { AppChip, AppHeader } from '@jujistu/ui';
+import { AppButton, AppChip, AppHeader } from '@jujistu/ui';
 import React from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import {
+  ActivityIndicator,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { TournamentListItem } from '../components/TournamentListItem';
@@ -20,7 +26,15 @@ export function TournamentListScreen({
   onBack,
 }: TournamentListScreenProps) {
   const insets = useSafeAreaInsets();
-  const { levels, activeLevel, selectLevel, sections } = useTournamentList();
+  const {
+    levels,
+    activeLevel,
+    selectLevel,
+    sections,
+    isLoading,
+    isError,
+    retry,
+  } = useTournamentList();
 
   return (
     <View style={[styles.root, { paddingTop: insets.top }]}>
@@ -93,6 +107,25 @@ export function TournamentListScreen({
             </View>
           ))}
 
+          {isLoading ? (
+            <ActivityIndicator
+              accessibilityLabel="Đang tải giải đấu"
+              color={semanticColors.text.accent}
+              testID="tournament-loading"
+            />
+          ) : null}
+          {isError ? (
+            <View style={styles.state} testID="tournament-error">
+              <Text style={styles.footnote}>Không tải được danh sách giải</Text>
+              <AppButton label="Thử lại" onPress={retry} size="md" />
+            </View>
+          ) : null}
+          {!isLoading && !isError && sections.length === 0 ? (
+            <Text style={styles.footnote} testID="tournament-empty">
+              Chưa có giải đấu nào.
+            </Text>
+          ) : null}
+
           <Text style={styles.footnote}>
             Lịch giải được cập nhật từ hệ thống quản trị nội dung.
           </Text>
@@ -126,6 +159,7 @@ const styles = StyleSheet.create({
     ...dsTypography.counter,
     color: semanticColors.text.tertiary,
   },
+  state: { gap: 12, paddingHorizontal: spacing.gutter },
   footnote: {
     ...dsTypography.body,
     color: semanticColors.text.tertiary,

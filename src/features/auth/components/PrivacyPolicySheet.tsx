@@ -13,7 +13,7 @@ type PolicySection = { readonly title: string; readonly body: string };
 const POLICY_SECTIONS: readonly PolicySection[] = [
   {
     title: 'Mục đích thu thập',
-    body: 'Chúng tôi chỉ thu thập họ tên, email và số điện thoại (nếu bạn cung cấp) để quản lý tài khoản, tích lũy xu thưởng và tham gia giải đấu.',
+    body: 'Chúng tôi thu thập họ tên, email và số điện thoại (nếu bạn cung cấp) để quản lý tài khoản và tham gia giải đấu. Khi bạn làm nhiệm vụ, chúng tôi ghi nhận ngày đăng nhập, video đã xem và hồ sơ vận động viên đã mở chỉ để cộng xu thưởng; xu chỉ để hiển thị, không đổi được quà hay tiền, và dữ liệu này không dùng cho quảng cáo.',
   },
   {
     title: 'Quyền của bạn',
