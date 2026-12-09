@@ -89,3 +89,4 @@ android/key.properties
 !.yarn/releases
 !.yarn/sdks
 !.yarn/versions
+.omc/
