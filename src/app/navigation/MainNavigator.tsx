@@ -33,7 +33,7 @@ import {
   MyTicketsScreen,
 } from '@jujistu/features/tickets';
 import { primitiveColors } from '@jujistu/shared/theme';
-import { AppBottomNavigation, AppConfirmSheet } from '@jujistu/ui';
+import { AppBottomNavigation, AppConfirmSheet, SignInGate } from '@jujistu/ui';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
@@ -221,34 +221,37 @@ function MainNavigationContent({
         )}
         {renderPane(
           'shop',
-          <ShopScreen
-            onCheckout={() =>
-              mainNavigation.navigate(MAIN_ROUTES.SHOP_CHECKOUT)
-            }
-            onOpenOrders={() =>
-              mainNavigation.navigate(MAIN_ROUTES.SHOP_ORDERS)
-            }
-          />,
+          <SignInGate kind="shop" onLogin={handleLogin} signedIn={!!user}>
+            <ShopScreen
+              onCheckout={() =>
+                mainNavigation.navigate(MAIN_ROUTES.SHOP_CHECKOUT)
+              }
+            />
+          </SignInGate>,
         )}
         {renderPane(
           'tournament',
-          <TournamentListScreen
-            onSelectTournament={tournamentId =>
-              mainNavigation.navigate(MAIN_ROUTES.TOURNAMENT_DETAIL, {
-                tournamentId,
-              })
-            }
-          />,
+          <SignInGate kind="tournament" onLogin={handleLogin} signedIn={!!user}>
+            <TournamentListScreen
+              onSelectTournament={tournamentId =>
+                mainNavigation.navigate(MAIN_ROUTES.TOURNAMENT_DETAIL, {
+                  tournamentId,
+                })
+              }
+            />
+          </SignInGate>,
         )}
         {renderPane(
           'athletes',
-          <AthleteListScreen
-            onSelectAthlete={athleteId =>
-              mainNavigation.navigate(MAIN_ROUTES.ATHLETE_JOURNEY, {
-                athleteId,
-              })
-            }
-          />,
+          <SignInGate kind="athletes" onLogin={handleLogin} signedIn={!!user}>
+            <AthleteListScreen
+              onSelectAthlete={athleteId =>
+                mainNavigation.navigate(MAIN_ROUTES.ATHLETE_JOURNEY, {
+                  athleteId,
+                })
+              }
+            />
+          </SignInGate>,
         )}
         {renderPane(
           'mission',
@@ -293,6 +296,16 @@ function MainNavigationContent({
 
 export function MainNavigator({ onLogin, onReady, user }: MainNavigatorProps) {
   const { coins } = useWallet(!!user);
+  const rootNavigation =
+    useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  // Sign-in prompt of a stack screen: same target as the tabs' handleLogin.
+  const handleStackLogin = useCallback(() => {
+    if (onLogin) {
+      onLogin();
+    } else {
+      rootNavigation.navigate(ROOT_ROUTES.AUTH, { screen: AUTH_ROUTES.LOGIN });
+    }
+  }, [onLogin, rootNavigation]);
 
   return (
     <Stack.Navigator
@@ -315,55 +328,89 @@ export function MainNavigator({ onLogin, onReady, user }: MainNavigatorProps) {
       </Stack.Screen>
       <Stack.Screen name={MAIN_ROUTES.SHOP}>
         {({ navigation }) => (
-          <ShopScreen
+          <SignInGate
+            kind="shop"
             onBack={() => navigation.goBack()}
-            onCheckout={() => navigation.navigate(MAIN_ROUTES.SHOP_CHECKOUT)}
-            onOpenOrders={() => navigation.navigate(MAIN_ROUTES.SHOP_ORDERS)}
-          />
+            onLogin={handleStackLogin}
+            signedIn={!!user}
+          >
+            <ShopScreen
+              onBack={() => navigation.goBack()}
+              onCheckout={() => navigation.navigate(MAIN_ROUTES.SHOP_CHECKOUT)}
+            />
+          </SignInGate>
         )}
       </Stack.Screen>
       <Stack.Screen name={MAIN_ROUTES.SHOP_ORDERS}>
         {({ navigation }) => (
-          <ShopOrdersScreen
+          <SignInGate
+            kind="orders"
             onBack={() => navigation.goBack()}
-            onOpenOrder={code =>
-              navigation.navigate(MAIN_ROUTES.SHOP_ORDER_DETAIL, { code })
-            }
-          />
+            onLogin={handleStackLogin}
+            signedIn={!!user}
+          >
+            <ShopOrdersScreen
+              onBack={() => navigation.goBack()}
+              onOpenOrder={code =>
+                navigation.navigate(MAIN_ROUTES.SHOP_ORDER_DETAIL, { code })
+              }
+            />
+          </SignInGate>
         )}
       </Stack.Screen>
       <Stack.Screen name={MAIN_ROUTES.SHOP_ORDER_DETAIL}>
         {({ navigation, route }) => (
-          <ShopOrderDetailScreen
-            code={route.params.code}
+          <SignInGate
+            kind="orders"
             onBack={() => navigation.goBack()}
-            onPay={orderCode =>
-              navigation.navigate(MAIN_ROUTES.SHOP_CHECKOUT, { orderCode })
-            }
-            onShop={() => navigation.pop(2)}
-          />
+            onLogin={handleStackLogin}
+            signedIn={!!user}
+          >
+            <ShopOrderDetailScreen
+              code={route.params.code}
+              onBack={() => navigation.goBack()}
+              onPay={orderCode =>
+                navigation.navigate(MAIN_ROUTES.SHOP_CHECKOUT, { orderCode })
+              }
+              onShop={() => navigation.pop(2)}
+            />
+          </SignInGate>
         )}
       </Stack.Screen>
       <Stack.Screen name={MAIN_ROUTES.SHOP_CHECKOUT}>
         {({ navigation, route }) => (
-          <ShopCheckoutScreen
-            orderCode={route.params?.orderCode}
-            defaultName={user?.displayName}
-            defaultPhone={user?.phone ?? undefined}
+          <SignInGate
+            kind="orders"
             onBack={() => navigation.goBack()}
-          />
+            onLogin={handleStackLogin}
+            signedIn={!!user}
+          >
+            <ShopCheckoutScreen
+              orderCode={route.params?.orderCode}
+              defaultName={user?.displayName}
+              defaultPhone={user?.phone ?? undefined}
+              onBack={() => navigation.goBack()}
+            />
+          </SignInGate>
         )}
       </Stack.Screen>
       <Stack.Screen name={MAIN_ROUTES.TOURNAMENTS}>
         {({ navigation }) => (
-          <TournamentListScreen
+          <SignInGate
+            kind="tournament"
             onBack={() => navigation.goBack()}
-            onSelectTournament={tournamentId =>
-              navigation.navigate(MAIN_ROUTES.TOURNAMENT_DETAIL, {
-                tournamentId,
-              })
-            }
-          />
+            onLogin={handleStackLogin}
+            signedIn={!!user}
+          >
+            <TournamentListScreen
+              onBack={() => navigation.goBack()}
+              onSelectTournament={tournamentId =>
+                navigation.navigate(MAIN_ROUTES.TOURNAMENT_DETAIL, {
+                  tournamentId,
+                })
+              }
+            />
+          </SignInGate>
         )}
       </Stack.Screen>
       {/* A distinct id per tournament and tab: navigating with new params must
@@ -375,25 +422,39 @@ export function MainNavigator({ onLogin, onReady, user }: MainNavigatorProps) {
         name={MAIN_ROUTES.TOURNAMENT_DETAIL}
       >
         {({ navigation, route }) => (
-          <TournamentDetailScreen
-            initialTab={route.params.initialTab}
+          <SignInGate
+            kind="tournament"
             onBack={() => navigation.goBack()}
-            onPressAthlete={athleteId =>
-              navigation.navigate(MAIN_ROUTES.ATHLETE_JOURNEY, { athleteId })
-            }
-            onPressWatch={() => navigation.navigate(MAIN_ROUTES.VIDEOS)}
-            tournamentId={route.params.tournamentId}
-          />
+            onLogin={handleStackLogin}
+            signedIn={!!user}
+          >
+            <TournamentDetailScreen
+              initialTab={route.params.initialTab}
+              onBack={() => navigation.goBack()}
+              onPressAthlete={athleteId =>
+                navigation.navigate(MAIN_ROUTES.ATHLETE_JOURNEY, { athleteId })
+              }
+              onPressWatch={() => navigation.navigate(MAIN_ROUTES.VIDEOS)}
+              tournamentId={route.params.tournamentId}
+            />
+          </SignInGate>
         )}
       </Stack.Screen>
       <Stack.Screen name={MAIN_ROUTES.ATHLETES}>
         {({ navigation }) => (
-          <AthleteListScreen
+          <SignInGate
+            kind="athletes"
             onBack={() => navigation.goBack()}
-            onSelectAthlete={athleteId =>
-              navigation.navigate(MAIN_ROUTES.ATHLETE_JOURNEY, { athleteId })
-            }
-          />
+            onLogin={handleStackLogin}
+            signedIn={!!user}
+          >
+            <AthleteListScreen
+              onBack={() => navigation.goBack()}
+              onSelectAthlete={athleteId =>
+                navigation.navigate(MAIN_ROUTES.ATHLETE_JOURNEY, { athleteId })
+              }
+            />
+          </SignInGate>
         )}
       </Stack.Screen>
       <Stack.Screen
@@ -401,11 +462,18 @@ export function MainNavigator({ onLogin, onReady, user }: MainNavigatorProps) {
         name={MAIN_ROUTES.ATHLETE_JOURNEY}
       >
         {({ navigation, route }) => (
-          <AthleteJourneyScreen
-            athleteId={route.params?.athleteId}
+          <SignInGate
+            kind="athletes"
             onBack={() => navigation.goBack()}
-            onPressVideo={() => navigation.navigate(MAIN_ROUTES.VIDEOS)}
-          />
+            onLogin={handleStackLogin}
+            signedIn={!!user}
+          >
+            <AthleteJourneyScreen
+              athleteId={route.params?.athleteId}
+              onBack={() => navigation.goBack()}
+              onPressVideo={() => navigation.navigate(MAIN_ROUTES.VIDEOS)}
+            />
+          </SignInGate>
         )}
       </Stack.Screen>
       <Stack.Screen name={MAIN_ROUTES.MISSIONS}>
@@ -428,25 +496,41 @@ export function MainNavigator({ onLogin, onReady, user }: MainNavigatorProps) {
       </Stack.Screen>
       <Stack.Screen name={MAIN_ROUTES.TICKETS}>
         {({ navigation, route }) => (
-          <TicketPurchaseScreen
-            initialZone={route.params?.zone}
+          <SignInGate
+            kind="tickets"
             onBack={() => navigation.goBack()}
-            onGoHome={() => navigation.navigate(MAIN_ROUTES.HOME)}
-            onOpenMyTickets={() => navigation.navigate(MAIN_ROUTES.MY_TICKETS)}
-            tournamentId={route.params?.tournamentId}
-          />
+            onLogin={handleStackLogin}
+            signedIn={!!user}
+          >
+            <TicketPurchaseScreen
+              initialZone={route.params?.zone}
+              onBack={() => navigation.goBack()}
+              onGoHome={() => navigation.navigate(MAIN_ROUTES.HOME)}
+              onOpenMyTickets={() =>
+                navigation.navigate(MAIN_ROUTES.MY_TICKETS)
+              }
+              tournamentId={route.params?.tournamentId}
+            />
+          </SignInGate>
         )}
       </Stack.Screen>
       <Stack.Screen name={MAIN_ROUTES.MY_TICKETS}>
         {({ navigation }) => (
-          <MyTicketsScreen
+          <SignInGate
+            kind="tickets"
             onBack={() => navigation.goBack()}
-            onBuyTicket={() =>
-              navigation.navigate(MAIN_ROUTES.TICKETS, {
-                tournamentId: 'nat26',
-              })
-            }
-          />
+            onLogin={handleStackLogin}
+            signedIn={!!user}
+          >
+            <MyTicketsScreen
+              onBack={() => navigation.goBack()}
+              onBuyTicket={() =>
+                navigation.navigate(MAIN_ROUTES.TICKETS, {
+                  tournamentId: 'nat26',
+                })
+              }
+            />
+          </SignInGate>
         )}
       </Stack.Screen>
       <Stack.Screen name={MAIN_ROUTES.VIDEOS}>

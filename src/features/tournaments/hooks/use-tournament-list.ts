@@ -6,21 +6,20 @@
  */
 import { useMemo, useState } from 'react';
 
-import {
-  TOURNAMENT_LEVEL_FILTERS,
-  TOURNAMENT_MOCK_TODAY,
-} from '../data/tournament-content';
+import { TOURNAMENT_LEVEL_FILTERS } from '../data/tournament-content';
 import {
   buildTournamentSections,
   parseIsoDate,
+  todayIso,
 } from '../data/tournament-selectors';
 import type {
   TournamentLevelFilter,
   TournamentSection,
 } from '../types/tournament.types';
+import { useTournaments } from './use-tournaments';
 
 export interface UseTournamentListOptions {
-  /** ISO date treated as "today". Defaults to the prototype reference day. */
+  /** ISO date treated as "today". Defaults to the real date. */
   readonly today?: string;
 }
 
@@ -29,18 +28,23 @@ export interface UseTournamentListResult {
   readonly activeLevel: TournamentLevelFilter;
   readonly selectLevel: (level: TournamentLevelFilter) => void;
   readonly sections: readonly TournamentSection[];
+  readonly isLoading: boolean;
+  readonly isError: boolean;
+  readonly retry: () => void;
 }
 
 /** Level filter plus the tournament sections computed for `today` (injectable for tests). */
 export function useTournamentList({
-  today = TOURNAMENT_MOCK_TODAY,
+  today = todayIso(),
 }: UseTournamentListOptions = {}): UseTournamentListResult {
   const [activeLevel, setActiveLevel] =
     useState<TournamentLevelFilter>('Tất cả');
+  const { tournaments, isLoading, isError, retry } = useTournaments();
 
   const sections = useMemo(
-    () => buildTournamentSections(activeLevel, parseIsoDate(today)),
-    [activeLevel, today],
+    () =>
+      buildTournamentSections(activeLevel, parseIsoDate(today), tournaments),
+    [activeLevel, today, tournaments],
   );
 
   return {
@@ -48,5 +52,8 @@ export function useTournamentList({
     activeLevel,
     selectLevel: setActiveLevel,
     sections,
+    isLoading,
+    isError,
+    retry,
   };
 }

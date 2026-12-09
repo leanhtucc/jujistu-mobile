@@ -67,6 +67,10 @@ export function parseMissionList(value: unknown): MissionList {
     resetsAt: str(data, 'resets_at', 'mission list'),
     done: num(data, 'done', 'mission list'),
     total: num(data, 'total', 'mission list'),
+    ...(typeof data.week_done === 'number' &&
+    typeof data.week_total === 'number'
+      ? { weekDone: data.week_done, weekTotal: data.week_total }
+      : {}),
     items: data.items.map(parseMission),
   };
 }

@@ -180,7 +180,7 @@ describe('MissionScreen', () => {
   it('asks a signed-out fan to sign in and requests nothing', async () => {
     const onLogin = jest.fn();
     await render(<MissionScreen onLogin={onLogin} signedIn={false} />);
-    expect(has('mission-signed-out')).toBe(true);
+    expect(has('sign-in-gate')).toBe(true);
     expect(service.listMissions).not.toHaveBeenCalled();
   });
 

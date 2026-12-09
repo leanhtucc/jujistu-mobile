@@ -216,8 +216,11 @@ export function useMissions({
   const streakInfo = streakQuery.data;
   const streakDays = streakInfo?.rewards.length ?? 7;
   const resetsAt = active ? Date.parse(active.resetsAt) : NaN;
-  const weekDone = weekly.data?.done ?? 0;
-  const weekTotal = weekly.data?.total ?? 0;
+  // The server's week summary spans every day of the week; the weekly list alone is the fallback for older servers.
+  const weekSource =
+    daily.data?.weekTotal !== undefined ? daily.data : weekly.data;
+  const weekDone = weekSource?.weekDone ?? weekSource?.done ?? 0;
+  const weekTotal = weekSource?.weekTotal ?? weekSource?.total ?? 0;
   const queries = [daily, weekly, streakQuery];
 
   return {

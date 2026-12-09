@@ -30,12 +30,31 @@ export function parseIsoDate(iso: string): Date {
   return new Date(year, month - 1, day);
 }
 
+/** Today's Vietnam calendar date, `YYYY-MM-DD`. */
+export function todayIso(): string {
+  return new Date(Date.now() + 7 * 3_600_000).toISOString().slice(0, 10);
+}
+
 export function getTournamentStatus(
   tournament: Tournament,
   today: Date,
 ): { readonly status: TournamentStatus; readonly daysUntilStart: number } {
   const start = parseIsoDate(tournament.startDate);
   const end = parseIsoDate(tournament.endDate);
+
+  // The server decides the status of API tournaments (it knows the real end date); dates only count the days left.
+  if (tournament.status) {
+    return {
+      status: tournament.status,
+      daysUntilStart:
+        tournament.status === 'upcoming'
+          ? Math.max(
+              0,
+              Math.round((start.getTime() - today.getTime()) / MS_PER_DAY),
+            )
+          : 0,
+    };
+  }
 
   if (today < start) {
     return {
@@ -56,7 +75,10 @@ export function getStatusLabel(
   if (status === 'live') {
     return 'ĐANG DIỄN RA';
   }
-  return status === 'upcoming' ? `CÒN ${daysUntilStart} NGÀY` : 'ĐÃ KẾT THÚC';
+  if (status === 'upcoming') {
+    return daysUntilStart > 0 ? `CÒN ${daysUntilStart} NGÀY` : 'SẮP DIỄN RA';
+  }
+  return 'ĐÃ KẾT THÚC';
 }
 
 export function getMonthLabel(tournament: Tournament): string {
@@ -85,19 +107,20 @@ const SECTION_ORDER: readonly {
 export function buildTournamentSections(
   level: TournamentLevelFilter,
   today: Date,
+  tournaments: readonly Tournament[] = TOURNAMENTS,
 ): readonly TournamentSection[] {
-  const entries: TournamentListEntry[] = TOURNAMENTS.filter(
-    tournament => level === 'Tất cả' || tournament.level === level,
-  ).map(tournament => {
-    const { status, daysUntilStart } = getTournamentStatus(tournament, today);
-    return {
-      tournament,
-      status,
-      statusLabel: getStatusLabel(status, daysUntilStart),
-      monthLabel: getMonthLabel(tournament),
-      year: tournament.startDate.slice(0, 4),
-    };
-  });
+  const entries: TournamentListEntry[] = tournaments
+    .filter(tournament => level === 'Tất cả' || tournament.level === level)
+    .map(tournament => {
+      const { status, daysUntilStart } = getTournamentStatus(tournament, today);
+      return {
+        tournament,
+        status,
+        statusLabel: getStatusLabel(status, daysUntilStart),
+        monthLabel: getMonthLabel(tournament),
+        year: tournament.startDate.slice(0, 4),
+      };
+    });
 
   return SECTION_ORDER.flatMap(({ status, title }) => {
     const items = entries
@@ -114,8 +137,11 @@ export function buildTournamentSections(
   });
 }
 
-export function findTournament(id: string): Tournament | undefined {
-  return TOURNAMENTS.find(tournament => tournament.id === id);
+export function findTournament(
+  id: string,
+  tournaments: readonly Tournament[] = TOURNAMENTS,
+): Tournament | undefined {
+  return tournaments.find(tournament => tournament.id === id);
 }
 
 export function getTournamentDays(): readonly TournamentDay[] {

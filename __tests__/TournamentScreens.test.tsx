@@ -13,6 +13,8 @@ import {
   parseIsoDate,
 } from '../src/features/tournaments/data/tournament-selectors';
 import { TOURNAMENTS } from '../src/features/tournaments/data/tournament-content';
+import { tournamentKeys } from '../src/features/tournaments/hooks/use-tournaments';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
 const metrics = {
   frame: { x: 0, y: 0, width: 390, height: 844 },
@@ -23,10 +25,28 @@ function render(element: React.ReactElement) {
   let tree!: ReactTestRenderer.ReactTestRenderer;
   act(() => {
     tree = ReactTestRenderer.create(
-      <SafeAreaProvider initialMetrics={metrics}>{element}</SafeAreaProvider>,
+      <SafeAreaProvider initialMetrics={metrics}>
+        {withTournaments(element)}
+      </SafeAreaProvider>,
     );
   });
   return tree;
+}
+
+const NOW = new Date('2026-09-28T12:00:00+07:00').getTime();
+let nowSpy: jest.SpyInstance;
+beforeEach(() => {
+  nowSpy = jest.spyOn(Date, 'now').mockReturnValue(NOW);
+});
+afterAll(() => nowSpy.mockRestore());
+
+/** Serves the static tournaments through the query cache so no request is made. */
+function withTournaments(children: React.ReactElement) {
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false, staleTime: Infinity } },
+  });
+  client.setQueryData(tournamentKeys.list, TOURNAMENTS);
+  return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
 }
 
 const TODAY = parseIsoDate('2026-09-28');
