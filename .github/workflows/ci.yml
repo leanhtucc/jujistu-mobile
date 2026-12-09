@@ -72,6 +72,9 @@ jobs:
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          # the default list includes the retired "tools" package, which sdkmanager can no longer find
+          packages: platform-tools
 
       - name: Install required Android SDK packages
         run: sdkmanager --install "platforms;android-37" "build-tools;37.0.0"
