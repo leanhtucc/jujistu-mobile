@@ -1,9 +1,8 @@
 import { dsTypography, semanticColors } from '@jujistu/shared/theme';
-import { AppBeltBar, AppCard, AppIcon } from '@jujistu/ui';
+import { AppAvatar, AppBeltBar, AppCard, AppIcon } from '@jujistu/ui';
 import React from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { SPOTLIGHT_PHOTO } from '../data/athlete-content';
 import type { AthleteSummary } from '../types/athlete.types';
 
 export interface AthleteSpotlightCardProps {
@@ -27,20 +26,22 @@ export function AthleteSpotlightCard({
     >
       <AppCard stitched style={styles.card} variant="elevated">
         <View style={styles.row}>
-          <Image
-            accessibilityIgnoresInvertColors
-            source={SPOTLIGHT_PHOTO}
-            style={styles.photo}
-          />
+          {athlete.avatarUrl ? (
+            <Image
+              accessibilityIgnoresInvertColors
+              source={{ uri: athlete.avatarUrl }}
+              style={styles.photo}
+            />
+          ) : (
+            <AppAvatar belt={athlete.belt} name={athlete.name} size={88} />
+          )}
           <View style={styles.body}>
             <Text style={styles.overline}>VĐV NỔI BẬT TUẦN</Text>
             <Text style={styles.name}>{athlete.name}</Text>
             <Text style={styles.teaser}>{teaser}</Text>
-            <AppBeltBar
-              belt={athlete.belt ?? 'brown'}
-              degrees={2}
-              height={12}
-            />
+            {athlete.belt ? (
+              <AppBeltBar belt={athlete.belt} degrees={0} height={12} />
+            ) : null}
             <View style={styles.cta}>
               <Text style={styles.ctaText}>XEM HÀNH TRÌNH</Text>
               <AppIcon

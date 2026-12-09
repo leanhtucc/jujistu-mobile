@@ -20,12 +20,14 @@ export function AthleteProfileHero({
 }: AthleteProfileHeroProps) {
   return (
     <View style={styles.root} testID="athlete-hero">
-      <Image
-        accessibilityIgnoresInvertColors
-        resizeMode="cover"
-        source={profile.photo}
-        style={StyleSheet.absoluteFill}
-      />
+      {profile.photo ? (
+        <Image
+          accessibilityIgnoresInvertColors
+          resizeMode="cover"
+          source={profile.photo}
+          style={StyleSheet.absoluteFill}
+        />
+      ) : null}
       <Svg pointerEvents="none" style={StyleSheet.absoluteFill}>
         <Defs>
           <LinearGradient id="athlete-hero-scrim" x1="0" x2="0" y1="0" y2="1">
@@ -54,15 +56,17 @@ export function AthleteProfileHero({
           {athlete.name}
         </Text>
         <Text style={styles.subtitle}>{profile.subtitle}</Text>
-        <View style={styles.beltRow}>
-          <AppBeltBar
-            belt={profile.belt}
-            degrees={profile.beltDegrees}
-            height={14}
-            width={150}
-          />
-          <Text style={styles.beltLabel}>{profile.beltLabel}</Text>
-        </View>
+        {profile.belt ? (
+          <View style={styles.beltRow}>
+            <AppBeltBar
+              belt={profile.belt}
+              degrees={profile.beltDegrees ?? 0}
+              height={14}
+              width={150}
+            />
+            <Text style={styles.beltLabel}>{profile.beltLabel}</Text>
+          </View>
+        ) : null}
       </View>
     </View>
   );

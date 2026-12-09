@@ -3,7 +3,7 @@
  * Flow: MissionScreen -> useMissions (progress, streak, rewards) -> MissionRow /
  * MissionStreakCard for rendering.
  * Responsibility: layout, coin-counter animation and toast; all mission state and
- * reward rules live in the hook. Rewards are reported to the app wallet via `onEarn`.
+ * reward rules live in the hook; the balance comes from the server wallet.
  */
 import {
   dsTypography,
@@ -12,6 +12,7 @@ import {
   spacing,
 } from '@jujistu/shared/theme';
 import {
+  AppButton,
   AppHeader,
   AppIcon,
   AppProgressBar,
@@ -19,30 +20,41 @@ import {
   AppToast,
 } from '@jujistu/ui';
 import React, { useEffect, useRef } from 'react';
-import { Animated, ScrollView, StyleSheet, Text, View } from 'react-native';
+import {
+  ActivityIndicator,
+  Animated,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { MissionRow } from '../components/MissionRow';
 import { MissionStreakCard } from '../components/MissionStreakCard';
 import { useMissions } from '../hooks/use-missions';
-import type { MissionTab } from '../types/mission.types';
+import type { MissionAction, MissionTab } from '../types/mission.types';
 
 const CONTENT_MAX_WIDTH = 720;
 
 export interface MissionScreenProps {
   readonly onBack?: () => void;
-  /** Wallet balance owned by the app; omit to use a local balance. */
-  readonly coins?: number;
-  /** Called with the coins granted whenever a reward is claimed. */
-  readonly onEarn?: (amount: number) => void;
+  /** Missions belong to an account; signed-out fans get a sign-in prompt. */
+  readonly signedIn?: boolean;
+  readonly onLogin?: () => void;
+  /** Opens the screen where a mission's action happens (videos, athletes, shop). */
+  readonly onOpenAction?: (action: MissionAction) => void;
 }
 
-/**
- *
- */
-export function MissionScreen({ onBack, coins, onEarn }: MissionScreenProps) {
+/** Missions tab: wallet, login streak, weekly progress and the daily / weekly mission list. */
+export function MissionScreen({
+  onBack,
+  signedIn = true,
+  onLogin,
+  onOpenAction,
+}: MissionScreenProps) {
   const insets = useSafeAreaInsets();
-  const missions = useMissions({ coins, onEarn });
+  const missions = useMissions({ signedIn, onOpenAction });
 
   const coinScale = useRef(new Animated.Value(1)).current;
   const prevCoins = useRef(missions.coins);
@@ -64,6 +76,31 @@ export function MissionScreen({ onBack, coins, onEarn }: MissionScreenProps) {
     }
     prevCoins.current = missions.coins;
   }, [missions.coins, coinScale]);
+
+  if (!signedIn) {
+    return (
+      <View style={[styles.root, { paddingTop: insets.top }]}>
+        {onBack ? (
+          <AppHeader
+            backAccessibilityLabel="Quay lại"
+            onBackPress={onBack}
+            title="Nhiệm vụ"
+          />
+        ) : null}
+        <View style={[styles.gutter, styles.state]} testID="mission-signed-out">
+          <Text accessibilityRole="header" style={styles.title}>
+            Tích Xu mỗi ngày
+          </Text>
+          <Text style={styles.stateText}>
+            Đăng nhập để làm nhiệm vụ và nhận Xu.
+          </Text>
+          {onLogin ? (
+            <AppButton label="Đăng nhập" onPress={onLogin} size="md" />
+          ) : null}
+        </View>
+      </View>
+    );
+  }
 
   return (
     <View style={[styles.root, { paddingTop: insets.top }]}>
@@ -151,6 +188,20 @@ export function MissionScreen({ onBack, coins, onEarn }: MissionScreenProps) {
             </Text>
           </View>
 
+          {missions.isLoading ? (
+            <ActivityIndicator
+              accessibilityLabel="Đang tải nhiệm vụ"
+              color={semanticColors.text.accent}
+              testID="mission-loading"
+            />
+          ) : null}
+          {missions.isError ? (
+            <View style={[styles.gutter, styles.state]} testID="mission-error">
+              <Text style={styles.stateText}>Không tải được nhiệm vụ</Text>
+              <AppButton label="Thử lại" onPress={missions.retry} size="md" />
+            </View>
+          ) : null}
+
           <View style={[styles.gutter, styles.list]}>
             {missions.missions.map((mission, index) => (
               <MissionRow
@@ -184,6 +235,12 @@ const styles = StyleSheet.create({
   content: { alignItems: 'center', paddingBottom: 24, paddingTop: 10 },
   column: { gap: 20, maxWidth: CONTENT_MAX_WIDTH, width: '100%' },
   gutter: { paddingHorizontal: spacing.gutter },
+  state: { alignItems: 'center', gap: 12, paddingVertical: 24 },
+  stateText: {
+    ...dsTypography.body,
+    color: semanticColors.text.secondary,
+    textAlign: 'center',
+  },
   titleRow: { alignItems: 'flex-end', flexDirection: 'row', gap: 10 },
   titleBlock: { flex: 1, minWidth: 0 },
   overline: {

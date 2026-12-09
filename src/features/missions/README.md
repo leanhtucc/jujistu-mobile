@@ -11,7 +11,12 @@ stateDiagram-v2
 ```
 
 - `useMissions` is the state machine; `MissionScreen` only lays out and animates.
-- Wallet: when the app passes `coins` and `onEarn`, the app shell owns the balance;
-  otherwise the hook keeps a local one. Rewards always go out through `onEarn`.
-- `claimStreak` grants the streak reward for today.
-- **Mock seam (ADR-0019):** progress is simulated, there is no server yet.
+- Data: identity `/me/missions?period=DAILY|WEEKLY`, `/me/wallet`, `/me/streak` via
+  `services/mission-service.ts`. The server owns progress, rewards and the balance; every claim
+  refetches the `['missions']` queries. Coins are display-only.
+- Wallet: `useWallet` is shared with Home through the app shell (`MainNavigator`).
+- Pressing a `todo` row opens the action's screen (videos, athletes, shop) via `onOpenAction`;
+  actions with no screen yet (rules, live) count one step per day on press.
+- Steps are also counted where they happen: `useTrackMission` (shared) on an athlete profile
+  open and after 30 s in the video player. Login and purchases are counted by the server.
+- Signed-out fans see a sign-in prompt and nothing is requested.

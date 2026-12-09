@@ -25,6 +25,23 @@ export const COMMERCE_API_PATHS = {
   orderComplete: (code: string) => `/api/commerce/me/orders/${code}/complete`,
 } as const;
 
+export const MISSION_API_PATHS = {
+  missions: '/api/identity/me/missions',
+  progress: (code: string) =>
+    `/api/identity/me/missions/${encodeURIComponent(code)}/progress`,
+  claim: (code: string) =>
+    `/api/identity/me/missions/${encodeURIComponent(code)}/claim`,
+  wallet: '/api/identity/me/wallet',
+  streak: '/api/identity/me/streak',
+  streakClaim: '/api/identity/me/streak/claim',
+} as const;
+
+export const ATHLETE_API_PATHS = {
+  athletes: '/api/competition/public/athletes',
+  athlete: (id: string) =>
+    `/api/competition/public/athletes/${encodeURIComponent(id)}`,
+} as const;
+
 export const USER_API_PATHS = {
   profile: '/api/users/profile',
   updateProfile: '/api/users/profile',

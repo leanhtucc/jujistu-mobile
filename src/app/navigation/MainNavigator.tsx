@@ -18,7 +18,11 @@ import {
   AthleteListScreen,
   AthleteJourneyScreen,
 } from '@jujistu/features/athletes';
-import { MissionScreen } from '@jujistu/features/missions';
+import {
+  MissionScreen,
+  useWallet,
+  type MissionAction,
+} from '@jujistu/features/missions';
 import {
   NotificationCenter,
   useNotifications,
@@ -46,9 +50,6 @@ import type { MainStackParamList, RootStackParamList } from './types';
 
 const Stack = createNativeStackNavigator<MainStackParamList>();
 
-/** Wallet balance at app start, until the wallet comes from the API. */
-const INITIAL_COIN_BALANCE = 12_500;
-
 export interface MainNavigatorProps {
   readonly onLogin?: () => void;
   readonly onReady?: () => void;
@@ -57,12 +58,10 @@ export interface MainNavigatorProps {
 
 interface MainNavigationContentProps extends MainNavigatorProps {
   readonly coins: number;
-  readonly onEarn: (amount: number) => void;
 }
 
 function MainNavigationContent({
   coins,
-  onEarn,
   onLogin,
   onReady,
   user,
@@ -251,7 +250,22 @@ function MainNavigationContent({
             }
           />,
         )}
-        {renderPane('mission', <MissionScreen coins={coins} onEarn={onEarn} />)}
+        {renderPane(
+          'mission',
+          <MissionScreen
+            onLogin={handleLogin}
+            onOpenAction={action => {
+              if (action === 'VIEW_ATHLETE') {
+                setActiveTab('athletes');
+              } else if (action === 'BUY_PRODUCT') {
+                setActiveTab('shop');
+              } else {
+                mainNavigation.navigate(MAIN_ROUTES.VIDEOS);
+              }
+            }}
+            signedIn={!!user}
+          />,
+        )}
       </View>
       <AppBottomNavigation
         activeKey={activeTab}
@@ -278,11 +292,7 @@ function MainNavigationContent({
 }
 
 export function MainNavigator({ onLogin, onReady, user }: MainNavigatorProps) {
-  const [coins, setCoins] = useState(INITIAL_COIN_BALANCE);
-  const handleEarn = useCallback(
-    (amount: number) => setCoins(value => value + amount),
-    [],
-  );
+  const { coins } = useWallet(!!user);
 
   return (
     <Stack.Navigator
@@ -297,7 +307,6 @@ export function MainNavigator({ onLogin, onReady, user }: MainNavigatorProps) {
         {() => (
           <MainNavigationContent
             coins={coins}
-            onEarn={handleEarn}
             onLogin={onLogin}
             onReady={onReady}
             user={user}
@@ -402,9 +411,18 @@ export function MainNavigator({ onLogin, onReady, user }: MainNavigatorProps) {
       <Stack.Screen name={MAIN_ROUTES.MISSIONS}>
         {({ navigation }) => (
           <MissionScreen
-            coins={coins}
             onBack={() => navigation.goBack()}
-            onEarn={handleEarn}
+            onLogin={onLogin}
+            onOpenAction={(action: MissionAction) =>
+              navigation.navigate(
+                action === 'VIEW_ATHLETE'
+                  ? MAIN_ROUTES.ATHLETES
+                  : action === 'BUY_PRODUCT'
+                  ? MAIN_ROUTES.SHOP
+                  : MAIN_ROUTES.VIDEOS,
+              )
+            }
+            signedIn={!!user}
           />
         )}
       </Stack.Screen>

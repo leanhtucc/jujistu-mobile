@@ -1,21 +1,15 @@
 /**
  * Fixture proof for the missions feature.
- * Flow: __mocks__/data/missions -> real selectors, MissionRow, MissionStreakCard
- * and MissionScreen.
- * The content module is mocked with live getters so the real hooks and screens
- * run on fixture content; every other module is real.
- * Not here: the default-content flows already covered by MissionScreen.test.tsx.
+ * Flow: __mocks__/data/missions -> real selectors, MissionRow and MissionStreakCard.
+ * Not here: MissionScreen against the mission service, covered by MissionScreen.test.tsx.
  */
 import React from 'react';
 import ReactTestRenderer, { act } from 'react-test-renderer';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { MissionScreen } from '@jujistu/features/missions';
 
 import { MissionRow } from '../src/features/missions/components/MissionRow';
 import { MissionStreakCard } from '../src/features/missions/components/MissionStreakCard';
-import * as missionContent from '../src/features/missions/data/mission-content';
 import {
-  advanceMission,
   buildMissionRows,
   formatCoins,
   formatCountdown,
@@ -23,8 +17,6 @@ import {
 import {
   MISSION_ALL_STATUSES,
   MISSION_DAILY_DEFINITIONS,
-  MISSION_DEF_MULTI_STEP,
-  MISSION_DEF_SYSTEM_RECORDED,
   MISSION_EMPTY_DEFINITIONS,
   MISSION_PROGRESS_ALL_CLAIMED,
   MISSION_PROGRESS_MIXED,
@@ -33,7 +25,6 @@ import {
   MISSION_STATE_PROGRESS,
   MISSION_WALLET_COINS,
   MISSION_WEEKLY_DEFINITIONS,
-  STREAK_CLAIM_REWARD_FIXTURE,
   STREAK_DAYS_BROKEN,
   STREAK_DAYS_MAX,
   STREAK_DAYS_MID,
@@ -44,32 +35,7 @@ import {
   MISSION_DEF_MAX_REWARD,
   MISSION_DEF_SINGLE_STEP,
   MISSION_DEF_ZERO_REWARD,
-  MISSION_DEF_WEEKLY_MULTI,
 } from './__mocks__/data/missions';
-// The factories copy every real export and expose it through a getter over `state`,
-// so a test changes content by assigning to `state` before rendering.
-jest.mock('../src/features/missions/data/mission-content', () => {
-  const actual = jest.requireActual<Record<string, unknown>>(
-    '../src/features/missions/data/mission-content',
-  );
-  const state: Record<string, unknown> = { ...actual };
-  const mocked: Record<string, unknown> = { __esModule: true, __state: state };
-  Object.keys(actual).forEach(key =>
-    Object.defineProperty(mocked, key, {
-      enumerable: true,
-      get: () => state[key],
-    }),
-  );
-  return mocked;
-});
-
-const missionState = (
-  missionContent as unknown as { __state: Record<string, unknown> }
-).__state;
-const realMissionContent = jest.requireActual<Record<string, unknown>>(
-  '../src/features/missions/data/mission-content',
-);
-
 const metrics = {
   frame: { x: 0, y: 0, width: 390, height: 844 },
   insets: { top: 0, left: 0, right: 0, bottom: 0 },
@@ -127,31 +93,8 @@ function press(tree: Tree, testID: string) {
   });
 }
 
-function coinLabel(tree: Tree) {
-  return tree.root.findAllByProps({ testID: 'mission-coins' })[0].props
-    .accessibilityLabel;
-}
-
-function pressMissionButton(tree: Tree, missionId: string) {
-  const row = tree.root.findAllByProps({
-    testID: `mission-row-${missionId}`,
-  })[0];
-  const button = row.findAllByProps({ accessibilityRole: 'button' })[0];
-  expect(button).toBeDefined();
-  act(() => {
-    button.props.onPress();
-  });
-}
-
-function rowButtons(tree: Tree, missionId: string) {
-  return tree.root
-    .findAllByProps({ testID: `mission-row-${missionId}` })[0]
-    .findAllByProps({ accessibilityRole: 'button' });
-}
-
 beforeEach(() => {
   jest.useFakeTimers();
-  Object.assign(missionState, realMissionContent);
 });
 
 afterEach(() => {
@@ -217,25 +160,6 @@ describe('missions fixtures with the real selectors', () => {
       state => state.status,
     );
     expect(new Set(statuses)).toEqual(new Set(MISSION_ALL_STATUSES));
-  });
-
-  it('advances a multi-step mission to claimable and never past the target', () => {
-    const start = MISSION_STATE_PROGRESS.available;
-    const first = advanceMission(MISSION_DEF_MULTI_STEP, start);
-    expect(first).toEqual({ progress: 1, status: 'todo', busy: false });
-    const last = advanceMission(MISSION_DEF_MULTI_STEP, {
-      ...first,
-      progress: MISSION_DEF_MULTI_STEP.target,
-    });
-    expect(last).toEqual({
-      progress: MISSION_DEF_MULTI_STEP.target,
-      status: 'claimable',
-      busy: false,
-    });
-    // A system-recorded mission (target 0) completes in one step.
-    expect(advanceMission(MISSION_DEF_SYSTEM_RECORDED, start).status).toBe(
-      'claimable',
-    );
   });
 
   it('formats edge rewards, balances and countdowns', () => {
@@ -338,165 +262,5 @@ describe('missions fixtures in the real components', () => {
         .props.onPress();
     });
     expect(onPress).toHaveBeenCalledWith(MISSION_DEF_SINGLE_STEP.id);
-  });
-});
-
-describe('MissionScreen on fixture content', () => {
-  function useMissionFixtures(overrides: Record<string, unknown> = {}): void {
-    Object.assign(missionState, {
-      MISSIONS_BY_TAB: {
-        today: MISSION_DAILY_DEFINITIONS,
-        week: MISSION_WEEKLY_DEFINITIONS,
-      },
-      INITIAL_MISSION_PROGRESS: MISSION_PROGRESS_MIXED,
-      STREAK_CLAIM_REWARD: STREAK_CLAIM_REWARD_FIXTURE,
-      ...overrides,
-    });
-  }
-
-  it('reports a claimed reward through onEarn and keeps the app-owned balance', () => {
-    useMissionFixtures();
-    const onEarn = jest.fn();
-    const tree = render(
-      <MissionScreen coins={MISSION_WALLET_COINS.empty} onEarn={onEarn} />,
-    );
-    expect(coinLabel(tree)).toBe('Số dư 0 Xu');
-
-    pressMissionButton(tree, MISSION_DEF_SINGLE_STEP.id);
-    expect(onEarn).toHaveBeenCalledWith(MISSION_DEF_SINGLE_STEP.reward);
-    // The wallet is owned by the app shell, so the label follows the prop only.
-    expect(coinLabel(tree)).toBe('Số dư 0 Xu');
-    expect(has(tree, 'mission-claimed-fx-daily-single')).toBe(true);
-    expect(has(tree, 'mission-toast')).toBe(true);
-  });
-
-  it('pays zero and very large rewards without breaking the balance label', () => {
-    useMissionFixtures({
-      INITIAL_MISSION_PROGRESS: {
-        ...MISSION_PROGRESS_MIXED,
-        [MISSION_DEF_MAX_REWARD.id]: MISSION_STATE_PROGRESS.completed,
-      },
-    });
-    const onEarn = jest.fn();
-    const tree = render(
-      <MissionScreen coins={MISSION_WALLET_COINS.large} onEarn={onEarn} />,
-    );
-    expect(coinLabel(tree)).toBe('Số dư 1.234.567 Xu');
-
-    pressMissionButton(tree, MISSION_DEF_ZERO_REWARD.id);
-    pressMissionButton(tree, MISSION_DEF_MAX_REWARD.id);
-    expect(onEarn.mock.calls).toEqual([
-      [MISSION_DEF_ZERO_REWARD.reward],
-      [MISSION_DEF_MAX_REWARD.reward],
-    ]);
-  });
-
-  it('keeps a local balance when the app passes no wallet', () => {
-    useMissionFixtures({ INITIAL_COINS: MISSION_WALLET_COINS.empty });
-    const tree = render(<MissionScreen />);
-    expect(coinLabel(tree)).toBe('Số dư 0 Xu');
-    pressMissionButton(tree, MISSION_DEF_SINGLE_STEP.id);
-    expect(coinLabel(tree)).toBe('Số dư 50 Xu');
-  });
-
-  it('shows claimed, system-recorded and busy rows without a usable action', () => {
-    useMissionFixtures();
-    const tree = render(<MissionScreen />);
-    expect(rowButtons(tree, 'fx-daily-long')).toHaveLength(0);
-    expect(rowButtons(tree, 'fx-daily-system')).toHaveLength(0);
-    expect(hasText(tree, 'Đang mở…')).toBe(true);
-  });
-
-  it('renders no mission rows for an empty list but keeps streak and week', () => {
-    useMissionFixtures({
-      MISSIONS_BY_TAB: {
-        today: MISSION_EMPTY_DEFINITIONS,
-        week: MISSION_EMPTY_DEFINITIONS,
-      },
-      INITIAL_MISSION_PROGRESS: MISSION_PROGRESS_NONE,
-    });
-    const tree = render(<MissionScreen />);
-    expect(testIds(tree, 'mission-row-')).toHaveLength(0);
-    expect(has(tree, 'mission-streak')).toBe(true);
-    expect(has(tree, 'mission-week')).toBe(true);
-  });
-
-  it('offers nothing to press when every mission is claimed', () => {
-    useMissionFixtures({
-      INITIAL_MISSION_PROGRESS: MISSION_PROGRESS_ALL_CLAIMED,
-    });
-    const tree = render(<MissionScreen />);
-    MISSION_DAILY_DEFINITIONS.forEach(definition =>
-      expect(rowButtons(tree, definition.id)).toHaveLength(0),
-    );
-    expect(testIds(tree, 'mission-claimed-')).toHaveLength(
-      MISSION_DAILY_DEFINITIONS.length,
-    );
-
-    press(tree, 'mission-tabs-week');
-    MISSION_WEEKLY_DEFINITIONS.forEach(definition =>
-      expect(rowButtons(tree, definition.id)).toHaveLength(0),
-    );
-  });
-
-  it('advances a weekly multi-step mission and reports the step', () => {
-    useMissionFixtures();
-    const tree = render(<MissionScreen />);
-    press(tree, 'mission-tabs-week');
-    expect(hasText(tree, '0/7')).toBe(true);
-
-    pressMissionButton(tree, MISSION_DEF_WEEKLY_MULTI.id);
-    act(() => {
-      jest.advanceTimersByTime(1200);
-    });
-    expect(hasText(tree, '1/7')).toBe(true);
-    expect(hasText(tree, 'Tiến độ 1/7')).toBe(true);
-  });
-
-  it('caps the weekly total when claims exceed it', () => {
-    useMissionFixtures({
-      INITIAL_MISSION_PROGRESS: MISSION_PROGRESS_ALL_CLAIMED,
-      WEEK_MISSION_TOTAL: 5,
-      WEEK_BASE_DONE: 4,
-    });
-    const tree = render(<MissionScreen />);
-    expect(
-      tree.root.findAllByProps({
-        accessibilityLabel: 'Đã hoàn thành 5 trên 5 nhiệm vụ tuần',
-      }).length,
-    ).toBeGreaterThan(0);
-  });
-
-  it('claims the streak from day one and pays the configured reward', () => {
-    useMissionFixtures({ STREAK_BASE_DONE: 0 });
-    const onEarn = jest.fn();
-    const tree = render(<MissionScreen coins={0} onEarn={onEarn} />);
-    expect(testIds(tree, 'mission-streak-done-')).toHaveLength(0);
-    expect(hasText(tree, '0 / 7 ngày')).toBe(true);
-
-    press(tree, 'mission-streak-claim');
-    expect(onEarn).toHaveBeenCalledWith(STREAK_CLAIM_REWARD_FIXTURE);
-    expect(has(tree, 'mission-streak-done-0')).toBe(true);
-    expect(has(tree, 'mission-streak-claim')).toBe(false);
-  });
-
-  it('has no claim button once the streak is at its maximum', () => {
-    useMissionFixtures({ STREAK_BASE_DONE: 7 });
-    const tree = render(<MissionScreen />);
-    expect(testIds(tree, 'mission-streak-done-')).toHaveLength(7);
-    expect(has(tree, 'mission-streak-claim')).toBe(false);
-    expect(hasText(tree, '7 / 7 ngày')).toBe(true);
-  });
-
-  it('stops the refresh countdown at zero', () => {
-    useMissionFixtures({
-      INITIAL_REFRESH_SECONDS: MISSION_REFRESH_SECONDS.lastSecond,
-    });
-    const tree = render(<MissionScreen />);
-    expect(hasText(tree, '00:00:01')).toBe(true);
-    act(() => {
-      jest.advanceTimersByTime(5000);
-    });
-    expect(hasText(tree, '00:00:00')).toBe(true);
   });
 });

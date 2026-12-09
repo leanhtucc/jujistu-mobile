@@ -1,7 +1,19 @@
 import { dsTypography, semanticColors, spacing } from '@jujistu/shared/theme';
-import { AppChip, AppHeader, AppInputField, AppToast } from '@jujistu/ui';
+import {
+  AppButton,
+  AppChip,
+  AppHeader,
+  AppInputField,
+  AppToast,
+} from '@jujistu/ui';
 import React from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import {
+  ActivityIndicator,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AthleteListRow } from '../components/AthleteListRow';
@@ -97,7 +109,22 @@ export function AthleteListScreen({
                 onPress={item => list.openAthlete(item, onSelectAthlete)}
               />
             ))}
-            {list.isEmpty ? (
+            {list.isLoading ? (
+              <ActivityIndicator
+                accessibilityLabel="Đang tải vận động viên"
+                color={semanticColors.text.accent}
+                testID="athlete-loading"
+              />
+            ) : null}
+            {list.isError ? (
+              <View style={styles.empty} testID="athlete-error">
+                <Text style={styles.emptyText}>
+                  Không tải được danh sách VĐV
+                </Text>
+                <AppButton label="Thử lại" onPress={list.retry} size="md" />
+              </View>
+            ) : null}
+            {list.isEmpty && !list.isError ? (
               <View style={styles.empty} testID="athlete-empty">
                 <Text style={styles.emptyText}>Không tìm thấy VĐV phù hợp</Text>
               </View>

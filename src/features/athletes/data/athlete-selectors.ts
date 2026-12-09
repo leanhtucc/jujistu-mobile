@@ -1,7 +1,6 @@
-import { ATHLETES, buildFeaturedProfile } from './athlete-content';
+import { ALL_DISCIPLINES } from './athlete-content';
 import type {
   AthleteDisciplineFilter,
-  AthleteProfile,
   AthleteSummary,
   CareerFilter,
   CareerYear,
@@ -18,13 +17,17 @@ export function normalizeSearchText(value: string): string {
 }
 
 export function filterAthletes(
+  athletes: readonly AthleteSummary[],
   query: string,
   discipline: AthleteDisciplineFilter,
 ): readonly AthleteSummary[] {
   const needle = normalizeSearchText(query);
 
-  return ATHLETES.filter(athlete => {
-    if (discipline !== 'Tất cả' && !athlete.disciplines.includes(discipline)) {
+  return athletes.filter(athlete => {
+    if (
+      discipline !== ALL_DISCIPLINES &&
+      !athlete.disciplines.includes(discipline)
+    ) {
       return false;
     }
     return (
@@ -34,19 +37,27 @@ export function filterAthletes(
   });
 }
 
-/** Resolves a route parameter that may be an id or a legacy display name. */
-export function findAthlete(idOrName: string): AthleteSummary | undefined {
-  return ATHLETES.find(
-    athlete => athlete.id === idOrName || athlete.name === idOrName,
-  );
+/** 'Tất cả' followed by every discipline some athlete competes in, alphabetically. */
+export function disciplineFilters(
+  athletes: readonly AthleteSummary[],
+): readonly AthleteDisciplineFilter[] {
+  const labels = new Set(athletes.flatMap(athlete => athlete.disciplines));
+  return [ALL_DISCIPLINES, ...Array.from(labels).sort()];
 }
 
-export function findAthleteProfile(
-  idOrName: string,
-  finalPlayed: boolean,
-): AthleteProfile | undefined {
-  const athlete = findAthlete(idOrName);
-  return athlete?.hasProfile ? buildFeaturedProfile(finalPlayed) : undefined;
+/** Featured athlete: the most gold medals among athletes with a profile; null when none won gold. */
+export function pickSpotlight(
+  athletes: readonly AthleteSummary[],
+): AthleteSummary | null {
+  return athletes.reduce<AthleteSummary | null>(
+    (best, athlete) =>
+      athlete.hasProfile &&
+      athlete.goldMedals > 0 &&
+      athlete.goldMedals > (best?.goldMedals ?? 0)
+        ? athlete
+        : best,
+    null,
+  );
 }
 
 export function filterCareer(

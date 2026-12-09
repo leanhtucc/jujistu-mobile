@@ -3,12 +3,8 @@ import type { IconName } from '@jujistu/ui';
 
 export type AthleteBelt = 'white' | 'blue' | 'purple' | 'brown' | 'black';
 
-export type AthleteDisciplineFilter =
-  | 'Tất cả'
-  | 'Newaza Gi'
-  | 'Newaza NoGi'
-  | 'Fighting'
-  | 'Duo';
+/** 'Tất cả' or a discipline label derived from the organiser's discipline codes. */
+export type AthleteDisciplineFilter = string;
 
 export interface AthleteSummary {
   readonly id: string;
@@ -20,6 +16,7 @@ export interface AthleteSummary {
   readonly belt?: AthleteBelt;
   /** Only athletes with a profile open the journey screen. */
   readonly hasProfile: boolean;
+  readonly avatarUrl?: string;
 }
 
 export type MedalLabel = 'HCV' | 'HCB' | 'HCĐ';
@@ -93,11 +90,13 @@ export interface AthleteProfile {
   readonly athleteId: string;
   readonly overline: string;
   readonly subtitle: string;
-  readonly belt: AthleteBelt;
-  readonly beltDegrees: number;
-  readonly beltLabel: string;
+  /** Belt data is not recorded yet; the hero hides the belt row without it. */
+  readonly belt?: AthleteBelt;
+  readonly beltDegrees?: number;
+  readonly beltLabel?: string;
   readonly yearsRange: string;
-  readonly photo: ImageSourcePropType;
+  /** Absent when the athlete has no avatar; the hero then shows no photo. */
+  readonly photo?: ImageSourcePropType;
   readonly stats: readonly AthleteStat[];
   readonly medals: readonly AthleteMedalCount[];
   readonly career: readonly CareerYear[];

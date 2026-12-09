@@ -1,0 +1,153 @@
+/**
+ * Missions feature, service layer: identity `/me/missions`, `/me/wallet`, `/me/streak`.
+ * Flow: useMissions / useWallet -> this file -> apiRequest. Maps the snake_case wire format
+ * and rejects malformed payloads. Not here: UI state.
+ */
+import { apiRequest, MISSION_API_PATHS } from '@jujistu/shared/services/api';
+
+import type {
+  MissionAction,
+  MissionList,
+  RemoteMission,
+  StreakInfo,
+  WalletInfo,
+} from '../types/mission.types';
+
+type Wire = Record<string, unknown>;
+
+function obj(value: unknown, what: string): Wire {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) {
+    throw new Error(`Malformed ${what}: expected an object.`);
+  }
+  return value as Wire;
+}
+
+function num(data: Wire, key: string, what: string): number {
+  const value = data[key];
+  if (typeof value !== 'number' || !Number.isFinite(value)) {
+    throw new Error(`Malformed ${what}: ${key} must be a number.`);
+  }
+  return value;
+}
+
+function str(data: Wire, key: string, what: string): string {
+  const value = data[key];
+  if (typeof value !== 'string') {
+    throw new Error(`Malformed ${what}: ${key} must be a string.`);
+  }
+  return value;
+}
+
+const STATUSES = ['IN_PROGRESS', 'CLAIMABLE', 'CLAIMED'] as const;
+
+function parseMission(value: unknown): RemoteMission {
+  const data = obj(value, 'mission');
+  const status = str(data, 'status', 'mission');
+  return {
+    code: str(data, 'code', 'mission'),
+    title: str(data, 'title', 'mission'),
+    reward: num(data, 'reward', 'mission'),
+    target: num(data, 'target', 'mission'),
+    action: str(data, 'action', 'mission') as MissionAction,
+    systemTracked: data.tracking === 'SYSTEM',
+    progress: num(data, 'progress', 'mission'),
+    status: (STATUSES as readonly string[]).includes(status)
+      ? (status as RemoteMission['status'])
+      : 'IN_PROGRESS',
+  };
+}
+
+/** Validates and maps one `GET /me/missions` response. */
+export function parseMissionList(value: unknown): MissionList {
+  const data = obj(value, 'mission list');
+  if (!Array.isArray(data.items)) {
+    throw new Error('Malformed mission list: items must be a list.');
+  }
+  return {
+    resetsAt: str(data, 'resets_at', 'mission list'),
+    done: num(data, 'done', 'mission list'),
+    total: num(data, 'total', 'mission list'),
+    items: data.items.map(parseMission),
+  };
+}
+
+/** Validates and maps `GET /me/streak`; non-numeric rewards are dropped. */
+export function parseStreak(value: unknown): StreakInfo {
+  const data = obj(value, 'streak');
+  const rewards = Array.isArray(data.rewards)
+    ? data.rewards.filter((r): r is number => typeof r === 'number')
+    : [];
+  return {
+    day: num(data, 'day', 'streak'),
+    claimedToday: data.claimed_today === true,
+    rewards,
+  };
+}
+
+/** Missions of one period with the signed-in fan's progress. The first call of a day counts the login. */
+export async function listMissions(
+  period: 'DAILY' | 'WEEKLY',
+  signal?: AbortSignal,
+): Promise<MissionList> {
+  return parseMissionList(
+    await apiRequest<unknown>(
+      `${MISSION_API_PATHS.missions}?period=${period}`,
+      {
+        method: 'GET',
+        signal,
+      },
+    ),
+  );
+}
+
+/** Records one step of a client-tracked mission; the server ignores a `ref` it has already counted. */
+export async function reportProgress(code: string, ref: string): Promise<void> {
+  await apiRequest<unknown>(MISSION_API_PATHS.progress(code), {
+    method: 'POST',
+    body: { ref },
+  });
+}
+
+/** Claims a finished mission; returns the coins granted. 409 when it is not claimable. */
+export async function claimMission(code: string): Promise<number> {
+  const data = obj(
+    await apiRequest<unknown>(MISSION_API_PATHS.claim(code), {
+      method: 'POST',
+    }),
+    'claim',
+  );
+  return num(data, 'reward', 'claim');
+}
+
+/** Coin balance: the sum of the fan's ledger. Coins are display-only. */
+export async function getWallet(signal?: AbortSignal): Promise<WalletInfo> {
+  const data = obj(
+    await apiRequest<unknown>(MISSION_API_PATHS.wallet, {
+      method: 'GET',
+      signal,
+    }),
+    'wallet',
+  );
+  return { balance: num(data, 'balance', 'wallet') };
+}
+
+/** Seven-day login streak state. */
+export async function getStreak(signal?: AbortSignal): Promise<StreakInfo> {
+  return parseStreak(
+    await apiRequest<unknown>(MISSION_API_PATHS.streak, {
+      method: 'GET',
+      signal,
+    }),
+  );
+}
+
+/** Claims today's streak reward; 409 when already claimed today. */
+export async function claimStreak(): Promise<number> {
+  const data = obj(
+    await apiRequest<unknown>(MISSION_API_PATHS.streakClaim, {
+      method: 'POST',
+    }),
+    'streak claim',
+  );
+  return num(data, 'reward', 'streak claim');
+}

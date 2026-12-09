@@ -4,7 +4,6 @@ import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import Svg, { Path, Rect } from 'react-native-svg';
 
-import { STREAK_BASE_DONE } from '../data/mission-content';
 import type { StreakDay } from '../types/mission.types';
 
 export interface MissionStreakCardProps {
@@ -74,6 +73,8 @@ export function MissionStreakCard({
   justClaimed = false,
   onClaim,
 }: MissionStreakCardProps) {
+  // The stamp animates on the day that was just claimed: the last one done.
+  const lastDone = days.filter(day => day.state === 'done').length - 1;
   return (
     <AppCard style={styles.card} stitched testID="mission-streak">
       <View style={styles.head}>
@@ -86,9 +87,7 @@ export function MissionStreakCard({
         {days.map(day => (
           <View key={day.index} style={styles.day}>
             {day.state === 'done' ? (
-              <StampWhenNew
-                animate={justClaimed && day.index === STREAK_BASE_DONE}
-              >
+              <StampWhenNew animate={justClaimed && day.index === lastDone}>
                 <View
                   accessibilityLabel={`Ngày ${day.index + 1} đã nhận`}
                   accessible

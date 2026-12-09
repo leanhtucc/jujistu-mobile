@@ -1,211 +1,293 @@
-import React from 'react';
-import ReactTestRenderer, { act } from 'react-test-renderer';
-import { SafeAreaProvider } from 'react-native-safe-area-context';
+/**
+ * Athletes screens against a mocked athlete service fed with the competition wire format.
+ * Flow: AthleteListScreen / AthleteJourneyScreen -> hooks -> athlete-service (mocked here).
+ */
 import {
   AthleteJourneyScreen,
   AthleteListScreen,
 } from '@jujistu/features/athletes';
+import { NotFoundError } from '@jujistu/shared/services/api';
+import {
+  notifyManager,
+  QueryClient,
+  QueryClientProvider,
+} from '@tanstack/react-query';
+import React from 'react';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import ReactTestRenderer, { act } from 'react-test-renderer';
 
 import {
+  disciplineFilters,
   filterAthletes,
   filterCareer,
-  findAthlete,
   normalizeSearchText,
+  pickSpotlight,
 } from '../src/features/athletes/data/athlete-selectors';
-import { buildFeaturedProfile } from '../src/features/athletes/data/athlete-content';
+import * as athleteService from '../src/features/athletes/services/athlete-service';
 
+const { parseAthleteProfile, parseAthleteSummary } = jest.requireActual<
+  typeof athleteService
+>('../src/features/athletes/services/athlete-service');
+
+jest.mock('../src/features/athletes/services/athlete-service', () => ({
+  ...jest.requireActual('../src/features/athletes/services/athlete-service'),
+  listAthletes: jest.fn(),
+  getAthleteProfile: jest.fn(),
+}));
+
+const service = athleteService as jest.Mocked<typeof athleteService>;
 const metrics = {
   frame: { x: 0, y: 0, width: 390, height: 844 },
   insets: { top: 0, left: 0, right: 0, bottom: 0 },
 };
 
-const mounted: ReactTestRenderer.ReactTestRenderer[] = [];
+const LIST = [
+  {
+    id: 7,
+    full_name: 'Trần Đức Anh',
+    club_name: 'CLB Sen Trắng',
+    avatar_url: null,
+    division: 'Nam 69 kg',
+    disciplines: ['NE_WAZA'],
+    gold_medals: 2,
+    has_profile: true,
+  },
+  {
+    id: 8,
+    full_name: 'Ngô Hoàng Nam',
+    club_name: 'Đoàn Thái Nguyên',
+    avatar_url: null,
+    division: 'Nam 62 kg',
+    disciplines: ['FIGHTING'],
+    gold_medals: 0,
+    has_profile: false,
+  },
+].map(parseAthleteSummary);
 
-afterEach(() => {
-  // Unmounting clears the notice timer so it cannot fire after teardown.
-  act(() => {
-    mounted.splice(0).forEach(tree => tree.unmount());
+const PROFILE_WIRE = {
+  id: 7,
+  full_name: 'Trần Đức Anh',
+  club_name: 'CLB Sen Trắng',
+  avatar_url: null,
+  age: 23,
+  first_year: 2024,
+  last_year: 2026,
+  stats: { matches: 5, wins: 4, losses: 1, submission_wins: 2 },
+  medals: { gold: 2, silver: 0, bronze: 1 },
+  career: [
+    {
+      event_id: 3,
+      event_name: 'Giải Vô địch 2026',
+      event_date: '2026-11-20',
+      category_name: 'Nam 69 kg',
+      discipline_code: 'NE_WAZA',
+      medal: 'GOLD',
+      wins: 3,
+      losses: 0,
+      is_live: false,
+      has_video: true,
+      matches: [
+        {
+          id: 1,
+          round: 'Chung kết',
+          opponent_name: 'Đặng Minh Khoa',
+          opponent_club: 'CLB A',
+          status: 'FINISHED',
+          won: true,
+          result_type: 'SUBMISSION',
+        },
+      ],
+    },
+    {
+      event_id: 2,
+      event_name: 'Giải trẻ 2024',
+      event_date: '2024-05-01',
+      category_name: 'Nam 66 kg',
+      discipline_code: 'NE_WAZA',
+      medal: null,
+      wins: 1,
+      losses: 1,
+      is_live: false,
+      has_video: false,
+      matches: [],
+    },
+  ],
+  rivals: [
+    {
+      athlete_id: 9,
+      full_name: 'Đặng Minh Khoa',
+      club_name: 'CLB A',
+      matches: 3,
+      wins: 1,
+    },
+  ],
+};
+
+let tree: ReactTestRenderer.ReactTestRenderer;
+
+async function render(element: React.ReactElement) {
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
   });
-});
-
-function render(element: React.ReactElement) {
-  let tree!: ReactTestRenderer.ReactTestRenderer;
-  act(() => {
+  await act(async () => {
     tree = ReactTestRenderer.create(
-      <SafeAreaProvider initialMetrics={metrics}>{element}</SafeAreaProvider>,
+      <QueryClientProvider client={queryClient}>
+        <SafeAreaProvider initialMetrics={metrics}>{element}</SafeAreaProvider>
+      </QueryClientProvider>,
     );
   });
-  mounted.push(tree);
-  return tree;
+  await act(async () => {
+    await Promise.resolve();
+  });
 }
 
-function has(tree: ReactTestRenderer.ReactTestRenderer, testID: string) {
-  return tree.root.findAllByProps({ testID }).length > 0;
-}
+const has = (testID: string) => tree.root.findAllByProps({ testID }).length > 0;
 
-describe('athlete selectors', () => {
+beforeAll(() => {
+  notifyManager.setScheduler(callback => callback());
+});
+
+beforeEach(() => {
+  service.listAthletes.mockResolvedValue(LIST);
+  service.getAthleteProfile.mockResolvedValue(
+    parseAthleteProfile(PROFILE_WIRE),
+  );
+});
+
+afterEach(() => {
+  act(() => tree?.unmount());
+  jest.clearAllMocks();
+});
+
+describe('athlete mapping and selectors', () => {
   it('normalizes Vietnamese text for search', () => {
     expect(normalizeSearchText('  Trần Đức ANH ')).toBe('tran duc anh');
   });
 
-  it('searches without diacritics and filters by discipline', () => {
-    expect(filterAthletes('duc anh', 'Tất cả').map(a => a.id)).toEqual([
-      'tran-duc-anh',
+  it('searches without diacritics and filters by derived discipline labels', () => {
+    expect(filterAthletes(LIST, 'duc anh', 'Tất cả').map(a => a.id)).toEqual([
+      '7',
     ]);
-    expect(filterAthletes('thai nguyen', 'Tất cả').length).toBe(3);
-    expect(filterAthletes('', 'Fighting').map(a => a.name)).toEqual([
+    expect(disciplineFilters(LIST)).toEqual(['Tất cả', 'Fighting', 'Ne Waza']);
+    expect(filterAthletes(LIST, '', 'Fighting').map(a => a.name)).toEqual([
       'Ngô Hoàng Nam',
-      'Lý Hoàng Phúc',
     ]);
-    expect(filterAthletes('zzz', 'Tất cả')).toHaveLength(0);
+    expect(pickSpotlight(LIST)?.id).toBe('7');
   });
 
-  it('resolves athletes by id or legacy display name', () => {
-    expect(findAthlete('tran-duc-anh')?.name).toBe('Trần Đức Anh');
-    expect(findAthlete('Trần Đức Anh')?.id).toBe('tran-duc-anh');
-    expect(findAthlete('khong-co')).toBeUndefined();
-  });
-
-  it('filters the career by medals, video and milestones', () => {
-    const { career } = buildFeaturedProfile(false);
-    const kinds = (filter: Parameters<typeof filterCareer>[1]) =>
-      filterCareer(career, filter).flatMap(year => year.items);
-
-    expect(kinds('Cột mốc').every(item => item.kind === 'milestone')).toBe(
-      true,
-    );
-    // The pending final is not a medal.
-    expect(kinds('Huy chương').some(item => item.id === 'nat26n')).toBe(false);
-    expect(kinds('Có video').every(item => item.kind === 'event')).toBe(true);
-    expect(filterCareer(career, 'Tất cả')).toBe(career);
-  });
-
-  it('turns the pending final into a gold medal once played', () => {
-    const played = buildFeaturedProfile(true);
-    expect(played.medals[0].count).toBe(10);
-    const final = played.career[0].items[0];
-    expect(final.kind === 'event' && final.outcome).toBe('HCV');
+  it('maps the profile without belt or photo and groups the career by year', () => {
+    const { profile } = parseAthleteProfile(PROFILE_WIRE);
+    expect(profile.belt).toBeUndefined();
+    expect(profile.photo).toBeUndefined();
+    expect(profile.yearsRange).toBe('2024 – 2026');
+    expect(profile.subtitle).toBe('CLB Sen Trắng · 23 tuổi');
+    expect(profile.career.map(year => year.year)).toEqual(['2026', '2024']);
+    const first = profile.career[0].items[0];
+    expect(first.kind === 'event' && first.outcome).toBe('HCV');
+    expect(profile.rivals[0]).toMatchObject({
+      record: '1 – 2',
+      trailing: true,
+    });
+    expect(
+      filterCareer(profile.career, 'Huy chương').flatMap(y => y.items),
+    ).toHaveLength(1);
   });
 });
 
 describe('AthleteListScreen', () => {
-  it('shows the spotlight and opens an athlete with a profile', () => {
+  it('shows the spotlight and opens an athlete with a profile', async () => {
     const onSelect = jest.fn();
-    const tree = render(<AthleteListScreen onSelectAthlete={onSelect} />);
-    expect(has(tree, 'athlete-spotlight')).toBe(true);
-
+    await render(<AthleteListScreen onSelectAthlete={onSelect} />);
+    expect(has('athlete-spotlight')).toBe(true);
     act(() => {
-      tree.root
-        .findByProps({ testID: 'athlete-row-tran-duc-anh' })
-        .props.onPress();
+      tree.root.findByProps({ testID: 'athlete-row-7' }).props.onPress();
     });
-    expect(onSelect).toHaveBeenCalledWith('tran-duc-anh');
+    expect(onSelect).toHaveBeenCalledWith('7');
   });
 
-  it('raises a notice instead of navigating for athletes without a profile', () => {
+  it('raises a notice instead of navigating for athletes without a profile', async () => {
     const onSelect = jest.fn();
-    const tree = render(<AthleteListScreen onSelectAthlete={onSelect} />);
-
+    await render(<AthleteListScreen onSelectAthlete={onSelect} />);
     act(() => {
-      tree.root
-        .findByProps({ testID: 'athlete-row-dang-minh-khoa' })
-        .props.onPress();
+      tree.root.findByProps({ testID: 'athlete-row-8' }).props.onPress();
     });
     expect(onSelect).not.toHaveBeenCalled();
-    expect(has(tree, 'athlete-notice')).toBe(true);
+    expect(has('athlete-notice')).toBe(true);
   });
 
-  it('hides the spotlight and shows the empty state when searching', () => {
-    const tree = render(<AthleteListScreen />);
-    const input = tree.root.findByProps({
-      accessibilityLabel: 'Tìm vận động viên hoặc đoàn',
-    });
-    act(() => {
-      input.props.onChangeText('zzz');
-    });
-    expect(has(tree, 'athlete-spotlight')).toBe(false);
-    expect(has(tree, 'athlete-empty')).toBe(true);
-  });
-
-  it('filters by discipline', () => {
-    const tree = render(<AthleteListScreen />);
+  it('filters by discipline and shows the empty state on a miss', async () => {
+    await render(<AthleteListScreen />);
     act(() => {
       tree.root
-        .findByProps({ testID: 'athlete-discipline-Duo' })
+        .findByProps({ testID: 'athlete-discipline-Fighting' })
         .props.onPress();
     });
-    expect(has(tree, 'athlete-row-ha-minh-tu-le-bao-ngoc')).toBe(true);
-    expect(has(tree, 'athlete-row-tran-duc-anh')).toBe(false);
+    expect(has('athlete-row-8')).toBe(true);
+    expect(has('athlete-row-7')).toBe(false);
+    act(() => {
+      tree.root
+        .findByProps({ accessibilityLabel: 'Tìm vận động viên hoặc đoàn' })
+        .props.onChangeText('zzz');
+    });
+    expect(has('athlete-empty')).toBe(true);
+  });
+
+  it('offers a retry when the list fails to load', async () => {
+    service.listAthletes.mockRejectedValue(new Error('offline'));
+    await render(<AthleteListScreen />);
+    expect(has('athlete-error')).toBe(true);
   });
 });
 
 describe('AthleteJourneyScreen', () => {
-  it('renders the hero, stats, career and rivals', () => {
-    const tree = render(<AthleteJourneyScreen onBack={jest.fn()} />);
+  it('renders the hero, stats, career and rivals', async () => {
+    await render(<AthleteJourneyScreen athleteId="7" onBack={jest.fn()} />);
+    expect(service.getAthleteProfile).toHaveBeenCalledWith(
+      '7',
+      expect.anything(),
+    );
     [
       'athlete-hero',
       'athlete-stats',
       'athlete-career',
       'athlete-rivals',
-    ].forEach(id => expect(has(tree, id)).toBe(true));
+    ].forEach(id => expect(has(id)).toBe(true));
+    // No milestones from the API, so no milestone filter.
+    expect(has('athlete-filter-Cột mốc')).toBe(false);
   });
 
-  it('expands and collapses an event', () => {
-    const tree = render(
-      <AthleteJourneyScreen athleteId="Trần Đức Anh" onBack={jest.fn()} />,
-    );
-    const toggle = () =>
-      tree.root
-        .findByProps({ testID: 'athlete-event-toggle-nat26g' })
-        .props.onPress();
+  it('starts with the newest event expanded and toggles it', async () => {
+    await render(<AthleteJourneyScreen athleteId="7" onBack={jest.fn()} />);
+    const id = 'athlete-event-toggle-3:Nam 69 kg';
     const expanded = () =>
-      tree.root.findByProps({ testID: 'athlete-event-toggle-nat26g' }).props
-        .accessibilityState.expanded;
-
-    expect(expanded()).toBe(false);
-    act(toggle);
+      tree.root.findByProps({ testID: id }).props.accessibilityState.expanded;
     expect(expanded()).toBe(true);
-    act(toggle);
+    act(() => tree.root.findByProps({ testID: id }).props.onPress());
     expect(expanded()).toBe(false);
   });
 
-  it('applies the career filter', () => {
-    const tree = render(<AthleteJourneyScreen onBack={jest.fn()} />);
-    act(() => {
-      tree.root
-        .findByProps({ testID: 'athlete-filter-Cột mốc' })
-        .props.onPress();
-    });
-    expect(has(tree, 'athlete-milestone-m-belt')).toBe(true);
-    expect(has(tree, 'athlete-event-nat26g')).toBe(false);
+  it('shows a not-found state for an unknown athlete', async () => {
+    service.getAthleteProfile.mockRejectedValue(new NotFoundError('nope'));
+    await render(<AthleteJourneyScreen athleteId="404" onBack={jest.fn()} />);
+    expect(has('athlete-not-found')).toBe(true);
+    expect(has('athlete-hero')).toBe(false);
   });
 
-  it('toggles the follow button', () => {
-    const tree = render(<AthleteJourneyScreen onBack={jest.fn()} />);
-    const label = () =>
-      tree.root.findAllByProps({ accessibilityLabel: 'Đang theo dõi VĐV' })
-        .length;
-    expect(label()).toBe(0);
-    act(() => {
-      tree.root
-        .findAllByProps({ accessibilityLabel: 'Theo dõi VĐV' })[0]
-        .props.onPress();
-    });
-    expect(label()).toBeGreaterThan(0);
-  });
-
-  it('shows a pending state for athletes without a journey', () => {
-    const tree = render(
-      <AthleteJourneyScreen athleteId="dang-minh-khoa" onBack={jest.fn()} />,
-    );
-    expect(has(tree, 'athlete-not-found')).toBe(true);
-    expect(has(tree, 'athlete-hero')).toBe(false);
-  });
-
-  it('shows a not-found state for an unknown athlete', () => {
-    const tree = render(
-      <AthleteJourneyScreen athleteId="khong-co" onBack={jest.fn()} />,
-    );
-    expect(has(tree, 'athlete-not-found')).toBe(true);
+  it('offers a retry when the profile fails to load', async () => {
+    service.getAthleteProfile.mockRejectedValue(new Error('offline'));
+    // The profile hook retries twice (1 s, 2 s) before giving up.
+    jest.useFakeTimers();
+    try {
+      await render(<AthleteJourneyScreen athleteId="7" onBack={jest.fn()} />);
+      for (let i = 0; i < 3; i++) {
+        await act(async () => {
+          jest.advanceTimersByTime(2000);
+          await Promise.resolve();
+        });
+      }
+      expect(has('athlete-error')).toBe(true);
+    } finally {
+      jest.useRealTimers();
+    }
   });
 });
