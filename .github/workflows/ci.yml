@@ -77,7 +77,8 @@ jobs:
           packages: platform-tools
 
       - name: Install required Android SDK packages
-        run: sdkmanager --install "platforms;android-37" "build-tools;37.0.0"
+        # API 37 platforms carry a minor version (android-37.0); there is no plain "android-37" package
+        run: sdkmanager --install "platforms;android-37.0" "build-tools;37.0.0"
 
       - name: Build Android debug APK
         working-directory: android
