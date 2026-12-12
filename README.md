@@ -38,6 +38,9 @@ npm start
 npm run android
 ```
 
+For a faster local debug build that compiles only the ABI of the connected device
+or running emulator, use `npm run fast` instead of `npm run android`.
+
 The Android build requires JDK 17 and Android SDK/Build Tools 37.
 
 Use `npm run android:staging` or `npm run android:production` to select a non-default

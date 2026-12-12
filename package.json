@@ -7,6 +7,7 @@
     "android:production": "cross-env JUJISTU_ENV=production react-native run-android",
     "android:staging": "cross-env JUJISTU_ENV=staging react-native run-android",
     "architecture:check": "node scripts/check-architecture.js",
+    "fast": "cross-env JUJISTU_ENV=development react-native run-android --active-arch-only",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "icons:generate": "node scripts/generate-icons.js",
