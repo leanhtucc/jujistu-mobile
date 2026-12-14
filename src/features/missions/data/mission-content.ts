@@ -3,8 +3,8 @@ import type { IconName } from '@jujistu/ui';
 import type { MissionAction, MissionTab } from '../types/mission.types';
 
 /**
- * Fixed copy and icons of the missions screen. Missions, progress, streak and wallet come
- * from the identity service (mission-service).
+ * Nội dung cố định và icon của màn nhiệm vụ. Nhiệm vụ, tiến độ, chuỗi đăng nhập và ví
+ * lấy từ identity service (mission-service).
  */
 
 export const MISSION_TABS: readonly {
@@ -15,7 +15,7 @@ export const MISSION_TABS: readonly {
   { key: 'week', label: 'Tuần này' },
 ];
 
-/** The server's icon name is free text, so the app picks its own icon per action. */
+/** Tên icon từ server là text tự do nên app tự chọn icon theo từng action. */
 export const MISSION_ACTION_ICONS: Record<MissionAction, IconName> = {
   LOGIN: 'calendarCheck',
   WATCH_VIDEO: 'playCirclePhosphor',
@@ -25,7 +25,7 @@ export const MISSION_ACTION_ICONS: Record<MissionAction, IconName> = {
   BUY_PRODUCT: 'storefront',
 };
 
-/** Actions whose content lives on another screen; the rest are counted when pressed. */
+/** Các action có nội dung ở màn khác; những action còn lại được tính ngay khi bấm. */
 export const MISSION_OPENABLE_ACTIONS: readonly MissionAction[] = [
   'WATCH_VIDEO',
   'VIEW_ATHLETE',

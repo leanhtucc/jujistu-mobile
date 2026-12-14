@@ -5,8 +5,8 @@ import type {
 } from '../types/ticket.types';
 
 /**
- * Static content for the v4 prototype (Phase 1). Replaced by feature hooks and
- * services when the ticketing API is available.
+ * Nội dung tĩnh cho prototype v4 (Phase 1). Sẽ được thay bằng hook và service của feature
+ * khi có API bán vé.
  */
 
 export const TICKET_EVENT: TicketEvent = {
@@ -46,7 +46,7 @@ export const TICKET_EVENT: TicketEvent = {
   ],
 };
 
-/** Order matches `TicketSession.remaining`. */
+/** Thứ tự khớp với `TicketSession.remaining`. */
 export const ZONES: readonly TicketZone[] = [
   {
     id: 'vip',
@@ -85,7 +85,7 @@ export const SERVICE_FEE = 5000;
 export const MAX_SEATED_TICKETS = 4;
 export const MAX_GENERAL_TICKETS = 6;
 
-/** A general-admission zone with more than this left shows `TỰ DO`. */
+/** Khu ghế tự do còn nhiều hơn mức này thì hiện `TỰ DO`. */
 export const GENERAL_ADMISSION_URGENT_BELOW = 4;
 
 export const PAYMENT_METHODS: readonly PaymentMethod[] = [

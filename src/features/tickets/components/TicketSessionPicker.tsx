@@ -11,7 +11,7 @@ export interface TicketSessionPickerProps {
   readonly onSelect: (index: number) => void;
 }
 
-/** Horizontal picker for the event session (day); `onSelect` receives the index. */
+/** Bộ chọn suất diễn (theo ngày) xếp ngang; `onSelect` nhận index của suất được chọn. */
 export function TicketSessionPicker({
   sessions,
   activeIndex,
@@ -20,6 +20,7 @@ export function TicketSessionPicker({
   return (
     <View style={styles.root} testID="ticket-sessions">
       {sessions.map((session, index) => {
+        // Chấm "hot" báo khu VIP của suất sắp hết vé
         const selected = index === activeIndex;
         const hot = session.remaining[0] <= SESSION_URGENT_BELOW;
 

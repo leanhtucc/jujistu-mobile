@@ -1,3 +1,8 @@
+/**
+ * Hook dựng view model cho thẻ vé đã mua.
+ * Luồng: MyTicketsScreen / TicketPurchaseScreen -> useTicketPass (file này) -> TicketPass.
+ * Chưa lưu ảnh hay mở bản đồ thật: `save` và `openMap` chỉ hiện thông báo tạm (ADR-0019).
+ */
 import { useCallback, useMemo, useState } from 'react';
 
 import { useTransientMessage } from '@jujistu/shared/hooks/use-transient-message';
@@ -19,7 +24,7 @@ export interface UseTicketPassResult {
   readonly infoRows: readonly TicketInfoRow[];
   readonly seatIndex: number;
   readonly selectSeat: (index: number) => void;
-  /** `VÉ 01 / 02` */
+  /** Nhãn đếm vé, ví dụ `VÉ 01 / 02`. */
   readonly counterLabel: string;
   readonly code: string;
   readonly cells: readonly boolean[];
@@ -29,21 +34,21 @@ export interface UseTicketPassResult {
   readonly notice: string | null;
 }
 
-/**
- * View model for the purchased ticket pass: event info rows, seat selection, QR cells.
- * `save` and `openMap` only show a transient notice for now (mock seam, ADR-0019).
- */
+/** View model của thẻ vé đã mua: dòng thông tin sự kiện, ghế đang xem và ô mã QR. */
 export function useTicketPass(): UseTicketPassResult {
+  // Vé đã mua, ghế đang xem và thông báo tạm
   const ticket = usePurchasedTicket();
   const [seatIndex, setSeatIndex] = useState(0);
   const notice = useTransientMessage();
 
+  // Kẹp index ghế trong số ghế của vé; mỗi ghế có một mã QR riêng theo seed
   const index = ticket ? Math.min(seatIndex, ticket.seats.length - 1) : 0;
   const cells = useMemo(
     () => (ticket ? qrCells(ticket.seed + index * 101) : []),
     [ticket, index],
   );
 
+  // Hai hành động mock: chỉ hiện thông báo, chưa lưu ảnh hay mở bản đồ thật
   const save = useCallback(
     () => notice.show('Đã lưu ảnh vé vào thư viện'),
     [notice],
@@ -53,6 +58,7 @@ export function useTicketPass(): UseTicketPassResult {
     [notice],
   );
 
+  // Chưa có vé thì các trường dẫn xuất trả về rỗng
   return {
     ticket,
     eventCaps: TICKET_EVENT.name.toUpperCase(),

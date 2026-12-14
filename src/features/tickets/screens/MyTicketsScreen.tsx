@@ -1,3 +1,8 @@
+/**
+ * Màn hình "Vé của tôi" (điểm vào của route).
+ * Luồng: MyTicketsScreen -> useTicketPass -> TicketPass / TicketPassActions.
+ * Chỉ hiển thị vé đã mua; mua vé nằm ở TicketPurchaseScreen.
+ */
 import { dsTypography, semanticColors, spacing } from '@jujistu/shared/theme';
 import { AppButton, AppHeader, AppToast } from '@jujistu/ui';
 import React from 'react';
@@ -11,11 +16,11 @@ const CONTENT_MAX_WIDTH = 720;
 
 export interface MyTicketsScreenProps {
   readonly onBack: () => void;
-  /** Opens the purchase flow from the empty state. */
+  /** Mở luồng mua vé từ trạng thái chưa có vé. */
   readonly onBuyTicket?: () => void;
 }
 
-/** Route entry that shows the purchased ticket pass (TicketPass) with its actions. */
+/** Màn hình hiển thị thẻ vé đã mua (TicketPass) cùng các nút hành động; chưa có vé thì hiện lời mời mua. */
 export function MyTicketsScreen({ onBack, onBuyTicket }: MyTicketsScreenProps) {
   const insets = useSafeAreaInsets();
   const pass = useTicketPass();

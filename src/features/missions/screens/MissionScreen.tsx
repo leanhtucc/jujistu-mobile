@@ -1,9 +1,9 @@
 /**
- * Missions screen (route entry).
- * Flow: MissionScreen -> useMissions (progress, streak, rewards) -> MissionRow /
- * MissionStreakCard for rendering.
- * Responsibility: layout, coin-counter animation and toast; all mission state and
- * reward rules live in the hook; the balance comes from the server wallet.
+ * Màn hình Nhiệm vụ (điểm vào của route).
+ * Luồng: MissionScreen -> useMissions (tiến độ, chuỗi đăng nhập, phần thưởng) ->
+ * MissionRow / MissionStreakCard để hiển thị.
+ * Chỉ lo layout, animation số Xu và toast; state nhiệm vụ và luật thưởng nằm ở hook,
+ * số dư lấy từ ví trên server.
  */
 import {
   dsTypography,
@@ -40,14 +40,14 @@ const CONTENT_MAX_WIDTH = 720;
 
 export interface MissionScreenProps {
   readonly onBack?: () => void;
-  /** Missions belong to an account; signed-out fans get a sign-in prompt. */
+  /** Nhiệm vụ gắn với tài khoản nên người dùng chưa đăng nhập sẽ thấy lời mời đăng nhập. */
   readonly signedIn?: boolean;
   readonly onLogin?: () => void;
-  /** Opens the screen where a mission's action happens (videos, athletes, shop). */
+  /** Mở màn hình nơi thực hiện hành động của nhiệm vụ (video, vận động viên, cửa hàng). */
   readonly onOpenAction?: (action: MissionAction) => void;
 }
 
-/** Missions tab: wallet, login streak, weekly progress and the daily / weekly mission list. */
+/** Tab Nhiệm vụ: ví Xu, chuỗi đăng nhập, tiến độ tuần và danh sách nhiệm vụ ngày / tuần. */
 export function MissionScreen({
   onBack,
   signedIn = true,
@@ -57,6 +57,7 @@ export function MissionScreen({
   const insets = useSafeAreaInsets();
   const missions = useMissions({ signedIn, onOpenAction });
 
+  // Số Xu tăng thì chip Xu phóng to rồi nảy về kích thước cũ
   const coinScale = useRef(new Animated.Value(1)).current;
   const prevCoins = useRef(missions.coins);
 
@@ -78,6 +79,7 @@ export function MissionScreen({
     prevCoins.current = missions.coins;
   }, [missions.coins, coinScale]);
 
+  // Chưa đăng nhập thì chỉ hiện lời mời đăng nhập
   if (!signedIn) {
     return <SignInPrompt kind="mission" onBack={onBack} onLogin={onLogin} />;
   }
