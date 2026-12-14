@@ -10,8 +10,8 @@ export interface UseAuthTransportBridgeResult {
 }
 
 /**
- * Bridge hook providing stable callbacks for the shared HTTP transport infrastructure.
- * Conforms strictly to React Rules of Hooks by creating callbacks during component render.
+ * Hook cầu nối cấp callback ổn định (lấy access token, refresh phiên) cho tầng HTTP transport dùng chung.
+ * Callback tạo trong lúc render component để tuân thủ Rules of Hooks.
  */
 export function useAuthTransportBridge(): UseAuthTransportBridgeResult {
   const getAccessToken = useCallback(async () => {

@@ -1,9 +1,7 @@
 /**
- * Login screen: email + password against the identity API.
- * Flow: LoginScreen -> useLogin -> signIn (login, store tokens, GET /me). On success the
- * currentUser cache is seeded and the app shell leaves the auth stack for Home.
- * Responsibility: input, client-side format check, hardware back handling.
- * Not here: the HTTP calls (service) or token storage (hook).
+ * Màn đăng nhập email + mật khẩu qua identity API.
+ * LoginScreen -> useLogin -> signIn (login, lưu token, GET /me); thành công thì cache currentUser được seed và app shell rời auth stack sang Home.
+ * Chỉ lo nhập liệu, kiểm tra định dạng phía client và nút back phần cứng; không gọi HTTP hay lưu token ở đây.
  */
 import {
   getResponsiveContentWidth,
@@ -36,11 +34,12 @@ type LoginScreenProps = {
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-/** Collects email and password, validates the email format and signs the user in. */
+/** Màn đăng nhập: nhập email + mật khẩu, kiểm tra định dạng email rồi gọi đăng nhập. */
 export function LoginScreen({ onBack, onRegister }: LoginScreenProps) {
   const responsive = useResponsive();
   const contentWidth = getResponsiveContentWidth(responsive);
 
+  // Nút back phần cứng gọi onBack (nếu có) thay vì thoát app
   React.useEffect(() => {
     if (!onBack) {
       return;
@@ -54,6 +53,7 @@ export function LoginScreen({ onBack, onRegister }: LoginScreenProps) {
     );
     return () => subscription.remove();
   }, [onBack]);
+  // State form và kết quả đăng nhập từ hook
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [validationError, setValidationError] = useState<string | null>(null);
@@ -62,6 +62,7 @@ export function LoginScreen({ onBack, onRegister }: LoginScreenProps) {
   const normalizedEmail = email.trim().toLowerCase();
   const errorMessage = validationError ?? error?.message;
 
+  // Kiểm tra email phía client, hợp lệ mới gọi login
   const handleSubmit = async () => {
     Keyboard.dismiss();
     if (!EMAIL_PATTERN.test(normalizedEmail)) {
@@ -73,16 +74,18 @@ export function LoginScreen({ onBack, onRegister }: LoginScreenProps) {
     try {
       await login({ email: normalizedEmail, password });
     } catch {
-      // Error is captured in hook state
+      // Lỗi đã nằm trong state của hook, màn hình đọc qua `error`
     }
   };
 
+  // Khi người dùng gõ lại thì xoá lỗi cũ (validation và lỗi từ API)
   const handleChange = (setter: (value: string) => void) => (value: string) => {
     setter(value);
     if (validationError) setValidationError(null);
     if (error) clearError();
   };
 
+  // Rời ô email thì báo ngay nếu định dạng sai
   const handleBlur = () => {
     if (normalizedEmail.length > 0 && !EMAIL_PATTERN.test(normalizedEmail)) {
       setValidationError('Định dạng email không đúng. Vui lòng kiểm tra lại');

@@ -1,7 +1,7 @@
 /**
- * Privacy policy sheet shown from the register consent line and the login footer.
- * Content mirrors Luật 91/2025/QH15 and NĐ 356/2025/NĐ-CP (purpose, rights, deletion window).
- * Responsibility: presentation only; the consent state lives in the screen.
+ * Sheet chính sách bảo vệ dữ liệu, mở từ dòng đồng ý khi đăng ký và chân trang đăng nhập.
+ * Nội dung bám Luật 91/2025/QH15 và NĐ 356/2025/NĐ-CP (mục đích, quyền, thời hạn xóa).
+ * Chỉ hiển thị; trạng thái đồng ý do màn hình giữ.
  */
 import { fontFamilies, semanticColors } from '@jujistu/shared/theme';
 import { AppBottomSheet, AppButton } from '@jujistu/ui';
@@ -34,7 +34,7 @@ type PrivacyPolicySheetProps = {
   onClose: () => void;
 };
 
-/** Bottom sheet with the privacy policy; closes from the button, backdrop or hardware back. */
+/** Bottom sheet chính sách bảo vệ dữ liệu; đóng bằng nút, backdrop hoặc nút back phần cứng. */
 export function PrivacyPolicySheet({
   visible,
   onClose,

@@ -1,8 +1,7 @@
 /**
- * Shared sign-in sequence for useLogin and useRegister.
- * Flow: login (tokens) -> tokenManager.saveTokens -> GET /me -> seed currentUser cache.
- * The profile call needs the stored token, so tokens are saved first; if the profile call
- * fails the tokens are cleared again so the app never holds a half-open session.
+ * Chuỗi đăng nhập dùng chung cho useLogin và useRegister.
+ * Luồng: login (token) -> tokenManager.saveTokens -> GET /me -> seed cache currentUser.
+ * Gọi /me cần token đã lưu nên phải lưu token trước; /me lỗi thì xoá token lại để không giữ phiên dở dang.
  */
 import { tokenManager } from '@jujistu/shared/services/api';
 import type { QueryClient } from '@tanstack/react-query';
@@ -11,18 +10,21 @@ import { getCurrentUser, login } from '../services/auth-service';
 import type { AuthSession, LoginCredentials } from '../types/auth.types';
 import { authQueryKeys } from './auth-query-keys';
 
-/** Signs in with email + password and returns the full session. */
+/** Đăng nhập email + mật khẩu, trả về phiên đầy đủ; lưu token và seed cache currentUser. */
 export async function signIn(
   credentials: LoginCredentials,
   queryClient: QueryClient,
 ): Promise<AuthSession> {
+  // Đăng nhập lấy token rồi lưu ngay để request /me có Authorization
   const tokens = await login(credentials);
   await tokenManager.saveTokens(tokens);
   try {
+    // Lấy hồ sơ và seed cache để app shell nhận ra đã đăng nhập
     const user = await getCurrentUser();
     queryClient.setQueryData(authQueryKeys.currentUser(), user);
     return { user, ...tokens };
   } catch (error) {
+    // /me lỗi: xoá token vừa lưu rồi ném lỗi lên
     await tokenManager.clearTokens();
     throw error;
   }

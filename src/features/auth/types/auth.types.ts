@@ -1,7 +1,6 @@
 /**
- * Authentication contracts and data transfer objects.
- *
- * Backend contract: identity service (email + password, JWT access token and rotating refresh token).
+ * Hợp đồng dữ liệu xác thực.
+ * Theo identity service của backend (email + mật khẩu, JWT access token và refresh token xoay vòng).
  */
 
 export interface UserProfile {

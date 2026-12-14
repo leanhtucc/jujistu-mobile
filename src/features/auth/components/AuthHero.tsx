@@ -13,9 +13,10 @@ type AuthHeroProps = {
   compact?: boolean;
 };
 
-/** Logo and tagline block, sized per responsive breakpoint. `compact` shrinks it when a form shares the screen. */
+/** Khối logo + tagline, kích thước theo breakpoint responsive; `compact` thu nhỏ khi form dùng chung màn hình. */
 export function AuthHero({ compact = false }: AuthHeroProps) {
   const responsive = useResponsive();
+  // Chọn kích thước logo, tiêu đề và mô tả theo breakpoint
   const layout = selectResponsiveValue(responsive, {
     compactPhone: {
       descriptionFontSize: 15,

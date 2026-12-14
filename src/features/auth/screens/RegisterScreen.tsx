@@ -1,9 +1,7 @@
 /**
- * Registration screen: full name, email, optional phone, password and explicit consent.
- * Flow: RegisterScreen -> useRegister -> signIn (register, login, store tokens, GET /me);
- * on success the app shell leaves the auth stack for Home (no OTP step: the backend has none).
- * Legal: the submit button stays disabled until the consent box is ticked by the user
- * (never pre-checked) and the privacy policy is readable in a sheet (Luật 91/2025).
+ * Màn đăng ký: họ tên, email, số điện thoại (tuỳ chọn), mật khẩu và đồng ý điều khoản.
+ * RegisterScreen -> useRegister -> signIn (register, login, lưu token, GET /me); thành công thì app shell rời auth stack sang Home (không có bước OTP vì backend không có).
+ * Pháp lý: nút gửi bị khoá đến khi người dùng tự tick đồng ý (không tick sẵn) và chính sách đọc được trong sheet (Luật 91/2025).
  */
 import {
   getResponsiveContentWidth,
@@ -33,13 +31,13 @@ type RegisterScreenProps = {
 };
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-// Same rule as the identity API's register DTO.
+// Cùng quy tắc với register DTO của identity API
 const PHONE_PATTERN = /^\+?[0-9]{8,15}$/;
 const PASSWORD_MIN = 8;
-// The API caps the password at 72 bytes (bcrypt); count bytes, not characters.
+// API giới hạn mật khẩu 72 byte (bcrypt) nên đếm byte chứ không đếm ký tự
 const PASSWORD_MAX_BYTES = 72;
 
-/** UTF-8 byte length without TextEncoder (not in the RN type lib). */
+/** Độ dài UTF-8 tính bằng byte, không dùng TextEncoder vì type lib của RN không có. */
 function utf8Length(value: string): number {
   let bytes = 0;
   for (const char of value) {
@@ -49,6 +47,7 @@ function utf8Length(value: string): number {
   return bytes;
 }
 
+/** Kiểm tra email, số điện thoại và mật khẩu theo thứ tự; trả về câu lỗi đầu tiên hoặc null nếu hợp lệ. */
 function validate(fields: {
   email: string;
   phone: string;
@@ -69,10 +68,11 @@ function validate(fields: {
   return null;
 }
 
-/** Collects the sign-up fields, validates them on the client and creates the account. */
+/** Màn đăng ký: thu thập các trường, kiểm tra phía client rồi tạo tài khoản. */
 export function RegisterScreen({ onLogin }: RegisterScreenProps) {
   const responsive = useResponsive();
   const contentWidth = getResponsiveContentWidth(responsive);
+  // State form, trạng thái đồng ý và kết quả đăng ký từ hook
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
@@ -83,6 +83,7 @@ export function RegisterScreen({ onLogin }: RegisterScreenProps) {
   const { register, isSubmitting, error, clearError } = useRegister();
   const errorMessage = validationError ?? error?.message;
 
+  // Chỉ cho gửi khi đã đồng ý, điền các trường bắt buộc và không đang gửi
   const canSubmit =
     consent &&
     fullName.trim().length > 0 &&
@@ -90,6 +91,7 @@ export function RegisterScreen({ onLogin }: RegisterScreenProps) {
     password.length > 0 &&
     !isSubmitting;
 
+  // Chuẩn hoá và kiểm tra dữ liệu rồi gọi register
   const handleSubmit = async () => {
     if (!canSubmit) {
       return;
@@ -116,10 +118,11 @@ export function RegisterScreen({ onLogin }: RegisterScreenProps) {
         phone: normalizedPhone || undefined,
       });
     } catch {
-      // Error is captured in hook state
+      // Lỗi đã nằm trong state của hook, màn hình đọc qua `error`
     }
   };
 
+  // Khi người dùng gõ lại thì xoá lỗi cũ (validation và lỗi từ API)
   const handleChange = (setter: (value: string) => void) => (value: string) => {
     setter(value);
     if (validationError) setValidationError(null);
@@ -198,7 +201,7 @@ export function RegisterScreen({ onLogin }: RegisterScreenProps) {
               ) : null}
             </View>
 
-            {/* vn-law-check: Điều 9 Luật 91/2025/QH15 & NĐ 356/2025: consent is never pre-ticked */}
+            {/* vn-law-check: Điều 9 Luật 91/2025/QH15 & NĐ 356/2025: không bao giờ tick sẵn ô đồng ý */}
             <View style={styles.consentRow}>
               <AppCheckbox
                 accessibilityLabel="Đồng ý điều khoản và chính sách bảo vệ dữ liệu cá nhân"

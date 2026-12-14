@@ -12,14 +12,14 @@ export interface UseDeleteAccountResult {
 }
 
 /**
- * Public hook for account deletion request.
- * Required by Vietnam Law on Personal Data Protection (Luật 91/2025/QH15, Điều 14;
+ * Hook public gửi yêu cầu xoá tài khoản; sau khi yêu cầu kết thúc thì xoá token và cache auth.
+ * Bắt buộc theo luật bảo vệ dữ liệu cá nhân (Luật 91/2025/QH15, Điều 14;
  * Nghị định 356/2025/NĐ-CP, Điều 5; vn-law-check Checklist 09 mục C).
- * Ensures session tokens and auth caches are purged upon request.
  */
 export function useDeleteAccount(): UseDeleteAccountResult {
   const queryClient = useQueryClient();
 
+  // Mutation gọi service; dù thành công hay lỗi đều dọn phiên cục bộ ở onSettled
   const mutation = useMutation<
     { success: boolean; message: string },
     Error,
@@ -34,6 +34,7 @@ export function useDeleteAccount(): UseDeleteAccountResult {
     },
   });
 
+  // Bọc mutateAsync trong useCallback để màn hình nhận hàm ổn định
   const deleteAccount = useCallback(async () => {
     return await mutation.mutateAsync();
   }, [mutation]);

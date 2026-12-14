@@ -15,14 +15,15 @@ export interface UseAuthSessionResult {
 }
 
 /**
- * Public hook coordinating the reactive authentication session lifecycle.
- * Preserves ADR-0009 readiness signals and provides clearSession action.
+ * Hook public điều phối vòng đời phiên đăng nhập; giữ các tín hiệu sẵn sàng của ADR-0009
+ * và cung cấp `clearSession` (xoá token + cache).
  */
 export function useAuthSession(): UseAuthSessionResult {
   const queryClient = useQueryClient();
   const [tokenChecked, setTokenChecked] = useState(false);
   const [hasToken, setHasToken] = useState(false);
 
+  // Đọc token đã lưu một lần khi mount; bỏ qua kết quả nếu đã unmount
   useEffect(() => {
     let isMounted = true;
 
@@ -38,10 +39,12 @@ export function useAuthSession(): UseAuthSessionResult {
     };
   }, []);
 
+  // Chỉ gọi /me khi có token
   const { user, isLoading, isError } = useCurrentUser({
     enabled: hasToken,
   });
 
+  // Suy ra trạng thái: đang khởi tạo -> đã đăng nhập -> khách
   const isInitializing =
     !tokenChecked || (hasToken && isLoading && !user && !isError);
   const isAuthenticated = Boolean(user);
@@ -52,6 +55,7 @@ export function useAuthSession(): UseAuthSessionResult {
     ? { status: 'authenticated', user }
     : { status: 'guest' };
 
+  // Xoá token, cache user và đánh dấu không còn token
   const clearSession = useCallback(async () => {
     await tokenManager.clearTokens();
     clearAuthCache(queryClient);
@@ -67,7 +71,5 @@ export function useAuthSession(): UseAuthSessionResult {
   };
 }
 
-/**
- * Backward-compatible alias for existing consumers.
- */
+/** Alias tương thích ngược cho các nơi đang dùng tên cũ. */
 export const useAuthState = useAuthSession;
