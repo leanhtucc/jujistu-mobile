@@ -15,6 +15,7 @@ import {
   spacing,
 } from './tokens';
 
+/** Object theme gom mọi token (màu, gradient, typography, spacing, radius...) để truy cập tại một chỗ. */
 export const theme = {
   colors: semanticColors,
   gradients: semanticGradients,

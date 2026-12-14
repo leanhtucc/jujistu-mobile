@@ -1,3 +1,7 @@
+/**
+ * Cấu hình runtime có kiểu: đọc `JUJISTU_ENV` và `.env.<env>` một lần lúc nạp module rồi export `appConfig`.
+ * Cố ý không làm ở đây: gọi API hay ghi log (xem `shared/services/api` và `shared/logger`).
+ */
 export const APP_ENVIRONMENTS = [
   'development',
   'staging',
@@ -14,7 +18,7 @@ export type AppConfig = Readonly<{
 
 type EnvironmentSettings = Omit<AppConfig, 'environment'>;
 
-/** Values inlined at bundle time from `.env.<JUJISTU_ENV>` by the Babel plugin. */
+/** Giá trị được Babel plugin inline lúc bundle từ `.env.<JUJISTU_ENV>`. */
 export type EnvironmentValues = Readonly<{
   API_BASE_URL?: string;
   API_DEBUG?: string;
@@ -26,7 +30,7 @@ declare const process: {
   };
 };
 
-/** Validates `JUJISTU_ENV`; throws on anything but development, staging or production so a typo fails fast. */
+/** Kiểm tra `JUJISTU_ENV`; ném lỗi nếu khác development/staging/production để gõ sai là lỗi ngay khi khởi động. */
 export function parseAppEnvironment(value: string | undefined): AppEnvironment {
   switch (value) {
     case 'development':
@@ -43,13 +47,14 @@ export function parseAppEnvironment(value: string | undefined): AppEnvironment {
 }
 
 /**
- * Builds the typed runtime config for one environment. The API base URL must be HTTPS
- * outside development and is stripped of trailing slashes.
+ * Dựng `AppConfig` có kiểu cho một môi trường; API base URL được kiểm tra và bỏ dấu `/` ở cuối
+ * (xem `validateApiBaseUrl`).
  */
 export function createAppConfig(
   environment: AppEnvironment,
   environmentSettings: EnvironmentSettings,
 ): AppConfig {
+  // Chuẩn hoá base URL trước, rồi đóng băng config để không ai sửa được lúc runtime
   const apiBaseUrl = validateApiBaseUrl(
     environment,
     environmentSettings.apiBaseUrl,
@@ -63,19 +68,21 @@ export function createAppConfig(
 }
 
 /**
- * Turns the raw `.env` values into settings. A missing `API_DEBUG` enables debug logging
- * everywhere except production; any value other than `true` or `false` throws.
+ * Đổi giá trị `.env` thô thành settings. Thiếu `API_DEBUG` thì bật debug logging ở mọi môi trường
+ * trừ production; giá trị khác `true`/`false` sẽ ném lỗi.
  */
 export function readEnvironmentSettings(
   environment: AppEnvironment,
   values: EnvironmentValues,
 ): EnvironmentSettings {
+  // API_DEBUG chỉ nhận chuỗi "true"/"false"; giá trị lạ là lỗi cấu hình
   const debug = values.API_DEBUG;
 
   if (debug !== undefined && debug !== 'true' && debug !== 'false') {
     throw new Error(`API_DEBUG must be "true" or "false", got "${debug}".`);
   }
 
+  // Chuỗi rỗng coi như chưa cấu hình URL (null); debug mặc định tắt ở production
   return {
     apiBaseUrl: values.API_BASE_URL || null,
     enableDebugLogging:
@@ -83,6 +90,10 @@ export function readEnvironmentSettings(
   };
 }
 
+/**
+ * Kiểm tra API base URL: phải parse được và dùng HTTPS, riêng development được dùng http với host local.
+ * Trả về URL đã bỏ dấu `/` ở cuối, hoặc null nếu chưa cấu hình.
+ */
 function validateApiBaseUrl(
   environment: AppEnvironment,
   value: string | null,
@@ -91,6 +102,7 @@ function validateApiBaseUrl(
     return null;
   }
 
+  // Parse URL; chuỗi sai định dạng ném lỗi ngay
   let url: URL;
 
   try {
@@ -99,6 +111,7 @@ function validateApiBaseUrl(
     throw new Error(`Invalid API base URL for ${environment}.`);
   }
 
+  // 10.0.2.2 là địa chỉ máy host nhìn từ Android emulator
   const isLocalDevelopmentUrl =
     environment === 'development' &&
     ['localhost', '127.0.0.1', '10.0.2.2'].includes(url.hostname);
@@ -110,6 +123,7 @@ function validateApiBaseUrl(
   return value.replace(/\/+$/, '');
 }
 
+// Khởi tạo config singleton một lần khi nạp module
 const environment = parseAppEnvironment(process.env.JUJISTU_ENV);
 
 export const appConfig = createAppConfig(

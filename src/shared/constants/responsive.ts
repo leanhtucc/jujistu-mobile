@@ -2,16 +2,15 @@ import { useMemo } from 'react';
 import { PixelRatio, type ScaledSize, useWindowDimensions } from 'react-native';
 
 /**
- * Responsive classes are based on the usable React Native window, not a device
- * model. This keeps layouts correct during rotation, split-screen, Stage Manager,
- * Display Zoom and Android display-size changes.
+ * Hệ responsive dựa trên kích thước cửa sổ React Native đang dùng được, không dựa vào model máy,
+ * nên layout vẫn đúng khi xoay màn hình, split-screen, Stage Manager, Display Zoom và đổi cỡ hiển thị Android.
  *
- * Typical examples (logical dp/pt, values vary with system UI settings):
- * - compactPhone: older iPhone SE and narrow Android phones
- * - phone: Pixel 2/3, current non-Max iPhones and regular Android phones
- * - largePhone: Pixel 7/8/9 Pro, iPhone Pro Max and Android foldable cover screens
- * - tablet: iPad mini, regular iPad, Pixel Tablet and medium Android tablets
- * - largeTablet: large iPad Pro and large Android tablets
+ * Ví dụ điển hình (dp/pt logic, thay đổi theo cài đặt hệ thống):
+ * - compactPhone: iPhone SE đời cũ và điện thoại Android màn hẹp
+ * - phone: Pixel 2/3, iPhone thường (không Max) và điện thoại Android phổ thông
+ * - largePhone: Pixel 7/8/9 Pro, iPhone Pro Max và màn phụ của Android gập
+ * - tablet: iPad mini, iPad thường, Pixel Tablet và tablet Android cỡ vừa
+ * - largeTablet: iPad Pro lớn và tablet Android cỡ lớn
  */
 export type ResponsiveSizeClass =
   | 'compactPhone'
@@ -61,17 +60,19 @@ export const responsiveBreakpoints = Object.freeze({
 });
 
 /**
- * Classifies the window (compactPhone ... largeTablet) and orientation from its size.
- * Pure, so it is testable without React Native.
+ * Phân loại cửa sổ (compactPhone ... largeTablet) và hướng màn hình từ kích thước.
+ * Hàm thuần nên test được mà không cần React Native.
  */
 export function resolveResponsiveMetrics(
   window: Pick<ScaledSize, 'width' | 'height' | 'scale' | 'fontScale'>,
 ): ResponsiveMetrics {
+  // Tính cạnh ngắn/dài và hướng màn hình
   const shortestSide = Math.min(window.width, window.height);
   const longestSide = Math.max(window.width, window.height);
   const isLandscape = window.width > window.height;
   let sizeClass: ResponsiveSizeClass;
 
+  // Chọn size class theo breakpoint, từ nhỏ đến lớn; phone/compactPhone xét cả cạnh dài
   if (
     shortestSide < responsiveBreakpoints.compactShortestSide ||
     longestSide < responsiveBreakpoints.compactLongestSide
@@ -90,6 +91,7 @@ export function resolveResponsiveMetrics(
     sizeClass = 'largeTablet';
   }
 
+  // Dựng metrics kèm các cờ tiện dụng (isPhone, isTablet...)
   const isTablet = sizeClass === 'tablet' || sizeClass === 'largeTablet';
 
   return {
@@ -108,7 +110,7 @@ export function resolveResponsiveMetrics(
   };
 }
 
-/** Hook returning the metrics for the current window; recomputed when size or font scale change. */
+/** Hook trả về metrics của cửa sổ hiện tại; tính lại khi kích thước hoặc font scale đổi. */
 export function useResponsive(): ResponsiveMetrics {
   const { fontScale, height, scale, width } = useWindowDimensions();
 
@@ -119,13 +121,14 @@ export function useResponsive(): ResponsiveMetrics {
 }
 
 /**
- * Picks the value for the current size class. Missing classes inherit from the nearest
- * smaller one, so only `compactPhone` is required.
+ * Chọn giá trị theo size class hiện tại. Class thiếu kế thừa từ class nhỏ hơn gần nhất
+ * nên chỉ bắt buộc có `compactPhone`.
  */
 export function selectResponsiveValue<T>(
   metrics: Pick<ResponsiveMetrics, 'sizeClass'>,
   values: ResponsiveValues<T>,
 ): T {
+  // Thứ tự class từ nhỏ đến lớn; duyệt tới class hiện tại, giá trị nào có thì ghi đè giá trị trước
   const orderedClasses: readonly ResponsiveSizeClass[] = [
     'compactPhone',
     'phone',
@@ -146,7 +149,7 @@ export function selectResponsiveValue<T>(
   return selected;
 }
 
-/** Picks the portrait or landscape value. */
+/** Chọn giá trị theo hướng portrait hoặc landscape. */
 export function selectOrientationValue<T>(
   metrics: Pick<ResponsiveMetrics, 'orientation'>,
   values: Readonly<{ portrait: T; landscape: T }>,
@@ -155,9 +158,8 @@ export function selectOrientationValue<T>(
 }
 
 /**
- * Scales a design value using the shortest side, then clamps it so tablets do
- * not produce oversized controls. Font scale is intentionally not divided out:
- * React Native accessibility font scaling remains respected.
+ * Scale một giá trị thiết kế theo cạnh ngắn, rồi kẹp trong [minScale, maxScale] để tablet không
+ * ra control quá to. Cố ý không chia font scale để vẫn tôn trọng cỡ chữ accessibility của React Native.
  */
 export function scaleResponsiveValue(
   value: number,
@@ -170,6 +172,7 @@ export function scaleResponsiveValue(
     maxScale = 1.3,
     roundToPixel = true,
   } = options;
+  // Hệ số scale so với màn thiết kế, kẹp trong khoảng cho phép, rồi làm tròn theo pixel nếu cần
   const rawScale = metrics.shortestSide / baseShortestSide;
   const scale = Math.min(maxScale, Math.max(minScale, rawScale));
   const result = value * scale;
@@ -178,13 +181,14 @@ export function scaleResponsiveValue(
 }
 
 /**
- * Width of the centred content column: window minus gutters, capped per size class
- * (520 phone ... 960 large tablet).
+ * Bề rộng cột nội dung căn giữa: cửa sổ trừ hai bên gutter, giới hạn tối đa theo size class
+ * (520 phone ... 960 largeTablet).
  */
 export function getResponsiveContentWidth(
   metrics: Pick<ResponsiveMetrics, 'width' | 'sizeClass'>,
   horizontalGutter = 16,
 ): number {
+  // Chiều rộng khả dụng sau gutter, rồi kẹp theo trần của từng size class
   const availableWidth = Math.max(0, metrics.width - horizontalGutter * 2);
   const maxWidth = selectResponsiveValue(metrics, {
     compactPhone: availableWidth,

@@ -1,3 +1,4 @@
+// Điểm vào công khai của tầng API dùng chung; feature chỉ import từ đây
 export {
   apiRequest,
   apiClient,

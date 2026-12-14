@@ -103,8 +103,8 @@ export const typography = {
 } as const satisfies Record<string, Record<string, TextStyle>>;
 
 /**
- * Jujitsu Mobile design system type roles (ADR 0018). Titles use Bricolage
- * Grotesque in sentence case; uppercase is reserved for mono overlines.
+ * Các vai trò typography của design system Jujitsu Mobile (ADR 0018). Tiêu đề dùng Bricolage
+ * Grotesque viết hoa chữ đầu câu; chữ in hoa chỉ dành cho overline dùng font mono.
  */
 export const dsTypography = {
   display: {

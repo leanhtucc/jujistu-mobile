@@ -1,10 +1,8 @@
 import { Platform } from 'react-native';
 
 /**
- * Primitive font families architecture.
- *
- * Runtime font assets are linked in the Android and iOS native projects.
- * Platform-specific family names keep weight selection deterministic.
+ * Kiến trúc font family nguyên thuỷ. Font runtime được link trong project native Android và iOS;
+ * tên family theo từng nền tảng giúp việc chọn weight luôn ổn định.
  */
 export const fontFamilies = {
   primary: {
@@ -36,18 +34,18 @@ export const fontFamilies = {
       default: 'Esport Woglen',
     }),
   },
-  /** Jujitsu Mobile design system: titles, stats, buttons (ADR 0018). */
+  /** Design system Jujitsu Mobile: tiêu đề, số liệu, nút (ADR 0018). */
   heading: {
     bold: 'BricolageGrotesque-Bold',
     extraBold: 'BricolageGrotesque-ExtraBold',
   },
-  /** Jujitsu Mobile design system: body text with full Vietnamese diacritics. */
+  /** Design system Jujitsu Mobile: văn bản nội dung, đủ dấu tiếng Việt. */
   body: {
     regular: 'BeVietnamPro-Regular',
     medium: 'BeVietnamPro-Medium',
     semiBold: 'BeVietnamPro-SemiBold',
   },
-  /** Jujitsu Mobile design system: overlines, timers, counters. */
+  /** Design system Jujitsu Mobile: overline, bộ đếm giờ, số đếm. */
   mono: {
     medium: 'JetBrainsMono-Medium',
   },

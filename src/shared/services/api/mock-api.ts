@@ -1,3 +1,7 @@
+/**
+ * Response mock cho các endpoint auth và system khi chưa cấu hình API base URL (dev/test).
+ * http-client gọi file này; không phải dữ liệu production.
+ */
 import { AUTH_API_PATHS, SYSTEM_API_PATHS } from './paths';
 import type { ApiEnvelope } from './schema';
 import type { ApiRequestOptions } from './types';
@@ -5,7 +9,7 @@ import type { ApiRequestOptions } from './types';
 const MOCK_ACCESS_TOKEN = 'jujistu-mock-access-token';
 const MOCK_REFRESH_TOKEN = 'jujistu-mock-refresh-token';
 
-// Mirrors the identity service wire format (snake_case, no envelope).
+// Khớp định dạng wire của identity service (snake_case, không có envelope)
 type MockUserProfile = {
   id: string;
   email: string;
@@ -14,10 +18,12 @@ type MockUserProfile = {
   status: string;
 };
 
+/** Giả lập độ trễ mạng. */
 function waitForMockLatency(ms = 120): Promise<void> {
   return new Promise(resolve => setTimeout(resolve, ms));
 }
 
+/** Bọc dữ liệu vào envelope thành công 200. */
 function ok<TData>(message: string, data?: TData): ApiEnvelope<TData> {
   return {
     data,
@@ -44,8 +50,8 @@ const MOCK_TOKENS = {
 };
 
 /**
- * True when the path has a canned response (auth and system endpoints). http-client uses
- * the mock only when no API base URL is configured.
+ * True khi path có response dựng sẵn (endpoint auth và system). http-client chỉ dùng mock
+ * khi chưa cấu hình API base URL.
  */
 export function hasMockApiResponse(path: string): boolean {
   const normalizedPath = path.startsWith('/') ? path : `/${path}`;
@@ -63,7 +69,7 @@ export function hasMockApiResponse(path: string): boolean {
   }
 }
 
-/** Returns the canned response for a path after a simulated latency. Mock seam only, not production data. */
+/** Trả response dựng sẵn cho path sau một độ trễ giả lập. Chỉ là điểm mock, không phải dữ liệu production. */
 export async function mockApiRequest<TResponse>(
   path: string,
   options: ApiRequestOptions = {},

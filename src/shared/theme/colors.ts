@@ -1,5 +1,6 @@
 import { semanticColors } from './semantic/colors';
 
+// Bảng màu rút gọn cho theme sáng; chưa nối với semantic tokens
 export const lightColors = {
   background: '#FFFFFF',
   surface: '#F3F4F6',
@@ -10,6 +11,7 @@ export const lightColors = {
   error: '#DC2626',
 } as const;
 
+// Bảng màu rút gọn cho theme tối; lấy từ semantic tokens
 export const darkColors = {
   background: semanticColors.background.canvas,
   surface: semanticColors.background.surface,

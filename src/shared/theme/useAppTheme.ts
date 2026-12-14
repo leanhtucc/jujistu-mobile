@@ -2,7 +2,7 @@ import { useColorScheme } from 'react-native';
 
 import { darkColors, lightColors } from './colors';
 
-/** Semantic colours for the current system colour scheme, plus `isDark` and the status-bar style. */
+/** Trả về bảng màu theo chế độ sáng/tối của hệ thống, kèm `isDark` và kiểu status bar. */
 export function useAppTheme() {
   const isDark = useColorScheme() === 'dark';
 
