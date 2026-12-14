@@ -6,13 +6,11 @@ import {
 } from '@jujistu/shared/errors/AppError';
 
 /**
- * Extended error codes for HTTP-layer failures.
- *
- * These augment the base {@link AppError} codes with status-specific
- * categories so that features can handle errors at the appropriate
- * granularity.
+ * Các lớp lỗi riêng cho lỗi tầng HTTP: bổ sung cho code gốc của `AppError` các nhóm theo status
+ * để feature xử lý lỗi ở đúng mức chi tiết cần thiết.
  */
 
+/** Lỗi 403: đã đăng nhập nhưng không có quyền. */
 export class ForbiddenError extends AppError {
   constructor(message: string, options?: { cause?: Error }) {
     super(message, 'AUTHENTICATION_ERROR', {
@@ -23,6 +21,7 @@ export class ForbiddenError extends AppError {
   }
 }
 
+/** Lỗi 404: không tìm thấy tài nguyên. */
 export class NotFoundError extends AppError {
   constructor(message: string, options?: { cause?: Error }) {
     super(message, 'VALIDATION_ERROR', {
@@ -33,6 +32,7 @@ export class NotFoundError extends AppError {
   }
 }
 
+/** Lỗi 429: gọi quá nhiều request. */
 export class RateLimitError extends AppError {
   constructor(message: string, options?: { cause?: Error }) {
     super(message, 'NETWORK_ERROR', {
@@ -43,6 +43,7 @@ export class RateLimitError extends AppError {
   }
 }
 
+/** Lỗi 5xx từ server; giữ `statusCode` gốc. */
 export class ServerError extends AppError {
   readonly statusCode: number;
 
@@ -61,12 +62,11 @@ export class ServerError extends AppError {
 }
 
 /**
- * Normalize an HTTP response into the appropriate {@link AppError} subclass.
- *
- * This function does NOT throw — it returns the error so callers can decide
- * whether to throw, return, or enqueue it.
+ * Đổi response HTTP lỗi thành subclass `AppError` tương ứng với status.
+ * Hàm KHÔNG ném lỗi mà trả về, để nơi gọi tự quyết định ném, trả hay xếp hàng.
  */
 export function normalizeHttpError(status: number, body: unknown): AppError {
+  // Ưu tiên `message` của body nếu server trả về, không thì dùng câu mặc định theo status
   const message =
     typeof body === 'object' &&
     body !== null &&
@@ -75,6 +75,7 @@ export function normalizeHttpError(status: number, body: unknown): AppError {
       ? ((body as Record<string, unknown>).message as string)
       : `Request failed with status ${status}`;
 
+  // Ánh xạ status sang loại lỗi; 400/409/422 đều là lỗi dữ liệu nên dùng ValidationError
   switch (true) {
     case status === 400:
       return new ValidationError(message);
@@ -97,9 +98,7 @@ export function normalizeHttpError(status: number, body: unknown): AppError {
   }
 }
 
-/**
- * Normalize a fetch/network error into a {@link NetworkError}.
- */
+/** Đổi lỗi từ fetch/mạng (kể cả timeout, abort) thành `NetworkError`, giữ lỗi gốc làm `cause`. */
 export function normalizeNetworkError(error: unknown): NetworkError {
   const cause = error instanceof Error ? error : undefined;
   const message =

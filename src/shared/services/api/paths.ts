@@ -1,8 +1,6 @@
 /**
- * Centralized API endpoint paths dictionary grouped by domain.
- *
- * All network routes in JUJISTU must be referenced from here
- * rather than writing hardcoded path strings in feature services.
+ * Từ điển path API tập trung, nhóm theo domain.
+ * Mọi route mạng trong JUJISTU phải lấy từ đây, không viết cứng chuỗi path trong feature service.
  */
 
 export const AUTH_API_PATHS = {

@@ -1,9 +1,6 @@
 /**
- * Structured error types for the JUJISTU application.
- *
- * Every error thrown intentionally by application code should extend
- * {@link AppError} so that error boundaries, loggers, and HTTP interceptors
- * can distinguish operational errors from unexpected crashes.
+ * Các loại lỗi có cấu trúc của app JUJISTU. Mọi lỗi ném có chủ đích nên kế thừa `AppError`
+ * để error boundary, logger và http-client phân biệt được lỗi vận hành với crash bất ngờ.
  */
 
 export type AppErrorCode =
@@ -13,12 +10,9 @@ export type AppErrorCode =
   | 'UNKNOWN_ERROR';
 
 /**
- * Base error for all operational errors raised by JUJISTU code.
- *
- * Operational errors represent expected failure modes (network timeout, invalid
- * input, expired token) as opposed to programmer mistakes. The `isOperational`
- * flag lets global handlers decide between graceful recovery and crash
- * reporting.
+ * Lỗi gốc cho mọi lỗi vận hành do code JUJISTU ném ra.
+ * Lỗi vận hành là kịch bản thất bại dự kiến (timeout mạng, input sai, token hết hạn), khác lỗi lập trình;
+ * cờ `isOperational` cho handler toàn cục chọn giữa phục hồi nhẹ nhàng và báo crash.
  */
 export class AppError extends Error {
   readonly code: AppErrorCode;
@@ -38,9 +32,7 @@ export class AppError extends Error {
   }
 }
 
-/**
- * A recoverable network failure (timeout, DNS, connection refused, etc.).
- */
+/** Lỗi mạng có thể phục hồi (timeout, DNS, kết nối bị từ chối...). */
 export class NetworkError extends AppError {
   constructor(message: string, options?: { cause?: Error }) {
     super(message, 'NETWORK_ERROR', {
@@ -51,9 +43,7 @@ export class NetworkError extends AppError {
   }
 }
 
-/**
- * The user's session is invalid or expired and requires re-authentication.
- */
+/** Phiên người dùng không hợp lệ hoặc hết hạn, cần đăng nhập lại. */
 export class AuthenticationError extends AppError {
   constructor(message: string, options?: { cause?: Error }) {
     super(message, 'AUTHENTICATION_ERROR', {
@@ -64,9 +54,7 @@ export class AuthenticationError extends AppError {
   }
 }
 
-/**
- * Input or response data failed schema validation.
- */
+/** Dữ liệu vào hoặc phản hồi không qua được kiểm tra schema. */
 export class ValidationError extends AppError {
   constructor(message: string, options?: { cause?: Error }) {
     super(message, 'VALIDATION_ERROR', {
@@ -77,9 +65,7 @@ export class ValidationError extends AppError {
   }
 }
 
-/**
- * Type guard that narrows `unknown` to {@link AppError}.
- */
+/** Type guard thu hẹp `unknown` về `AppError`. */
 export function isAppError(value: unknown): value is AppError {
   return value instanceof AppError;
 }

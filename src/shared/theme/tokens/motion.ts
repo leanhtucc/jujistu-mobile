@@ -1,6 +1,6 @@
 /**
- * Motion tokens from the Jujitsu Mobile design system.
- * Easing curves are cubic-bezier control points: [x1, y1, x2, y2].
+ * Motion token của design system Jujitsu Mobile.
+ * Đường easing là điểm điều khiển cubic-bezier: [x1, y1, x2, y2].
  */
 export const motionDuration = {
   fast: 120,
@@ -10,13 +10,13 @@ export const motionDuration = {
 } as const;
 
 export const motionEasing = {
-  /** Snaps in and settles: sheets, toggles, press release. */
+  /** Vào nhanh rồi êm dần: sheet, toggle, nhả nút. */
   grip: [0.2, 0.9, 0.1, 1],
-  /** Dismissals. */
+  /** Đóng/ẩn phần tử. */
   release: [0.4, 0, 0.2, 1],
-  /** Progress and belt fills. */
+  /** Thanh tiến độ và thanh đai. */
   sweep: [0.65, 0, 0.35, 1],
-  /** Overshoot: only press-release, stamps and stripe pops. */
+  /** Vọt quá rồi về (overshoot): chỉ dùng cho nhả nút, dấu stamp và sọc nổi lên. */
   spring: [0.34, 1.56, 0.64, 1],
 } as const;
 

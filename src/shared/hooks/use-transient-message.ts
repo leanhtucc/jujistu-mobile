@@ -1,19 +1,20 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 export interface TransientMessage {
-  /** Current message, or `null` once it has timed out. */
+  /** Nội dung hiện tại, hoặc `null` khi đã hết thời gian hiển thị. */
   readonly message: string | null;
   readonly show: (message: string) => void;
 }
 
 /**
- * Holds a short-lived message (toast text). Showing a new message restarts the
- * timer, and the timer is cleared on unmount so it never fires late.
+ * Giữ một thông điệp tồn tại ngắn (nội dung toast). Hiện thông điệp mới sẽ đặt lại timer;
+ * timer được huỷ khi unmount để không chạy trễ.
  */
 export function useTransientMessage(durationMs = 2400): TransientMessage {
   const [message, setMessage] = useState<string | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
+  // Huỷ timer còn treo khi component unmount
   useEffect(
     () => () => {
       if (timer.current) {
@@ -23,6 +24,7 @@ export function useTransientMessage(durationMs = 2400): TransientMessage {
     [],
   );
 
+  // Hiện thông điệp mới: huỷ timer cũ, đặt message, rồi hẹn xoá sau durationMs
   const show = useCallback(
     (next: string) => {
       if (timer.current) {

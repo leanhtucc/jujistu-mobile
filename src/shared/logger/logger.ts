@@ -1,3 +1,7 @@
+/**
+ * Logger có tag dùng chung: lọc theo level theo môi trường và luôn che dữ liệu nhạy cảm trong message.
+ * Cố ý không làm ở đây: gửi log lên dịch vụ ngoài, chỉ ghi ra console.
+ */
 import { appConfig } from '@jujistu/shared/config/appConfig';
 
 import { redactSensitiveValues } from './redact';
@@ -19,17 +23,19 @@ const LOG_LEVEL_PRIORITY: Record<LogLevel, number> = {
 };
 
 /**
- * Minimum log level based on the current environment configuration.
+ * Level tối thiểu được ghi, theo cấu hình môi trường.
  *
- * - Development/staging with debug logging enabled: all levels including debug.
- * - Production or debug logging disabled: warn and above only.
+ * - Bật debug logging (mặc định ở development/staging): ghi mọi level kể cả debug.
+ * - Production hoặc tắt debug logging: chỉ ghi warn trở lên.
  */
 const minLevel: LogLevel = appConfig.enableDebugLogging ? 'debug' : 'warn';
 
+/** Cho biết level này có đạt ngưỡng `minLevel` để được ghi hay không. */
 function shouldLog(level: LogLevel): boolean {
   return LOG_LEVEL_PRIORITY[level] >= LOG_LEVEL_PRIORITY[minLevel];
 }
 
+/** Ghép tag + level vào message, sau khi che dữ liệu nhạy cảm trong message. */
 function formatMessage(tag: string, level: LogLevel, message: string): string {
   return `[${tag}] ${level.toUpperCase()}: ${redactSensitiveValues(message)}`;
 }
@@ -42,11 +48,9 @@ const consoleMethods: Record<LogLevel, (...args: unknown[]) => void> = {
 };
 
 /**
- * Create a tagged logger that respects the application environment.
- *
- * All messages are passed through {@link redactSensitiveValues} before output.
- * Debug and info messages are suppressed when `appConfig.enableDebugLogging`
- * is `false` (production builds).
+ * Tạo logger gắn tag, tuân theo cấu hình môi trường. Message luôn qua `redactSensitiveValues`
+ * trước khi in; debug/info bị bỏ khi `appConfig.enableDebugLogging` là `false` (bản production).
+ * Lưu ý: chỉ `message` được che, các `args` đi kèm được in nguyên.
  *
  * @example
  * ```ts
@@ -56,6 +60,7 @@ const consoleMethods: Record<LogLevel, (...args: unknown[]) => void> = {
  * ```
  */
 export function createLogger(tag: string): Logger {
+  // Bỏ qua level thấp hơn ngưỡng, còn lại in ra console tương ứng
   function log(level: LogLevel, message: string, args: unknown[]): void {
     if (!shouldLog(level)) {
       return;

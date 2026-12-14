@@ -1,31 +1,29 @@
 const REDACTION_PLACEHOLDER = '***';
 
 /**
- * Patterns that match sensitive values in log output.
- *
- * Each entry replaces recognizable credential or PII fragments with a fixed
- * placeholder so that structured or free-form messages never leak secrets to
- * console, crash reporters, or log aggregation services.
+ * Các pattern nhận diện giá trị nhạy cảm trong log.
+ * Mỗi mục thay phần credential hoặc PII nhận ra được bằng placeholder cố định để message
+ * (có cấu trúc hay tự do) không lộ bí mật ra console, crash reporter hay hệ thống gom log.
  */
 const SENSITIVE_PATTERNS: ReadonlyArray<{
   label: string;
   pattern: RegExp;
   replacement: string;
 }> = [
-  // Authorization header values: "Bearer <token>", "Basic <token>"
+  // Giá trị header Authorization: "Bearer <token>", "Basic <token>"
   {
     label: 'authorization',
     pattern: /\b(Bearer|Basic)\s+\S+/gi,
     replacement: `$1 ${REDACTION_PLACEHOLDER}`,
   },
-  // Key-value pairs where the key suggests a secret
+  // Cặp key=value mà tên key gợi ý là bí mật (password, token, api key...)
   {
     label: 'key-value secret',
     pattern:
       /(password|secret|token|api[_-]?key|access[_-]?key|refresh[_-]?token)[=:]\s*\S+/gi,
     replacement: `$1=${REDACTION_PLACEHOLDER}`,
   },
-  // Email addresses — partial redaction: first char + ***@domain
+  // Địa chỉ email: che một phần, giữ ký tự đầu + ***@domain
   {
     label: 'email',
     pattern:
@@ -35,15 +33,13 @@ const SENSITIVE_PATTERNS: ReadonlyArray<{
 ];
 
 /**
- * Replace sensitive patterns in {@link message} with redacted placeholders.
- *
- * The function is intentionally side-effect-free and safe to call from any
- * thread or context. Unknown input types are coerced to their string
- * representation before scanning.
+ * Thay các pattern nhạy cảm trong `message` bằng placeholder đã che.
+ * Hàm thuần, không side effect, gọi được ở mọi ngữ cảnh.
  */
 export function redactSensitiveValues(message: string): string {
   let result = message;
 
+  // Áp lần lượt từng pattern (Authorization, key=value bí mật, email)
   for (const { pattern, replacement } of SENSITIVE_PATTERNS) {
     result = result.replace(pattern, replacement);
   }
