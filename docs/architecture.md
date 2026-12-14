@@ -8,30 +8,40 @@ architecture.
 
 ```text
 src/
-├── app/                 application-wide composition
-│   ├── bootstrap/       startup initialization
-│   ├── navigation/      navigators, route contracts, and bottom destination config
-│   ├── providers/       application providers and infrastructure bridges
-│   └── App.tsx           application root composition
-├── features/            user-facing capabilities grouped by feature
-│   ├── auth/            authentication flows, query hooks, and screens
-│   ├── home/            Home content: screen, components, data, and hooks
-│   └── videos/          video discovery, search, playback UI, and lifecycle
-├── ui/                  product UI design system
-│   ├── atoms/           smallest reusable visual primitives
-│   ├── molecules/       compositions of atoms
-│   ├── organisms/       larger reusable UI sections
-│   ├── templates/       reusable screen-level layouts
-│   └── utils/           UI-only helpers
-└── shared/              reusable, product-agnostic infrastructure
-    ├── config/          typed runtime environment configuration
-    ├── errors/          structured AppError hierarchy
-    ├── logger/          tagged logger with automatic PII/credential redaction
-    ├── responsive.ts    window size classes and bounded responsive helpers
-    ├── services/        infrastructure services
-    │   └── api/         http-client, query-client, token-manager, refresh-lock
-    └── theme/           colors and design tokens
+├── app/                   application-wide composition
+│   ├── App.tsx            root: bootstrap, providers, RootNavigator
+│   ├── bootstrap/         one-time startup and session restore from Keychain
+│   ├── navigation/        Root/Auth/Main navigators, routes, bottom tabs, useRequireAuth
+│   └── providers/         AppProviders and ApiAccessTokenBridge (token + 401 refresh wiring)
+├── features/              user-facing capabilities, one folder per feature
+│   ├── auth/              email/password sign-in and registration, session hooks
+│   ├── home/              Home v4 screen and sections (static content)
+│   ├── athletes/          athlete list and career journey
+│   ├── tournaments/       tournament list and detail: schedule, results, medal table
+│   ├── shop/              catalogue, cart, checkout, orders
+│   ├── missions/          missions, streak, coin and gem wallet
+│   ├── tickets/           session, zone and seat selection; purchased ticket (static content)
+│   ├── notifications/     notification center (static content)
+│   └── videos/            video library, search, playback (static content)
+├── ui/                    product design system, consumed through `@jujistu/ui`
+│   ├── atoms/             smallest primitives, including AppIcon and generated glyphs
+│   ├── molecules/         compositions of atoms (sheets, tabs, toast, tooltip…)
+│   ├── organisms/         larger sections (header, bottom navigation, sign-in gate)
+│   ├── templates/         reusable screen-level layouts (none yet)
+│   └── utils/             UI-only helpers
+└── shared/                reusable, product-agnostic infrastructure
+    ├── config/            typed app configuration built from the `.env` values
+    ├── constants/         responsive size classes and helpers
+    ├── errors/            structured AppError hierarchy
+    ├── hooks/             cross-feature hooks (mission tracking, transient message)
+    ├── logger/            tagged logger with automatic PII/credential redaction
+    ├── services/api/      http-client, query-client, token-manager, refresh lock, paths, mock API
+    └── theme/             primitive and semantic design tokens
 ```
+
+Features currently backed by the API through a `services/` folder: auth, athletes,
+tournaments, shop, and missions. Home, videos, tickets, and notifications render
+static content from their `data/` folder.
 
 ## Dependency direction and data flow
 
@@ -54,7 +64,11 @@ app ──────> features ──────> ui ──────> shar
   must not own or import the root bottom-navigation registry.
 - Feature screens remain in their feature. `app/navigation` composes their public
   entry points with application navigation without creating duplicate app screens.
-- Screen components do not call `fetch`, `axios`, or a shared API client directly.
+- Files under `screens/` or `components/` (and any `*Screen.tsx`) must not import
+  `shared/services/api` or a feature's `services/`; they go through feature hooks.
+- A feature `index.ts` must not re-export its services, API modules, or query keys.
+- Runtime images and icons live under the repository-root `assets/` tree; icon
+  sources there must be SVG.
 
 The standard data flow for remote operations is:
 
@@ -69,6 +83,10 @@ Shared HTTP Transport (http-client.ts / apiRequest)
         ↓
 Backend
 ```
+
+The backend base URL comes from `.env.<JUJISTU_ENV>` and is inlined at bundle time;
+see `docs/environment-configuration.md`. When no URL is configured, the HTTP client
+answers the auth and app-version paths from `shared/services/api/mock-api.ts`.
 
 Run `npm run architecture:check` to enforce these rules. It is also part of
 `npm run verify` and therefore the `Quality` CI job.
@@ -107,10 +125,12 @@ templates. Internal registries and component recipes remain private to `src/ui`.
 
 A feature starts with a public `index.ts` and only the folders needed by its current
 code. Use `screens/` for feature entry screens, `components/` for feature-owned
-visual building blocks and substantial screen regions, `data/` for feature-owned
-static content or adapters, and `hooks/` for feature behavior. Do not create a
-parallel `sections/` folder, and do not add domain, application, repository, or
-service layers before they have a real role.
+visual building blocks and substantial screen regions, `hooks/` for feature
+behavior, `services/` for plain async functions that call `apiRequest` and map wire
+DTOs (`*-api.types.ts`) to screen models, `types/` for those models, and `data/` for
+static content (`*-content.ts`) and pure selectors (`*-selectors.ts`). Add
+`services/` only when the feature calls the backend. Do not create a parallel
+`sections/` folder, and do not add domain, application, or repository layers.
 
 Runtime visual files are centralized under the repository-root `assets/` tree. Do
 not create feature-local or screen-local asset folders under `src`. Raw icon sources
