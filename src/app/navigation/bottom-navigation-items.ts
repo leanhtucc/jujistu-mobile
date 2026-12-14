@@ -2,6 +2,7 @@ import type { BottomNavigationItemData } from '@jujistu/ui';
 
 import { TAB_ICON_ASSETS } from './tab-icon-assets';
 
+/** Danh sách 5 tab của thanh điều hướng dưới, theo thứ tự hiển thị. */
 export const BOTTOM_NAVIGATION_ITEMS = [
   {
     key: 'home',

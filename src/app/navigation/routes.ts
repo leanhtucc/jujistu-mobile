@@ -1,3 +1,4 @@
+// Tên route của ba cấp navigator: root, auth và main
 export const ROOT_ROUTES = {
   AUTH: 'Auth',
   MAIN: 'Main',

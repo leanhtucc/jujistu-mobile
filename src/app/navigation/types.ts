@@ -13,7 +13,7 @@ export type MainStackParamList = {
   [MAIN_ROUTES.SHOP]: undefined;
   [MAIN_ROUTES.SHOP_CHECKOUT]:
     | {
-        /** Pay this existing unpaid order instead of ordering the cart. */
+        /** Thanh toán đơn chưa trả này thay vì đặt đơn từ giỏ hàng. */
         orderCode?: string;
       }
     | undefined;
@@ -31,7 +31,7 @@ export type MainStackParamList = {
   [MAIN_ROUTES.MISSIONS]: undefined;
   [MAIN_ROUTES.TICKETS]: {
     tournamentId?: string;
-    /** Stand preselected when opened from a shop ticket product. */
+    /** Khán đài chọn sẵn khi mở từ sản phẩm vé trong shop. */
     zone?: 'vip' | 'a';
   };
   [MAIN_ROUTES.MY_TICKETS]: undefined;

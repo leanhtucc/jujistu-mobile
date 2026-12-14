@@ -7,15 +7,13 @@ import {
 import React, { type PropsWithChildren, useLayoutEffect } from 'react';
 
 /**
- * Bridge connecting the runtime authentication session state to the shared HTTP client.
- *
- * It configures:
- * 1. An access token provider dynamically supplying the current JWT to requests.
- * 2. An unauthorized handler handling 401 token refresh with automatic request retry.
+ * Cầu nối trạng thái phiên đăng nhập với HTTP client dùng chung:
+ * cấp access token cho mỗi request và xử lý 401 bằng refresh token rồi retry request.
  */
 export function ApiAccessTokenBridge({ children }: PropsWithChildren) {
   const { getAccessToken, refreshSession } = useAuthTransportBridge();
 
+  // Đăng ký provider token; dùng useLayoutEffect để provider có trước các useEffect gọi API của màn con
   useLayoutEffect(() => {
     setApiAccessTokenProvider(getAccessToken);
 
@@ -24,6 +22,7 @@ export function ApiAccessTokenBridge({ children }: PropsWithChildren) {
     };
   }, [getAccessToken]);
 
+  // Đăng ký handler 401: refresh token thành công thì báo client retry, lỗi thì không retry
   useLayoutEffect(() => {
     setApiUnauthorizedHandler(async () => {
       try {

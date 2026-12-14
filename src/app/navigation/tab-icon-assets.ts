@@ -1,18 +1,12 @@
 import type { BottomNavigationIconNameSource } from '@jujistu/ui';
 
-/**
- * Both visual states (active and inactive) for a product tab destination.
- * Uses the SVG/AppIcon icon slot (BottomNavigationIconNameSource).
- */
+/** Hai trạng thái hiển thị (active, inactive) của một tab, dùng slot icon SVG/AppIcon. */
 export interface ProductTabIconAsset {
   readonly active: BottomNavigationIconNameSource;
   readonly inactive: BottomNavigationIconNameSource;
 }
 
-/**
- * Canonical product-level tab asset keys for the five bottom navigation destinations.
- * These are asset identifiers, not route names.
- */
+/** Key asset của các tab ở thanh điều hướng dưới; đây là định danh asset, không phải tên route. */
 export type TabIconAssetKey =
   | 'home'
   | 'tournament'
@@ -21,23 +15,14 @@ export type TabIconAssetKey =
   | 'mission'
   | 'friends';
 
-/**
- * Static product Bottom Navigation icon asset configuration.
- *
- * Maps each of the 5 mobile destinations to its active and inactive AppIcon
- * glyph name and verified logical render size from Figma NwZDju5WlLK9Ltxd7nYLnt.
- *
- * FIXED_VISUAL glyphs (home, tournament, mission active/inactive) embed Figma
- * raster artwork — they ignore the `color` prop.
- *
- * MONOCHROME_VECTOR glyphs (shop, athletes, friends) receive `color` to distinguish
- * active (#FE8B33 orange) from inactive (#CCD5E6 grey).
- * Legacy PNG paths and assets have been removed; bottom nav uses SVG-backed AppIcon exclusively.
- */
-
-/** Inactive grey forwarded to MONOCHROME_VECTOR tab icons, matching text inactive color (#7D7F84). */
+// Màu xám của icon tab inactive, trùng màu chữ inactive (#7D7F84)
 const INACTIVE_COLOR = '#7D7F84';
 
+/**
+ * Cấu hình icon tĩnh của thanh điều hướng dưới: mỗi tab có glyph AppIcon active/inactive
+ * và kích thước logic lấy từ Figma NwZDju5WlLK9Ltxd7nYLnt.
+ * Bottom nav chỉ dùng AppIcon dạng SVG; asset PNG cũ đã bị xoá.
+ */
 export const TAB_ICON_ASSETS: Readonly<
   Record<TabIconAssetKey, ProductTabIconAsset>
 > = {

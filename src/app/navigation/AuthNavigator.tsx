@@ -13,16 +13,18 @@ import type { AuthStackParamList } from './types';
 const Stack = createNativeStackNavigator<AuthStackParamList>();
 
 export interface AuthNavigatorProps {
+  /** Gọi khi AuthBackground đã sẵn sàng hiển thị. */
   readonly onReady?: () => void;
 }
 
+/** Stack đăng nhập (Welcome, Login, Register) chạy trên AuthBackground dùng chung. */
 export function AuthNavigator({ onReady }: AuthNavigatorProps) {
   return (
     <AuthBackground onReady={onReady}>
       <Stack.Navigator
         initialRouteName={AUTH_ROUTES.LOGIN}
         screenOptions={{
-          // Screens slide over the shared AuthBackground, so the background itself never moves.
+          // Màn hình trượt đè lên AuthBackground dùng chung nên nền không bao giờ chuyển động
           animation: 'slide_from_right',
           animationDuration: 300,
           contentStyle: { backgroundColor: 'transparent' },
@@ -40,6 +42,7 @@ export function AuthNavigator({ onReady }: AuthNavigatorProps) {
           {({ navigation }) => (
             <LoginScreen
               onBack={() => {
+                // Quay lại màn trước; nếu stack auth chỉ còn màn này thì thoát ra navigator cha
                 if (navigation.canGoBack()) {
                   navigation.goBack();
                 } else {

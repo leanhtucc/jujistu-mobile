@@ -1,3 +1,7 @@
+/**
+ * Stack Main: màn tab (MainNavigationContent) và các màn chi tiết đẩy lên trên.
+ * Luồng: RootNavigator -> MainNavigator -> MainNavigationContent/màn feature; không chứa logic nghiệp vụ.
+ */
 import { useLogout, type UserProfile } from '@jujistu/features/auth';
 import { HomeScreen } from '@jujistu/features/home';
 import {
@@ -51,7 +55,9 @@ import type { MainStackParamList, RootStackParamList } from './types';
 const Stack = createNativeStackNavigator<MainStackParamList>();
 
 export interface MainNavigatorProps {
+  /** Ghi đè hành động đăng nhập; mặc định mở stack Auth ở màn Login. */
   readonly onLogin?: () => void;
+  /** Gọi khi màn Home đã sẵn sàng. */
   readonly onReady?: () => void;
   readonly user?: UserProfile | null;
 }
@@ -60,6 +66,10 @@ interface MainNavigationContentProps extends MainNavigatorProps {
   readonly coins: number;
 }
 
+/**
+ * Màn tab chính: 5 tab với bottom navigation, trung tâm thông báo và sheet xác nhận đăng xuất.
+ * Tab đã mở được giữ mounted để không mất state khi chuyển tab.
+ */
 function MainNavigationContent({
   coins,
   onLogin,
@@ -67,6 +77,7 @@ function MainNavigationContent({
   user,
 }: MainNavigationContentProps) {
   const insets = useSafeAreaInsets();
+  // navigation của root (sang stack Auth) và của main (sang các màn trong stack này)
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const mainNavigation =
@@ -74,8 +85,8 @@ function MainNavigationContent({
   const [activeTab, setActiveTab] =
     useState<BottomNavigationProductKey>('home');
   const notifications = useNotifications();
-  // A tab stays mounted once visited and is only hidden, so its state (mission
-  // progress, cart, scroll position, filters) survives switching tabs.
+  // Tab đã ghé thăm vẫn được giữ mounted và chỉ bị ẩn, nên state của nó (tiến độ
+  // nhiệm vụ, giỏ hàng, vị trí cuộn, bộ lọc) không mất khi chuyển tab.
   const [visited, setVisited] = useState<
     ReadonlySet<BottomNavigationProductKey>
   >(() => new Set(['home']));
@@ -86,6 +97,7 @@ function MainNavigationContent({
     );
   }, [activeTab]);
 
+  // Render pane của một tab: chưa ghé thăm thì bỏ qua, đã ghé thăm mà không active thì ẩn bằng style
   const renderPane = (key: BottomNavigationProductKey, node: React.ReactNode) =>
     visited.has(key) || activeTab === key ? (
       <View
@@ -96,6 +108,7 @@ function MainNavigationContent({
       </View>
     ) : null;
 
+  // Điều hướng theo đích của thông báo: giải đấu mở màn chi tiết, còn lại đổi sang tab tương ứng
   const handleNotificationTarget = useCallback(
     (target: NotificationTarget) => {
       if (target.type === 'tournament') {
@@ -110,6 +123,7 @@ function MainNavigationContent({
     [mainNavigation],
   );
 
+  // Đăng nhập: ưu tiên onLogin từ ngoài, không có thì mở stack Auth ở màn Login
   const handleLogin = useCallback(() => {
     if (onLogin) {
       onLogin();
@@ -118,6 +132,7 @@ function MainNavigationContent({
     }
   }, [navigation, onLogin]);
 
+  // Đăng xuất phải qua sheet xác nhận; lỗi logout bị bỏ qua vì phần xử lý nằm trong useLogout
   const { logout } = useLogout();
   const [logoutConfirmVisible, setLogoutConfirmVisible] = useState(false);
   const handleConfirmLogout = useCallback(() => {
@@ -142,6 +157,7 @@ function MainNavigationContent({
             hasUnreadNotifications={notifications.hasUnread}
             onLogin={handleLogin}
             onLogout={() => setLogoutConfirmVisible(true)}
+            // Bài tin tức: tin về VĐV mở hành trình VĐV, các tin còn lại mở chi tiết giải đấu
             onPressNews={item => {
               if (item.id === 'news-ath-da') {
                 mainNavigation.navigate(MAIN_ROUTES.ATHLETE_JOURNEY, {
@@ -174,6 +190,7 @@ function MainNavigationContent({
               })
             }
             onPressCoins={() => setActiveTab('mission')}
+            // Slide hero: điều hướng theo actionType (shop, VĐV, video)
             onPressHeroSlide={slide => {
               if (slide.actionType === 'shop') setActiveTab('shop');
               else if (slide.actionType === 'athlete')
@@ -191,6 +208,7 @@ function MainNavigationContent({
               })
             }
             onPressShop={() => setActiveTab('shop')}
+            // Lối tắt: đổi tab giải đấu hoặc mở màn kết quả, vé, video
             onPressShortcut={shortcut => {
               if (shortcut.key === 'tournaments') setActiveTab('tournament');
               else if (shortcut.key === 'results')
@@ -219,6 +237,7 @@ function MainNavigationContent({
             user={user}
           />,
         )}
+        {/* Shop, giải đấu, VĐV cần đăng nhập nên bọc SignInGate; Home và Nhiệm vụ tự xử lý khách */}
         {renderPane(
           'shop',
           <SignInGate kind="shop" onLogin={handleLogin} signedIn={!!user}>
@@ -257,6 +276,7 @@ function MainNavigationContent({
           'mission',
           <MissionScreen
             onLogin={handleLogin}
+            // Hành động nhiệm vụ: chuyển sang tab VĐV hoặc shop, mặc định mở thư viện video
             onOpenAction={action => {
               if (action === 'VIEW_ATHLETE') {
                 setActiveTab('athletes');
@@ -294,11 +314,16 @@ function MainNavigationContent({
   );
 }
 
+/**
+ * Stack chính sau splash: màn tab (Home) cùng các màn chi tiết (shop, giải đấu, VĐV,
+ * vé, video). Màn cần tài khoản được bọc SignInGate.
+ */
 export function MainNavigator({ onLogin, onReady, user }: MainNavigatorProps) {
+  // Số coin lấy một lần ở đây rồi truyền xuống màn tab (useWallet chỉ bật khi đã đăng nhập)
   const { coins } = useWallet(!!user);
   const rootNavigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
-  // Sign-in prompt of a stack screen: same target as the tabs' handleLogin.
+  // Lời nhắc đăng nhập của các màn trong stack: cùng đích với handleLogin của các tab
   const handleStackLogin = useCallback(() => {
     if (onLogin) {
       onLogin();
@@ -413,8 +438,8 @@ export function MainNavigator({ onLogin, onReady, user }: MainNavigatorProps) {
           </SignInGate>
         )}
       </Stack.Screen>
-      {/* A distinct id per tournament and tab: navigating with new params must
-          open a fresh screen, because the detail keeps its tab in state. */}
+      {/* Mỗi giải đấu và tab có id riêng: điều hướng với params mới phải mở màn mới,
+          vì màn chi tiết giữ tab hiện tại trong state. */}
       <Stack.Screen
         getId={({ params }) =>
           `${params.tournamentId}:${params.initialTab ?? ''}`
