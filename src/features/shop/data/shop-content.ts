@@ -5,7 +5,7 @@ import type {
   ShopTagFilter,
 } from '../types/shop.types';
 
-/** Filter chips, in display order. The server tags products HOT / POPULAR / NEW. */
+/** Các chip lọc theo thứ tự hiển thị; server gắn tag sản phẩm HOT / POPULAR / NEW. */
 export const SHOP_TAGS: readonly { key: ShopTagFilter; label: string }[] = [
   { key: 'ALL', label: 'Tất cả' },
   { key: 'HOT', label: 'Hot' },
@@ -13,22 +13,24 @@ export const SHOP_TAGS: readonly { key: ShopTagFilter; label: string }[] = [
   { key: 'NEW', label: 'Mới' },
 ];
 
+/** Nhãn hiển thị cho từng tag sản phẩm. */
 export const TAG_LABELS: Record<ShopTag, string> = {
   HOT: 'Hot',
   POPULAR: 'Phổ biến',
   NEW: 'Mới',
 };
 
+/** Biến thể giao diện của AppTag tương ứng với từng tag sản phẩm. */
 export const TAG_VARIANTS: Record<ShopTag, ProductTagVariant> = {
   HOT: 'accent',
   POPULAR: 'neutral',
   NEW: 'solid',
 };
 
-/** Server limit per cart line. */
+/** Giới hạn số lượng của server cho mỗi dòng giỏ hàng. */
 export const MAX_LINE_QUANTITY = 99;
 
-/** Customer-facing order status copy (api-commerce-user.md section 7). */
+/** Nội dung trạng thái đơn hiển thị cho khách (api-commerce-user.md mục 7). */
 export const ORDER_STATUS_LABELS: Record<OrderStatus, string> = {
   PENDING_PAYMENT: 'Chờ thanh toán',
   PAID: 'Đã thanh toán, chờ duyệt',

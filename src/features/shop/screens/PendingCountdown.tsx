@@ -2,7 +2,7 @@ import { dsTypography, semanticColors } from '@jujistu/shared/theme';
 import React, { useEffect, useState } from 'react';
 import { StyleSheet, Text } from 'react-native';
 
-/** Seconds left until the order expires; ticks once a second. */
+/** Số giây còn lại tới khi đơn hết hạn; cập nhật mỗi giây. */
 function useSecondsLeft(expiresAt: string): number {
   const target = Date.parse(expiresAt);
   const calc = () =>
@@ -18,7 +18,7 @@ function useSecondsLeft(expiresAt: string): number {
   return left;
 }
 
-/** Live "time left to pay" line for an unpaid order. */
+/** Dòng đếm ngược "thời gian còn lại để thanh toán" cho đơn chưa trả. */
 export function PendingCountdown({
   expiresAt,
   align = 'center',
@@ -26,6 +26,7 @@ export function PendingCountdown({
   readonly expiresAt: string;
   readonly align?: 'center' | 'left';
 }) {
+  // Đổi số giây còn lại sang mm:ss
   const left = useSecondsLeft(expiresAt);
   const mm = String(Math.floor(left / 60)).padStart(2, '0');
   const ss = String(left % 60).padStart(2, '0');

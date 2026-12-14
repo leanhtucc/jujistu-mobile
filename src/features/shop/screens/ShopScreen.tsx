@@ -25,19 +25,20 @@ import { ShopProductSheet } from '../components/ShopProductSheet';
 import { chunk } from '../data/shop-selectors';
 import { useShop } from '../hooks/use-shop';
 
+// Bề rộng tối đa của cột nội dung trên màn hình rộng
 const CONTENT_MAX_WIDTH = 720;
 
 export interface ShopScreenProps {
   readonly onBack?: () => void;
-  /** Starts ordering for the current cart (delivery details and payment). */
+  /** Bắt đầu đặt hàng cho giỏ hiện tại (thông tin giao hàng và thanh toán). */
   readonly onCheckout?: () => void;
-  /** Opens the order history. */
+  /** Mở lịch sử đơn hàng. */
   readonly onOpenOrders?: () => void;
 }
 
 /**
- * Route entry for the shop: search, category filter, drop banner, product grid, and the
- * product and cart sheets, all driven by useShop.
+ * Màn shop: tìm kiếm, lọc theo tag, thẻ nổi bật, lưới sản phẩm cùng sheet sản phẩm và sheet giỏ hàng.
+ * Toàn bộ state do useShop điều khiển.
  */
 export function ShopScreen({
   onOpenOrders,
@@ -47,6 +48,7 @@ export function ShopScreen({
   const insets = useSafeAreaInsets();
   const shop = useShop();
 
+  // Icon giỏ hàng nảy lên mỗi khi số món tăng
   const cartScale = useRef(new Animated.Value(1)).current;
   const prevCount = useRef(shop.cartCount);
 
@@ -68,8 +70,9 @@ export function ShopScreen({
     prevCount.current = shop.cartCount;
   }, [cartScale, shop.cartCount]);
 
+  // Chia sản phẩm thành từng hàng 2 cột cho lưới
   const rows = chunk(shop.products, 2);
-  // Highlight the first HOT product, only on the unfiltered list.
+  // Làm nổi bật sản phẩm HOT đầu tiên, chỉ khi chưa lọc hay tìm kiếm
   const featured =
     shop.tag === 'ALL' && shop.query.trim() === ''
       ? shop.products.find(product => product.tag === 'HOT')
@@ -165,6 +168,7 @@ export function ShopScreen({
             ))}
           </ScrollView>
 
+          {/* Theo thứ tự: đang tải, lỗi, có sản phẩm (lưới), rỗng */}
           {shop.isLoading ? (
             <View style={styles.gutter}>
               <ActivityIndicator
@@ -231,6 +235,7 @@ export function ShopScreen({
         </View>
       </ScrollView>
 
+      {/* Sheet sản phẩm và sheet giỏ; bấm thanh toán thì đóng sheet giỏ rồi mới gọi onCheckout */}
       <ShopProductSheet
         onAdd={shop.addFromSheet}
         onChangeQuantity={shop.changeQuantity}

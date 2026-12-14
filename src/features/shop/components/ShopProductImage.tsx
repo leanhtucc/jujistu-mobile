@@ -10,18 +10,18 @@ import {
 } from 'react-native';
 
 export interface ShopProductImageProps {
-  /** Photo URL; the backend has no image upload yet, so this is often null. */
+  /** URL ảnh; backend chưa có upload ảnh nên giá trị này thường là null. */
   readonly uri: string | null;
   readonly iconSize?: number;
   readonly style?: StyleProp<ViewStyle>;
 }
 
-// Wikimedia (where the catalogue photos live) answers 403 to Android's default okhttp User-Agent.
+// Wikimedia (nơi lưu ảnh catalogue) trả 403 cho User-Agent okhttp mặc định của Android
 const IMAGE_HEADERS = {
   'User-Agent': 'JujistuApp/1.0 (Android; React Native)',
 };
 
-/** Product photo, or a quiet bag icon on a surface when there is no photo. */
+/** Ảnh sản phẩm, hoặc icon túi mờ trên nền surface khi chưa có ảnh. */
 export function ShopProductImage({
   uri,
   iconSize = 32,

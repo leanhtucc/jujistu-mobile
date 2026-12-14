@@ -25,13 +25,14 @@ import { useShopCheckout } from '../hooks/use-shop-checkout';
 import type { Order } from '../types/shop.types';
 import { PendingCountdown } from './PendingCountdown';
 
+// Số điện thoại Việt Nam: bắt đầu bằng 0 hoặc +84, theo sau 9-10 chữ số
 const PHONE_PATTERN = /^(0|\+84)\d{9,10}$/;
 
 export interface ShopCheckoutScreenProps {
   readonly onBack: () => void;
-  /** Pay this existing unpaid order instead of ordering the cart. */
+  /** Thanh toán đơn chưa trả có sẵn này thay vì đặt đơn từ giỏ hàng. */
   readonly orderCode?: string;
-  /** Delivery fields prefilled from the signed-in profile. */
+  /** Thông tin giao hàng điền sẵn từ hồ sơ người dùng đang đăng nhập. */
   readonly defaultName?: string;
   readonly defaultPhone?: string;
 }
@@ -42,6 +43,7 @@ type ResultCopy = {
   readonly note: string;
 };
 
+/** Chọn icon, tiêu đề và ghi chú hiển thị cho kết quả đơn theo trạng thái. */
 function resultCopy(order: Order): ResultCopy {
   if (order.status === 'PENDING_PAYMENT') {
     return {
@@ -64,7 +66,7 @@ function resultCopy(order: Order): ResultCopy {
   };
 }
 
-/** Centered status block with a stamp ring; actions are passed as children and pinned below. */
+/** Khối trạng thái căn giữa có vòng stamp; các nút hành động truyền qua children và ghim phía dưới. */
 function StatusLayout({
   icon,
   title,
@@ -109,8 +111,8 @@ function StatusLayout({
 }
 
 /**
- * Route entry for ordering: delivery form, SePay payment in a WebView, then the confirmed
- * order status. All state lives in useShopCheckout.
+ * Màn đặt hàng: form giao hàng, thanh toán SePay trong WebView, rồi trạng thái đơn đã xác nhận.
+ * Toàn bộ state nằm trong useShopCheckout.
  */
 export function ShopCheckoutScreen({
   onBack,
@@ -119,6 +121,7 @@ export function ShopCheckoutScreen({
   defaultPhone = '',
 }: ShopCheckoutScreenProps) {
   const insets = useSafeAreaInsets();
+  // Toàn bộ luồng đặt hàng/thanh toán do hook điều khiển; màn hình chỉ giữ state của form
   const checkout = useShopCheckout(orderCode);
   const [fullName, setFullName] = useState(defaultName);
   const [phone, setPhone] = useState(defaultPhone);
@@ -127,6 +130,7 @@ export function ShopCheckoutScreen({
   const [formError, setFormError] = useState<string | null>(null);
   const { step, cart } = checkout;
 
+  // Kiểm tra form phía client rồi gửi thông tin giao hàng đã chuẩn hoá
   const handleSubmit = () => {
     const normalizedPhone = phone.replace(/\s/g, '');
     if (!fullName.trim() || !address.trim()) {
@@ -147,12 +151,16 @@ export function ShopCheckoutScreen({
     });
   };
 
+  // Lỗi form ưu tiên hơn lỗi từ luồng thanh toán; chỉ cho đặt hàng khi giỏ còn món;
+  // phần đệm đáy chừa vùng an toàn của thiết bị
   const errorMessage = formError ?? checkout.error;
   const hasItems = (cart?.lines.length ?? 0) > 0;
   const bottomPad = { paddingBottom: Math.max(insets.bottom, 16) };
 
+  // Nội dung màn hình theo bước hiện tại của luồng thanh toán
   let body: React.ReactNode;
   if (step.kind === 'paying') {
+    // Trang SePay; chặn điều hướng tới URL quay lại để chuyển sang bước xác nhận
     body = (
       <WebView
         onNavigationStateChange={event => checkout.handleNavigation(event.url)}
@@ -190,6 +198,7 @@ export function ShopCheckoutScreen({
       />
     );
   } else if (step.kind === 'result') {
+    // Kết quả: đơn còn chờ thanh toán cho phép thanh toán lại hoặc huỷ
     const copy = resultCopy(step.order);
     const pending = step.order.status === 'PENDING_PAYMENT';
     body = (
@@ -229,6 +238,7 @@ export function ShopCheckoutScreen({
       </StatusLayout>
     );
   } else {
+    // Bước form giao hàng kèm tóm tắt giỏ hàng
     body = (
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}

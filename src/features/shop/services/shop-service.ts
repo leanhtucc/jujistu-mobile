@@ -12,11 +12,12 @@ import {
   type ProductListPage,
 } from './shop-api.types';
 
+/** Tuỳ chọn chung của mỗi request, cho phép huỷ bằng AbortSignal. */
 export interface ServiceRequestOptions {
   signal?: AbortSignal;
 }
 
-/** Public catalogue. One page of 100 covers the shop; filtering and search run on the client. */
+/** Catalogue công khai. Một trang 100 món đủ cho shop; lọc và tìm kiếm chạy ở client. */
 export async function listProducts(
   options?: ServiceRequestOptions,
 ): Promise<ProductListPage> {
@@ -27,7 +28,7 @@ export async function listProducts(
   return parseProductPage(response);
 }
 
-/** The signed-in fan's cart. The server is the source of truth. */
+/** Giỏ hàng của fan đang đăng nhập; server là nguồn sự thật. */
 export async function getCart(options?: ServiceRequestOptions): Promise<Cart> {
   const response = await apiRequest<unknown>(COMMERCE_API_PATHS.cart, {
     method: 'GET',
@@ -36,7 +37,7 @@ export async function getCart(options?: ServiceRequestOptions): Promise<Cart> {
   return parseCart(response);
 }
 
-/** Sets a variant's quantity (absolute, not added); 0 removes the line. */
+/** Đặt số lượng của một biến thể (giá trị tuyệt đối, không cộng dồn); 0 là xoá dòng. */
 export async function setCartItem(
   variantId: number,
   quantity: number,
@@ -50,8 +51,8 @@ export async function setCartItem(
 }
 
 /**
- * Orders the whole cart. The idempotency key makes a retry after a network error return the
- * same order instead of creating a second one; use a fresh key for each new attempt.
+ * Đặt hàng toàn bộ giỏ. Idempotency key giúp retry sau lỗi mạng trả về đúng đơn cũ thay vì tạo
+ * đơn thứ hai; mỗi lần đặt mới phải dùng key mới.
  */
 export async function createOrder(
   delivery: DeliveryInfo,
@@ -74,7 +75,7 @@ export async function createOrder(
   return parseOrder(response);
 }
 
-/** Returns the self-submitting SePay form page to load in a WebView. */
+/** Trả về trang form SePay tự submit để nạp vào WebView. */
 export async function startCheckout(
   code: string,
   options?: ServiceRequestOptions,
@@ -86,7 +87,7 @@ export async function startCheckout(
   return parseCheckoutHtml(response);
 }
 
-/** Current state of one of the fan's orders; poll it after payment. */
+/** Trạng thái hiện tại của một đơn của fan; poll hàm này sau khi thanh toán. */
 export async function getOrder(
   code: string,
   options?: ServiceRequestOptions,
@@ -98,7 +99,7 @@ export async function getOrder(
   return parseOrder(response);
 }
 
-/** Cancels an unpaid order; its stock goes back immediately. */
+/** Huỷ đơn chưa trả; tồn kho được hoàn lại ngay. */
 export async function cancelOrder(
   code: string,
   note?: string,
@@ -115,7 +116,7 @@ export async function cancelOrder(
   return parseOrder(response);
 }
 
-/** Confirms a DELIVERED order as received (-> COMPLETED). */
+/** Xác nhận đơn DELIVERED là đã nhận hàng (-> COMPLETED). */
 export async function completeOrder(
   code: string,
   options?: ServiceRequestOptions,
@@ -127,7 +128,7 @@ export async function completeOrder(
   return parseOrder(response);
 }
 
-/** One page of the fan's orders, newest first. */
+/** Một trang đơn hàng của fan, mới nhất trước. */
 export async function listOrders(
   page: number,
   limit = 20,
@@ -140,7 +141,7 @@ export async function listOrders(
   return parseOrderPage(response);
 }
 
-/** One product by id; 404 PRODUCT_NOT_FOUND when it is no longer sold. */
+/** Một sản phẩm theo id; 404 PRODUCT_NOT_FOUND khi không còn được bán. */
 export async function getProduct(
   id: string,
   options?: ServiceRequestOptions,

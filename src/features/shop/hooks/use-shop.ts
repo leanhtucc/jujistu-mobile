@@ -1,8 +1,8 @@
 /**
- * Shop feature, hook layer.
- * Flow: ShopScreen -> useShop (this file) -> shop-service -> apiRequest.
- * Owns the catalogue and cart queries (the server cart is the source of truth), tag filter,
- * search, product sheet, cart sheet and toast. Not here: ordering and payment.
+ * Hook của tính năng shop.
+ * Luồng: ShopScreen -> useShop (file này) -> shop-service -> apiRequest.
+ * Giữ query catalogue và giỏ hàng (giỏ trên server là nguồn sự thật), lọc tag, tìm kiếm,
+ * sheet sản phẩm, sheet giỏ hàng và toast. Không xử lý đặt hàng và thanh toán ở đây.
  */
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -18,14 +18,17 @@ import type {
 } from '../types/shop.types';
 import { toShopError } from './shop-error-message';
 
+// Thời gian hiện toast và thời gian cache catalogue còn được coi là mới
 const TOAST_MS = 2400;
 const PRODUCTS_STALE_MS = 60_000;
 
+/** Query key của catalogue sản phẩm và giỏ hàng. */
 export const shopQueryKeys = {
   products: ['shop', 'products'] as const,
   cart: ['shop', 'cart'] as const,
 };
 
+/** Trạng thái sheet chọn biến thể: sản phẩm, biến thể đang chọn, số lượng và thành tiền. */
 export interface ProductSheetState {
   readonly product: Product;
   readonly variant: ProductVariant | null;
@@ -61,9 +64,10 @@ export interface UseShopResult {
   readonly toast: string | null;
 }
 
-/** Catalogue + server cart state for the shop screen. Timers are cleared on unmount. */
+/** State catalogue và giỏ hàng server cho màn shop; timer được xoá khi unmount. */
 export function useShop(): UseShopResult {
   const queryClient = useQueryClient();
+  // State giao diện cục bộ: tag lọc, từ khoá, sheet sản phẩm, sheet giỏ và toast
   const [tag, setTag] = useState<ShopTagFilter>('ALL');
   const [query, setQuery] = useState('');
   const [sheetProduct, setSheetProduct] = useState<Product | null>(null);
@@ -73,6 +77,7 @@ export function useShop(): UseShopResult {
   const [toast, setToast] = useState<string | null>(null);
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
+  // Xoá timer toast khi unmount
   useEffect(
     () => () => {
       if (toastTimer.current) {
@@ -82,6 +87,7 @@ export function useShop(): UseShopResult {
     [],
   );
 
+  // Hiện toast và tự tắt sau TOAST_MS; toast mới thay toast cũ
   const showToast = useCallback((message: string) => {
     if (toastTimer.current) {
       clearTimeout(toastTimer.current);
@@ -90,6 +96,7 @@ export function useShop(): UseShopResult {
     toastTimer.current = setTimeout(() => setToast(null), TOAST_MS);
   }, []);
 
+  // Query catalogue và giỏ hàng từ server
   const catalogue = useQuery({
     queryKey: shopQueryKeys.products,
     queryFn: ({ signal }) => listProducts({ signal }),
@@ -101,6 +108,7 @@ export function useShop(): UseShopResult {
   });
   const cart = cartQuery.data ?? null;
 
+  // Mutation đặt số lượng tuyệt đối cho một biến thể; thành công thì ghi giỏ trả về vào cache
   const cartMutation = useMutation<
     Cart,
     Error,
@@ -123,11 +131,13 @@ export function useShop(): UseShopResult {
   });
   const { mutate: mutateCart } = cartMutation;
 
+  // Danh sách sản phẩm sau khi lọc theo tag và từ khoá
   const products = useMemo(
     () => filterProducts(catalogue.data?.items ?? [], tag, query),
     [catalogue.data, tag, query],
   );
 
+  // Số lượng hiện có trong giỏ của một biến thể; addVariant cộng dồn và chặn ở giới hạn dòng
   const quantityInCart = useCallback(
     (variantId: number) =>
       cart?.lines.find(line => line.variantId === variantId)?.quantity ?? 0,
@@ -147,13 +157,14 @@ export function useShop(): UseShopResult {
     [mutateCart, quantityInCart],
   );
 
+  // Mở sheet sản phẩm với biến thể mặc định và số lượng 1
   const openProduct = useCallback((product: Product) => {
     setSheetProduct(product);
     setSheetVariantId(defaultVariantId(product));
     setSheetQuantity(1);
   }, []);
 
-  // One buyable variant needs no choice; anything else opens the sheet.
+  // Chỉ có một biến thể mua được thì khỏi chọn, thêm thẳng; còn lại mở sheet
   const quickAdd = useCallback(
     (product: Product) => {
       const buyable = product.variants.filter(v => v.inStock);
@@ -166,6 +177,7 @@ export function useShop(): UseShopResult {
     [addVariant, openProduct],
   );
 
+  // Biến thể đang chọn trong sheet; thêm vào giỏ từ sheet rồi đóng sheet
   const sheetVariant =
     sheetProduct?.variants.find(v => v.id === sheetVariantId) ?? null;
 
@@ -177,11 +189,13 @@ export function useShop(): UseShopResult {
     setSheetProduct(null);
   }, [addVariant, sheetQuantity, sheetVariant]);
 
+  // Đổi biến thể thì đặt lại số lượng về 1
   const selectVariant = useCallback((variantId: number) => {
     setSheetVariantId(variantId);
     setSheetQuantity(1);
   }, []);
 
+  // Đổi số lượng trong sheet, kẹp trong khoảng 1..min(giới hạn dòng, tồn kho)
   const changeQuantity = useCallback(
     (delta: number) =>
       setSheetQuantity(value =>
@@ -193,6 +207,7 @@ export function useShop(): UseShopResult {
     [sheetVariant],
   );
 
+  // Tăng/giảm số lượng một dòng trong giỏ; về 0 là xoá dòng
   const changeCartLine = useCallback(
     (variantId: number, delta: number) =>
       mutateCart({
@@ -205,6 +220,7 @@ export function useShop(): UseShopResult {
     [mutateCart, quantityInCart],
   );
 
+  // Trạng thái sheet suy ra từ sản phẩm, biến thể và số lượng đang chọn
   const sheet = useMemo<ProductSheetState | null>(
     () =>
       sheetProduct
@@ -239,6 +255,7 @@ export function useShop(): UseShopResult {
     changeQuantity,
     addFromSheet,
     cart,
+    // Chỉ đếm dòng còn hàng vào số trên badge giỏ
     cartCount:
       cart?.lines.reduce(
         (sum, line) => (line.available ? sum + line.quantity : sum),

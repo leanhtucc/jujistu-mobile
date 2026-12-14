@@ -7,6 +7,7 @@ export function formatVnd(value: number): string {
     .replace(/\B(?=(\d{3})+(?!\d))/g, '.')}₫`;
 }
 
+/** Bỏ dấu tiếng Việt, đổi đ thành d, hạ chữ thường để tìm kiếm không phân biệt dấu. */
 function normalize(value: string): string {
   return value
     .normalize('NFD')
@@ -16,6 +17,7 @@ function normalize(value: string): string {
     .trim();
 }
 
+/** Lọc sản phẩm theo tag và từ khoá (khớp tên hoặc mô tả ngắn, không phân biệt dấu). */
 export function filterProducts(
   products: readonly Product[],
   tag: ShopTagFilter,
@@ -31,14 +33,14 @@ export function filterProducts(
   );
 }
 
-/** First variant that can still be bought, so the sheet never opens on a sold-out size. */
+/** Biến thể đầu tiên còn mua được, để sheet không mở ra trên lựa chọn đã hết hàng. */
 export function defaultVariantId(product: Product): number | null {
   return (
     (product.variants.find(v => v.inStock) ?? product.variants[0])?.id ?? null
   );
 }
 
-/** Splits a list into rows of `size` items for the product grid. */
+/** Chia danh sách thành các hàng `size` phần tử cho lưới sản phẩm. */
 export function chunk<T>(items: readonly T[], size: number): readonly T[][] {
   const rows: T[][] = [];
   for (let index = 0; index < items.length; index += size) {
@@ -47,7 +49,7 @@ export function chunk<T>(items: readonly T[], size: number): readonly T[][] {
   return rows;
 }
 
-/** `08/12/2026 19:11` in the device's local time. */
+/** Định dạng `08/12/2026 19:11` theo giờ địa phương của thiết bị. */
 export function formatDateTime(iso: string): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) {

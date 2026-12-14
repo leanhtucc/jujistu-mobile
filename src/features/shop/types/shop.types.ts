@@ -1,3 +1,4 @@
+/** Tag sản phẩm do server gắn. */
 export type ShopTag = 'HOT' | 'POPULAR' | 'NEW';
 
 export type ShopTagFilter = 'ALL' | ShopTag;
@@ -16,18 +17,18 @@ export interface Product {
   readonly id: string;
   readonly name: string;
   readonly subtitle: string;
-  /** Selling price shown on the card; each variant carries its own price. */
+  /** Giá bán hiện trên thẻ; mỗi biến thể có giá riêng. */
   readonly price: number;
-  /** Struck-through price; only set when it is above `price`. */
+  /** Giá gạch ngang; chỉ có khi cao hơn `price`. */
   readonly oldPrice?: number;
   readonly tag?: ShopTag;
-  /** Group label of the variants, e.g. "Size". */
+  /** Nhãn nhóm của các biến thể, ví dụ "Size". */
   readonly optionLabel: string;
   readonly variants: readonly ProductVariant[];
   readonly imageUrl: string | null;
 }
 
-/** One cart line as the server returns it; `available: false` lines cost nothing. */
+/** Một dòng giỏ hàng như server trả về; dòng `available: false` không tính tiền. */
 export interface CartLine {
   readonly variantId: number;
   readonly productName: string;
@@ -75,11 +76,11 @@ export interface Order {
   readonly shippingFee: number;
   readonly total: number;
   readonly delivery: DeliveryInfo;
-  /** Tracking code while SHIPPING. */
+  /** Mã vận đơn khi đang SHIPPING. */
   readonly shippingNote: string | null;
-  /** ISO time the order was placed. */
+  /** Thời điểm đặt đơn (ISO). */
   readonly createdAt: string;
-  /** ISO time the unpaid order is cancelled (15 minutes after ordering). */
+  /** Thời điểm đơn chưa trả bị huỷ (ISO; 15 phút sau khi đặt). */
   readonly expiresAt: string;
   readonly cancelReason: string | null;
 }

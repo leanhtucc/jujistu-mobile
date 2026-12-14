@@ -1,6 +1,6 @@
 /**
- * Order history and one order's actions, hook layer.
- * Flow: ShopOrdersScreen / ShopOrderDetailScreen -> this file -> shop-service.
+ * Hook lịch sử đơn hàng và thao tác trên một đơn.
+ * Luồng: ShopOrdersScreen / ShopOrderDetailScreen -> file này -> shop-service.
  */
 import {
   useInfiniteQuery,
@@ -19,6 +19,7 @@ import {
 import type { Order } from '../types/shop.types';
 import { toShopError } from './shop-error-message';
 
+/** Query key của danh sách và chi tiết đơn hàng. */
 export const shopOrderKeys = {
   all: ['shop', 'orders'] as const,
   list: ['shop', 'orders', 'list'] as const,
@@ -34,8 +35,9 @@ export interface UseShopOrdersResult {
   readonly loadMore: () => void;
 }
 
-/** Paged order history, newest first. */
+/** Lịch sử đơn hàng theo trang, mới nhất trước. */
 export function useShopOrders(): UseShopOrdersResult {
+  // Phân trang vô hạn: còn trang kế khi số đã tải chưa đủ total
   const query = useInfiniteQuery({
     queryKey: shopOrderKeys.list,
     initialPageParam: 1,
@@ -43,6 +45,7 @@ export function useShopOrders(): UseShopOrdersResult {
     getNextPageParam: last =>
       last.page * last.limit < last.total ? last.page + 1 : undefined,
   });
+  // Tải thêm chỉ khi còn trang và chưa có yêu cầu đang chạy
   const { fetchNextPage, hasNextPage, isFetchingNextPage, refetch } = query;
   return {
     orders: query.data?.pages.flatMap(page => page.items) ?? [],
@@ -71,21 +74,24 @@ export interface UseShopOrderResult {
   readonly complete: () => void;
 }
 
-/** One order plus its fan actions (cancel while unpaid, confirm receipt once delivered). */
+/** Một đơn hàng cùng thao tác của fan: huỷ khi chưa trả tiền, xác nhận đã nhận hàng khi đã giao. */
 export function useShopOrder(code: string): UseShopOrderResult {
   const queryClient = useQueryClient();
+  // Chi tiết đơn từ server
   const query = useQuery({
     queryKey: shopOrderKeys.detail(code),
     queryFn: ({ signal }) => getOrder(code, { signal }),
   });
+  // Ghi đơn mới vào cache chi tiết và làm mới danh sách đơn
   const apply = (order: Order) => {
     queryClient.setQueryData(shopOrderKeys.detail(code), order);
     queryClient.invalidateQueries({ queryKey: shopOrderKeys.list });
   };
+  // Hai mutation huỷ đơn / xác nhận đã nhận hàng, cùng cập nhật cache khi thành công
   const cancelMutation = useMutation({
     mutationFn: () => cancelOrder(code),
     onSuccess: apply,
-    // The order may have changed under us; show its real state.
+    // Đơn có thể đã đổi trạng thái ở phía server; tải lại để hiện trạng thái thật
     onError: () =>
       queryClient.invalidateQueries({ queryKey: shopOrderKeys.detail(code) }),
   });
@@ -95,6 +101,7 @@ export function useShopOrder(code: string): UseShopOrderResult {
     onError: () =>
       queryClient.invalidateQueries({ queryKey: shopOrderKeys.detail(code) }),
   });
+  // Lỗi của mutation nào cũng được đổi thành câu báo cho người dùng
   const failure = cancelMutation.error ?? completeMutation.error;
   return {
     order: query.data ?? null,

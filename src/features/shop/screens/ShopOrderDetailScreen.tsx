@@ -18,13 +18,13 @@ import { PendingCountdown } from './PendingCountdown';
 export interface ShopOrderDetailScreenProps {
   readonly code: string;
   readonly onBack: () => void;
-  /** Open payment for this unpaid order. */
+  /** Mở thanh toán cho đơn chưa trả này. */
   readonly onPay: (code: string) => void;
-  /** Buy again: back to the shop. */
+  /** Mua lại: quay về shop. */
   readonly onShop: () => void;
 }
 
-/** One order: status, items, totals, delivery, and the actions its status allows. */
+/** Chi tiết một đơn: trạng thái, sản phẩm, tổng tiền, giao hàng và các thao tác mà trạng thái cho phép. */
 export function ShopOrderDetailScreen({
   code,
   onBack,
@@ -32,10 +32,12 @@ export function ShopOrderDetailScreen({
   onShop,
 }: ShopOrderDetailScreenProps) {
   const insets = useSafeAreaInsets();
+  // Dữ liệu đơn và các thao tác huỷ/xác nhận do hook cung cấp
   const view = useShopOrder(code);
   const { order } = view;
   const bottomPad = { paddingBottom: Math.max(insets.bottom, 16) };
 
+  // Chưa có đơn thì hiện lỗi (kèm thử lại) hoặc loading; có đơn thì hiện chi tiết
   let body: React.ReactNode;
   if (!order) {
     body = (
@@ -120,6 +122,7 @@ export function ShopOrderDetailScreen({
           ) : null}
         </ScrollView>
 
+        {/* Thanh nút ở đáy chỉ hiện với trạng thái có thao tác: thanh toán/huỷ, đã nhận hàng, mua lại */}
         {status === 'PENDING_PAYMENT' ||
         status === 'DELIVERED' ||
         status === 'CANCELLED' ||

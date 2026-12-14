@@ -1,9 +1,9 @@
 /**
- * Ordering and payment, hook layer.
- * Flow: ShopCheckoutScreen -> useShopCheckout (this file) -> shop-service.
- * Steps: form -> create order -> SePay page in a WebView -> poll the order -> result.
- * The WebView "success" page does not mean paid: only the order status does (BE learns of the
- * payment through SePay's IPN), so after the WebView closes we poll `getOrder`.
+ * Hook đặt hàng và thanh toán.
+ * Luồng: ShopCheckoutScreen -> useShopCheckout (file này) -> shop-service.
+ * Các bước: form -> tạo đơn -> trang SePay trong WebView -> poll đơn -> kết quả.
+ * Trang "success" của WebView không có nghĩa là đã trả tiền: chỉ trạng thái đơn mới đúng (BE biết
+ * thanh toán qua IPN của SePay), nên sau khi WebView đóng ta poll `getOrder`.
  */
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -20,10 +20,13 @@ import { toShopError } from './shop-error-message';
 import { shopQueryKeys } from './use-shop';
 import { shopOrderKeys } from './use-shop-orders';
 
+// Poll đơn mỗi 2 giây, tối đa 15 lần (30 giây) chờ trạng thái rời PENDING_PAYMENT
 const POLL_MS = 2000;
 const POLL_TRIES = 15;
+// Đoạn URL nhận biết trang quay lại sau thanh toán SePay
 const RETURN_MARKER = '/payments/sepay/return/';
 
+/** Các bước của luồng thanh toán, từ form giao hàng tới kết quả đơn. */
 export type CheckoutStep =
   | { readonly kind: 'form' }
   | { readonly kind: 'opening' }
@@ -33,45 +36,50 @@ export type CheckoutStep =
 
 export interface UseShopCheckoutResult {
   readonly step: CheckoutStep;
-  /** The cart being ordered; null until loaded. */
+  /** Giỏ hàng đang đặt; null cho tới khi tải xong. */
   readonly cart: Cart | null;
   readonly busy: boolean;
   readonly error: string | null;
   readonly submit: (delivery: DeliveryInfo) => void;
-  /** Feed every WebView navigation URL; returns true when it was the payment return page. */
+  /** Truyền mọi URL điều hướng của WebView vào; trả true nếu đó là trang quay lại sau thanh toán. */
   readonly handleNavigation: (url: string) => boolean;
   readonly retryPayment: () => void;
   readonly cancel: () => void;
 }
 
+/** Sinh Idempotency-Key ngẫu nhiên để tạo đơn không bị trùng khi gọi lại. */
 function newIdempotencyKey(): string {
   return `ord-${Date.now().toString(36)}-${Math.random()
     .toString(36)
     .slice(2, 12)}`;
 }
 
-/** Drives one order from delivery form to a confirmed status. Polling stops on unmount. */
 /**
- * Pass `orderCode` to pay an existing unpaid order (from the order screens) instead of
- * creating one from the cart.
+ * Dẫn một đơn hàng từ form giao hàng tới trạng thái đã xác nhận; ngừng poll khi unmount.
+ * Truyền `orderCode` để thanh toán lại đơn chưa trả (từ màn đơn hàng) thay vì tạo đơn từ giỏ.
  */
 export function useShopCheckout(orderCode?: string): UseShopCheckoutResult {
   const queryClient = useQueryClient();
+  // Giỏ hàng từ server, dùng để hiển thị tóm tắt đơn ở form
   const cartQuery = useQuery({
     queryKey: shopQueryKeys.cart,
     queryFn: ({ signal }) => getCart({ signal }),
   });
+  // State bước hiện tại; có orderCode thì bỏ qua form, vào thẳng bước mở thanh toán
   const [step, setStep] = useState<CheckoutStep>({
     kind: orderCode ? 'opening' : 'form',
   });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Các ref giữ giá trị xuyên các lần render: key idempotency, đơn đang xử lý, cờ còn mounted
+  // và bước hiện tại (để callback của WebView đọc được giá trị mới nhất)
   const key = useRef(newIdempotencyKey());
   const order = useRef<Order | null>(null);
   const alive = useRef(true);
   const stepKind = useRef<CheckoutStep['kind']>('form');
   stepKind.current = step.kind;
 
+  // Đánh dấu unmount để các tác vụ async không setState sau khi màn hình đã đóng
   useEffect(() => {
     alive.current = true;
     return () => {
@@ -79,11 +87,13 @@ export function useShopCheckout(orderCode?: string): UseShopCheckoutResult {
     };
   }, []);
 
+  // Làm mới giỏ hàng và danh sách đơn sau khi đơn thay đổi (tạo, huỷ, xác nhận)
   const refreshCart = useCallback(() => {
     queryClient.invalidateQueries({ queryKey: shopQueryKeys.cart });
     queryClient.invalidateQueries({ queryKey: shopOrderKeys.all });
   }, [queryClient]);
 
+  // Lấy trang thanh toán SePay (HTML) cho đơn và chuyển sang bước paying
   const pay = useCallback(async (code: string) => {
     const html = await startCheckout(code);
     if (alive.current) {
@@ -91,6 +101,7 @@ export function useShopCheckout(orderCode?: string): UseShopCheckoutResult {
     }
   }, []);
 
+  // Bọc một tác vụ async: bật busy, xoá lỗi cũ, đổi lỗi thành câu báo cho người dùng
   const run = useCallback(async (work: () => Promise<void>) => {
     setBusy(true);
     setError(null);
@@ -107,6 +118,8 @@ export function useShopCheckout(orderCode?: string): UseShopCheckoutResult {
     }
   }, []);
 
+  // Thanh toán lại đơn có sẵn: ưu tiên cache chi tiết đơn, đơn không còn chờ thanh toán thì
+  // hiện thẳng kết quả; lỗi thì quay về kết quả/form tuỳ đã có đơn hay chưa
   useEffect(() => {
     if (!orderCode) {
       return;
@@ -135,10 +148,11 @@ export function useShopCheckout(orderCode?: string): UseShopCheckoutResult {
     });
   }, [orderCode, pay, queryClient, run]);
 
+  // Gửi form: tạo đơn (một lần) rồi mở thanh toán
   const submit = useCallback(
     (delivery: DeliveryInfo) =>
       run(async () => {
-        // A previous attempt may have created the order but failed to open payment.
+        // Lần thử trước có thể đã tạo đơn nhưng mở thanh toán lỗi; dùng lại đơn đó, không tạo đơn thứ hai
         if (!order.current) {
           order.current = await createOrder(delivery, key.current);
           refreshCart();
@@ -148,6 +162,7 @@ export function useShopCheckout(orderCode?: string): UseShopCheckoutResult {
     [pay, refreshCart, run],
   );
 
+  // Sau khi WebView đóng: poll đơn tới khi hết PENDING_PAYMENT hoặc hết lượt, rồi hiện kết quả
   const confirm = useCallback(async () => {
     const code = order.current?.code;
     if (!code) {
@@ -159,7 +174,7 @@ export function useShopCheckout(orderCode?: string): UseShopCheckoutResult {
       try {
         latest = await getOrder(code);
       } catch {
-        // A single failed poll is not fatal; the next one may succeed.
+        // Một lần poll lỗi không nghiêm trọng; lần sau có thể thành công
       }
       if (latest.status !== 'PENDING_PAYMENT') {
         break;
@@ -173,6 +188,7 @@ export function useShopCheckout(orderCode?: string): UseShopCheckoutResult {
     }
   }, [refreshCart]);
 
+  // Nhận diện trang quay lại của SePay để chuyển sang bước xác nhận (chỉ khi đang paying)
   const handleNavigation = useCallback(
     (url: string) => {
       if (!url.includes(RETURN_MARKER)) {
@@ -186,6 +202,7 @@ export function useShopCheckout(orderCode?: string): UseShopCheckoutResult {
     [confirm],
   );
 
+  // Mở lại thanh toán cho đơn đã tạo
   const retryPayment = useCallback(
     () =>
       run(async () => {
@@ -196,6 +213,7 @@ export function useShopCheckout(orderCode?: string): UseShopCheckoutResult {
     [pay, run],
   );
 
+  // Huỷ đơn đã tạo, hiện kết quả và làm mới giỏ/đơn
   const cancel = useCallback(
     () =>
       run(async () => {
