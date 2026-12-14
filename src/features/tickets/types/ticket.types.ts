@@ -4,21 +4,21 @@ export interface TicketZone {
   readonly id: ZoneId;
   readonly name: string;
   readonly price: number;
-  /** Row letters of a numbered stand; absent for general admission. */
+  /** Chữ cái các hàng của khán đài có số ghế; không có với khu ghế tự do. */
   readonly rows?: readonly string[];
   readonly generalAdmission: boolean;
   readonly note: string;
 }
 
 export interface TicketSession {
-  /** `dd/MM` */
+  /** Định dạng `dd/MM`. */
   readonly date: string;
   readonly label: string;
   readonly kind: string;
   readonly kindShort: string;
   readonly startTime: string;
   readonly openTime: string;
-  /** Tickets left per zone, in the order `vip`, `a`, `b`, `c`. */
+  /** Số vé còn lại của từng khu, theo thứ tự `vip`, `a`, `b`, `c`. */
   readonly remaining: readonly [number, number, number, number];
 }
 
@@ -39,7 +39,7 @@ export interface PurchasedTicket {
   readonly startTime: string;
   readonly openTime: string;
   readonly zoneName: string;
-  /** Seat ids such as `A3`, or `Vé 1` for general admission. */
+  /** Mã ghế như `A3`, hoặc `Vé 1` với khu ghế tự do. */
   readonly seats: readonly string[];
   readonly count: number;
   readonly seed: number;

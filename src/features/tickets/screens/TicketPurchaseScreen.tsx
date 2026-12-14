@@ -1,3 +1,9 @@
+/**
+ * Màn hình mua vé (điểm vào của route).
+ * Luồng: TicketPurchaseScreen -> useTicketPurchase -> TicketSessionPicker / TicketSeatMap /
+ * TicketZonePanel / TicketConfirmSheet; mua xong thì hiện TicketPass.
+ * Chỉ lo layout; state mua vé nằm ở hook, điều hướng đi ra qua các callback `on*`.
+ */
 import { dsTypography, semanticColors, spacing } from '@jujistu/shared/theme';
 import { AppButton, AppHeader, AppToast } from '@jujistu/ui';
 import React, { useEffect, useRef } from 'react';
@@ -24,18 +30,15 @@ const CONTENT_MAX_WIDTH = 720;
 
 export interface TicketPurchaseScreenProps {
   readonly tournamentId?: string;
-  /** Stand preselected when opened from a shop ticket product. */
+  /** Khán đài chọn sẵn khi mở từ sản phẩm vé trong shop. */
   readonly initialZone?: ZoneId;
   readonly onBack: () => void;
   readonly onOpenMyTickets?: () => void;
-  /** Leaves the flow after the ticket has been issued. */
+  /** Rời luồng mua sau khi vé đã được phát hành. */
   readonly onGoHome?: () => void;
 }
 
-/**
- * Route entry for buying tickets. Orchestrates the picker, seat map, zone panel and
- * confirm sheet from useTicketPurchase; navigation goes out via the `on*` callbacks.
- */
+/** Màn hình mua vé: ghép bộ chọn suất, sơ đồ khán đài, panel khu và confirm sheet từ useTicketPurchase. */
 export function TicketPurchaseScreen({
   tournamentId: _tournamentId,
   initialZone,
@@ -43,6 +46,7 @@ export function TicketPurchaseScreen({
   onOpenMyTickets,
   onGoHome,
 }: TicketPurchaseScreenProps) {
+  // State mua vé, thẻ vé sau khi mua và thông báo tạm (ưu tiên thông báo của luồng mua)
   const insets = useSafeAreaInsets();
   const purchase = useTicketPurchase({ initialZone });
   const pass = useTicketPass();
@@ -51,7 +55,7 @@ export function TicketPurchaseScreen({
   const notice = purchase.notice ?? pass.notice;
   const scrollRef = useRef<ScrollViewInstance>(null);
 
-  // The pass is shorter than the seat map; start it from the top.
+  // Thẻ vé ngắn hơn sơ đồ khán đài nên khi mua xong cuộn về đầu trang
   useEffect(() => {
     if (done) {
       scrollRef.current?.scrollTo({ animated: false, y: 0 });

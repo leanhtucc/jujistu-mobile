@@ -9,14 +9,14 @@ import type { StreakDay } from '../types/mission.types';
 export interface MissionStreakCardProps {
   readonly days: readonly StreakDay[];
   readonly label: string;
-  /** Stamps the day that was just claimed. */
+  /** Đóng dấu cho ngày vừa nhận thưởng. */
   readonly justClaimed?: boolean;
   readonly onClaim: () => void;
 }
 
 const CELL = 38;
 
-/** Lands the stamp only for the day claimed in this session. */
+/** Chỉ chạy animation đóng dấu cho ngày vừa nhận trong phiên này. */
 function StampWhenNew({
   animate,
   children,
@@ -27,12 +27,12 @@ function StampWhenNew({
   return animate ? <AppStampIn>{children}</AppStampIn> : <>{children}</>;
 }
 
-/** A check mark drawn from two borders, matching the jiu-jitsu stamp style. */
+/** Dấu tick vẽ bằng hai cạnh border, khớp kiểu con dấu jiu-jitsu. */
 function CheckMark() {
   return <View style={styles.check} />;
 }
 
-/** Phosphor lock-simple vector icon for future locked days. */
+/** Icon vector khoá (Phosphor lock-simple) cho các ngày chưa mở. */
 function LockIcon({
   size = 16,
   color,
@@ -66,14 +66,14 @@ function LockIcon({
   );
 }
 
-/** Weekly streak card: the days done so far and the claim button for today's reward. */
+/** Thẻ chuỗi đăng nhập theo tuần: các ngày đã nhận và nút nhận thưởng hôm nay. */
 export function MissionStreakCard({
   days,
   label,
   justClaimed = false,
   onClaim,
 }: MissionStreakCardProps) {
-  // The stamp animates on the day that was just claimed: the last one done.
+  // Con dấu chỉ chạy animation ở ngày vừa nhận, tức ngày done cuối cùng
   const lastDone = days.filter(day => day.state === 'done').length - 1;
   return (
     <AppCard style={styles.card} stitched testID="mission-streak">

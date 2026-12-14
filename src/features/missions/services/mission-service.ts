@@ -1,7 +1,7 @@
 /**
- * Missions feature, service layer: identity `/me/missions`, `/me/wallet`, `/me/streak`.
- * Flow: useMissions / useWallet -> this file -> apiRequest. Maps the snake_case wire format
- * and rejects malformed payloads. Not here: UI state.
+ * Service của feature nhiệm vụ: identity `/me/missions`, `/me/wallet`, `/me/streak`.
+ * Luồng: useMissions / useWallet -> file này -> apiRequest. Đổi format snake_case của API
+ * sang model của app và từ chối payload sai định dạng. Không xử lý state UI ở đây.
  */
 import { apiRequest, MISSION_API_PATHS } from '@jujistu/shared/services/api';
 
@@ -15,6 +15,7 @@ import type {
 
 type Wire = Record<string, unknown>;
 
+// Các helper đọc payload: kiểm tra kiểu và ném lỗi kèm tên đối tượng (`what`) khi sai
 function obj(value: unknown, what: string): Wire {
   if (typeof value !== 'object' || value === null || Array.isArray(value)) {
     throw new Error(`Malformed ${what}: expected an object.`);
@@ -40,6 +41,7 @@ function str(data: Wire, key: string, what: string): string {
 
 const STATUSES = ['IN_PROGRESS', 'CLAIMABLE', 'CLAIMED'] as const;
 
+/** Kiểm tra và đổi một nhiệm vụ từ API; status lạ được coi là `IN_PROGRESS`. */
 function parseMission(value: unknown): RemoteMission {
   const data = obj(value, 'mission');
   const status = str(data, 'status', 'mission');
@@ -57,7 +59,7 @@ function parseMission(value: unknown): RemoteMission {
   };
 }
 
-/** Validates and maps one `GET /me/missions` response. */
+/** Kiểm tra và đổi một response `GET /me/missions`. */
 export function parseMissionList(value: unknown): MissionList {
   const data = obj(value, 'mission list');
   if (!Array.isArray(data.items)) {
@@ -67,6 +69,7 @@ export function parseMissionList(value: unknown): MissionList {
     resetsAt: str(data, 'resets_at', 'mission list'),
     done: num(data, 'done', 'mission list'),
     total: num(data, 'total', 'mission list'),
+    // Tổng kết tuần chỉ có ở server mới; thiếu thì bỏ qua
     ...(typeof data.week_done === 'number' &&
     typeof data.week_total === 'number'
       ? { weekDone: data.week_done, weekTotal: data.week_total }
@@ -75,7 +78,7 @@ export function parseMissionList(value: unknown): MissionList {
   };
 }
 
-/** Validates and maps `GET /me/streak`; non-numeric rewards are dropped. */
+/** Kiểm tra và đổi `GET /me/streak`; phần thưởng không phải số sẽ bị loại. */
 export function parseStreak(value: unknown): StreakInfo {
   const data = obj(value, 'streak');
   const rewards = Array.isArray(data.rewards)
@@ -88,7 +91,7 @@ export function parseStreak(value: unknown): StreakInfo {
   };
 }
 
-/** Missions of one period with the signed-in fan's progress. The first call of a day counts the login. */
+/** Nhiệm vụ của một kỳ kèm tiến độ của người dùng; lần gọi đầu tiên trong ngày được tính là đăng nhập. */
 export async function listMissions(
   period: 'DAILY' | 'WEEKLY',
   signal?: AbortSignal,
@@ -104,7 +107,7 @@ export async function listMissions(
   );
 }
 
-/** Records one step of a client-tracked mission; the server ignores a `ref` it has already counted. */
+/** Ghi nhận một bước của nhiệm vụ do app theo dõi; server bỏ qua `ref` đã đếm rồi. */
 export async function reportProgress(code: string, ref: string): Promise<void> {
   await apiRequest<unknown>(MISSION_API_PATHS.progress(code), {
     method: 'POST',
@@ -112,7 +115,7 @@ export async function reportProgress(code: string, ref: string): Promise<void> {
   });
 }
 
-/** Claims a finished mission; returns the coins granted. 409 when it is not claimable. */
+/** Nhận thưởng nhiệm vụ đã hoàn thành, trả về số Xu được cộng; lỗi 409 khi chưa nhận được. */
 export async function claimMission(code: string): Promise<number> {
   const data = obj(
     await apiRequest<unknown>(MISSION_API_PATHS.claim(code), {
@@ -123,7 +126,7 @@ export async function claimMission(code: string): Promise<number> {
   return num(data, 'reward', 'claim');
 }
 
-/** Coin balance: the sum of the fan's ledger. Coins are display-only. */
+/** Số dư Xu: tổng sổ cái của người dùng; Xu chỉ để hiển thị. */
 export async function getWallet(signal?: AbortSignal): Promise<WalletInfo> {
   const data = obj(
     await apiRequest<unknown>(MISSION_API_PATHS.wallet, {
@@ -135,7 +138,7 @@ export async function getWallet(signal?: AbortSignal): Promise<WalletInfo> {
   return { balance: num(data, 'balance', 'wallet') };
 }
 
-/** Seven-day login streak state. */
+/** Trạng thái chuỗi đăng nhập 7 ngày. */
 export async function getStreak(signal?: AbortSignal): Promise<StreakInfo> {
   return parseStreak(
     await apiRequest<unknown>(MISSION_API_PATHS.streak, {
@@ -145,7 +148,7 @@ export async function getStreak(signal?: AbortSignal): Promise<StreakInfo> {
   );
 }
 
-/** Claims today's streak reward; 409 when already claimed today. */
+/** Nhận thưởng chuỗi đăng nhập hôm nay; lỗi 409 khi hôm nay đã nhận. */
 export async function claimStreak(): Promise<number> {
   const data = obj(
     await apiRequest<unknown>(MISSION_API_PATHS.streakClaim, {

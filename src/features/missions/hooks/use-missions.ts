@@ -1,8 +1,8 @@
 /**
- * Missions feature, hook layer.
- * Flow: MissionScreen -> useMissions (this file) -> mission-service -> identity /me/missions.
- * Owns the tab, claims, the streak claim, the reset countdown, toast and shake. The server
- * owns progress, rewards and the balance; every change refetches the missions queries.
+ * Hook của feature nhiệm vụ.
+ * Luồng: MissionScreen -> useMissions (file này) -> mission-service -> identity /me/missions.
+ * Giữ tab, thao tác nhận thưởng, nhận chuỗi đăng nhập, đếm ngược làm mới, toast và hiệu ứng
+ * lắc. Tiến độ, phần thưởng và số dư do server quyết định; mỗi thay đổi đều refetch các query nhiệm vụ.
  */
 import { useMutation, useQueries, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -39,9 +39,9 @@ const TOAST_MS = 2400;
 const SHAKE_MS = 600;
 
 export interface UseMissionsOptions {
-  /** Signed-out fans see a sign-in prompt and nothing is requested. */
+  /** Người dùng chưa đăng nhập chỉ thấy lời mời đăng nhập và không gọi API nào. */
   readonly signedIn?: boolean;
-  /** Opens the screen where a mission's action happens (videos, athletes, shop). */
+  /** Mở màn hình nơi thực hiện hành động của nhiệm vụ (video, vận động viên, cửa hàng). */
   readonly onOpenAction?: (action: MissionAction) => void;
 }
 
@@ -58,7 +58,7 @@ export interface UseMissionsResult {
   readonly onPressMission: (missionId: string) => void;
   readonly streak: readonly StreakDay[];
   readonly streakLabel: string;
-  /** True once today's streak reward has been claimed. */
+  /** True khi đã nhận thưởng chuỗi đăng nhập hôm nay. */
   readonly streakClaimed: boolean;
   readonly claimStreak: () => void;
   readonly weekDone: number;
@@ -70,8 +70,8 @@ export interface UseMissionsResult {
 }
 
 /**
- * Mission rows: `todo` -> open the content (or count one step for missions with no screen)
- * -> `claimable` -> claim -> `claimed`. Server-tracked missions show as `pending`.
+ * Hook màn nhiệm vụ: `todo` -> mở nội dung (hoặc tính một bước nếu chưa có màn) ->
+ * `claimable` -> nhận thưởng -> `claimed`; nhiệm vụ server tự ghi nhận hiện là `pending`.
  */
 export function useMissions({
   signedIn = true,
@@ -79,6 +79,8 @@ export function useMissions({
 }: UseMissionsOptions = {}): UseMissionsResult {
   const queryClient = useQueryClient();
   const wallet = useWallet(signedIn);
+
+  // Ba query song song: nhiệm vụ ngày, nhiệm vụ tuần và chuỗi đăng nhập (chỉ chạy khi đã đăng nhập)
   const [daily, weekly, streakQuery] = useQueries({
     queries: [
       {
@@ -100,6 +102,7 @@ export function useMissions({
       },
     ],
   });
+  // State cục bộ: tab đang chọn, nhiệm vụ đang xử lý, mốc thời gian cho đếm ngược, toast và dòng đang lắc
   const [activeTab, setActiveTab] = useState<MissionTab>('today');
   const [busyId, setBusyId] = useState<string | null>(null);
   const [now, setNow] = useState(() => Date.now());
@@ -109,6 +112,7 @@ export function useMissions({
   const shakeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const toastKey = useRef(0);
 
+  // Cập nhật `now` mỗi giây cho đồng hồ đếm ngược; dọn interval và timer khi unmount
   useEffect(() => {
     const interval = setInterval(() => setNow(Date.now()), 1000);
     return () => {
@@ -122,6 +126,7 @@ export function useMissions({
     };
   }, []);
 
+  // Hiện toast rồi tự ẩn sau TOAST_MS; `key` tăng dần để toast trùng nội dung vẫn kích hoạt lại
   const showToast = useCallback((message: string) => {
     if (toastTimer.current) {
       clearTimeout(toastTimer.current);
@@ -131,6 +136,7 @@ export function useMissions({
     toastTimer.current = setTimeout(() => setToast(null), TOAST_MS);
   }, []);
 
+  // Đánh dấu dòng cần lắc trong SHAKE_MS
   const shake = useCallback((id: string) => {
     setShakingId(id);
     if (shakeTimer.current) {
@@ -139,11 +145,14 @@ export function useMissions({
     shakeTimer.current = setTimeout(() => setShakingId(null), SHAKE_MS);
   }, []);
 
+  // Invalidate mọi query nhiệm vụ để refetch tiến độ, số dư và chuỗi đăng nhập
   const refresh = useCallback(
     () => queryClient.invalidateQueries({ queryKey: missionKeys.all }),
     [queryClient],
   );
 
+  // Ba mutation: nhận thưởng nhiệm vụ, ghi nhận một bước tiến độ, nhận thưởng chuỗi đăng nhập.
+  // Mỗi mutation đều refetch khi kết thúc để số liệu khớp server.
   const claim = useMutation({
     mutationFn: (code: string) => claimMission(code),
     onMutate: code => setBusyId(code),
@@ -174,6 +183,7 @@ export function useMissions({
     onSettled: refresh,
   });
 
+  // Danh sách nhiệm vụ của tab đang chọn
   const active = activeTab === 'today' ? daily.data : weekly.data;
   const remote = useMemo(() => active?.items ?? [], [active]);
 
@@ -187,7 +197,7 @@ export function useMissions({
         claim.mutate(mission.code);
         return;
       }
-      // Server-tracked missions (login, purchase) only become claimable on their own.
+      // Nhiệm vụ do server ghi nhận (đăng nhập, mua hàng) tự chuyển sang claimable, không bấm được
       if (mission.status !== 'IN_PROGRESS' || mission.systemTracked) {
         return;
       }
@@ -195,12 +205,13 @@ export function useMissions({
         onOpenAction(mission.action);
         return;
       }
-      // No screen for this action yet (rules, live): the press itself is the step.
+      // Action chưa có màn hình (luật, live): chính lần bấm được tính là một bước
       step.mutate(mission.code);
     },
     [busyId, claim, onOpenAction, remote, step],
   );
 
+  // Dựng các dòng hiển thị, đánh dấu `busy` cho nhiệm vụ đang xử lý
   const states = remote.map(fromRemoteMission);
   const progress = Object.fromEntries(
     states.map(({ definition, progress: state }) => [
@@ -213,10 +224,11 @@ export function useMissions({
     progress,
   );
 
+  // Số liệu chuỗi đăng nhập, giờ làm mới và tổng kết tuần
   const streakInfo = streakQuery.data;
   const streakDays = streakInfo?.rewards.length ?? 7;
   const resetsAt = active ? Date.parse(active.resetsAt) : NaN;
-  // The server's week summary spans every day of the week; the weekly list alone is the fallback for older servers.
+  // Tổng kết tuần của server gồm mọi ngày trong tuần; server cũ thì dùng tạm danh sách nhiệm vụ tuần
   const weekSource =
     daily.data?.weekTotal !== undefined ? daily.data : weekly.data;
   const weekDone = weekSource?.weekDone ?? weekSource?.done ?? 0;

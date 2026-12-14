@@ -15,6 +15,7 @@ export interface TicketZonePanelProps {
   readonly onChangeQuantity: (delta: number) => void;
 }
 
+/** Một ô ghế: hiện số ghế, đổi kiểu khi được chọn và vô hiệu hoá khi đã bán. */
 function SeatButton({
   seat,
   onPress,
@@ -43,7 +44,7 @@ function SeatButton({
   );
 }
 
-/** Seat grid for numbered zones, or a quantity stepper for general admission. */
+/** Lưới ghế cho khu có số ghế, hoặc bộ chọn số lượng cho khu ghế tự do. */
 export function TicketZonePanel({
   zone,
   seatRows,

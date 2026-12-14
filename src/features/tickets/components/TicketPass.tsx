@@ -16,6 +16,7 @@ export interface TicketPassProps {
   readonly pass: UseTicketPassResult;
 }
 
+/** Vẽ mã QR từ ma trận ô bật/tắt (lưới QR_SIZE x QR_SIZE) bằng SVG. */
 function Qr({ cells }: { readonly cells: readonly boolean[] }) {
   return (
     <View style={styles.qrFrame} testID="ticket-qr">
@@ -42,7 +43,7 @@ function Qr({ cells }: { readonly cells: readonly boolean[] }) {
   );
 }
 
-/** The ticket card: event, seat selector, QR-style code and info rows. */
+/** Thẻ vé: sự kiện, chọn ghế, mã kiểu QR và các dòng thông tin. */
 export function TicketPass({ pass }: TicketPassProps) {
   const { ticket } = pass;
   if (!ticket) {
@@ -123,7 +124,7 @@ export function TicketPass({ pass }: TicketPassProps) {
   );
 }
 
-/** Action buttons under the pass (save image, open venue map). */
+/** Nút hành động dưới thẻ vé (lưu ảnh, mở bản đồ địa điểm). */
 export function TicketPassActions({ pass }: TicketPassProps) {
   return (
     <View style={styles.actions}>

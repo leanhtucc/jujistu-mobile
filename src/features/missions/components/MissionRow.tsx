@@ -19,21 +19,24 @@ export interface MissionRowProps {
   readonly shaking?: boolean;
 }
 
-/** One mission line with its progress and action state. `shaking` plays the reward animation; `index` staggers the entrance. */
+/** Một dòng nhiệm vụ gồm tiến độ và nút hành động; `shaking` chạy animation nhận thưởng, `index` làm lệch thời điểm xuất hiện. */
 export function MissionRow({
   mission,
   onPress,
   index = 0,
   shaking = false,
 }: MissionRowProps) {
+  // Trạng thái hiển thị suy ra từ status của nhiệm vụ
   const claimable = mission.status === 'claimable';
   const claimed = mission.status === 'claimed';
   const handlePress = () => onPress(mission.id);
 
+  // Giá trị animation: hiện dần + trượt lên khi xuất hiện, lắc ngang khi nhận thưởng
   const entranceOpacity = useRef(new Animated.Value(0)).current;
   const entranceTranslateY = useRef(new Animated.Value(12)).current;
   const shakeX = useRef(new Animated.Value(0)).current;
 
+  // Animation xuất hiện: mỗi dòng trễ thêm 55ms theo index để hiện lần lượt
   useEffect(() => {
     const delay = index * 55;
     const anim = Animated.parallel([
@@ -56,6 +59,7 @@ export function MissionRow({
     return () => anim.stop();
   }, [entranceOpacity, entranceTranslateY, index]);
 
+  // Lắc dòng nhiệm vụ khi vừa nhận thưởng (tắt dần biên độ rồi về 0)
   useEffect(() => {
     if (shaking) {
       Animated.sequence([

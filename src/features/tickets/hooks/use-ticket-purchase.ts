@@ -1,9 +1,9 @@
 /**
- * Ticket purchase flow, hook layer.
- * Flow: TicketPurchaseScreen -> useTicketPurchase (this file) -> TicketSeatMap /
+ * Hook luồng mua vé.
+ * Luồng: TicketPurchaseScreen -> useTicketPurchase (file này) -> TicketSeatMap /
  * TicketZonePanel / TicketConfirmSheet.
- * Stages: pick (session, zone, seats) -> confirm sheet -> pay -> done.
- * Mock seam (ADR-0019): payment is simulated with a timer; no real transaction yet.
+ * Các bước: pick (suất, khu, ghế) -> confirm sheet -> thanh toán -> done.
+ * Thanh toán chỉ giả lập bằng timer, chưa có giao dịch thật (ADR-0019).
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
@@ -46,7 +46,7 @@ export interface SummaryRow {
 }
 
 export interface UseTicketPurchaseOptions {
-  /** Stand preselected when the flow opens, e.g. from a shop ticket product. */
+  /** Khán đài chọn sẵn khi mở luồng, ví dụ từ sản phẩm vé trong shop. */
   readonly initialZone?: ZoneId;
 }
 
@@ -83,13 +83,14 @@ export interface UseTicketPurchaseResult {
 }
 
 /**
- * Owns the purchase state: chosen session, zone, seats or general quantity, payment
- * method and stage. `pay` simulates a payment with a timer (cleared on unmount) and
- * moves the stage to `done`.
+ * Giữ state mua vé: suất, khu, ghế hoặc số lượng vé tự do, phương thức thanh toán và bước
+ * hiện tại. `pay` giả lập thanh toán bằng timer (huỷ khi unmount) rồi lưu vé và chuyển
+ * sang `done`.
  */
 export function useTicketPurchase({
   initialZone = 'vip',
 }: UseTicketPurchaseOptions = {}): UseTicketPurchaseResult {
+  // State của luồng mua: suất, khu, ghế đã chọn, số vé tự do, confirm sheet, thanh toán và bước
   const [sessionIndex, setSessionIndex] = useState(0);
   const [zoneId, setZoneId] = useState<ZoneId>(initialZone);
   const [seats, setSeats] = useState<readonly string[]>([]);
@@ -103,6 +104,7 @@ export function useTicketPurchase({
   const notice = useTransientMessage();
   const payTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
+  // Huỷ timer thanh toán giả lập khi unmount
   useEffect(
     () => () => {
       if (payTimer.current) {
@@ -112,6 +114,7 @@ export function useTicketPurchase({
     [],
   );
 
+  // Dữ liệu suy ra: suất, khu, số vé, tình trạng các khu, lưới ghế và giá
   const session = TICKET_EVENT.sessions[sessionIndex];
   const zone = findZone(zoneId);
   const quantity = zone.generalAdmission ? generalQuantity : seats.length;
@@ -127,6 +130,7 @@ export function useTicketPurchase({
   );
   const pricing = computePricing(zone, quantity);
 
+  // Đổi suất: bỏ ghế đã chọn, giữ khu hiện tại nếu còn vé, không thì quay về VIP
   const selectSession = useCallback((index: number) => {
     setSessionIndex(index);
     setSeats([]);
@@ -137,6 +141,7 @@ export function useTicketPurchase({
     );
   }, []);
 
+  // Đổi khu: khu hết vé chỉ báo thông báo; khu hợp lệ thì bỏ ghế đã chọn
   const selectZone = useCallback(
     (nextZone: ZoneId) => {
       const target = findZone(nextZone);
@@ -150,6 +155,7 @@ export function useTicketPurchase({
     [notice, session],
   );
 
+  // Chọn / bỏ chọn ghế; ghế đã bán hoặc vượt giới hạn vé mỗi lần mua chỉ báo thông báo
   const toggleSeat = useCallback(
     (seatId: string) => {
       const row = seatRows.find(item => seatId.startsWith(item.label));
@@ -176,6 +182,7 @@ export function useTicketPurchase({
     [notice, seatRows, seats.length],
   );
 
+  // Tăng giảm số vé tự do, giữ trong khoảng 1..MAX_GENERAL_TICKETS
   const changeGeneralQuantity = useCallback(
     (delta: number) => {
       if (delta > 0 && generalQuantity >= MAX_GENERAL_TICKETS) {
@@ -189,6 +196,7 @@ export function useTicketPurchase({
     [generalQuantity, notice],
   );
 
+  // Thanh toán giả lập: bỏ qua nếu đang xử lý; hết MOCK_PAYMENT_MS thì lưu vé, đóng sheet, sang `done`
   const pay = useCallback(() => {
     if (paying) {
       return;
@@ -206,6 +214,7 @@ export function useTicketPurchase({
     }, MOCK_PAYMENT_MS);
   }, [notice, paying, quantity, seats, session, zone]);
 
+  // Các dòng tóm tắt đơn hiển thị trong confirm sheet
   const summaryRows: readonly SummaryRow[] = [
     {
       label: 'Buổi',

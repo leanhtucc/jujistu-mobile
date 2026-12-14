@@ -21,8 +21,8 @@ export interface TicketConfirmSheetProps {
 }
 
 /**
- * Bottom sheet that summarises the order (rows, total), lets the user pick a payment
- * method and confirm. Shows the paying state while `paying` is true.
+ * Bottom sheet tóm tắt đơn (các dòng, tổng tiền), cho chọn phương thức thanh toán và xác
+ * nhận; hiện trạng thái đang thanh toán khi `paying` là true.
  */
 export function TicketConfirmSheet({
   visible,

@@ -14,10 +14,12 @@ export interface TicketSeatMapProps {
   readonly onSelectZone: (zoneId: ZoneId) => void;
 }
 
+/** Lấy khu theo id; sơ đồ luôn có đủ bốn khu a, b, c, vip nên không kiểm tra thiếu. */
 function find(zones: readonly ZoneAvailability[], id: ZoneId) {
   return zones.find(item => item.zone.id === id) as ZoneAvailability;
 }
 
+/** Chọn màu viền, nền, chữ và chữ trạng thái theo khu: hết vé, đang chọn hoặc bình thường. */
 function zoneColors(item: ZoneAvailability) {
   return {
     borderColor: item.soldOut
@@ -43,6 +45,7 @@ function zoneColors(item: ZoneAvailability) {
   };
 }
 
+/** Nút bấm của một khu: đổi màu theo trạng thái, phóng nhẹ khi được chọn, thu nhỏ khi nhấn. */
 function ZoneButton({
   item,
   onPress,
@@ -79,6 +82,7 @@ function ZoneButton({
   );
 }
 
+/** Khu hai bên thảm (B, C): chữ cái khu, giá làm tròn theo nghìn và trạng thái còn vé. */
 function SideZone({
   item,
   letter,
@@ -105,7 +109,7 @@ function SideZone({
   );
 }
 
-/** Venue map; each zone shows availability and calls `onSelectZone` when pressed. */
+/** Sơ đồ địa điểm; mỗi khu hiện tình trạng còn vé và gọi `onSelectZone` khi bấm. */
 export function TicketSeatMap({ zones, onSelectZone }: TicketSeatMapProps) {
   const a = find(zones, 'a');
   const b = find(zones, 'b');

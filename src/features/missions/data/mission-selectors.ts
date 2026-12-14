@@ -8,14 +8,14 @@ import type {
   StreakDay,
 } from '../types/mission.types';
 
-/** Vietnamese thousands grouping (`12.500`) without relying on `Intl`. */
+/** Định dạng số kiểu Việt Nam, ngăn nghìn bằng dấu chấm (`12.500`), không dùng `Intl`. */
 export function formatCoins(value: number): string {
   return Math.round(value)
     .toString()
     .replace(/\B(?=(\d{3})+(?!\d))/g, '.');
 }
 
-/** `HH:MM:SS` countdown label. */
+/** Nhãn đếm ngược dạng `HH:MM:SS`. */
 export function formatCountdown(totalSeconds: number): string {
   const seconds = Math.max(0, Math.floor(totalSeconds));
   return [
@@ -27,6 +27,7 @@ export function formatCountdown(totalSeconds: number): string {
     .join(':');
 }
 
+/** Ghép định nghĩa nhiệm vụ với tiến độ thành các dòng hiển thị; chưa có tiến độ thì coi là `todo`. */
 export function buildMissionRows(
   definitions: readonly MissionDefinition[],
   progress: Readonly<Record<string, MissionProgress>>,
@@ -37,6 +38,7 @@ export function buildMissionRows(
       status: 'todo' as const,
       busy: false,
     };
+    // Chỉ nhiệm vụ nhiều bước mới hiện thanh tiến độ
     const showProgress = definition.target > 1;
 
     return {
@@ -51,11 +53,12 @@ export function buildMissionRows(
   });
 }
 
-/** Splits a server mission into its definition and the fan's progress. */
+/** Tách nhiệm vụ từ server thành định nghĩa và tiến độ của người hâm mộ. */
 export function fromRemoteMission(mission: RemoteMission): {
   definition: MissionDefinition;
   progress: MissionProgress;
 } {
+  // Đổi status của server sang status của app; nhiệm vụ do hệ thống ghi nhận thì là `pending`
   const status: MissionStatus =
     mission.status === 'CLAIMED'
       ? 'claimed'
@@ -77,8 +80,8 @@ export function fromRemoteMission(mission: RemoteMission): {
 }
 
 /**
- * Seven streak days: `day` days already claimed; today's slot is the next one unless it is
- * claimed already.
+ * Dựng 7 ngày chuỗi đăng nhập: `day` ngày đã nhận; ô hôm nay là ô kế tiếp trừ khi đã nhận
+ * rồi.
  */
 export function buildStreak(
   day: number,
@@ -98,7 +101,7 @@ export function buildStreak(
   }));
 }
 
-/** Local calendar day (YYYY-MM-DD), used as the progress ref of missions counted on press. */
+/** Ngày lịch theo giờ máy (YYYY-MM-DD), dùng làm ref tiến độ của nhiệm vụ tính khi bấm. */
 export function localDayKey(now: Date): string {
   return [
     now.getFullYear(),
