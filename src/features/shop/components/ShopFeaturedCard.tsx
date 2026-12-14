@@ -16,7 +16,7 @@ export interface ShopFeaturedCardProps {
   readonly onPress: (product: Product) => void;
 }
 
-/** Featured (HOT) product on gi-cotton, the only light surface in the app. */
+/** Thẻ sản phẩm nổi bật (HOT) trên nền gi-cotton, bề mặt sáng duy nhất của app. */
 export function ShopFeaturedCard({ product, onPress }: ShopFeaturedCardProps) {
   return (
     <Pressable

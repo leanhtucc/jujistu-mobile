@@ -19,11 +19,11 @@ export interface ShopCartSheetProps {
   readonly busy: boolean;
   readonly onClose: () => void;
   readonly onChangeLine: (variantId: number, delta: number) => void;
-  /** Starts ordering; the button is hidden when ordering is not wired yet. */
+  /** Bắt đầu đặt hàng; nút bị ẩn khi chưa nối luồng đặt hàng. */
   readonly onCheckout?: () => void;
 }
 
-/** Cart bottom sheet: server lines, totals and the checkout button. */
+/** Bottom sheet giỏ hàng: các dòng từ server, tổng tiền và nút thanh toán. */
 export function ShopCartSheet({
   visible,
   cart,
@@ -33,6 +33,7 @@ export function ShopCartSheet({
   onChangeLine,
   onCheckout,
 }: ShopCartSheetProps) {
+  // Dòng hết hàng sẽ chặn thanh toán cho tới khi người dùng xoá khỏi giỏ
   const lines = cart?.lines ?? [];
   const blocked = lines.some(line => !line.available);
 

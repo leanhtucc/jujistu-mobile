@@ -21,6 +21,7 @@ export interface ShopOrdersScreenProps {
   readonly onOpenOrder: (code: string) => void;
 }
 
+/** Một dòng đơn trong lịch sử: mã, trạng thái, tóm tắt món đầu tiên, ngày đặt và tổng tiền. */
 function OrderRow({
   order,
   onPress,
@@ -59,7 +60,7 @@ function OrderRow({
   );
 }
 
-/** The fan's order history, newest first. */
+/** Lịch sử đơn hàng của fan, mới nhất trước. */
 export function ShopOrdersScreen({
   onBack,
   onOpenOrder,
@@ -67,6 +68,7 @@ export function ShopOrdersScreen({
   const insets = useSafeAreaInsets();
   const orders = useShopOrders();
 
+  // Nội dung khi danh sách rỗng: đang tải, lỗi (kèm thử lại) hoặc chưa có đơn
   let empty: React.ReactNode = null;
   if (orders.isLoading) {
     empty = (

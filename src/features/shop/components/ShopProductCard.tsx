@@ -14,7 +14,7 @@ export interface ShopProductCardProps {
   readonly onQuickAdd: (product: Product) => void;
 }
 
-/** Grid card for a product. Press opens details; the quick-add button adds it to the cart. */
+/** Thẻ sản phẩm trong lưới: bấm để mở chi tiết, nút thêm nhanh để bỏ vào giỏ. */
 export function ShopProductCard({
   product,
   onPress,

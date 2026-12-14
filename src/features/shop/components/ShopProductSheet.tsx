@@ -21,7 +21,7 @@ export interface ShopProductSheetProps {
   readonly onAdd: () => void;
 }
 
-/** Bottom sheet to choose a variant and quantity before adding to the cart. Hidden when `sheet` is null. */
+/** Bottom sheet chọn biến thể và số lượng trước khi thêm vào giỏ; ẩn khi `sheet` là null. */
 export function ShopProductSheet({
   sheet,
   onClose,
@@ -29,6 +29,7 @@ export function ShopProductSheet({
   onChangeQuantity,
   onAdd,
 }: ShopProductSheetProps) {
+  // Số lượng tối đa bị chặn bởi giới hạn dòng giỏ và tồn kho của biến thể
   const maxQuantity = Math.min(MAX_LINE_QUANTITY, sheet?.variant?.stock ?? 1);
 
   return (
