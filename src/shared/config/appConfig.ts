@@ -14,25 +14,16 @@ export type AppConfig = Readonly<{
 
 type EnvironmentSettings = Omit<AppConfig, 'environment'>;
 
+/** Values inlined at bundle time from `.env.<JUJISTU_ENV>` by the Babel plugin. */
+export type EnvironmentValues = Readonly<{
+  API_BASE_URL?: string;
+  API_DEBUG?: string;
+}>;
+
 declare const process: {
-  readonly env: {
+  readonly env: EnvironmentValues & {
     readonly JUJISTU_ENV?: string;
   };
-};
-
-const settings: Record<AppEnvironment, EnvironmentSettings> = {
-  development: {
-    apiBaseUrl: 'https://api.anhpddev.com',
-    enableDebugLogging: true,
-  },
-  staging: {
-    apiBaseUrl: 'https://api.anhpddev.com',
-    enableDebugLogging: true,
-  },
-  production: {
-    apiBaseUrl: null,
-    enableDebugLogging: false,
-  },
 };
 
 /** Validates `JUJISTU_ENV`; throws on anything but development, staging or production so a typo fails fast. */
@@ -71,6 +62,27 @@ export function createAppConfig(
   });
 }
 
+/**
+ * Turns the raw `.env` values into settings. A missing `API_DEBUG` enables debug logging
+ * everywhere except production; any value other than `true` or `false` throws.
+ */
+export function readEnvironmentSettings(
+  environment: AppEnvironment,
+  values: EnvironmentValues,
+): EnvironmentSettings {
+  const debug = values.API_DEBUG;
+
+  if (debug !== undefined && debug !== 'true' && debug !== 'false') {
+    throw new Error(`API_DEBUG must be "true" or "false", got "${debug}".`);
+  }
+
+  return {
+    apiBaseUrl: values.API_BASE_URL || null,
+    enableDebugLogging:
+      debug === undefined ? environment !== 'production' : debug === 'true',
+  };
+}
+
 function validateApiBaseUrl(
   environment: AppEnvironment,
   value: string | null,
@@ -100,4 +112,10 @@ function validateApiBaseUrl(
 
 const environment = parseAppEnvironment(process.env.JUJISTU_ENV);
 
-export const appConfig = createAppConfig(environment, settings[environment]);
+export const appConfig = createAppConfig(
+  environment,
+  readEnvironmentSettings(environment, {
+    API_BASE_URL: process.env.API_BASE_URL,
+    API_DEBUG: process.env.API_DEBUG,
+  }),
+);

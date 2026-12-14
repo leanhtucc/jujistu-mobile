@@ -1,8 +1,13 @@
+/**
+ * Replaces `process.env.<KEY>` with a literal for every key in `options.values`.
+ * React Native has no runtime `process.env`, so configuration is fixed at bundle time.
+ * A key whose value is undefined becomes `undefined`; keys not listed stay untouched.
+ */
 module.exports = function inlineJujistuEnvironment({ types }, options) {
-  const environment = options.environment;
+  const values = options.values;
 
-  if (!environment) {
-    throw new Error('The JUJISTU Babel environment option is required.');
+  if (!values?.JUJISTU_ENV) {
+    throw new Error('The JUJISTU Babel values.JUJISTU_ENV option is required.');
   }
 
   return {
@@ -13,7 +18,8 @@ module.exports = function inlineJujistuEnvironment({ types }, options) {
 
         if (
           node.computed ||
-          !types.isIdentifier(node.property, { name: 'JUJISTU_ENV' }) ||
+          !types.isIdentifier(node.property) ||
+          !Object.hasOwn(values, node.property.name) ||
           !types.isMemberExpression(node.object) ||
           node.object.computed ||
           !types.isIdentifier(node.object.property, { name: 'env' }) ||
@@ -22,7 +28,12 @@ module.exports = function inlineJujistuEnvironment({ types }, options) {
           return;
         }
 
-        memberPath.replaceWith(types.stringLiteral(environment));
+        const value = values[node.property.name];
+        memberPath.replaceWith(
+          value === undefined
+            ? types.identifier('undefined')
+            : types.stringLiteral(value),
+        );
       },
     },
   };
