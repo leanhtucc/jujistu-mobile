@@ -18,6 +18,7 @@ export interface AppBeltBarProps {
   readonly testID?: string;
 }
 
+// Màu thân đai theo cấp đai
 const BELT_COLORS: Record<BeltRank, string> = {
   white: '#EFEAE1',
   blue: '#2F5DA8',
@@ -26,6 +27,7 @@ const BELT_COLORS: Record<BeltRank, string> = {
   black: '#141414',
 };
 
+// Màu dải tay đai (nơi hiển thị các vạch); đai đen dùng dải đỏ theo chuẩn BJJ
 const BAR_COLORS: Record<BeltRank, string> = {
   white: '#0A0A0A',
   blue: '#0A0A0A',
@@ -34,6 +36,7 @@ const BAR_COLORS: Record<BeltRank, string> = {
   black: '#D42A1E',
 };
 
+/** Thanh đai võ theo cấp đai, kèm tối đa 4 vạch (degree) ở đầu đai. */
 export function AppBeltBar({
   belt = 'brown',
   degrees = 0,
@@ -42,6 +45,7 @@ export function AppBeltBar({
   style,
   testID = 'app-belt-bar',
 }: AppBeltBarProps) {
+  // Giới hạn số vạch trong 0..4 và tỉ lệ độ rộng dải tay theo chiều cao đai
   const safeDegrees = Math.min(4, Math.max(0, degrees));
   const sleeveWidth = Math.max(28, height * 2.4);
 

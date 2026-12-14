@@ -11,6 +11,7 @@ export interface ProgressProps {
   status?: ProgressStatus;
 }
 
+/** Một đoạn tiến trình: đoạn đã hoàn thành tô gradient primary, đoạn sắp tới tô màu nền nhạt. */
 export function AppProgress({ status = 'completed' }: ProgressProps) {
   const completed = status === 'completed';
 

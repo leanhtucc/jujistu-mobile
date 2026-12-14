@@ -12,6 +12,7 @@ export interface ChipProps {
   readonly testID?: string;
 }
 
+/** Chip lọc/chọn dạng nút; chip đang chọn đổi màu accent và nghiêng nhẹ. */
 export function AppChip({
   label,
   selected = false,
@@ -29,7 +30,7 @@ export function AppChip({
       style={({ pressed }) => [
         styles.root,
         selected ? styles.selected : styles.idle,
-        // Selected chips tilt slightly, like a strip of tape (design system).
+        // Chip đang chọn nghiêng nhẹ như một dải băng dính (theo design system).
         selected ? styles.tilt : null,
         pressed ? styles.pressed : null,
       ]}

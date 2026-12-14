@@ -18,6 +18,7 @@ export interface BottomSheetProps {
   readonly testID?: string;
 }
 
+/** Bottom sheet dạng Modal trượt từ dưới lên; chạm nền tối hoặc nút back để đóng, chừa safe area phía dưới. */
 export function AppBottomSheet({
   visible,
   onClose,
@@ -26,6 +27,7 @@ export function AppBottomSheet({
   children,
   testID = 'app-bottom-sheet',
 }: BottomSheetProps) {
+  // Chừa khoảng safe area phía dưới cho padding của sheet
   const insets = useSafeAreaInsets();
 
   return (

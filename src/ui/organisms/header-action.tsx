@@ -18,6 +18,7 @@ import {
   resolveHeaderIconSize,
 } from './header-theme';
 
+/** Props của nút action ở hai đầu header. */
 export interface HeaderActionProps {
   icon: IconName;
   onPress: () => void;
@@ -27,6 +28,7 @@ export interface HeaderActionProps {
 
 const HEADER_ACTION_GRADIENT_ID = 'header-action-gradient';
 
+/** Nền gradient trắng mờ kèm viền bên trong cho nút action của header. */
 export function HeaderActionGradientSurface() {
   const { width, height } = HEADER_ACTION_THEME;
   const { strokeWidth, inset, innerRadius } = HEADER_ACTION_INSIDE_STROKE;
@@ -74,6 +76,7 @@ export function HeaderActionGradientSurface() {
   );
 }
 
+/** Nút action vuông của header: nền gradient, icon ở giữa; size icon mặc định lấy theo tên icon. */
 export function HeaderActionComponent({
   icon,
   onPress,

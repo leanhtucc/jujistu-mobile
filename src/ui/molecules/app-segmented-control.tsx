@@ -15,6 +15,7 @@ export interface SegmentedControlProps {
   readonly testID?: string;
 }
 
+/** Thanh chọn một trong nhiều đoạn dạng viên thuốc, đọc như tablist với accessibility. */
 export function AppSegmentedControl({
   options,
   activeKey,

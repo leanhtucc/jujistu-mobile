@@ -11,11 +11,11 @@ export interface GlyphProps {
 export type GlyphComponent = React.ComponentType<GlyphProps>;
 
 /**
- * Public IconName union derived strictly from the implemented glyph registry.
- * Contains ONLY VERIFIED_IMPLEMENTED glyphs.
- * Candidate and blocked glyphs are NOT included until verified and registered.
+ * Union IconName công khai, suy ra trực tiếp từ registry glyph đã triển khai.
+ * Chỉ gồm các glyph VERIFIED_IMPLEMENTED; glyph ứng viên hoặc bị chặn chưa
+ * được kiểm duyệt và đăng ký thì không có mặt.
  *
- * When the registry is empty (0 verified glyphs), this evaluates to `never`.
+ * Khi registry rỗng (0 glyph đã kiểm duyệt), kiểu này là `never`.
  */
 export type IconName = keyof typeof glyphs;
 

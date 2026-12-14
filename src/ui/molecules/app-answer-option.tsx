@@ -11,8 +11,10 @@ import {
 } from './answer-option-theme';
 import type { AnswerOptionProps } from './answer-option.types';
 
+// Kích thước ảnh tối đa của đáp án dạng ảnh (px)
 const IMAGE_MAX_SIZE = 140;
 
+/** Ô đáp án: nhãn kèm icon hoặc ảnh, màu và khả năng bấm tuỳ theo state/selected/disabled. */
 export function AppAnswerOption({
   label,
   onPress,
@@ -31,6 +33,7 @@ export function AppAnswerOption({
   testID,
 }: AnswerOptionProps) {
   const [isPressed, setIsPressed] = useState(false);
+  // Gộp state, selected và disabled thành trạng thái hiệu lực rồi suy ra cờ bấm/chọn
   const effectiveState = resolveAnswerOptionEffectiveState({
     state,
     selected,
@@ -44,6 +47,7 @@ export function AppAnswerOption({
     effectiveState === 'success';
   const isInteractive = Boolean(onPress) && !isDisabled;
 
+  // Lấy recipe kích thước, màu và bố cục theo trạng thái; đáp án dạng ảnh luôn căn giữa
   const sizeRecipe = answerOptionSizeRecipes[size];
   const colors = resolveAnswerOptionColors(effectiveState);
 
@@ -51,6 +55,7 @@ export function AppAnswerOption({
   const hasLabel = label.trim().length > 0;
   const resolvedAlignText = hasImage ? 'center' : alignText;
 
+  // Độ mờ: ưu tiên prop `opacity`, rồi disabled, rồi hiệu ứng đang nhấn
   const resolvedOpacity =
     opacity ?? (isDisabled ? opacityTokens.disabled : isPressed ? 0.85 : 1);
 
@@ -94,6 +99,7 @@ export function AppAnswerOption({
       ]}
       testID={testID}
     >
+      {/* Đáp án dạng ảnh: ảnh bên trên, nhãn (nếu có) bên dưới; ngược lại là hàng icon + nhãn */}
       {hasImage ? (
         <View style={styles.imageLayout}>
           <Image

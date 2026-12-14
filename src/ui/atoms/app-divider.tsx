@@ -15,6 +15,7 @@ export interface DividerProps {
   length?: DimensionValue;
 }
 
+/** Đường kẻ phân cách ngang hoặc dọc; không được đọc bởi screen reader. */
 export function AppDivider({ direction = 'horizontal', length }: DividerProps) {
   const isHorizontal = direction === 'horizontal';
   const resolvedLength = length ?? (isHorizontal ? 161 : 58);

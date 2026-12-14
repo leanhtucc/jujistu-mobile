@@ -6,15 +6,16 @@ import { primitiveColors, semanticColors } from '@jujistu/shared/theme';
 import { PrimaryGradientFill } from '../utils/primary-gradient-fill';
 
 export interface ProgressBarProps {
-  /** Completed fraction, clamped to 0..1. */
+  /** Tỉ lệ hoàn thành, được chặn trong khoảng 0..1. */
   readonly value: number;
   readonly height?: number;
-  /** When segments > 1, renders discrete pill segments matching the prototype. */
+  /** Khi segments > 1, hiển thị thành các đoạn viên thuốc rời nhau theo prototype. */
   readonly segments?: number;
   readonly accessibilityLabel?: string;
   readonly testID?: string;
 }
 
+/** Thanh tiến độ liền mạch hoặc chia đoạn; luôn báo giá trị 0..100 cho accessibility. */
 export function AppProgressBar({
   value,
   height = 6,
@@ -22,8 +23,10 @@ export function AppProgressBar({
   accessibilityLabel,
   testID = 'app-progress-bar',
 }: ProgressBarProps) {
+  // Giá trị không hợp lệ (NaN, ngoài khoảng) được đưa về 0..1
   const fraction = Math.min(1, Math.max(0, Number.isFinite(value) ? value : 0));
 
+  // Dạng chia đoạn: tô các đoạn đầu theo tỉ lệ hoàn thành
   if (segments && segments > 1) {
     const filledCount = Math.round(fraction * segments);
     return (
@@ -65,6 +68,7 @@ export function AppProgressBar({
     );
   }
 
+  // Dạng liền mạch: một thanh fill có chiều rộng theo phần trăm
   return (
     <View
       accessibilityLabel={accessibilityLabel}
@@ -80,7 +84,7 @@ export function AppProgressBar({
         ]}
         testID={`${testID}-fill`}
       >
-        {/* The key remounts the SVG: on Android it keeps its first size when the fill grows. */}
+        {/* Đổi key để remount SVG: trên Android SVG giữ kích thước ban đầu khi fill dài ra. */}
         {fraction > 0 ? (
           <PrimaryGradientFill key={Math.round(fraction * 1000)} />
         ) : null}

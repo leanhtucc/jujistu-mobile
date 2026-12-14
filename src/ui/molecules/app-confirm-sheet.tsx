@@ -12,12 +12,12 @@ export interface ConfirmSheetProps {
   readonly message: string;
   readonly confirmLabel: string;
   readonly cancelLabel?: string;
-  /** Called when the user confirms; the sheet does not close itself. */
+  /** Gọi khi người dùng xác nhận; sheet không tự đóng. */
   readonly onConfirm: () => void;
   readonly onCancel: () => void;
 }
 
-/** Two-button confirmation on the shared bottom sheet (replaces the native Alert dialog). */
+/** Hộp xác nhận hai nút trên bottom sheet dùng chung (thay cho hộp thoại Alert gốc). */
 export function AppConfirmSheet({
   visible,
   title,

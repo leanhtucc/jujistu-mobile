@@ -12,12 +12,14 @@ export interface PaginationDotProps {
   active?: boolean;
 }
 
+// Chiều cao chấm và độ rộng khi active (chấm active kéo dài thành viên thuốc)
 const sizeRecipes = {
   small: { height: 6, activeWidth: 16 },
   medium: { height: 8, activeWidth: 20 },
   large: { height: 10, activeWidth: 24 },
 } as const;
 
+/** Chấm phân trang; chấm active dài hơn và tô gradient primary. */
 export function AppPaginationDot({
   size = 'small',
   active = false,

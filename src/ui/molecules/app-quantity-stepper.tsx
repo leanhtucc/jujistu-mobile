@@ -17,6 +17,7 @@ export interface QuantityStepperProps {
   readonly testID?: string;
 }
 
+/** Bộ tăng/giảm số lượng gồm hai nút icon và giá trị ở giữa; việc giới hạn min/max do nơi gọi quyết định qua `*Disabled`. */
 export function AppQuantityStepper({
   value,
   onDecrement,

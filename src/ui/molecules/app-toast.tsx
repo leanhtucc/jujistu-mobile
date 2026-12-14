@@ -5,6 +5,7 @@ import { AppIcon } from '../atoms/icon';
 import { resolveToastColors, toastTheme } from './toast-theme';
 import type { ToastProps } from './toast.types';
 
+/** Thông báo ngắn dạng toast (tiêu đề tuỳ chọn + nội dung); được đọc tự động như alert với accessibility. */
 export function AppToast({
   message,
   title,
@@ -16,10 +17,12 @@ export function AppToast({
   style,
   testID,
 }: ToastProps) {
+  // Ẩn hoàn toàn khi không visible
   if (!visible) {
     return null;
   }
 
+  // Tính màu, bố cục xếp chồng (có cả tiêu đề và nội dung) và nhãn accessibility
   const colors = resolveToastColors(status, styleVariant);
   const hasTitle = Boolean(title && title.trim().length > 0);
   const hasStackedContent = hasTitle && Boolean(message);

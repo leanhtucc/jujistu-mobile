@@ -15,9 +15,7 @@ export interface AppIconPresentationProps {
   style?: IconProps['style'];
 }
 
-/**
- * Pure visual presentation component used as an internal test seam.
- */
+/** Component hiển thị thuần tuý, dùng làm điểm tách nội bộ để test. */
 export function AppIconPresentation({
   Glyph,
   size = 24,
@@ -26,10 +24,12 @@ export function AppIconPresentation({
   accessible,
   style,
 }: AppIconPresentationProps) {
+  // Không có glyph thì không vẽ gì
   if (!Glyph) {
     return null;
   }
 
+  // Icon chỉ được đọc bởi screen reader khi có nhãn hoặc được bật rõ ràng
   const isAccessible = accessible ?? Boolean(accessibilityLabel);
 
   return (
@@ -45,9 +45,7 @@ export function AppIconPresentation({
   );
 }
 
-/**
- * Core JUJISTU icon primitive. Interactive behavior belongs in its parent.
- */
+/** Icon nền tảng của JUJISTU, tra glyph theo tên; hành vi tương tác thuộc về component cha. */
 export function AppIcon({
   name,
   size,

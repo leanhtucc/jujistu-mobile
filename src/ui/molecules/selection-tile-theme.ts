@@ -13,6 +13,7 @@ import type {
   SelectionTileTitleWeight,
 } from './selection-tile.types';
 
+/** Màu nền, viền, chữ và badge của ô chọn theo trạng thái. */
 export interface SelectionTileColors {
   background: string;
   border: string;
@@ -22,6 +23,7 @@ export interface SelectionTileColors {
   badgeText: string;
 }
 
+/** Kích thước, khoảng đệm và bo góc cố định của ô chọn. */
 export const SELECTION_TILE_THEME = {
   minHeight: 64,
   borderRadius: radius.md,
@@ -34,18 +36,18 @@ export const SELECTION_TILE_THEME = {
 } as const;
 
 /**
- * Resolves visual colors for SelectionTile based on state.
+ * Chọn màu hiển thị của SelectionTile theo trạng thái.
  *
- * NOTE ON STATUS MAPPINGS:
- * JUJISTU semantic tokens currently define error (`semanticColors.border.error` / `text.error`),
- * but do not define approved semantic tokens for success or warning.
- * Per Phase 8 constraints:
- * - 'error': styled faithfully with JUJISTU error tokens.
- * - 'focus' | 'selected': styled with JUJISTU accent tokens (`border.accent`, `surfaceSubtle`).
- * - 'success' & 'warning': state structure supported; falls back to explicit neutral styling
- *   pending token approval rather than incorrectly sharing the brand accent color.
- * - 'disabled': styled with `surface`, `border.default`, `text.tertiary`, `opacity.disabled`.
- * - 'default': styled with `surface`, `border.strong`, `text.primary`.
+ * LƯU Ý VỀ MAPPING TRẠNG THÁI:
+ * Semantic token của JUJISTU hiện chỉ định nghĩa error (`semanticColors.border.error` / `text.error`),
+ * chưa có token semantic được duyệt cho success hay warning.
+ * Theo ràng buộc Phase 8:
+ * - 'error': dùng đúng token error của JUJISTU.
+ * - 'focus' | 'selected': dùng token accent của JUJISTU (`border.accent`, `surfaceSubtle`).
+ * - 'success' và 'warning': cấu trúc state vẫn được hỗ trợ; tạm dùng style trung tính rõ ràng
+ *   cho tới khi token được duyệt, thay vì dùng nhầm màu accent của thương hiệu.
+ * - 'disabled': dùng `surface`, `border.default`, `text.tertiary`, `opacity.disabled`.
+ * - 'default': dùng `surface`, `border.strong`, `text.primary`.
  */
 export function resolveSelectionTileColors(
   state: SelectionTileState,
@@ -72,7 +74,7 @@ export function resolveSelectionTileColors(
       };
     case 'success':
     case 'warning':
-      // Unresolved status color mapping: explicit neutral fallback
+      // Chưa có mapping màu cho trạng thái này: dùng style trung tính rõ ràng
       return {
         background: semanticColors.background.surface,
         border: semanticColors.border.strong,
@@ -103,6 +105,7 @@ export function resolveSelectionTileColors(
   }
 }
 
+/** Chọn font family, size và weight của tiêu đề ô chọn theo độ đậm. */
 export function resolveSelectionTileTitleStyle(
   weight: SelectionTileTitleWeight,
 ) {
@@ -118,6 +121,7 @@ export function resolveSelectionTileTitleStyle(
   };
 }
 
+/** Xác định trạng thái hiệu lực: disabled thắng mọi thứ, sau đó đến `state` tường minh, rồi `checked`/`selected`. */
 export function resolveSelectionTileEffectiveState({
   state,
   checked,

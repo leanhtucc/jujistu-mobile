@@ -3,64 +3,62 @@ import type { ImageSourcePropType } from 'react-native';
 import type { IconName } from '../atoms/icon/icon.types';
 
 /**
- * Verified PNG node-render image source with exact Figma logical render
- * dimensions. These describe the IMAGE rendered inside the fixed 36×36
- * icon slot — NOT the outer slot size.
+ * Nguồn ảnh PNG đã kiểm duyệt, kèm kích thước render logic chính xác theo Figma.
+ * Kích thước này là của ẢNH hiển thị trong slot icon cố định 36×36,
+ * KHÔNG phải kích thước slot ngoài.
  *
- * @deprecated Prefer BottomNavigationIconNameSource (SVG/AppIcon path).
- * Kept for backward compatibility during the PNG→SVG migration.
+ * @deprecated Nên dùng BottomNavigationIconNameSource (đường SVG/AppIcon).
+ * Giữ lại để tương thích ngược trong thời gian chuyển từ PNG sang SVG.
  */
 export interface BottomNavigationImageSource {
   readonly source: ImageSourcePropType;
-  /** Logical image render width (Figma node logical width). */
+  /** Chiều rộng render logic của ảnh (theo node Figma). */
   readonly width: number;
-  /** Logical image render height (Figma node logical height). */
+  /** Chiều cao render logic của ảnh (theo node Figma). */
   readonly height: number;
 }
 
 /**
- * SVG/AppIcon icon slot. Uses a registered IconName glyph rendered via
- * AppIcon inside the fixed 36×36 icon slot.
+ * Slot icon dạng SVG/AppIcon: dùng glyph IconName đã đăng ký, vẽ bằng
+ * AppIcon trong slot icon cố định 36×36.
  *
- * `size` overrides the glyph size inside the slot (default: 28).
- * `color` overrides the glyph fill color for MONOCHROME_VECTOR glyphs.
- * FIXED_VISUAL glyphs (embedded rasters) ignore `color`.
+ * `size` ghi đè kích thước glyph trong slot (mặc định 28).
+ * `color` ghi đè màu tô của glyph MONOCHROME_VECTOR.
+ * Glyph FIXED_VISUAL (ảnh raster nhúng) bỏ qua `color`.
  */
 export interface BottomNavigationIconNameSource {
   readonly iconName: IconName;
-  /** Rendered size in logical pixels inside the 36×36 slot. Default: 28. */
+  /** Kích thước render (pixel logic) trong slot 36×36. Mặc định 28. */
   readonly size?: number;
   /**
-   * Fill color forwarded to MONOCHROME_VECTOR glyphs.
-   * FIXED_VISUAL glyphs ignore this value.
+   * Màu tô truyền cho glyph MONOCHROME_VECTOR.
+   * Glyph FIXED_VISUAL bỏ qua giá trị này.
    */
   readonly color?: string;
 }
 
 /**
- * Discriminated union: either a legacy PNG image slot or the new SVG/AppIcon slot.
- * Discriminated by the presence of `iconName` vs `source`.
+ * Discriminated union: slot ảnh PNG kiểu cũ hoặc slot SVG/AppIcon mới,
+ * phân biệt bằng việc có `iconName` hay `source`.
  */
 export type BottomNavigationIconSlot =
   | BottomNavigationImageSource
   | BottomNavigationIconNameSource;
 
 /**
- * Data model for a single Bottom Navigation tab item.
- * Navigation-independent: no routes, screens, or components.
+ * Dữ liệu của một tab trong Bottom Navigation.
+ * Không phụ thuộc điều hướng: không chứa route, màn hình hay component.
  */
 export interface BottomNavigationItemData<Key extends string = string> {
   readonly key: Key;
   readonly label: string;
   readonly activeIcon: BottomNavigationIconSlot;
   readonly inactiveIcon: BottomNavigationIconSlot;
-  /** Falls back to label when absent. */
+  /** Không có thì dùng `label`. */
   readonly accessibilityLabel?: string;
 }
 
-/**
- * Props for the controlled, data-driven AppBottomNavigation organism.
- */
+/** Props của AppBottomNavigation, component điều khiển từ ngoài và dựng từ dữ liệu. */
 export interface AppBottomNavigationProps<Key extends string = string> {
   readonly items: ReadonlyArray<BottomNavigationItemData<Key>>;
   readonly activeKey: Key;

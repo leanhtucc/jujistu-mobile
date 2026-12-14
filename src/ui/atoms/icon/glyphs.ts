@@ -67,11 +67,9 @@ import { ShoppingBagGlyph } from './glyphs/common/ic_shopping_bag';
 import { GiftMonoGlyph } from './glyphs/common/ic_gift_mono';
 import { MapPinGlyph } from './glyphs/common/ic_map_pin';
 
-/**
- * Immutable production registry of verified glyph components.
- */
+/** Registry bất biến của các glyph đã được kiểm duyệt dùng cho production. */
 export const glyphs = {
-  // ── Shared UI glyphs ──────────────────────────────────────────────
+  // ── Glyph dùng chung của UI ───────────────────────────────────────
   chevronLeft: ChevronLeftGlyph,
   logOut: LogOutGlyph,
   mail: MailGlyph,
@@ -86,7 +84,7 @@ export const glyphs = {
   bell: BellGlyph,
   arrowRight: ArrowRightGlyph,
   balanceAdd: AddGlyph,
-  // ── Phosphor vector glyphs (Jujitsu Design System) ─────────────────
+  // ── Glyph vector Phosphor (Jujitsu Design System) ──────────────────
   house: HouseGlyph,
   houseFill: HouseFillGlyph,
   storefront: StorefrontGlyph,
@@ -116,14 +114,14 @@ export const glyphs = {
   shoppingBag: ShoppingBagGlyph,
   giftMono: GiftMonoGlyph,
   mapPin: MapPinGlyph,
-  // ── Home quick-action glyphs ──────────────────────────────────────
+  // ── Glyph cho các lối tắt ở màn Home ──────────────────────────────
   club: ClubGlyph,
   gift: GiftGlyph,
   leaderboard: LeaderboardGlyph,
   live: LiveGlyph,
   minigame: MinigameGlyph,
   mmaAcademy: MmaAcademyGlyph,
-  // ── Bottom Navigation tab icons ───────────────────────────────────
+  // ── Icon tab của Bottom Navigation ────────────────────────────────
   homeActive: HomeActiveGlyph,
   homeInactive: HomeInactiveGlyph,
   shopActive: ShopActiveGlyph,
@@ -136,7 +134,7 @@ export const glyphs = {
   friendsInactive: FriendsInactiveGlyph,
   athletesActive: AthletesActiveGlyph,
   athletesInactive: AthletesInactiveGlyph,
-  // ── Video browsing and playback glyphs ───────────────────────────
+  // ── Glyph duyệt và phát video ─────────────────────────────────────
   search: SearchGlyph,
   play: PlayGlyph,
   volumeUp: VolumeUpGlyph,

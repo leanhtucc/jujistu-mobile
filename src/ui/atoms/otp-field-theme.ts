@@ -8,6 +8,7 @@ import {
 
 import type { OtpFieldSize, OtpFieldStatus } from './otp-field.types';
 
+/** Kích thước ô, khoảng cách và kiểu chữ của ô OTP theo size. */
 export interface OtpFieldSizeRecipe {
   height: number;
   width: number;
@@ -16,6 +17,7 @@ export interface OtpFieldSizeRecipe {
   textStyle: (typeof typography.heading)[keyof typeof typography.heading];
 }
 
+/** Chọn recipe kích thước của ô OTP theo size (`sm` là mặc định). */
 export function resolveOtpFieldSizeRecipe(
   size: OtpFieldSize,
 ): OtpFieldSizeRecipe {
@@ -48,6 +50,7 @@ export function resolveOtpFieldSizeRecipe(
   };
 }
 
+/** Chọn màu nền, viền, độ mờ và màu chữ của một ô OTP theo trạng thái lỗi, focus, đã nhập, disabled. */
 export function resolveOtpCellVisualRecipe({
   status,
   focused,

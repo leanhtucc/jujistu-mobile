@@ -8,20 +8,22 @@ export type CardVariant = 'surface' | 'elevated';
 export interface CardProps {
   readonly children?: React.ReactNode;
   readonly variant?: CardVariant;
-  /** Fold the top-right corner off at 45deg, like a gi lapel. Default on. */
+  /** Gập góc trên bên phải theo đường chéo 45 độ như ve áo gi. Mặc định bật. */
   readonly lapel?: boolean;
-  /** Dashed inner seam; use on the one or two cards per screen that matter. */
+  /** Đường chỉ khâu nét đứt bên trong; chỉ dùng cho một hai card quan trọng trên mỗi màn hình. */
   readonly stitched?: boolean;
-  /** Orange seam and border for a selected card. */
+  /** Đường chỉ và viền màu cam cho card đang được chọn. */
   readonly selected?: boolean;
-  /** Must equal the colour behind the card so the fold reads as a cut. */
+  /** Phải trùng màu nền phía sau card để phần gập trông như bị cắt. */
   readonly cutColor?: string;
   readonly style?: StyleProp<ViewStyle>;
   readonly testID?: string;
 }
 
+// Cạnh của hình vuông dùng để cắt góc ve áo (px)
 const LAPEL_SIZE = 14;
 
+/** Card nền surface/elevated với góc ve áo cắt chéo, đường chỉ khâu và viền nổi khi được chọn. */
 export function AppCard({
   children,
   variant = 'surface',
@@ -91,7 +93,7 @@ const styles = StyleSheet.create({
     right: 5,
     top: 5,
   },
-  // A square rotated 45deg and centred on the corner hides a triangle of the card.
+  // Hình vuông xoay 45 độ, đặt tâm ở góc, che đi một tam giác của card.
   lapelCut: {
     height: LAPEL_SIZE * 2,
     position: 'absolute',

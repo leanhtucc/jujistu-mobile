@@ -9,10 +9,15 @@ import type { OtpFieldProps } from './otp-field.types';
 
 const DEFAULT_DIGIT_COUNT = 6;
 
+/** Chỉ giữ chữ số và cắt đúng số ô OTP. */
 function normalizeOtp(value: string, digitCount: number) {
   return value.replace(/\D/g, '').slice(0, digitCount);
 }
 
+/**
+ * Ô nhập OTP gồm các ô hiển thị từng chữ số; một TextInput trong suốt phủ lên
+ * trên cùng để nhận bàn phím và autofill SMS.
+ */
 export function AppOtpField({
   value,
   onChangeText,
@@ -24,6 +29,7 @@ export function AppOtpField({
   containerStyle,
 }: OtpFieldProps) {
   const [focused, setFocused] = useState(false);
+  // Chuẩn hoá số ô và giá trị, rồi tách thành mảng chữ số cho từng ô
   const safeDigitCount = Number.isFinite(digitCount)
     ? Math.max(1, Math.floor(digitCount))
     : DEFAULT_DIGIT_COUNT;
@@ -36,6 +42,7 @@ export function AppOtpField({
       ),
     [normalizedValue, safeDigitCount],
   );
+  // Ô đang nhập là ô đầu tiên còn trống (hoặc ô cuối khi đã đủ)
   const sizeRecipe = resolveOtpFieldSizeRecipe(size);
   const activeIndex = Math.min(normalizedValue.length, safeDigitCount - 1);
 
@@ -74,6 +81,7 @@ export function AppOtpField({
           </View>
         );
       })}
+      {/* Input thật gần như trong suốt, phủ kín các ô để nhận thao tác nhập */}
       <TextInput
         accessibilityLabel={accessibilityLabel}
         accessibilityState={disabled ? { disabled: true } : undefined}

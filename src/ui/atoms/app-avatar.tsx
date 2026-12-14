@@ -19,12 +19,13 @@ export interface AvatarProps {
   readonly name: string;
   readonly source?: ImageSourcePropType;
   readonly size?: number;
-  /** When set, a belt strap is drawn under the avatar. */
+  /** Khi có giá trị, vẽ thêm dải đai bên dưới avatar. */
   readonly belt?: BeltRank;
   readonly degrees?: number;
   readonly testID?: string;
 }
 
+/** Lấy chữ cái đầu của họ và tên (từ đầu + từ cuối), viết hoa; tên rỗng trả về chuỗi rỗng. */
 function initialsOf(name: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean);
   if (parts.length === 0) {
@@ -35,6 +36,7 @@ function initialsOf(name: string): string {
   return (first + last).toUpperCase();
 }
 
+/** Avatar tròn: hiển thị ảnh nếu có `source`, ngược lại hiển thị chữ cái đầu; có thể kèm dải đai. */
 export function AppAvatar({
   name,
   source,
@@ -43,6 +45,7 @@ export function AppAvatar({
   degrees = 0,
   testID = 'app-avatar',
 }: AvatarProps) {
+  // Khung tròn chứa ảnh hoặc chữ cái đầu, dải đai (nếu có) nằm ngay bên dưới
   return (
     <View
       accessibilityLabel={name}

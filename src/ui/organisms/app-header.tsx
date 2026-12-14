@@ -12,15 +12,13 @@ import {
 import type { HeaderProps } from './header.types';
 
 /**
- * AppHeader v1 (Organism)
+ * Header điều hướng v1 (organism) gồm 3 cột đối xứng:
+ * [Nút quay lại: 40px] - [Gap: 12px] - [Tiêu đề: flex 1] - [Gap: 12px] - [Action bên phải/Spacer: 40px]
  *
- * Symmetrical 3-column navigation header:
- * [Leading Back Action: 40px] - [Gap: 12px] - [Center Title: flex 1] - [Gap: 12px] - [Trailing Action/Spacer: 40px]
- *
- * Architecture rules:
- * - PARENT_OWNS_SAFE_AREA: fixed visual height of 56px, top insets handled by parent.
- * - Navigation independent: callbacks injected via props, no router/navigation imports.
- * - Title remains perfectly centered whether trailing action is present or absent.
+ * Quy tắc kiến trúc:
+ * - PARENT_OWNS_SAFE_AREA: chiều cao cố định 56px, phần inset phía trên do parent xử lý.
+ * - Không phụ thuộc router: callback được truyền qua props.
+ * - Tiêu đề luôn nằm giữa dù có hay không có action bên phải.
  */
 export function AppHeader({
   title,
@@ -29,11 +27,12 @@ export function AppHeader({
   background = 'solid',
   trailingAction,
 }: HeaderProps) {
+  // Màu nền header theo kiểu solid hoặc transparent
   const backgroundColor = resolveHeaderBackgroundColor(background);
 
   return (
     <View style={[styles.container, { backgroundColor }]}>
-      {/* Leading Slot (Required Back Action) */}
+      {/* Slot đầu: nút quay lại (bắt buộc) */}
       <HeaderActionComponent
         icon="chevronLeft"
         onPress={onBackPress}
@@ -41,7 +40,7 @@ export function AppHeader({
         iconSize={24}
       />
 
-      {/* Center Slot (Title constrained to maintain full symmetry) */}
+      {/* Slot giữa: tiêu đề, bị giới hạn bề ngang để giữ đối xứng */}
       <View style={styles.titleContainer}>
         <Text
           accessibilityRole="header"
@@ -53,7 +52,7 @@ export function AppHeader({
         </Text>
       </View>
 
-      {/* Trailing Slot (Interactive Action or Noninteractive 40x40 Spacer) */}
+      {/* Slot cuối: action bấm được, hoặc spacer 40x40 không tương tác để tiêu đề vẫn ở giữa */}
       {trailingAction ? (
         <HeaderActionComponent
           icon={trailingAction.icon}

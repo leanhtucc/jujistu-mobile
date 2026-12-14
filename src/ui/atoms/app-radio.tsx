@@ -22,6 +22,7 @@ export interface RadioProps {
   accessibilityLabel?: string;
 }
 
+/** Radio button một lựa chọn; phần được chọn tô gradient primary kèm chấm giữa. */
 export function AppRadio({
   checked,
   onPress,
