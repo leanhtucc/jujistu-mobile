@@ -1,3 +1,7 @@
+/**
+ * Màn splash hiển thị lúc khởi động, do RootNavigator dựng và phủ lên trên navigation.
+ * Chỉ vẽ giao diện loading và báo onReady; việc tắt màn loading do RootNavigator quyết định.
+ */
 import { createLogger } from '@jujistu/shared/logger/logger';
 import {
   getResponsiveContentWidth,
@@ -15,10 +19,16 @@ const splashBackground = require('../../../assets/image/backgrounds/bg_splash.pn
 const log = createLogger('NavigationFallback');
 
 export interface NavigationFallbackProps {
+  /** Gọi một lần khi nền, logo và layout đã sẵn sàng hiển thị. */
   readonly onReady?: () => void;
+  /** Thời gian chạy thanh tiến trình, tính bằng ms. */
   readonly duration?: number;
 }
 
+/**
+ * Màn splash/loading: logo, lời chào và thanh tiến trình chạy trong `duration` ms.
+ * Ẩn cho tới khi ảnh và layout xong, sau đó gọi onReady.
+ */
 export function NavigationFallback({
   onReady,
   duration = 4000,
@@ -26,6 +36,7 @@ export function NavigationFallback({
   const insets = useSafeAreaInsets();
   const responsive = useResponsive();
   const contentWidth = getResponsiveContentWidth(responsive);
+  // Kích thước chữ, logo, hero theo từng nhóm thiết bị
   const layout = selectResponsiveValue(responsive, {
     compactPhone: {
       heroWidth: 290,
@@ -83,8 +94,10 @@ export function NavigationFallback({
   const [logoSettled, setLogoSettled] = useState(false);
   const [hasLayout, setHasLayout] = useState(false);
   const [trackWidth, setTrackWidth] = useState(0);
+  // Cảnh chỉ hiện (hết scenePending) khi nền, logo đã tải xong và đã có layout, tránh nháy
   const sceneReady = backgroundSettled && logoSettled && hasLayout;
 
+  // Chỉ chạy thanh tiến trình sau khi cảnh sẵn sàng để thời gian hiển thị tính đúng
   useEffect(() => {
     if (!sceneReady) {
       return;
@@ -101,12 +114,14 @@ export function NavigationFallback({
     return () => animation.stop();
   }, [duration, progress, sceneReady]);
 
+  // Báo cho RootNavigator biết màn loading đã sẵn sàng
   useEffect(() => {
     if (sceneReady) {
       onReady?.();
     }
   }, [onReady, sceneReady]);
 
+  // Ảnh lỗi vẫn coi là đã xong (chỉ log) để màn loading không kẹt mãi
   const handleBackgroundError = useCallback(() => {
     log.error('Loading background failed to load');
     setBackgroundSettled(true);

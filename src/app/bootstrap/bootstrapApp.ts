@@ -4,24 +4,27 @@ import { tokenManager } from '@jujistu/shared/services/api';
 
 const log = createLogger('Bootstrap');
 
+// Cờ chặn bootstrap chạy lặp
 let isBootstrapped = false;
 
+/** Khởi tạo app một lần duy nhất; chỉ ghi log vì config đã được validate lúc import. */
 export function bootstrapApp() {
   if (isBootstrapped) {
     return;
   }
 
-  // Importing the config module validates the environment before this runs.
+  // Import module config ở đầu file đã validate môi trường trước khi chạy tới đây
   log.info('Application bootstrap initialized');
   isBootstrapped = true;
 }
 
 /**
- * Restore authentication session credentials from storage.
- * Returns true if an existing access token is found, false otherwise.
+ * Kiểm tra storage xem còn access token của phiên cũ không.
+ * Trả về true nếu có token, false nếu không có hoặc đọc storage lỗi (lỗi chỉ được log).
  */
 export async function restoreSession(): Promise<boolean> {
   try {
+    // Đọc access token đã lưu; chỉ báo có/không, không xác thực token ở đây
     const token = await tokenManager.getAccessToken();
     log.info(token ? 'Existing session detected' : 'No stored session found');
     return Boolean(token);
