@@ -1,7 +1,7 @@
 /**
- * Athletes feature, profile hook.
- * Flow: AthleteJourneyScreen -> useAthleteProfile (this file) -> athlete-service.getAthleteProfile.
- * Opening a profile counts a step of the "view athletes" mission.
+ * Hook hồ sơ VĐV của feature athletes.
+ * Luồng: AthleteJourneyScreen -> useAthleteProfile (file này) -> athlete-service.getAthleteProfile.
+ * Mở hồ sơ sẽ tính một bước của nhiệm vụ "xem VĐV".
  */
 import { useTrackMission } from '@jujistu/shared/hooks/use-track-mission';
 import { NotFoundError } from '@jujistu/shared/services/api';
@@ -25,7 +25,7 @@ export interface UseAthleteProfileOptions {
 
 export interface UseAthleteProfileResult {
   readonly isLoading: boolean;
-  /** A network or server failure; a missing athlete is `athlete === null` instead. */
+  /** Lỗi mạng hoặc server; VĐV không tồn tại thì `athlete === null` chứ không phải lỗi. */
   readonly isError: boolean;
   readonly retry: () => void;
   readonly athlete: AthleteSummary | null;
@@ -40,12 +40,14 @@ export interface UseAthleteProfileResult {
   readonly toggleFollow: () => void;
 }
 
+// Lỗi 404 (VĐV không tồn tại) không coi là lỗi mạng và không retry
 const isNotFound = (error: unknown) => error instanceof NotFoundError;
 
-/** Profile view model for one athlete: career filter, expanded events and follow toggle. */
+/** Hook view model hồ sơ một VĐV: bộ lọc sự nghiệp, các giải đang mở rộng và nút theo dõi; mở hồ sơ tính nhiệm vụ VIEW_ATHLETE. */
 export function useAthleteProfile({
   athleteId,
 }: UseAthleteProfileOptions): UseAthleteProfileResult {
+  // Tải hồ sơ; VĐV không tồn tại thì không retry, lỗi khác retry tối đa 2 lần
   const query = useQuery({
     queryKey: athleteKeys.profile(athleteId ?? ''),
     queryFn: ({ signal }) => getAthleteProfile(athleteId ?? '', signal),
@@ -54,17 +56,19 @@ export function useAthleteProfile({
   });
   const athlete = query.data?.athlete ?? null;
   const profile = query.data?.profile ?? null;
+  // Ghi nhận bước nhiệm vụ xem VĐV khi hồ sơ đã tải xong
   useTrackMission(
     'VIEW_ATHLETE',
     profile ? `athlete:${profile.athleteId}` : null,
   );
 
   const [activeFilter, setActiveFilter] = useState<CareerFilter>('Tất cả');
-  // The newest event starts expanded.
+  // State UI: bộ lọc sự nghiệp, các giải đã bật/tắt tay (giải mới nhất mặc định mở) và trạng thái theo dõi
   const [toggled, setToggled] = useState<ReadonlySet<string>>(() => new Set());
   const firstEventId = profile?.career[0]?.items[0]?.id;
   const [following, setFollowing] = useState(false);
 
+  // Giải mới nhất mặc định mở nên trạng thái hiện tại là XOR giữa việc đã bật/tắt tay và việc là giải đầu tiên
   const toggleEvent = useCallback((eventId: string) => {
     setToggled(current => {
       const next = new Set(current);
@@ -82,6 +86,7 @@ export function useAthleteProfile({
   );
   const toggleFollow = useCallback(() => setFollowing(value => !value), []);
 
+  // Sự nghiệp theo bộ lọc; chỉ hiện chip "Cột mốc" khi hồ sơ có cột mốc
   const career = useMemo(
     () => (profile ? filterCareer(profile.career, activeFilter) : []),
     [profile, activeFilter],

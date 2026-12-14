@@ -1,7 +1,7 @@
 /**
- * Athletes feature, list hook.
- * Flow: AthleteListScreen -> useAthleteList (this file) -> AthleteSpotlightCard / AthleteListRow.
- * Athletes come from `/public/athletes` (one page of 100); search and discipline filter run locally.
+ * Hook danh sách VĐV của feature athletes.
+ * Luồng: AthleteListScreen -> useAthleteList (file này) -> AthleteSpotlightCard / AthleteListRow.
+ * VĐV lấy từ `/public/athletes`; tìm kiếm và lọc nội dung thi chạy ở phía client.
  */
 import { useQuery } from '@tanstack/react-query';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -18,6 +18,7 @@ import type {
   AthleteSummary,
 } from '../types/athlete.types';
 
+// Query key của danh sách và hồ sơ VĐV (hồ sơ dùng chung với use-athlete-profile)
 export const athleteKeys = {
   list: ['athletes', 'list'] as const,
   profile: (id: string) => ['athletes', 'profile', id] as const,
@@ -32,29 +33,31 @@ export interface UseAthleteListResult {
   readonly disciplines: readonly AthleteDisciplineFilter[];
   readonly activeDiscipline: AthleteDisciplineFilter;
   readonly selectDiscipline: (value: AthleteDisciplineFilter) => void;
-  /** Spotlight athlete, shown only while no search or filter is active. */
+  /** VĐV nổi bật, chỉ hiện khi không có tìm kiếm hay bộ lọc nào. */
   readonly spotlight: AthleteSummary | null;
   readonly spotlightTeaser: string;
   readonly listTitle: string;
   readonly countLabel: string;
   readonly athletes: readonly AthleteSummary[];
   readonly isEmpty: boolean;
-  /** Transient message shown when an athlete has no journey yet. */
+  /** Thông báo tạm thời khi VĐV chưa có hành trình. */
   readonly notice: string | null;
-  /** Opens the journey, or raises a notice when none is published. */
+  /** Mở hành trình, hoặc hiện thông báo khi chưa có hành trình được công bố. */
   readonly openAthlete: (
     athlete: AthleteSummary,
     onOpen?: (athleteId: string) => void,
   ) => void;
 }
 
+// Thời gian hiện thông báo "hồ sơ đang cập nhật" trước khi tự ẩn
 const NOTICE_DURATION_MS = 2400;
 
 /**
- * Search text, discipline filter and the resulting list. The spotlight athlete shows only
- * while no filter is active. `openAthlete` raises a timed notice when the athlete has no journey.
+ * Hook tìm kiếm, lọc nội dung thi và danh sách VĐV kết quả; VĐV nổi bật chỉ hiện khi chưa lọc.
+ * `openAthlete` hiện thông báo có hẹn giờ tự ẩn khi VĐV chưa có hành trình.
  */
 export function useAthleteList(): UseAthleteListResult {
+  // Tải danh sách VĐV một lần; tìm kiếm và lọc chạy trên dữ liệu đã có
   const listQuery = useQuery({
     queryKey: athleteKeys.list,
     queryFn: ({ signal }) => listAthletes(signal),
@@ -64,6 +67,7 @@ export function useAthleteList(): UseAthleteListResult {
   const [activeDiscipline, setActiveDiscipline] =
     useState<AthleteDisciplineFilter>(ALL_DISCIPLINES);
 
+  // Danh sách sau lọc và VĐV nổi bật (tính trên toàn bộ danh sách, không theo bộ lọc)
   const athletes = useMemo(
     () => filterAthletes(all ?? [], query, activeDiscipline),
     [all, query, activeDiscipline],
@@ -72,6 +76,7 @@ export function useAthleteList(): UseAthleteListResult {
   const [notice, setNotice] = useState<string | null>(null);
   const noticeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
+  // Huỷ timer của thông báo khi hook unmount
   useEffect(
     () => () => {
       if (noticeTimer.current) {
@@ -81,6 +86,7 @@ export function useAthleteList(): UseAthleteListResult {
     [],
   );
 
+  // Có hồ sơ thì điều hướng qua callback; chưa có thì hiện thông báo rồi tự ẩn sau NOTICE_DURATION_MS
   const openAthlete = useCallback(
     (athlete: AthleteSummary, onOpen?: (athleteId: string) => void) => {
       if (athlete.hasProfile) {
@@ -99,6 +105,7 @@ export function useAthleteList(): UseAthleteListResult {
     [],
   );
 
+  // Thẻ nổi bật chỉ hiện khi không tìm kiếm và không lọc nội dung thi
   const showSpotlight =
     query.trim() === '' && activeDiscipline === ALL_DISCIPLINES;
 

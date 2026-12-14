@@ -27,7 +27,7 @@ export interface AthleteListScreenProps {
   readonly onBack?: () => void;
 }
 
-/** Route entry listing athletes with search and discipline chips. Selection goes out via `onSelectAthlete`. */
+/** Màn danh sách VĐV có ô tìm kiếm và chip lọc nội dung thi; chọn VĐV thì báo ra ngoài qua `onSelectAthlete`. */
 export function AthleteListScreen({
   onSelectAthlete,
   onBack,
@@ -87,6 +87,7 @@ export function AthleteListScreen({
             ))}
           </ScrollView>
 
+          {/* Thẻ VĐV nổi bật chỉ có khi không tìm kiếm hay lọc */}
           {list.spotlight ? (
             <View style={styles.gutter}>
               <AthleteSpotlightCard
@@ -133,6 +134,7 @@ export function AthleteListScreen({
         </View>
       </ScrollView>
 
+      {/* Thông báo tạm khi VĐV chưa có hồ sơ hành trình */}
       {list.notice ? (
         <View pointerEvents="none" style={styles.toast} testID="athlete-notice">
           <AppToast

@@ -6,6 +6,7 @@ import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
 import type { AthleteProfile, AthleteSummary } from '../types/athlete.types';
 
+// Chiều cao cố định của banner hồ sơ, màn hình dùng để căn các phần bên dưới
 export const ATHLETE_HERO_HEIGHT = 372;
 
 export interface AthleteProfileHeroProps {
@@ -13,7 +14,7 @@ export interface AthleteProfileHeroProps {
   readonly profile: AthleteProfile;
 }
 
-/** Top banner of the profile (photo, name, record), sized by ATHLETE_HERO_HEIGHT. */
+/** Banner đầu hồ sơ VĐV (ảnh, tên, thông tin phụ, đai), cao `ATHLETE_HERO_HEIGHT`. */
 export function AthleteProfileHero({
   athlete,
   profile,
@@ -28,6 +29,7 @@ export function AthleteProfileHero({
           style={StyleSheet.absoluteFill}
         />
       ) : null}
+      {/* Lớp phủ gradient mờ dần xuống nền để chữ ở cuối banner dễ đọc trên ảnh */}
       <Svg pointerEvents="none" style={StyleSheet.absoluteFill}>
         <Defs>
           <LinearGradient id="athlete-hero-scrim" x1="0" x2="0" y1="0" y2="1">

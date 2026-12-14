@@ -11,7 +11,7 @@ export interface AthleteSpotlightCardProps {
   readonly onPress?: (athlete: AthleteSummary) => void;
 }
 
-/** Large featured-athlete card with a short teaser. */
+/** Thẻ lớn giới thiệu VĐV nổi bật kèm câu teaser ngắn; bấm vào để xem hành trình. */
 export function AthleteSpotlightCard({
   athlete,
   teaser,
@@ -62,9 +62,9 @@ export function AthleteSpotlightCard({
 
 const styles = StyleSheet.create({
   card: { minHeight: 160 },
-  // A fixed height keeps the photo's intrinsic size from stretching the card.
+  // Chiều cao cố định để kích thước gốc của ảnh không làm giãn thẻ
   row: { flexDirection: 'row', height: 168 },
-  // Without a photo the initials avatar needs the card inner padding, or it touches the corner.
+  // Khi không có ảnh, avatar chữ cái cần padding bên trong thẻ, nếu không sẽ dính vào góc
   avatar: { paddingLeft: 16, paddingTop: 16 },
   photo: {
     backgroundColor: semanticColors.background.eventSurface,

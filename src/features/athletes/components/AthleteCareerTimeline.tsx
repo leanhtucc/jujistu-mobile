@@ -18,18 +18,21 @@ export interface AthleteCareerTimelineProps {
   readonly onPressVideo?: () => void;
 }
 
+// Ký hiệu một chữ cái hiển thị trong ô kết quả trận (T: thắng, B: bại)
 const RESULT_CODES: Record<MatchResult, string> = {
   win: 'T',
   loss: 'B',
   pending: '·',
 };
 
+// Tên kết quả đọc cho trình đọc màn hình
 const RESULT_NAMES: Record<MatchResult, string> = {
   win: 'Thắng',
   loss: 'Thua',
   pending: 'Chưa đấu',
 };
 
+/** Một dòng trận đấu trong giải: vòng, kết quả, đối thủ và nút xem video nếu có. */
 function MatchRow({
   match,
   onPressVideo,
@@ -91,6 +94,7 @@ function MatchRow({
   );
 }
 
+/** Thẻ một giải trong sự nghiệp; bấm vào đầu thẻ để mở/đóng danh sách trận. */
 function EventCard({
   event,
   expanded,
@@ -150,6 +154,7 @@ function EventCard({
   );
 }
 
+/** Thẻ cột mốc sự nghiệp (không có trận đấu đi kèm). */
 function MilestoneCard({ milestone }: { readonly milestone: CareerMilestone }) {
   return (
     <View style={styles.milestone} testID={`athlete-milestone-${milestone.id}`}>
@@ -170,7 +175,7 @@ function MilestoneCard({ milestone }: { readonly milestone: CareerMilestone }) {
   );
 }
 
-/** Career grouped by year with expandable events and their matches; `onPressVideo` opens a replay. */
+/** Dòng thời gian sự nghiệp gom theo năm, giải có thể mở rộng để xem các trận; `onPressVideo` mở video phát lại. */
 export function AthleteCareerTimeline({
   career,
   isExpanded,
@@ -186,6 +191,7 @@ export function AthleteCareerTimeline({
             <View style={styles.yearLine} />
           </View>
           <View style={styles.items}>
+            {/* Mỗi mục trong năm là một giải (mở rộng được) hoặc một cột mốc */}
             {year.items.map(item =>
               item.kind === 'event' ? (
                 <EventCard

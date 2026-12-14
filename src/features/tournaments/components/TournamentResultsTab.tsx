@@ -11,13 +11,14 @@ export interface TournamentResultsTabProps {
   readonly onPressAthlete?: (athleteId: string) => void;
 }
 
+// Kiểu tag hiển thị cho từng loại huy chương
 const MEDAL_VARIANTS: Record<MedalKind, TagVariant> = {
   HCV: 'accent',
   HCB: 'neutral',
   HCĐ: 'outline',
 };
 
-/** Results tab grouped by division; athlete names open their profile via `onPressAthlete`. */
+/** Tab kết quả gom theo nội dung thi; bấm VĐV có hồ sơ thì mở hồ sơ qua `onPressAthlete`. */
 export function TournamentResultsTab({
   results,
   onPressAthlete,
@@ -34,6 +35,7 @@ export function TournamentResultsTab({
           <Text style={styles.division}>{result.division}</Text>
           <Text style={styles.summary}>{result.finalSummary}</Text>
           {result.medals.map(winner => {
+            // Chỉ VĐV có athleteId (có màn hồ sơ) mới bấm được
             const interactive = Boolean(winner.athleteId);
 
             return (

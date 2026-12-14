@@ -9,7 +9,7 @@ export interface AthleteRivalsListProps {
   readonly rivals: readonly AthleteRival[];
 }
 
-/** List of the athlete's main rivals. */
+/** Danh sách các đối thủ thường gặp của VĐV; tỷ số được tô nhạt khi VĐV đang bị dẫn. */
 export function AthleteRivalsList({ rivals }: AthleteRivalsListProps) {
   return (
     <View testID="athlete-rivals">

@@ -6,7 +6,7 @@ import type {
   CareerYear,
 } from '../types/athlete.types';
 
-/** Lower-cases and strips Vietnamese diacritics so "duc anh" finds "Đức Anh". */
+/** Chuyển về chữ thường và bỏ dấu tiếng Việt để "duc anh" tìm được "Đức Anh". */
 export function normalizeSearchText(value: string): string {
   return value
     .normalize('NFD')
@@ -16,6 +16,7 @@ export function normalizeSearchText(value: string): string {
     .trim();
 }
 
+/** Lọc VĐV theo nội dung thi và từ khoá (khớp không dấu trên tên hoặc đoàn). */
 export function filterAthletes(
   athletes: readonly AthleteSummary[],
   query: string,
@@ -23,6 +24,7 @@ export function filterAthletes(
 ): readonly AthleteSummary[] {
   const needle = normalizeSearchText(query);
 
+  // Loại VĐV không thi nội dung đang chọn trước, rồi mới so từ khoá
   return athletes.filter(athlete => {
     if (
       discipline !== ALL_DISCIPLINES &&
@@ -37,7 +39,7 @@ export function filterAthletes(
   });
 }
 
-/** 'Tất cả' followed by every discipline some athlete competes in, alphabetically. */
+/** 'Tất cả' theo sau là mọi nội dung thi có VĐV tham gia, xếp theo bảng chữ cái. */
 export function disciplineFilters(
   athletes: readonly AthleteSummary[],
 ): readonly AthleteDisciplineFilter[] {
@@ -45,7 +47,7 @@ export function disciplineFilters(
   return [ALL_DISCIPLINES, ...Array.from(labels).sort()];
 }
 
-/** Featured athlete: the most gold medals among athletes with a profile; null when none won gold. */
+/** VĐV nổi bật: người có nhiều HCV nhất trong số VĐV có hồ sơ; null khi chưa ai giành vàng. */
 export function pickSpotlight(
   athletes: readonly AthleteSummary[],
 ): AthleteSummary | null {
@@ -60,6 +62,7 @@ export function pickSpotlight(
   );
 }
 
+/** Lọc dòng thời gian sự nghiệp theo bộ lọc (huy chương, có video, cột mốc); bỏ các năm không còn mục nào. */
 export function filterCareer(
   career: readonly CareerYear[],
   filter: CareerFilter,
@@ -68,6 +71,7 @@ export function filterCareer(
     return career;
   }
 
+  // Cột mốc không có huy chương hay video nên chỉ khớp bộ lọc "Cột mốc"
   return career
     .map(year => ({
       year: year.year,

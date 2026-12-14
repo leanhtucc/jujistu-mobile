@@ -27,6 +27,7 @@ import type {
   TournamentStatus,
 } from '../types/tournament.types';
 
+// Các tab đầy đủ của giải tĩnh; giải từ API chỉ có tab lịch thi đấu (REMOTE_TABS)
 export const TOURNAMENT_DETAIL_TABS: readonly TournamentDetailTab[] = [
   'Lịch thi đấu',
   'Kết quả',
@@ -51,7 +52,7 @@ export interface TournamentInfoRow {
 export interface UseTournamentDetailOptions {
   readonly tournamentId: string;
   readonly initialTab?: string;
-  /** ISO date treated as "today". Defaults to the prototype reference day. */
+  /** Ngày ISO được coi là "hôm nay"; mặc định là ngày thật theo giờ Việt Nam. */
   readonly today?: string;
   readonly nowMinutes?: number;
 }
@@ -61,14 +62,14 @@ export interface UseTournamentDetailResult {
   readonly status: TournamentStatus;
   readonly statusLabel: string;
   readonly dateRange: string;
-  /** True when there is a schedule to show (static full tournaments, or a published API schedule). */
+  /** True khi có lịch để hiển thị (giải tĩnh đầy đủ, hoặc lịch đã công bố từ API). */
   readonly hasSchedule: boolean;
   readonly tabs: readonly TournamentDetailTab[];
   readonly activeTab: TournamentDetailTab;
   readonly selectTab: (tab: TournamentDetailTab) => void;
   readonly days: readonly TournamentDay[];
   readonly activeDay: TournamentDay;
-  /** Index of today within `days`, or `null` when the tournament is over. */
+  /** Vị trí của hôm nay trong `days`, hoặc `null` khi giải đã kết thúc. */
   readonly todayIndex: number | null;
   readonly selectDay: (index: number) => void;
   readonly sessions: readonly TournamentSessionEntry[];
@@ -81,6 +82,7 @@ export interface UseTournamentDetailResult {
   readonly toggleReminder: () => void;
 }
 
+/** Chọn tab ban đầu từ tham số; giá trị không hợp lệ (vd tab nhánh đấu) rơi về tab lịch thi đấu. */
 function resolveInitialTab(
   initialTab: string | undefined,
 ): TournamentDetailTab {
@@ -89,6 +91,7 @@ function resolveInitialTab(
   );
 }
 
+/** Nút hành động chính theo trạng thái giải: xem trực tiếp, nhắc lịch hoặc xem phát lại. */
 function resolveCta(
   status: TournamentStatus,
   reminded: boolean,
@@ -106,8 +109,8 @@ function resolveCta(
 }
 
 /**
- * Detail view model: active tab, schedule day, results, medal table and the call to action.
- * `today` / `nowMinutes` are injectable so tests do not depend on the real clock.
+ * Hook view model màn chi tiết giải: tab, ngày lịch đang chọn, kết quả, tổng sắp và nút hành động chính.
+ * `today` / `nowMinutes` truyền được từ ngoài để test không phụ thuộc đồng hồ thật.
  */
 export function useTournamentDetail({
   tournamentId,
@@ -115,12 +118,13 @@ export function useTournamentDetail({
   today = todayIso(),
   nowMinutes = TOURNAMENT_MOCK_NOW_MINUTES,
 }: UseTournamentDetailOptions): UseTournamentDetailResult {
+  // Tìm giải trong danh sách dùng chung với màn danh sách (cùng một query)
   const { tournaments } = useTournaments();
   const tournament = useMemo(
     () => findTournament(tournamentId, tournaments) ?? null,
     [tournamentId, tournaments],
   );
-  // API tournaments have a status from the server and only a schedule tab; static ones keep the prototype tabs.
+  // Giải từ API có trạng thái do server trả và chỉ có tab lịch; giải tĩnh giữ các tab của prototype
   const remote = tournament?.status !== undefined;
   const remoteSchedule = useTournamentSchedule(tournamentId, remote);
   const days = useMemo(
@@ -128,6 +132,7 @@ export function useTournamentDetail({
     [remote, remoteSchedule],
   );
 
+  // Trạng thái giải và vị trí "hôm nay" trong danh sách ngày (null khi giải không diễn ra hôm nay)
   const resolved = useMemo(
     () =>
       tournament
@@ -147,6 +152,7 @@ export function useTournamentDetail({
     ? NATIONAL_TODAY_INDEX
     : null;
 
+  // State UI: tab, ngày được chọn tay (mặc định hôm nay, hoặc ngày đầu/cuối) và trạng thái nhắc lịch
   const [activeTab, setActiveTab] = useState<TournamentDetailTab>(() =>
     resolveInitialTab(initialTab),
   );
@@ -155,6 +161,7 @@ export function useTournamentDetail({
   const [reminded, setReminded] = useState(false);
   const toggleReminder = useCallback(() => setReminded(value => !value), []);
 
+  // Phiên, kết quả, tổng sắp: giải từ API chỉ có phiên (từ lịch đã công bố), giải tĩnh dựng từ dữ liệu mẫu
   const sessions = useMemo(
     () =>
       remote
@@ -168,6 +175,7 @@ export function useTournamentDetail({
   );
   const medalTable = useMemo(() => (remote ? [] : buildMedalTable()), [remote]);
 
+  // Các dòng thông tin cơ bản; bỏ dòng không có giá trị (vd giải API không có cấp giải, đơn vị tổ chức)
   const infoRows = useMemo<readonly TournamentInfoRow[]>(
     () =>
       tournament

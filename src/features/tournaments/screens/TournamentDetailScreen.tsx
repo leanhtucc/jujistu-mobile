@@ -15,15 +15,15 @@ const CONTENT_MAX_WIDTH = 720;
 
 export interface TournamentDetailScreenProps {
   readonly tournamentId: string;
-  /** The bracket tab is not part of Phase 1 and falls back to the schedule. */
+  /** Tab nhánh đấu chưa nằm trong Phase 1 nên sẽ rơi về tab lịch thi đấu. */
   readonly initialTab?: 'Lịch thi đấu' | 'Kết quả' | 'Tổng sắp' | 'Nhánh đấu';
   readonly onBack: () => void;
   readonly onPressAthlete?: (athleteId: string) => void;
-  /** Opens the live stream or the replay. */
+  /** Mở luồng xem trực tiếp hoặc video phát lại. */
   readonly onPressWatch?: () => void;
 }
 
-/** Route entry for one tournament: hero, info and tabs (schedule, results, medals, bracket). */
+/** Màn chi tiết một giải đấu: hero, thông tin và các tab (lịch thi đấu, kết quả, tổng sắp); có nút hành động chính ở chân màn. */
 export function TournamentDetailScreen({
   tournamentId,
   initialTab,
@@ -35,6 +35,7 @@ export function TournamentDetailScreen({
   const detail = useTournamentDetail({ tournamentId, initialTab });
   const { tournament, cta } = detail;
 
+  // Nút nhắc lịch bật/tắt nhắc; các nút còn lại (xem trực tiếp, phát lại) mở luồng video qua callback của route
   const handleCtaPress = () => {
     if (cta.kind === 'remind') {
       detail.toggleReminder();
@@ -51,6 +52,7 @@ export function TournamentDetailScreen({
         title={tournament?.shortName ?? 'Chi tiết giải đấu'}
       />
 
+      {/* Không có giải thì hiện trạng thái rỗng; ngược lại hiện nội dung và nút hành động */}
       {tournament === null ? (
         <View style={styles.empty} testID="tournament-not-found">
           <Text style={styles.emptyTitle}>Không tìm thấy giải đấu</Text>
@@ -74,6 +76,7 @@ export function TournamentDetailScreen({
                 />
               </View>
 
+              {/* Có lịch thì hiện chip tab; giải chưa có lịch chỉ hiện thẻ thông tin và ghi chú */}
               {detail.hasSchedule ? (
                 <>
                   <ScrollView

@@ -23,6 +23,7 @@ export interface TournamentScheduleTabProps {
   readonly onPressWatch?: () => void;
 }
 
+// Màu nút mốc trên timeline theo trạng thái phiên thi đấu
 const DOT_COLORS: Record<SessionStatus, string> = {
   now: semanticColors.action.primary,
   soon: semanticColors.text.accent,
@@ -30,6 +31,7 @@ const DOT_COLORS: Record<SessionStatus, string> = {
   later: semanticColors.background.surfaceElevated,
 };
 
+// Màu chữ nhãn trạng thái của phiên
 const STATUS_TEXT_COLORS: Record<SessionStatus, string> = {
   now: semanticColors.text.accent,
   soon: semanticColors.text.secondary,
@@ -37,7 +39,7 @@ const STATUS_TEXT_COLORS: Record<SessionStatus, string> = {
   later: semanticColors.text.tertiary,
 };
 
-/** Schedule tab: day selector (highlights today) and the sessions of the active day. */
+/** Tab lịch thi đấu: thanh chọn ngày (đánh dấu hôm nay) và các phiên của ngày đang chọn. */
 export function TournamentScheduleTab({
   days,
   activeDay,
@@ -51,6 +53,7 @@ export function TournamentScheduleTab({
     <View style={styles.root} testID="tournament-schedule-tab">
       <View style={styles.dayGrid}>
         {days.map(day => {
+          // Xác định ngày đang chọn, hôm nay, đã qua; chấm tròn chỉ hiện ở hôm nay và các ngày đã qua
           const selected = day.index === activeDay.index;
           const isToday = day.index === todayIndex;
           const past = todayIndex === null || day.index < todayIndex;
@@ -167,6 +170,7 @@ export function TournamentScheduleTab({
               >
                 {session.title}
               </Text>
+              {/* Phiên có trận đối đầu nổi bật: bấm để mở hồ sơ VĐV chủ nhà */}
               {session.isFaceOff ? (
                 <Pressable
                   accessibilityLabel={`Xem hồ sơ ${FACE_OFF_ATHLETES.home}`}
@@ -184,6 +188,7 @@ export function TournamentScheduleTab({
                   <AppAvatar name={FACE_OFF_ATHLETES.away} size={26} />
                 </Pressable>
               ) : null}
+              {/* Chỉ phiên đang diễn ra mới có nút xem trực tiếp */}
               {status === 'now' ? (
                 <View style={styles.watch}>
                   <AppButton

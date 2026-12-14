@@ -6,17 +6,17 @@ import type {
 } from '../types/tournament.types';
 
 /**
- * Static content for the v4 prototype (Phase 1). It stands in for the content
- * service and is replaced by feature hooks/services when the API is available.
+ * Nội dung tĩnh cho prototype v4 (Phase 1), thay cho content service.
+ * Sẽ được hook/service của feature thay thế khi API sẵn sàng.
  */
 
-/** Reference "today" of the prototype: the national championship's day 5. */
+/** "Hôm nay" tham chiếu của prototype: ngày thứ 5 của giải vô địch quốc gia. */
 export const TOURNAMENT_MOCK_TODAY = '2026-09-28';
 
-/** Reference clock of the prototype on that day, in minutes after midnight. */
+/** Giờ tham chiếu của prototype trong ngày đó, tính bằng số phút kể từ 00:00. */
 export const TOURNAMENT_MOCK_NOW_MINUTES = 19 * 60 + 32;
 
-/** Index of {@link TOURNAMENT_MOCK_TODAY} within {@link NATIONAL_DAYS}. */
+/** Vị trí của {@link TOURNAMENT_MOCK_TODAY} trong {@link NATIONAL_DAYS}. */
 export const NATIONAL_TODAY_INDEX = 4;
 
 export const FEATURED_ATHLETE_ID = 'Trần Đức Anh';
@@ -139,7 +139,7 @@ export const NATIONAL_DAYS: readonly { date: string; focus: string }[] = [
   { date: '30/09', focus: 'Duo Classic · Bế mạc' },
 ];
 
-/** Detailed sessions of the national championship's day 5. */
+/** Các phiên thi đấu chi tiết của ngày thứ 5 giải vô địch quốc gia. */
 export const NATIONAL_TODAY_SESSIONS: readonly TournamentSession[] = [
   {
     time: '08:00',
@@ -246,7 +246,7 @@ export const RESULTS_BASE: readonly DivisionResult[] = [
   },
 ];
 
-/** Added once the NoGi final of day 5 has been played. */
+/** Được thêm vào kết quả khi chung kết NoGi của ngày thứ 5 đã diễn ra. */
 export const RESULT_NOGI_FINAL: DivisionResult = {
   division: 'NEWAZA NOGI · NAM 69 KG',
   finalSummary: 'Chung kết: Submission · Armbar 04:05',
@@ -263,7 +263,7 @@ export const RESULT_NOGI_FINAL: DivisionResult = {
   ],
 };
 
-/** `[team, gold, silver, bronze]`, already ranked. */
+/** `[đoàn, vàng, bạc, đồng]`, đã xếp hạng sẵn. */
 export const MEDAL_STANDINGS: readonly (readonly [
   string,
   number,

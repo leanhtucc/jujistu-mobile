@@ -9,13 +9,14 @@ export interface TournamentStatusLabelProps {
   readonly label: string;
 }
 
+// Màu chữ nhãn theo trạng thái giải
 const STATUS_COLORS: Record<TournamentStatus, string> = {
   live: semanticColors.text.accent,
   upcoming: semanticColors.text.secondary,
   done: semanticColors.text.tertiary,
 };
 
-/** Coloured status pill (ongoing, upcoming, finished) with its label. */
+/** Nhãn trạng thái giải (đang diễn ra, sắp diễn ra, đã kết thúc); giải đang diễn ra có thêm chấm live. */
 export function TournamentStatusLabel({
   status,
   label,

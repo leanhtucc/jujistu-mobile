@@ -1,7 +1,7 @@
 /**
- * Athletes feature, service layer: competition `/public/athletes` (no sign-in).
- * Flow: useAthleteList / useAthleteProfile -> this file -> apiRequest. Maps the snake_case
- * wire format to the screen models. The API never returns ID numbers or birth dates.
+ * Service của feature athletes: gọi `/public/athletes` (không cần đăng nhập).
+ * Luồng: useAthleteList / useAthleteProfile -> service này -> apiRequest. Đổi dữ liệu snake_case
+ * của API sang model cho màn hình. API không bao giờ trả số CCCD hay ngày sinh.
  */
 import { apiRequest, ATHLETE_API_PATHS } from '@jujistu/shared/services/api';
 
@@ -20,6 +20,7 @@ const MAX_PAGES = 10;
 
 type Wire = Record<string, unknown>;
 
+// Các helper đọc dữ liệu API không chắc kiểu: obj (object bắt buộc), arr (mảng object), text, count
 function obj(value: unknown, what: string): Wire {
   if (typeof value !== 'object' || value === null || Array.isArray(value)) {
     throw new Error(`Malformed ${what}: expected an object.`);
@@ -35,13 +36,13 @@ const text = (value: unknown): string =>
 const count = (value: unknown): number =>
   typeof value === 'number' && Number.isFinite(value) ? value : 0;
 
-/** Names the organiser uses on the schedule, so the filter chips match what the fan sees there. */
+/** Tên nội dung thi mà ban tổ chức dùng trên lịch, để chip lọc khớp với những gì người xem thấy ở đó. */
 const DISCIPLINE_LABELS: Record<string, string> = {
   JJ_GI: 'Jiu-Jitsu Gi',
   JJ_NOGI: 'Jiu-Jitsu NoGi',
 };
 
-/** `NE_WAZA` -> `Ne Waza`: discipline codes are set by the organiser, so labels are derived. */
+/** `NE_WAZA` -> `Ne Waza`: mã nội dung thi do ban tổ chức đặt nên nhãn được suy ra từ mã. */
 export function disciplineLabel(code: string): string {
   const known = DISCIPLINE_LABELS[code];
   if (known) {
@@ -55,7 +56,7 @@ export function disciplineLabel(code: string): string {
     .join(' ');
 }
 
-/** Maps one item of `GET /public/athletes` to a list row. */
+/** Đổi một phần tử của `GET /public/athletes` thành dòng danh sách. */
 export function parseAthleteSummary(value: unknown): AthleteSummary {
   const data = obj(value, 'athlete');
   return {
@@ -72,6 +73,7 @@ export function parseAthleteSummary(value: unknown): AthleteSummary {
   };
 }
 
+// Loại huy chương và phương thức thắng của API đổi sang nhãn hiển thị
 const MEDAL: Record<
   string,
   { label: string; variant: CareerEvent['outcomeVariant'] }
@@ -88,6 +90,7 @@ const METHOD: Record<string, string> = {
   WALKOVER: 'Bỏ cuộc',
 };
 
+/** Đổi một trận trong sự nghiệp; `won` chưa có nghĩa là trận chưa đấu. */
 function parseMatch(data: Wire): CareerMatch {
   return {
     round: text(data.round),
@@ -99,6 +102,7 @@ function parseMatch(data: Wire): CareerMatch {
   };
 }
 
+/** Đổi một giải trong sự nghiệp, kèm huy chương, chiến tích thắng–thua và các trận. */
 function parseCareerEvent(data: Wire): CareerEvent {
   const medal = MEDAL[text(data.medal)];
   const isLive = data.is_live === true;
@@ -119,7 +123,7 @@ function parseCareerEvent(data: Wire): CareerEvent {
   };
 }
 
-/** Groups career entries by year, newest first (the API already sorts them newest first). */
+/** Gom các giải theo năm, mới nhất trước (API đã sắp sẵn mới nhất trước). */
 function careerByYear(entries: readonly Wire[]): readonly CareerYear[] {
   const years: { year: string; items: CareerEvent[] }[] = [];
   for (const entry of entries) {
@@ -134,11 +138,12 @@ function careerByYear(entries: readonly Wire[]): readonly CareerYear[] {
   return years;
 }
 
-/** Maps `GET /public/athletes/:id` to the summary and the journey screen model. */
+/** Đổi `GET /public/athletes/:id` thành thông tin tóm tắt và model cho màn hành trình. */
 export function parseAthleteProfile(value: unknown): {
   athlete: AthleteSummary;
   profile: AthleteProfile;
 } {
+  // Đọc các nhóm dữ liệu thô; thiếu nhóm nào thì coi như rỗng
   const data = obj(value, 'athlete profile');
   const stats = obj(data.stats ?? {}, 'athlete stats');
   const medals = obj(data.medals ?? {}, 'athlete medals');
@@ -147,6 +152,7 @@ export function parseAthleteProfile(value: unknown): {
   const last = count(data.last_year);
   const age = count(data.age);
   const avatar = text(data.avatar_url);
+  // Huy chương và đối thủ: tỷ số thắng–thua tính từ số lần gặp, "trailing" khi VĐV đang bị dẫn
   const medalCounts: AthleteMedalCount[] = [
     { label: 'HCV', variant: 'accent', count: count(medals.gold) },
     { label: 'HCB', variant: 'neutral', count: count(medals.silver) },
@@ -163,6 +169,7 @@ export function parseAthleteProfile(value: unknown): {
       trailing: wins < losses,
     };
   });
+  // Nội dung thi lấy từ giải gần nhất; danh sách nội dung thi chỉ có ở API danh sách
   const athlete: AthleteSummary = {
     id: String(data.id),
     name: text(data.full_name),
@@ -173,6 +180,7 @@ export function parseAthleteProfile(value: unknown): {
     hasProfile: true,
     avatarUrl: avatar || undefined,
   };
+  // Số năm thi đấu tính từ năm đầu đến năm cuối (hoặc đến năm đầu nếu chưa có năm cuối)
   return {
     athlete,
     profile: {
@@ -203,12 +211,12 @@ export function parseAthleteProfile(value: unknown): {
   };
 }
 
-/** Athletes with a confirmed entry at a public event, all pages; search and filter run on the client. */
+/** VĐV có đăng ký chính thức tại một giải công khai, đọc hết các trang; tìm kiếm và lọc chạy ở client. */
 export async function listAthletes(
   signal?: AbortSignal,
 ): Promise<readonly AthleteSummary[]> {
   const athletes: AthleteSummary[] = [];
-  // The server caps a page at 100, so read pages until the reported total is reached (10 pages is a safety stop).
+  // Server giới hạn 100 VĐV mỗi trang nên đọc từng trang đến khi đủ tổng số (tối đa 10 trang để tránh lặp vô hạn)
   for (let pageNumber = 1; pageNumber <= MAX_PAGES; pageNumber += 1) {
     const page = obj(
       await apiRequest<unknown>(
@@ -226,7 +234,7 @@ export async function listAthletes(
   return athletes;
 }
 
-/** One athlete's public profile; 404 ATHLETE_NOT_FOUND when there is none. */
+/** Hồ sơ công khai của một VĐV; không có thì server trả 404 ATHLETE_NOT_FOUND. */
 export async function getAthleteProfile(id: string, signal?: AbortSignal) {
   return parseAthleteProfile(
     await apiRequest<unknown>(ATHLETE_API_PATHS.athlete(id), {

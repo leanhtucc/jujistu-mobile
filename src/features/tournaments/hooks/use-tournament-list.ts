@@ -1,8 +1,8 @@
 /**
- * Tournaments feature, list hook.
- * Flow: TournamentListScreen -> useTournamentList (this file) -> TournamentListItem.
- * Sections (ongoing / upcoming / finished) are derived from `today`, which defaults
- * to a fixed reference day while data is static (ADR-0019 mock seam).
+ * Hook danh sách giải đấu của feature tournaments.
+ * Luồng: TournamentListScreen -> useTournamentList (file này) -> TournamentListItem.
+ * Các nhóm (đang diễn ra / sắp diễn ra / đã kết thúc) được suy ra từ `today`,
+ * mặc định là ngày thật theo giờ Việt Nam; dữ liệu tĩnh vẫn đi qua đây (ADR-0019 mock seam).
  */
 import { useMemo, useState } from 'react';
 
@@ -19,7 +19,7 @@ import type {
 import { useTournaments } from './use-tournaments';
 
 export interface UseTournamentListOptions {
-  /** ISO date treated as "today". Defaults to the real date. */
+  /** Ngày ISO được coi là "hôm nay"; mặc định là ngày thật. */
   readonly today?: string;
 }
 
@@ -33,14 +33,16 @@ export interface UseTournamentListResult {
   readonly retry: () => void;
 }
 
-/** Level filter plus the tournament sections computed for `today` (injectable for tests). */
+/** Bộ lọc cấp giải cùng các nhóm giải được tính theo `today` (truyền được từ ngoài để test). */
 export function useTournamentList({
   today = todayIso(),
 }: UseTournamentListOptions = {}): UseTournamentListResult {
+  // Cấp giải đang lọc và danh sách giải dùng chung với màn chi tiết
   const [activeLevel, setActiveLevel] =
     useState<TournamentLevelFilter>('Tất cả');
   const { tournaments, isLoading, isError, retry } = useTournaments();
 
+  // Lọc theo cấp giải rồi gom nhóm theo trạng thái
   const sections = useMemo(
     () =>
       buildTournamentSections(activeLevel, parseIsoDate(today), tournaments),
