@@ -11,6 +11,7 @@ export interface TagProps {
   readonly testID?: string;
 }
 
+// Màu nền, chữ và viền theo từng biến thể tag
 const VARIANTS: Record<
   TagVariant,
   { background: string; foreground: string; border: string }
@@ -37,6 +38,7 @@ const VARIANTS: Record<
   },
 };
 
+/** Nhãn nhỏ dạng viên chữ nhật bo góc, màu theo biến thể. */
 export function AppTag({ label, variant = 'neutral', testID }: TagProps) {
   const recipe = VARIANTS[variant];
 

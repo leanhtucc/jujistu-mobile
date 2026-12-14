@@ -14,6 +14,7 @@ import type {
   ButtonVariant,
 } from './button.types';
 
+// Màu nền riêng của từng variant khi không dùng gradient
 const buttonComponentTokens = {
   primary: {
     background: primitiveColors.red[500],
@@ -26,6 +27,7 @@ const buttonComponentTokens = {
   },
 } as const;
 
+/** Style hiển thị của nút (màu nền, viền, gradient, độ mờ) theo trạng thái. */
 export interface AppButtonVisualRecipe {
   backgroundColor?: string;
   foregroundColor: string;
@@ -38,6 +40,7 @@ export interface AppButtonVisualRecipe {
   opacity: number;
 }
 
+/** Kích thước, khoảng đệm và bo góc của nút theo size. */
 export interface AppButtonSizeRecipe {
   height: number;
   paddingHorizontal: number;
@@ -47,12 +50,14 @@ export interface AppButtonSizeRecipe {
   iconSize: number;
 }
 
+/** Chọn recipe hiển thị của nút theo variant, appearance, disabled và pressed. */
 export function resolveAppButtonVisualRecipe(
   variant: ButtonVariant,
   disabled: boolean,
   appearance: ButtonAppearance = 'filled',
   pressed = false,
 ): AppButtonVisualRecipe {
+  // Độ mờ: disabled mờ nhất, đang nhấn mờ nhẹ
   const resolvedOpacity = disabled
     ? opacity.disabled
     : pressed
@@ -63,6 +68,7 @@ export function resolveAppButtonVisualRecipe(
       ? semanticColors.text.accent
       : semanticColors.text.primary;
 
+  // Các appearance không tô nền đặc (outline, ghost, soft) dùng chung màu chữ mặc định
   if (appearance === 'outline') {
     return {
       backgroundColor: 'transparent',
@@ -94,6 +100,7 @@ export function resolveAppButtonVisualRecipe(
     };
   }
 
+  // Appearance filled: primary dùng gradient khi hoạt động, rơi về nền đỏ đặc khi disabled
   if (variant === 'primary') {
     if (!disabled) {
       return {
@@ -129,6 +136,7 @@ export function resolveAppButtonVisualRecipe(
   };
 }
 
+/** Chọn recipe kích thước của nút; size `sm` thấp hơn một chút khi không có icon. */
 export function resolveAppButtonSizeRecipe(
   size: ButtonSize,
   hasIcon: boolean,

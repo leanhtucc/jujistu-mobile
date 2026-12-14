@@ -10,6 +10,7 @@ import Svg, {
 
 const TITLE_GRADIENT_ID = 'app-gradient-title-fill';
 
+// Các điểm dừng màu của gradient xám kim loại cho tiêu đề
 const gradientStops = [
   ['0%', '#4D4D4D'],
   ['7.08%', '#535353'],
@@ -36,6 +37,7 @@ export interface AppGradientTitleProps {
   strokeWidth?: number;
 }
 
+/** Tiêu đề SVG tô gradient xám, có viền đen và bóng đổ tuỳ chọn; đọc như `header` với accessibility. */
 export function AppGradientTitle({
   label,
   accessibilityLabel,
@@ -45,6 +47,7 @@ export function AppGradientTitle({
   shadow = true,
   strokeWidth = 1,
 }: AppGradientTitleProps) {
+  // Chừa thêm chiều cao cho lớp bóng đổ lệch xuống dưới
   const height = lineHeight + (shadow ? 8 : 0);
 
   return (
@@ -73,6 +76,7 @@ export function AppGradientTitle({
             ))}
           </LinearGradient>
         </Defs>
+        {/* Bóng đổ vẽ trước, chữ chính vẽ chồng lên */}
         {shadow ? (
           <SvgText
             alignmentBaseline="middle"

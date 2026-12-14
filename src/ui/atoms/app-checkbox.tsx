@@ -23,6 +23,7 @@ export interface CheckboxProps {
   accessibilityLabel?: string;
 }
 
+/** Checkbox hỗ trợ trạng thái checked, indeterminate (báo `mixed` cho accessibility) và disabled. */
 export function AppCheckbox({
   checked,
   onValueChange,
@@ -32,6 +33,7 @@ export function AppCheckbox({
   label,
   accessibilityLabel,
 }: CheckboxProps) {
+  // Trạng thái indeterminate cũng được vẽ như đã chọn
   const recipe = selectionControlSizeRecipes[size];
   const selected = checked || indeterminate;
   const accessibilityChecked = indeterminate ? 'mixed' : checked;

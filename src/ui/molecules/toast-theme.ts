@@ -7,6 +7,7 @@ import {
 
 import type { ToastStatus, ToastStyleVariant } from './toast.types';
 
+/** Màu nền, viền, chữ và icon của toast theo status và kiểu hiển thị. */
 export interface ToastColors {
   backgroundColor: string;
   borderColor?: string;
@@ -17,17 +18,17 @@ export interface ToastColors {
 }
 
 /**
- * Explicitly documented unresolved status mappings in the JUJISTU Design System.
+ * Các status chưa có mapping màu trong JUJISTU Design System, được ghi rõ ở đây.
  *
- * JUJISTU semantic tokens currently define error (`semanticColors.status.error` / `border.error` / `text.error`),
- * but do NOT define approved semantic tokens for success, warning, or information.
+ * Semantic token của JUJISTU hiện chỉ định nghĩa error (`semanticColors.status.error` / `border.error` / `text.error`),
+ * chưa có token semantic được duyệt cho success, warning hay information.
  *
- * Per Phase 8 Batch 8.5 constraints:
- * - 'error' is styled with approved error tokens.
- * - 'neutral' is styled with approved neutral surface/text tokens.
- * - 'success', 'warning', 'information' fall back to approved neutral styling,
- *   retaining the underlying component structure while visually marked as unresolved.
- * - Brand accent is NOT used as an invented success/warning color.
+ * Theo ràng buộc Phase 8 Batch 8.5:
+ * - 'error' dùng token error đã được duyệt.
+ * - 'neutral' dùng token surface/text trung tính đã được duyệt.
+ * - 'success', 'warning', 'information' tạm dùng style trung tính đã duyệt,
+ *   giữ nguyên cấu trúc component nhưng được đánh dấu là chưa có mapping.
+ * - KHÔNG dùng màu accent thương hiệu làm màu success/warning tự đặt.
  */
 export const unresolvedToastStatuses = new Set<ToastStatus>([
   'success',
@@ -35,10 +36,12 @@ export const unresolvedToastStatuses = new Set<ToastStatus>([
   'information',
 ]);
 
+/** Cho biết status có thuộc nhóm chưa có mapping màu hay không. */
 export function isToastStatusUnresolved(status: ToastStatus): boolean {
   return unresolvedToastStatuses.has(status);
 }
 
+/** Chọn màu toast theo status và kiểu hiển thị (`style2`/`push` là dạng nền đặc). */
 export function resolveToastColors(
   status: ToastStatus = 'neutral',
   styleVariant: ToastStyleVariant = 'style1',
@@ -65,7 +68,7 @@ export function resolveToastColors(
     };
   }
 
-  // neutral (and documented neutral fallback for unresolved success/warning/information)
+  // Neutral (và fallback neutral đã ghi rõ cho success/warning/information chưa có mapping)
   if (isPush) {
     return {
       backgroundColor: semanticColors.background.surfaceElevated,
@@ -87,6 +90,7 @@ export function resolveToastColors(
   };
 }
 
+/** Kích thước và font cố định của toast; số trong comment cuối dòng là giá trị px của token. */
 export const toastTheme = {
   borderRadius: radius.md, // 8
   paddingHorizontal: spacing[8], // 16

@@ -18,6 +18,7 @@ import {
 } from './selection-tile-theme';
 import type { SelectionTileProps } from './selection-tile.types';
 
+/** Ô chọn lớn có icon/ảnh, tiêu đề, badge, mô tả và checkbox tuỳ chọn; màu theo state, checked, selected hoặc disabled. */
 export function AppSelectionTile({
   title,
   description,
@@ -37,6 +38,7 @@ export function AppSelectionTile({
   testID,
 }: SelectionTileProps) {
   const [isPressed, setIsPressed] = useState(false);
+  // Gộp state, checked, selected, disabled thành trạng thái hiệu lực rồi suy ra cờ chọn/bấm
   const effectiveState = resolveSelectionTileEffectiveState({
     state,
     checked,
@@ -51,6 +53,7 @@ export function AppSelectionTile({
   const hasPressHandler = Boolean(onPress);
   const isInteractive = hasPressHandler && !isDisabled;
 
+  // Màu, kiểu chữ tiêu đề và độ mờ (disabled mờ nhất, đang nhấn mờ nhẹ)
   const colors = resolveSelectionTileColors(effectiveState);
   const titleStyle = resolveSelectionTileTitleStyle(titleWeight);
 
@@ -92,6 +95,7 @@ export function AppSelectionTile({
       ]}
       testID={testID}
     >
+      {/* Phần dẫn đầu: ưu tiên icon, nếu không có thì dùng ảnh */}
       {icon ? (
         <View style={styles.leadingContainer}>
           <AppIcon
@@ -157,6 +161,7 @@ export function AppSelectionTile({
         ) : null}
       </View>
 
+      {/* Checkbox chỉ để hiển thị trạng thái; thao tác chọn do cả ô xử lý nên chặn pointer events */}
       {showTrailingIcon ? (
         <View pointerEvents="none" style={styles.trailingContainer}>
           <AppCheckbox

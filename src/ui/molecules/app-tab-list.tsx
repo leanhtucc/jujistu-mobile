@@ -4,6 +4,7 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 import { AppTab } from './app-tab';
 import type { TabListProps } from './tab-list.types';
 
+/** Danh sách tab ngang, cuộn được khi `scrollable`; tab đang chọn xác định theo `activeKey`. */
 export function AppTabList<Key extends string = string>({
   items,
   activeKey,
@@ -18,6 +19,7 @@ export function AppTabList<Key extends string = string>({
   tabStyle,
   testID,
 }: TabListProps<Key>) {
+  // Hàng tab dùng chung cho cả dạng cuộn và dạng thường
   const content = (
     <View
       accessibilityRole="tablist"
@@ -46,6 +48,7 @@ export function AppTabList<Key extends string = string>({
     </View>
   );
 
+  // Dạng cuộn ngang bọc hàng tab trong ScrollView
   if (scrollable) {
     return (
       <ScrollView

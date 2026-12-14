@@ -7,6 +7,7 @@ import { AppIcon } from '../atoms/icon';
 import { resolveTabColors, tabFontFamily, tabSizeRecipes } from './tab-theme';
 import type { TabProps } from './tab.types';
 
+/** Một tab có nhãn và icon hai đầu; màu theo selected, disabled, appearance và variant. */
 export function AppTab({
   label,
   onPress,
@@ -23,6 +24,7 @@ export function AppTab({
   testID,
 }: TabProps) {
   const [isPressed, setIsPressed] = useState(false);
+  // Lấy recipe kích thước và màu theo trạng thái
   const sizeRecipe = tabSizeRecipes[size];
   const colors = resolveTabColors({
     selected,
@@ -31,6 +33,7 @@ export function AppTab({
     variant,
   });
 
+  // Chỉ bấm được khi có onPress và không disabled; độ mờ giảm khi disabled hoặc đang nhấn
   const isInteractive = Boolean(onPress) && !disabled;
   const resolvedOpacity = disabled
     ? opacityTokens.disabled

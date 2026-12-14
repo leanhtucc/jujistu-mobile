@@ -2,11 +2,11 @@ import React, { useCallback, useState } from 'react';
 import { Pressable, type PressableProps } from 'react-native';
 
 /**
- * Pressable whose style may be a function of the pressed state.
+ * Pressable cho phép `style` là hàm của trạng thái pressed.
  *
- * NativeWind wraps `Pressable` and drops a style *function* on device, so every
- * border, background and layout rule written that way silently disappears. This
- * wrapper resolves the function itself and hands `Pressable` a plain style.
+ * NativeWind bọc `Pressable` và bỏ qua style dạng *hàm* trên thiết bị, khiến
+ * mọi rule border, background, layout viết theo cách đó biến mất âm thầm.
+ * Wrapper này tự resolve hàm rồi đưa style thường cho `Pressable`.
  */
 export function AppPressable({
   style,
@@ -17,6 +17,7 @@ export function AppPressable({
 }: PressableProps) {
   const [pressed, setPressed] = useState(false);
 
+  // Theo dõi pressed qua onPressIn/onPressOut, vẫn chuyển tiếp callback gốc
   const handlePressIn = useCallback<NonNullable<PressableProps['onPressIn']>>(
     event => {
       setPressed(true);
@@ -32,6 +33,7 @@ export function AppPressable({
     [onPressOut],
   );
 
+  // Tự resolve style và children dạng hàm bằng state đã theo dõi
   const state = { pressed, hovered: false, focused: false };
   const resolvedStyle = typeof style === 'function' ? style(state) : style;
   const resolvedChildren =

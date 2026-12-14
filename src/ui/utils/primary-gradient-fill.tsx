@@ -6,6 +6,7 @@ import { semanticGradients } from '@jujistu/shared/theme';
 
 const GRADIENT_ID = 'app-primary-gradient';
 
+/** Lớp SVG gradient ngang màu primary phủ kín parent, dùng làm nền cho nút và control đang active. */
 export function PrimaryGradientFill() {
   return (
     <Svg pointerEvents="none" style={StyleSheet.absoluteFill}>

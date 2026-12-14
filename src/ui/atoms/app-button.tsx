@@ -18,6 +18,7 @@ import {
 } from './button-theme';
 import type { ButtonProps } from './button.types';
 
+/** Nút bấm chuẩn của design system; `loading`/`disabled` đều chặn onPress và báo trạng thái cho accessibility. */
 export function AppButton({
   label,
   variant = 'primary',
@@ -33,6 +34,7 @@ export function AppButton({
   containerStyle,
   labelStyle,
 }: ButtonProps) {
+  // Tính recipe kích thước và gộp loading vào trạng thái không bấm được
   const hasIcon = icon !== undefined;
   const sizeRecipe = resolveAppButtonSizeRecipe(size, hasIcon);
   const unavailable = disabled || loading;
@@ -49,6 +51,7 @@ export function AppButton({
       style={containerStyle}
     >
       {({ pressed }) => {
+        // Recipe màu/viền phụ thuộc trạng thái pressed nên tính trong render prop
         const visualRecipe = resolveAppButtonVisualRecipe(
           variant,
           unavailable,
@@ -79,6 +82,7 @@ export function AppButton({
               },
             ]}
           >
+            {/* Nền gradient và đầu đai chỉ dùng cho biến thể có gradient */}
             {visualRecipe.gradient ? <PrimaryGradientFill /> : null}
             {beltTip && visualRecipe.gradient ? <AppBeltTip /> : null}
             <View
@@ -87,6 +91,7 @@ export function AppButton({
                 {
                   gap: sizeRecipe.gap,
                   paddingHorizontal: sizeRecipe.paddingHorizontal,
+                  // Chừa chỗ bên phải cho đầu đai để chữ không bị che
                   paddingRight:
                     beltTip && visualRecipe.gradient
                       ? sizeRecipe.paddingHorizontal + BELT_TIP_WIDTH
@@ -95,6 +100,7 @@ export function AppButton({
                 },
               ]}
             >
+              {/* Đang loading thì spinner thay icon đứng trước */}
               {loading ? (
                 <ActivityIndicator
                   color={visualRecipe.foregroundColor}

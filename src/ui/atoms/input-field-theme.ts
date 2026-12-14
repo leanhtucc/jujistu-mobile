@@ -8,6 +8,7 @@ import {
 
 import type { InputFieldSize } from './input-field.types';
 
+/** Trạng thái hiển thị của ô nhập, suy ra từ error, disabled, focus và giá trị. */
 export type InputVisualState =
   | 'default'
   | 'focused'
@@ -15,6 +16,7 @@ export type InputVisualState =
   | 'disabled'
   | 'error';
 
+/** Kích thước, khoảng đệm và viền của ô nhập theo size. */
 export interface InputFieldSizeRecipe {
   height: number;
   paddingHorizontal: number;
@@ -24,6 +26,7 @@ export interface InputFieldSizeRecipe {
   borderWidth: number;
 }
 
+/** Màu sắc và độ mờ của ô nhập theo trạng thái hiển thị. */
 export interface InputFieldVisualRecipe {
   backgroundColor: string;
   borderColor: string;
@@ -33,12 +36,14 @@ export interface InputFieldVisualRecipe {
   usesFocusedGradient: boolean;
 }
 
+// Màu nền riêng của ô nhập
 const inputFieldComponentTokens = {
   surface: primitiveColors.neutral[750],
 } as const;
 
+/** Thông số gradient viền khi ô nhập đang focus. */
 export const inputFieldFocusedGradient = {
-  // Figma's two affine rows become SVG's column-major [a, b, c, d, tx, ty].
+  // Hai hàng affine của Figma được đổi thành ma trận [a, b, c, d, tx, ty] theo thứ tự cột của SVG
   transform: [
     6.123234262925839e-17, -1, 1, 6.123234262925839e-17, 0, 1,
   ] as const,
@@ -49,6 +54,7 @@ export const inputFieldFocusedGradient = {
   ] as const,
 } as const;
 
+/** Xác định trạng thái hiển thị; thứ tự ưu tiên: error, disabled, focused, filled, default. */
 export function resolveInputVisualState({
   error,
   focused,
@@ -79,6 +85,7 @@ export function resolveInputVisualState({
   return 'default';
 }
 
+/** Chọn recipe kích thước của ô nhập theo size (`sm` là mặc định). */
 export function resolveInputFieldSizeRecipe(
   size: InputFieldSize,
 ): InputFieldSizeRecipe {
@@ -103,9 +110,11 @@ export function resolveInputFieldSizeRecipe(
   };
 }
 
+/** Chọn recipe màu sắc của ô nhập theo trạng thái hiển thị. */
 export function resolveInputFieldVisualRecipe(
   state: InputVisualState,
 ): InputFieldVisualRecipe {
+  // Phần dùng chung cho mọi trạng thái, từng trạng thái ghi đè phần khác biệt
   const common = {
     backgroundColor: inputFieldComponentTokens.surface,
     borderColor: inputFieldComponentTokens.surface,

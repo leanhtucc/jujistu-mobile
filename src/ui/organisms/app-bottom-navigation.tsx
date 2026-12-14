@@ -9,24 +9,17 @@ import type {
 } from './bottom-navigation.types';
 
 /**
- * AppBottomNavigation v1 (Organism)
+ * Thanh Bottom Navigation v1 (organism), điều khiển từ ngoài và dựng từ dữ liệu `items`.
  *
- * Controlled, data-driven Bottom Navigation bar.
+ * Quy tắc kiến trúc:
+ * - PARENT_OWNS_SAFE_AREA: chỉ vẽ phần thanh (paddingBottom=0), vùng safe area phía dưới do parent cung cấp.
+ * - Không phụ thuộc thư viện điều hướng hay cấu hình icon của sản phẩm; chuyển tab qua onItemPress.
+ * - NO_CUSTOM_PRESSED_VISUAL_IN_V1: không có hiệu ứng pressed tuỳ biến (opacity/scale/ripple).
  *
- * Architecture rules:
- * - PARENT_OWNS_SAFE_AREA: renders only the visual bar region (paddingBottom=0).
- *   The parent navigator/wrapper provides the bottom inset.
- * - Navigation-independent: no React Navigation imports; routing via onItemPress.
- * - Product-config-independent: does not import product navigation icon configs.
- * - NO_CUSTOM_PRESSED_VISUAL_IN_V1: no custom opacity/scale/ripple pressed state.
+ * Mỗi item giữ một slot icon cố định 36×36 để đổi trạng thái không làm lệch layout;
+ * nhãn tab đang active tô gradient SVG (#A70100 → #FE8B33) bằng react-native-svg.
  *
- * Icon slot: every item reserves a fixed 36×36 slot regardless of active/inactive
- * image dimensions. The PNG image is centered inside the slot.
- *
- * Active label: SVG gradient text (#A70100 → #FE8B33, left-to-right) rendered via
- * react-native-svg — the established project gradient pattern, no new package.
- *
- * Canonical Figma: NwZDju5WlLK9Ltxd7nYLnt — 25063:61935 (Menu simple).
+ * Figma chuẩn: NwZDju5WlLK9Ltxd7nYLnt — 25063:61935 (Menu simple).
  */
 export function AppBottomNavigation<Key extends string = string>({
   items,

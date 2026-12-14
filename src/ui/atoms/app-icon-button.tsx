@@ -8,6 +8,7 @@ import { resolveAppButtonVisualRecipe } from './button-theme';
 import { AppIcon } from './icon';
 import type { IconButtonProps, IconButtonSize } from './icon-button.types';
 
+// Kích thước nút, icon và vùng hitSlop mở rộng cho từng size (nút nhỏ có hitSlop lớn hơn để dễ chạm)
 const sizeRecipes: Record<
   IconButtonSize,
   { control: number; icon: number; hitSlop: number }
@@ -17,6 +18,7 @@ const sizeRecipes: Record<
   lg: { control: 56, icon: 24, hitSlop: 0 },
 };
 
+/** Nút chỉ có icon; `loading`/`disabled` đều chặn onPress, loading thay icon bằng spinner. */
 export function AppIconButton({
   icon,
   accessibilityLabel,
@@ -29,6 +31,7 @@ export function AppIconButton({
   shape = 'square',
   containerStyle,
 }: IconButtonProps) {
+  // Loading được xem như disabled khi xử lý nhấn
   const unavailable = disabled || loading;
   const sizeRecipe = sizeRecipes[size];
 
@@ -43,6 +46,7 @@ export function AppIconButton({
       style={containerStyle}
     >
       {({ pressed }) => {
+        // Màu/viền phụ thuộc trạng thái pressed nên tính trong render prop
         const visualRecipe = resolveAppButtonVisualRecipe(
           variant,
           unavailable,

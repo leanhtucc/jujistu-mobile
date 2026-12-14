@@ -9,6 +9,7 @@ import {
 
 import type { TooltipDirection, TooltipStyle } from './tooltip.types';
 
+/** Màu nền, viền và chữ của tooltip theo kiểu hiển thị. */
 export interface TooltipColors {
   backgroundColor: string;
   borderColor?: string;
@@ -16,9 +17,11 @@ export interface TooltipColors {
   textColor: string;
 }
 
+/** Kích thước mũi tên của tooltip (px). */
 export const ARROW_HEIGHT = 8;
 export const ARROW_WIDTH = 16;
 
+/** Chọn màu tooltip theo kiểu `solid` (mặc định) hoặc `soft`. */
 export function resolveTooltipColors(
   styleVariant: TooltipStyle = 'solid',
 ): TooltipColors {
@@ -39,6 +42,7 @@ export function resolveTooltipColors(
   };
 }
 
+/** Style sắp xếp mũi tên và bong bóng theo hướng của tooltip. */
 export function getTooltipDirectionStyle(
   direction: TooltipDirection,
 ): ViewStyle {
@@ -66,6 +70,7 @@ export function getTooltipDirectionStyle(
   }
 }
 
+/** Kích thước và toạ độ đa giác SVG của mũi tên theo hướng tooltip. */
 export function getArrowSvgProps(direction: TooltipDirection) {
   switch (direction) {
     case 'top':
@@ -99,6 +104,7 @@ export function getArrowSvgProps(direction: TooltipDirection) {
   }
 }
 
+/** Kích thước và font cố định của tooltip; số trong comment cuối dòng là giá trị px của token. */
 export const tooltipTheme = {
   borderRadius: radius.md, // 8
   paddingHorizontal: spacing[8], // 16

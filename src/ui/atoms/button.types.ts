@@ -20,8 +20,8 @@ export interface ButtonProps {
   disabled?: boolean;
   loading?: boolean;
   /**
-   * Ends the primary button with a dark rank-bar segment (two stripes and an
-   * arrow), like the tip of a belt. Applies to the filled primary button only.
+   * Kết thúc nút primary bằng đoạn thanh cấp đai màu tối (hai vạch và một mũi
+   * tên), giống đầu đai. Chỉ áp dụng cho nút primary dạng filled.
    */
   beltTip?: boolean;
   onPress: () => void;

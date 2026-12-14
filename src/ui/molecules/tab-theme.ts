@@ -7,6 +7,7 @@ import {
 
 import type { TabAppearance, TabSize, TabVariant } from './tab.types';
 
+/** Kích thước, khoảng đệm, cỡ chữ và bo góc của tab theo size. */
 export interface TabSizeRecipe {
   minHeight: number;
   minWidth: number;
@@ -19,6 +20,7 @@ export interface TabSizeRecipe {
   borderRadius: number;
 }
 
+/** Màu nền, viền và nội dung của tab theo trạng thái. */
 export interface TabColors {
   backgroundColor: string;
   borderColor?: string;
@@ -26,6 +28,7 @@ export interface TabColors {
   contentColor: string;
 }
 
+/** Recipe kích thước của tab; số trong comment cuối dòng là giá trị px của token spacing. */
 export const tabSizeRecipes: Record<TabSize, TabSizeRecipe> = {
   sm: {
     minHeight: 40,
@@ -62,6 +65,7 @@ export const tabSizeRecipes: Record<TabSize, TabSizeRecipe> = {
   },
 };
 
+/** Chọn màu của tab theo disabled, selected, variant và appearance. */
 export function resolveTabColors({
   selected,
   disabled,
@@ -98,7 +102,7 @@ export function resolveTabColors({
       };
     }
 
-    // neutral variant
+    // Biến thể neutral
     if (appearance === 'soft') {
       return {
         backgroundColor: semanticColors.background.surfaceSubtle,
@@ -113,7 +117,7 @@ export function resolveTabColors({
     };
   }
 
-  // unselected
+  // Tab chưa được chọn
   if (appearance === 'soft') {
     return {
       backgroundColor: 'transparent',
@@ -131,4 +135,5 @@ export function resolveTabColors({
   };
 }
 
+/** Font family dùng cho nhãn tab. */
 export const tabFontFamily = fontFamilies.primary.medium;

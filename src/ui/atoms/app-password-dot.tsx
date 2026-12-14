@@ -32,6 +32,7 @@ const stateStyles = StyleSheet.create({
   },
 });
 
+/** Chấm tròn biểu diễn một ký tự mật khẩu/PIN theo trạng thái filled, empty hoặc disabled. */
 export function AppPasswordDot({
   size = 'small',
   state = 'filled',

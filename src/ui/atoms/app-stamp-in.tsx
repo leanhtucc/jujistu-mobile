@@ -10,7 +10,7 @@ import { motionDuration } from '@jujistu/shared/theme';
 
 export interface StampInProps {
   readonly children: React.ReactNode;
-  /** Delay before the stamp lands, in milliseconds. */
+  /** Độ trễ trước khi con dấu đáp xuống, tính bằng mili giây. */
   readonly delay?: number;
   readonly style?: StyleProp<ViewStyle>;
   readonly testID?: string;
@@ -20,9 +20,9 @@ const START_SCALE = 1.9;
 const START_ROTATION_DEG = -15;
 
 /**
- * Lands its child like a rubber stamp: it starts large and crooked, then
- * snaps to rest with a spring. Overshoot is allowed here by the design system.
- * With "reduce motion" on, the child simply appears.
+ * Đáp child xuống như con dấu cao su: bắt đầu to và nghiêng, sau đó bật về vị
+ * trí nghỉ bằng spring. Design system cho phép overshoot ở đây.
+ * Khi bật "reduce motion", child hiện ra ngay không animation.
  */
 export function AppStampIn({
   children,
@@ -32,6 +32,8 @@ export function AppStampIn({
 }: StampInProps) {
   const progress = useRef(new Animated.Value(0)).current;
 
+  // Chạy animation sau khi biết người dùng có bật reduce motion hay không;
+  // cleanup huỷ animation và bỏ qua kết quả async nếu component đã unmount
   useEffect(() => {
     let cancelled = false;
     let animation: Animated.CompositeAnimation | null = null;
@@ -64,6 +66,7 @@ export function AppStampIn({
     };
   }, [delay, progress]);
 
+  // Opacity hiện nhanh ở 25% đầu; scale và góc xoay nội suy từ trạng thái "to và nghiêng" về 1 và 0
   return (
     <Animated.View
       style={[
@@ -97,5 +100,5 @@ export function AppStampIn({
   );
 }
 
-/** Duration the stamp is expected to take, for callers that sequence UI. */
+/** Thời lượng dự kiến của hiệu ứng con dấu, dành cho nơi cần xếp thứ tự UI. */
 export const STAMP_IN_DURATION_MS = motionDuration.sweep;

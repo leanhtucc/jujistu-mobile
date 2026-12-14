@@ -14,7 +14,7 @@ export interface IconButtonProps {
   appearance?: ButtonAppearance;
   disabled?: boolean;
   loading?: boolean;
-  /** `pill` rounds the button fully, as the design system's icon buttons. */
+  /** `pill` bo tròn hoàn toàn nút, theo chuẩn icon button của design system. */
   shape?: 'square' | 'pill';
   containerStyle?: StyleProp<ViewStyle>;
 }

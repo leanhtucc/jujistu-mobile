@@ -7,6 +7,7 @@ export interface OverlayProps {
   visible: boolean;
 }
 
+/** Lớp phủ mờ che toàn bộ parent; ẩn khỏi accessibility và không render khi `visible` là false. */
 export function AppOverlay({ visible }: OverlayProps) {
   if (!visible) {
     return null;

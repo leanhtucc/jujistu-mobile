@@ -12,6 +12,7 @@ export interface ToggleProps {
   accessibilityLabel?: string;
 }
 
+/** Công tắc bật/tắt; trạng thái bật tô gradient primary và đẩy thumb sang phải. */
 export function AppToggle({
   value,
   onValueChange,

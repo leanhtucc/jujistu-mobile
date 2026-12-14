@@ -15,7 +15,7 @@ import { AppCard } from '../molecules/app-card';
 
 import { AppHeader } from './app-header';
 
-/** Which screen the prompt stands in for; picks its title, icon and copy. */
+/** Màn hình mà prompt đang thay thế; quyết định tiêu đề, icon và nội dung. */
 export type SignInGateKind =
   | 'athletes'
   | 'mission'
@@ -24,6 +24,7 @@ export type SignInGateKind =
   | 'tickets'
   | 'tournament';
 
+// Nội dung hiển thị (nhãn, mô tả, icon) cho từng loại màn hình cần đăng nhập
 const COPY: Record<
   SignInGateKind,
   { description: string; icon: IconName; label: string }
@@ -65,12 +66,13 @@ const COPY: Record<
 export interface SignInPromptProps {
   readonly kind: SignInGateKind;
   readonly onBack?: () => void;
-  /** Without it the card shows no button. */
+  /** Không truyền thì card không hiển thị nút đăng nhập. */
   readonly onLogin?: () => void;
 }
 
-/** Sign-in card shown in place of a screen that needs an account. */
+/** Card yêu cầu đăng nhập, hiển thị thay cho màn hình cần tài khoản; có nút quay lại và đăng nhập tuỳ chọn. */
 export function SignInPrompt({ kind, onBack, onLogin }: SignInPromptProps) {
+  // Chừa safe area phía trên và lấy nội dung theo loại màn hình
   const insets = useSafeAreaInsets();
   const { description, icon, label } = COPY[kind];
 
@@ -122,13 +124,14 @@ export interface SignInGateProps extends SignInPromptProps {
 }
 
 /**
- * Shows the screen only for a signed-in user. Otherwise it renders the sign-in
- * card instead, so the screen's hooks never run and no data is fetched.
+ * Chỉ hiển thị màn hình cho người dùng đã đăng nhập. Nếu chưa, render card
+ * đăng nhập thay thế để các hook của màn hình không chạy và không tải dữ liệu.
  */
 export function SignInGate({ children, signedIn, ...prompt }: SignInGateProps) {
   return signedIn ? <>{children}</> : <SignInPrompt {...prompt} />;
 }
 
+// Đường kính khung tròn chứa icon trên card (px)
 const MEDALLION = 64;
 
 const styles = StyleSheet.create({

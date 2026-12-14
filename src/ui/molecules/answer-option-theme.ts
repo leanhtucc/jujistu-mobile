@@ -11,6 +11,7 @@ import type {
   AnswerOptionState,
 } from './answer-option.types';
 
+/** Kích thước, font, khoảng đệm và bo góc của ô đáp án theo size. */
 export interface AnswerOptionSizeRecipe {
   minHeight: number;
   fontSize: number;
@@ -25,12 +26,14 @@ export interface AnswerOptionSizeRecipe {
   borderWidth: number;
 }
 
+/** Màu nền, viền và nội dung của ô đáp án theo trạng thái. */
 export interface AnswerOptionColors {
   backgroundColor: string;
   borderColor: string;
   contentColor: string;
 }
 
+/** Recipe kích thước của ô đáp án, `medium` và `large`. */
 export const answerOptionSizeRecipes: Record<
   AnswerOptionSize,
   AnswerOptionSizeRecipe
@@ -64,18 +67,18 @@ export const answerOptionSizeRecipes: Record<
 };
 
 /**
- * Resolves visual colors for AnswerOption based on state.
+ * Chọn màu hiển thị của AnswerOption theo trạng thái.
  *
- * NOTE ON STATUS MAPPINGS:
- * JUJISTU semantic tokens currently define error (`semanticColors.border.error` / `text.error`),
- * but do not define approved semantic tokens for success or warning.
- * Per Phase 8 constraints:
- * - 'error': styled faithfully with JUJISTU error tokens.
- * - 'focus' | 'selected': styled with JUJISTU accent tokens (`border.accent`, `surfaceSubtle`).
- * - 'success' & 'warning': state structure supported; falls back to explicit neutral styling
- *   pending token approval rather than incorrectly sharing the brand accent color.
- * - 'disabled': styled with `surface`, `border.default`, `text.tertiary`, `opacity.disabled`.
- * - 'default': styled with `surface`, `border.strong`, `text.primary`.
+ * LƯU Ý VỀ MAPPING TRẠNG THÁI:
+ * Semantic token của JUJISTU hiện chỉ định nghĩa error (`semanticColors.border.error` / `text.error`),
+ * chưa có token semantic được duyệt cho success hay warning.
+ * Theo ràng buộc Phase 8:
+ * - 'error': dùng đúng token error của JUJISTU.
+ * - 'focus' | 'selected': dùng token accent của JUJISTU (`border.accent`, `surfaceSubtle`).
+ * - 'success' và 'warning': cấu trúc state vẫn được hỗ trợ; tạm dùng style trung tính rõ ràng
+ *   cho tới khi token được duyệt, thay vì dùng nhầm màu accent của thương hiệu.
+ * - 'disabled': dùng `surface`, `border.default`, `text.tertiary`, `opacity.disabled`.
+ * - 'default': dùng `surface`, `border.strong`, `text.primary`.
  */
 export function resolveAnswerOptionColors(
   state: AnswerOptionState,
@@ -96,7 +99,7 @@ export function resolveAnswerOptionColors(
       };
     case 'success':
     case 'warning':
-      // Unresolved status color mapping: explicit neutral fallback
+      // Chưa có mapping màu cho trạng thái này: dùng style trung tính rõ ràng
       return {
         backgroundColor: semanticColors.background.surface,
         borderColor: semanticColors.border.strong,
@@ -118,6 +121,7 @@ export function resolveAnswerOptionColors(
   }
 }
 
+/** Xác định trạng thái hiệu lực: disabled thắng mọi thứ, sau đó đến `state` tường minh, rồi `selected`. */
 export function resolveAnswerOptionEffectiveState({
   state,
   selected,

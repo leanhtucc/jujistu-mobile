@@ -10,6 +10,7 @@ import {
 } from './tooltip-theme';
 import type { TooltipDirection, TooltipProps } from './tooltip.types';
 
+/** Mũi tên nhỏ của tooltip, hướng theo `direction`. */
 function TooltipArrow({
   direction,
   color,
@@ -33,6 +34,7 @@ function TooltipArrow({
   );
 }
 
+/** Tooltip gồm bong bóng và mũi tên; nội dung là chuỗi `text` hoặc `children` tuỳ ý. */
 export function AppTooltip({
   text,
   direction = 'bottom',
@@ -45,10 +47,12 @@ export function AppTooltip({
   style,
   testID,
 }: TooltipProps) {
+  // Ẩn hoàn toàn khi không visible
   if (!visible) {
     return null;
   }
 
+  // Chọn màu, nội dung và hướng sắp xếp giữa mũi tên và bong bóng
   const colors = resolveTooltipColors(styleVariant);
   const content = text ?? children;
   const directionStyle = getTooltipDirectionStyle(direction);

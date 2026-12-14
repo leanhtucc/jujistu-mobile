@@ -11,6 +11,7 @@ import {
 
 export type SelectionControlSize = 'sm' | 'md' | 'lg';
 
+// Kích thước ô chọn, độ dày viền, nét dấu và kiểu chữ nhãn của checkbox/radio
 interface SelectionControlSizeRecipe {
   slotSize: number;
   controlSize: number;
@@ -20,8 +21,10 @@ interface SelectionControlSizeRecipe {
   labelStyle: TextStyle;
 }
 
+/** Khoảng cách giữa ô chọn và nhãn. */
 export const SELECTION_CONTROL_GAP = spacing[2];
 
+/** Recipe kích thước dùng chung cho checkbox và radio theo size. */
 export const selectionControlSizeRecipes: Record<
   SelectionControlSize,
   SelectionControlSizeRecipe
@@ -58,6 +61,7 @@ export const selectionControlSizeRecipes: Record<
   },
 };
 
+/** Màu chữ nhãn của checkbox/radio; mờ hơn khi disabled. */
 export function resolveSelectionControlLabelColor(disabled: boolean): string {
   return disabled ? semanticColors.text.tertiary : semanticColors.text.primary;
 }

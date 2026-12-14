@@ -20,6 +20,7 @@ import type { InputFieldProps } from './input-field.types';
 
 const FOCUSED_BORDER_GRADIENT_ID = 'input-field-focused-border-gradient';
 
+/** Lớp gradient trắng vẽ phủ làm viền sáng khi ô nhập đang focus. */
 function FocusedBorderGradient() {
   return (
     <Svg
@@ -55,6 +56,7 @@ function FocusedBorderGradient() {
   );
 }
 
+/** Ô nhập văn bản có icon đầu, viền gradient khi focus và nút hiện/ẩn cho trường mật khẩu. */
 export function AppInputField({
   value,
   onChangeText,
@@ -76,8 +78,9 @@ export function AppInputField({
   leadingIcon,
 }: InputFieldProps) {
   const [focused, setFocused] = useState(false);
-  // Password fields start hidden; the show/hide toggle only exists for them.
+  // Trường mật khẩu mặc định bị ẩn; nút hiện/ẩn chỉ tồn tại cho trường này
   const [revealed, setRevealed] = useState(false);
+  // Tính trạng thái hiển thị và recipe style từ các prop
   const state = resolveInputVisualState({
     error: error || status === 'error',
     focused,
@@ -101,6 +104,7 @@ export function AppInputField({
           },
         ]}
       >
+        {/* Viền là nền của surface, lớp bên trong lùi vào bằng độ dày viền */}
         {visualRecipe.usesFocusedGradient ? <FocusedBorderGradient /> : null}
         <View
           pointerEvents="none"
@@ -129,6 +133,7 @@ export function AppInputField({
             style={styles.leadingIcon}
           />
         ) : null}
+        {/* Chỉ cho đổi giá trị và focus khi không disabled */}
         <TextInput
           accessibilityLabel={accessibilityLabel}
           accessibilityState={disabled ? { disabled: true } : undefined}

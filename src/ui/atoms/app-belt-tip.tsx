@@ -7,7 +7,7 @@ import { AppIcon } from './icon';
 
 export const BELT_TIP_WIDTH = 44;
 
-/** Dark rank-bar segment that closes a primary button, like a belt end. */
+/** Đoạn thanh cấp đai màu tối đóng đầu nút primary, giống đầu đai. */
 export function AppBeltTip() {
   return (
     <View pointerEvents="none" style={styles.root} testID="app-belt-tip">

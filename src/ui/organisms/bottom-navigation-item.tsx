@@ -19,12 +19,13 @@ import type {
   BottomNavigationItemData,
 } from './bottom-navigation.types';
 
+// Chiều cao vùng SVG của nhãn lấy theo lineHeight của kiểu chữ nhãn
 const GRADIENT_LABEL_HEIGHT = BOTTOM_NAV_LABEL_STYLE.lineHeight as number;
 
-/** Default rendered size for AppIcon glyphs inside the 36×36 slot. */
+/** Kích thước mặc định khi vẽ glyph AppIcon trong slot 36×36. */
 const DEFAULT_ICON_NAME_SIZE = 28;
 
-/** Type guard — resolves whether a slot is the new SVG/AppIcon variant. */
+/** Type guard: cho biết slot có phải biến thể mới dùng SVG/AppIcon hay không. */
 function isIconNameSlot(
   slot: BottomNavigationIconSlot,
 ): slot is import('./bottom-navigation.types').BottomNavigationIconNameSource {
@@ -36,10 +37,12 @@ interface BottomNavigationLabelProps {
   isActive: boolean;
 }
 
+/** Nhãn tab vẽ bằng SVG; tab active tô gradient, tab inactive dùng màu phụ. */
 function BottomNavigationLabel({
   label,
   isActive,
 }: BottomNavigationLabelProps) {
+  // Gradient chỉ được khai báo khi tab đang active
   const gradId = BOTTOM_NAV_ACTIVE_LABEL_GRADIENT.id;
 
   return (
@@ -85,7 +88,7 @@ function BottomNavigationLabel({
   );
 }
 
-/** Renders the icon slot — either AppIcon (SVG) or legacy Image (PNG). */
+/** Vẽ nội dung slot icon: AppIcon (SVG) hoặc Image (PNG) kiểu cũ. */
 function BottomNavigationIconSlotRenderer({
   slot,
 }: {
@@ -103,7 +106,7 @@ function BottomNavigationIconSlotRenderer({
     );
   }
 
-  // Legacy PNG path — preserved for any consumer still passing ImageSourcePropType.
+  // Nhánh PNG kiểu cũ, giữ lại cho nơi còn truyền ImageSourcePropType.
   return (
     <Image
       accessible={false}
@@ -115,17 +118,20 @@ function BottomNavigationIconSlotRenderer({
   );
 }
 
+/** Props của một item trong thanh Bottom Navigation. */
 export interface BottomNavigationItemProps<Key extends string = string> {
   item: BottomNavigationItemData<Key>;
   isActive: boolean;
   onPress: (key: Key) => void;
 }
 
+/** Một tab của Bottom Navigation gồm thanh chỉ báo, icon và nhãn; chạm sẽ gọi `onPress(item.key)`. */
 export function BottomNavigationItem<Key extends string = string>({
   item,
   isActive,
   onPress,
 }: BottomNavigationItemProps<Key>) {
+  // Chọn icon theo trạng thái active và nhãn accessibility (mặc định là label)
   const iconSlot = isActive ? item.activeIcon : item.inactiveIcon;
   const a11yLabel = item.accessibilityLabel ?? item.label;
 
@@ -137,15 +143,15 @@ export function BottomNavigationItem<Key extends string = string>({
       onPress={() => onPress(item.key)}
       style={styles.item}
     >
-      {/* Top indicator bar matching prototype */}
+      {/* Thanh chỉ báo phía trên theo prototype */}
       <View style={[styles.indicator, isActive && styles.indicatorActive]} />
 
-      {/* Fixed 36×36 icon slot — centers icon and prevents layout shifts */}
+      {/* Slot icon cố định 36×36: căn giữa icon và tránh lệch layout khi đổi trạng thái */}
       <View style={styles.iconSlot}>
         <BottomNavigationIconSlotRenderer slot={iconSlot} />
       </View>
 
-      {/* Tab label */}
+      {/* Nhãn tab */}
       <BottomNavigationLabel isActive={isActive} label={item.label} />
     </Pressable>
   );
