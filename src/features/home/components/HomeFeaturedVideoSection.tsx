@@ -10,8 +10,10 @@ const VIDEO_WIDTH = 166;
 const VIDEO_HEIGHT = 92;
 const VIDEO_GAP = 19;
 
-/** Pure layout maths for the featured video row: derives card sizes from the window width so the layout adapts to phones and tablets (ADR-0010). Kept separate so it is unit-tested without rendering. */
+/** Tính kích thước card video nổi bật (hai card mỗi hàng) từ độ rộng cửa sổ để layout thích ứng phone và tablet (ADR-0010). Tách riêng để unit test không cần render. */
 export function resolveHomeFeaturedVideoGeometry(windowWidth: number) {
+  // Section rộng bằng cửa sổ trừ lề (tối đa 720); scale so với thiết kế Figma (rộng 364) tối đa 1.5 lần,
+  // khoảng cách card scale theo và bị chặn trong 12-28, hai card chia đều phần còn lại
   const sectionWidth = Math.min(720, Math.max(0, windowWidth - 26));
   const scale = Math.min(1.5, sectionWidth / FIGMA_SECTION_WIDTH);
   const cardGap = Math.min(28, Math.max(12, VIDEO_GAP * scale));
@@ -32,7 +34,7 @@ export interface HomeFeaturedVideoSectionProps {
   readonly onPressItem?: (item: HomeVideoItem) => void;
 }
 
-/** Featured videos row with a "see all" link. */
+/** Hàng video nổi bật, có link "xem tất cả"; bấm card gọi `onPressItem`. */
 export function HomeFeaturedVideoSection({
   items = HOME_FEATURED_VIDEOS,
   onPressAll,
@@ -40,7 +42,6 @@ export function HomeFeaturedVideoSection({
 }: HomeFeaturedVideoSectionProps) {
   return (
     <View style={styles.root}>
-      {/* Header */}
       <View style={styles.header}>
         <Text style={styles.headerTitle}>Phát lại & highlight</Text>
         <AppPressable
@@ -54,7 +55,7 @@ export function HomeFeaturedVideoSection({
         </AppPressable>
       </View>
 
-      {/* Video Horizontal List */}
+      {/* Danh sách video cuộn ngang */}
       <ScrollView
         contentContainerStyle={styles.scrollContent}
         horizontal
@@ -71,7 +72,6 @@ export function HomeFeaturedVideoSection({
               pressed && styles.cardPressed,
             ]}
           >
-            {/* Thumbnail */}
             <View style={styles.thumbnailContainer}>
               <Image
                 resizeMode="cover"
@@ -80,7 +80,7 @@ export function HomeFeaturedVideoSection({
               />
               <View style={styles.darkScrim} />
 
-              {/* Centered Glass Play button */}
+              {/* Nút play kiểu kính mờ ở giữa thumbnail */}
               <View style={styles.playButtonCircle}>
                 <AppIcon
                   color={primitiveColors.neutral[0]}
@@ -89,7 +89,7 @@ export function HomeFeaturedVideoSection({
                 />
               </View>
 
-              {/* Duration badge at bottom right */}
+              {/* Badge thời lượng ở góc dưới phải, chỉ hiện khi có duration */}
               {item.duration && (
                 <View style={styles.durationBadge}>
                   <Text style={styles.durationText}>{item.duration}</Text>
@@ -97,7 +97,6 @@ export function HomeFeaturedVideoSection({
               )}
             </View>
 
-            {/* Video metadata */}
             <View style={styles.infoCol}>
               <Text numberOfLines={2} style={styles.videoTitle}>
                 {item.title}

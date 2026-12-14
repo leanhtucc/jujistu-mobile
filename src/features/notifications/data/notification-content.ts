@@ -1,8 +1,8 @@
 import type { NotificationItem } from '../types/notification.types';
 
 /**
- * Static notifications for the v4 prototype (Phase 1). Replaced by a feature
- * hook backed by the notification service when the API is available.
+ * Thông báo tĩnh cho prototype v4 (Phase 1). Sẽ được thay bằng hook của feature
+ * dùng notification service khi có API.
  */
 export const NOTIFICATIONS: readonly NotificationItem[] = [
   {

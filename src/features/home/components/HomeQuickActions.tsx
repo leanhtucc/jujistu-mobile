@@ -19,8 +19,9 @@ const FIGMA_ITEM_WIDTH = 104;
 const MIN_COLUMN_GAP = 12;
 const TILE_GAP = 10;
 
-/** Pure layout maths for the quick-action grid: derives card sizes from the window width so the layout adapts to phones and tablets (ADR-0010). Kept separate so it is unit-tested without rendering. */
+/** Tính kích thước lưới lối tắt (3 cột) từ độ rộng cửa sổ để layout thích ứng phone và tablet (ADR-0010). Tách riêng để unit test không cần render. */
 export function resolveHomeQuickActionGeometry(windowWidth: number) {
+  // Khoảng cách cột bị chặn trong 12-24, ba ô chia đều phần còn lại của lưới (tối đa 600)
   const gridWidth = Math.min(600, Math.max(0, windowWidth - 32));
   const columnGap = Math.min(
     24,
@@ -41,13 +42,13 @@ export interface HomeQuickActionsProps {
   readonly onPressAction?: (shortcut: HomeShortcut) => void;
 }
 
-/** Shortcut grid (tickets, missions, shop...). `mode` is `guest` or `authenticated` (not used yet). */
+/** Hàng lối tắt (vé, nhiệm vụ, shop...). `mode` là `guest` hoặc `authenticated` (chưa dùng). */
 export function HomeQuickActions({
   shortcuts = HOME_SHORTCUTS,
   onPressAction,
 }: HomeQuickActionsProps) {
   const { width } = useWindowDimensions();
-  // Four tiles share the row exactly; more than four scroll sideways.
+  // Bốn ô vừa khít một hàng; nhiều hơn bốn ô thì cuộn ngang
   const tileSize = Math.min(76, Math.floor((width - 32 - TILE_GAP * 3) / 4));
 
   return (

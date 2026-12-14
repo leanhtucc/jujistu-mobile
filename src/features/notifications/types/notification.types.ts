@@ -1,8 +1,8 @@
 import type { IconName } from '@jujistu/ui';
 
 /**
- * Where a notification leads. The app maps targets to routes, so this feature
- * never imports navigation.
+ * Đích đến của một thông báo. App tự ánh xạ đích sang route nên feature này
+ * không import navigation.
  */
 export type NotificationTarget =
   | {
@@ -17,7 +17,7 @@ export interface NotificationItem {
   readonly id: string;
   readonly icon: IconName;
   readonly title: string;
-  /** Relative time such as `Vừa xong` or `2 giờ trước`. */
+  /** Thời gian tương đối, ví dụ `Vừa xong` hoặc `2 giờ trước`. */
   readonly timeLabel: string;
   readonly target: NotificationTarget;
 }

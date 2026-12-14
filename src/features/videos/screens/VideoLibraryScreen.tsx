@@ -19,7 +19,7 @@ export interface VideoLibraryScreenProps {
   readonly onSelectVideo: (videoId: string) => void;
 }
 
-/** Route entry for video discovery: search header, category tabs and the video list. */
+/** Màn thư viện video: header tìm kiếm, tab danh mục và danh sách video; chọn video gọi `onSelectVideo`. */
 export function VideoLibraryScreen({
   onBack,
   onSelectVideo,
@@ -27,10 +27,12 @@ export function VideoLibraryScreen({
   const insets = useSafeAreaInsets();
   const responsive = useResponsive();
   const contentWidth = getResponsiveContentWidth(responsive, 0);
+  // State danh mục đang chọn (mặc định faceoff) và chế độ tìm kiếm
   const [activeCategory, setActiveCategory] =
     useState<VideoCategory>('faceoff');
   const [isSearching, setSearching] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+  // Đang tìm kiếm thì tìm trên mọi danh mục theo từ khoá; ngược lại lọc theo tab danh mục
   const videos = useMemo(
     () =>
       isSearching
@@ -39,6 +41,7 @@ export function VideoLibraryScreen({
     [activeCategory, isSearching, searchQuery],
   );
 
+  // Thoát chế độ tìm kiếm và xoá từ khoá
   const closeSearch = () => {
     setSearching(false);
     setSearchQuery('');
@@ -47,6 +50,7 @@ export function VideoLibraryScreen({
   return (
     <View style={styles.root}>
       <View style={{ height: insets.top }} />
+      {/* Chế độ tìm kiếm thay header và tab danh mục bằng ô tìm kiếm */}
       {isSearching ? (
         <VideoSearchHeader
           onBack={closeSearch}
@@ -87,6 +91,7 @@ export function VideoLibraryScreen({
           </Text>
         }
         maxToRenderPerBatch={4}
+        // Khi tìm kiếm hiển thị dạng compact
         renderItem={({ item }) => (
           <VideoListItem
             compact={isSearching}

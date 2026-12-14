@@ -7,14 +7,14 @@ export interface HomeHeaderProps {
   readonly dateText?: string;
   readonly userName?: string;
   readonly coinBalance?: number;
-  /** Shows the unread dot on the bell. Defaults to true. */
+  /** Hiện chấm chưa đọc trên chuông. Mặc định true. */
   readonly hasUnreadNotifications?: boolean;
   readonly onLogout?: () => void;
   readonly onOpenCoins?: () => void;
   readonly onOpenNotifications?: () => void;
 }
 
-/** Signed-in header: date, user name, coin balance and the notification bell (with unread dot). */
+/** Header khi đã đăng nhập: ngày, tên người dùng, số xu, chuông thông báo (chấm chưa đọc) và nút đăng xuất nếu có `onLogout`. */
 export function HomeHeader({
   dateText = 'THỨ TƯ · 07/10',
   userName = 'Minh',
@@ -28,6 +28,7 @@ export function HomeHeader({
   const coinScale = useRef(new Animated.Value(1)).current;
   const prevCoins = useRef(coinBalance);
 
+  // Số xu tăng thì chạy hiệu ứng nảy cho pill; luôn ghi nhớ giá trị gần nhất để so sánh lần sau
   React.useEffect(() => {
     if (coinBalance > prevCoins.current) {
       Animated.sequence([
@@ -46,6 +47,7 @@ export function HomeHeader({
     prevCoins.current = coinBalance;
   }, [coinBalance, coinScale]);
 
+  // Chạm vào pill xu: nảy pill rồi gọi `onOpenCoins`
   const handleCoinPress = () => {
     Animated.sequence([
       Animated.timing(coinScale, {
@@ -64,7 +66,7 @@ export function HomeHeader({
 
   return (
     <View style={styles.root}>
-      {/* Left greeting and overline */}
+      {/* Bên trái: ngày và lời chào */}
       <View style={styles.greetingCol}>
         <Text style={styles.overline}>{dateText}</Text>
         <Text numberOfLines={1} style={styles.greetingTitle}>
@@ -72,7 +74,7 @@ export function HomeHeader({
         </Text>
       </View>
 
-      {/* Right actions: Coin pill + Bell notification */}
+      {/* Bên phải: pill số xu, chuông thông báo, đăng xuất */}
       <View style={styles.rightActions}>
         <Animated.View style={{ transform: [{ scale: coinScale }] }}>
           <AppPressable

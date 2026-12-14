@@ -10,7 +10,7 @@ export interface HomeRecentRecapCardProps {
   readonly onPressResults?: () => void;
 }
 
-/** Recap of the latest finished tournament with a link to its results. */
+/** Tổng kết giải đấu vừa kết thúc (bảng huy chương toàn đoàn) kèm link xem kết quả. */
 export function HomeRecentRecapCard({
   recap = HOME_RECENT_RECAP,
   onPressResults,
@@ -26,7 +26,6 @@ export function HomeRecentRecapCard({
           pressed && { opacity: 0.9, transform: [{ scale: 0.98 }] },
         ]}
       >
-        {/* Title area */}
         <View style={styles.header}>
           <Text style={styles.overline}>{recap.overline}</Text>
           <Text numberOfLines={1} style={styles.title}>
@@ -34,7 +33,7 @@ export function HomeRecentRecapCard({
           </Text>
         </View>
 
-        {/* Standings Table Header */}
+        {/* Bảng huy chương: cột V = vàng, B = bạc, Đ = đồng */}
         <View style={styles.tableHeader}>
           <Text style={styles.rankColHeader} />
           <Text style={styles.teamColHeader}>TOÀN ĐOÀN</Text>
@@ -43,7 +42,6 @@ export function HomeRecentRecapCard({
           <Text style={styles.medalColHeader}>Đ</Text>
         </View>
 
-        {/* Standings Rows */}
         <View style={styles.rowsContainer}>
           {recap.standings.map(row => (
             <View key={row.rank} style={styles.tableRow}>
@@ -58,7 +56,6 @@ export function HomeRecentRecapCard({
           ))}
         </View>
 
-        {/* Action button / link */}
         <View style={styles.actionRow}>
           <Text style={styles.actionText}>XEM KẾT QUẢ</Text>
           <AppIcon

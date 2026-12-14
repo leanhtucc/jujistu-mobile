@@ -10,7 +10,7 @@ export interface VideoCategoryTabsProps {
   readonly onChange: (category: VideoCategory) => void;
 }
 
-/** Horizontal category tabs that filter the video list. */
+/** Tab danh mục cuộn ngang để lọc danh sách video; chọn tab gọi `onChange`. */
 export function VideoCategoryTabs({
   activeCategory,
   onChange,

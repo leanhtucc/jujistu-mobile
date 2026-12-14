@@ -1,3 +1,5 @@
+// Kiểu và dữ liệu tĩnh cho màn Home (chưa lấy từ API).
+// Các section trong `../components` dùng các hằng này làm giá trị mặc định cho prop.
 import type { ImageSourcePropType } from 'react-native';
 import type { IconName } from '@jujistu/ui';
 
@@ -69,7 +71,9 @@ export interface TicketZone {
   readonly name: string;
   readonly left: number;
   readonly total: number;
+  /** Phần trăm chỗ còn lại, dùng làm độ dài thanh tiến độ. */
   readonly percent: number;
+  /** Sắp hết chỗ: thanh và số chỗ hiện màu đỏ. */
   readonly isLow: boolean;
 }
 
@@ -99,8 +103,10 @@ export interface HomeAthleteSpotlight {
 export interface HomeProductHighlight {
   readonly id: string;
   readonly name: string;
+  /** Mô tả phụ (chất liệu, kiểu dáng). */
   readonly sub: string;
   readonly price: number;
+  /** Giá gốc trước khi giảm. */
   readonly oldPrice?: number;
   readonly tag?: string;
   readonly image: ImageSourcePropType;

@@ -9,7 +9,7 @@ import {
   type TicketSession,
 } from '../data/home-content';
 
-/** Pure layout maths for event cards: derives card sizes from the window width so the layout adapts to phones and tablets (ADR-0010). Kept separate so it is unit-tested without rendering. */
+/** Tính độ rộng card sự kiện từ độ rộng cửa sổ (trừ 31, tối đa 715) để layout thích ứng phone và tablet (ADR-0010). Tách riêng để unit test không cần render. */
 export function resolveHomeEventCardWidth(windowWidth: number): number {
   return Math.min(715, Math.max(0, windowWidth - 31));
 }
@@ -20,15 +20,17 @@ export interface HomeEventTicketSectionProps {
   readonly onPressEvent?: (event: HomeEventItem) => void;
 }
 
-/** Carousel of upcoming events with a "choose seat" action that leads to ticket purchase. */
+/** Khối vé vào sân: chọn buổi thi đấu, xem số chỗ còn theo khu và bấm "chọn chỗ" để sang mua vé. */
 export function HomeEventTicketSection({
   sessions = HOME_TICKET_SESSIONS,
   onPressChooseSeat,
   onPressEvent,
 }: HomeEventTicketSectionProps) {
+  // Buổi đang chọn; rơi về buổi đầu nếu index không còn hợp lệ
   const [selectedSessionIndex, setSelectedSessionIndex] = useState(0);
   const activeSession = sessions[selectedSessionIndex] ?? sessions[0];
 
+  // Báo buổi đã chọn và dựng sự kiện từ buổi đó để màn cha điều hướng sang mua vé
   const handleSelectSeat = () => {
     if (activeSession) {
       onPressChooseSeat?.(activeSession);
@@ -43,13 +45,12 @@ export function HomeEventTicketSection({
 
   return (
     <View style={styles.root}>
-      {/* Header */}
       <View style={styles.header}>
         <Text style={styles.headerTitle}>Vé vào sân</Text>
         <Text style={styles.headerSubtitle}>TRỊNH HOÀI ĐỨC · HÀ NỘI</Text>
       </View>
 
-      {/* Date Sessions horizontal selector */}
+      {/* Chọn buổi theo ngày (cuộn ngang) */}
       <ScrollView
         contentContainerStyle={styles.sessionsScrollContent}
         horizontal
@@ -86,7 +87,7 @@ export function HomeEventTicketSection({
         })}
       </ScrollView>
 
-      {/* Voucher Ticket Card */}
+      {/* Thẻ vé của buổi đang chọn */}
       {activeSession && (
         <View style={styles.voucherContainer}>
           <AppPressable
@@ -98,7 +99,7 @@ export function HomeEventTicketSection({
             ]}
           >
             <View style={styles.voucherCard}>
-              {/* Left section: Session details + Zone progress bars */}
+              {/* Bên trái: thông tin buổi và thanh tiến độ từng khu */}
               <View style={styles.voucherLeft}>
                 <View>
                   <Text style={styles.ticketOverline}>
@@ -113,14 +114,13 @@ export function HomeEventTicketSection({
                   </Text>
                 </View>
 
-                {/* Zones */}
+                {/* Mỗi khu: tên, thanh còn lại, số chỗ còn; đỏ khi sắp hết */}
                 <View style={styles.zonesList}>
                   {activeSession.zones.map(zone => (
                     <View key={zone.name} style={styles.zoneRow}>
                       <Text numberOfLines={1} style={styles.zoneName}>
                         {zone.name}
                       </Text>
-                      {/* Progress track */}
                       <View style={styles.progressTrack}>
                         <View
                           style={[
@@ -147,7 +147,7 @@ export function HomeEventTicketSection({
                 </View>
               </View>
 
-              {/* Right section: Price & Action */}
+              {/* Bên phải: giá từ và nút chọn chỗ */}
               <View style={styles.voucherRight}>
                 <Text style={styles.fromLabel}>TỪ</Text>
                 <Text style={styles.priceAmount}>
@@ -165,7 +165,7 @@ export function HomeEventTicketSection({
                 </View>
               </View>
 
-              {/* Absolute dashed divider and notches */}
+              {/* Đường đứt nét và hai khuyết tròn giả dạng vé (đặt tuyệt đối) */}
               <View pointerEvents="none" style={styles.dashedLine} />
               <View pointerEvents="none" style={styles.notchTop} />
               <View pointerEvents="none" style={styles.notchBottom} />

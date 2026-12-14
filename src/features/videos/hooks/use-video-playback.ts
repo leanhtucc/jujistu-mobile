@@ -1,9 +1,7 @@
 /**
- * Video playback lifecycle (ADR-0015).
- * Flow: VideoPlayerScreen -> VideoPlaybackSurface -> useVideoPlayback (this file) ->
- * react-native-video callbacks.
- * Owns paused/muted/rate, buffering, progress and error state. Playback pauses when
- * the app leaves the foreground; `retry` remounts the player through `reloadKey`.
+ * Vòng đời phát video (ADR-0015).
+ * Luồng: VideoPlayerScreen -> VideoPlaybackSurface -> useVideoPlayback (file này) -> callback của react-native-video.
+ * Giữ state paused/muted/rate, buffering, tiến độ và lỗi; không tự render player.
  */
 import { createLogger } from '@jujistu/shared/logger/logger';
 import { useCallback, useEffect, useState } from 'react';
@@ -42,15 +40,17 @@ export interface VideoPlaybackController {
   readonly cyclePlaybackRate: () => void;
 }
 
+// Thứ tự tốc độ khi bấm đổi tốc độ liên tiếp, quay vòng về 1x
 const PLAYBACK_RATES = [1, 1.25, 1.5, 0.75] as const;
 
 /**
- * Playback controller for one `react-native-video` instance, given its ref.
- * Returns state plus handlers to wire straight onto the player props.
+ * Hook điều khiển phát cho một instance `react-native-video` (nhận ref của player).
+ * Trả về state và các handler để gắn thẳng vào prop của player; tự tạm dừng khi app rời foreground.
  */
 export function useVideoPlayback(
   videoRef: React.RefObject<VideoRef | null>,
 ): VideoPlaybackController {
+  // State phát: tạm dừng, tắt tiếng, buffering, đã load, thời lượng, vị trí, lỗi, tốc độ
   const [paused, setPaused] = useState(false);
   const [isMuted, setMuted] = useState(false);
   const [isBuffering, setBuffering] = useState(false);
@@ -58,11 +58,13 @@ export function useVideoPlayback(
   const [duration, setDuration] = useState(0);
   const [currentTime, setCurrentTime] = useState(0);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  // `reloadKey` đổi thì màn hình mount lại player (dùng cho retry)
   const [reloadKey, setReloadKey] = useState(0);
   const [playbackRate, setPlaybackRate] = useState(1);
 
   const pause = useCallback(() => setPaused(true), []);
 
+  // Tạm dừng khi app không còn ở trạng thái active (xuống nền, mở app khác)
   useEffect(() => {
     const handleAppStateChange = (state: AppStateStatus) => {
       if (state !== 'active') {
@@ -78,6 +80,8 @@ export function useVideoPlayback(
     return () => subscription.remove();
   }, []);
 
+  // Các handler gắn vào callback của player: load, buffer, tiến độ, kết thúc, lỗi, audio focus
+  // Video load xong: xoá trạng thái chờ và lỗi cũ, ghi nhận thời lượng hợp lệ
   const handleLoad = useCallback((data: OnLoadData) => {
     setLoaded(true);
     setBuffering(false);
@@ -95,12 +99,14 @@ export function useVideoPlayback(
     }
   }, []);
 
+  // Hết video: dừng và tua về đầu để bấm phát là xem lại từ đầu
   const handleEnd = useCallback(() => {
     setPaused(true);
     setCurrentTime(0);
     videoRef.current?.seek(0);
   }, [videoRef]);
 
+  // Lỗi phát: ghi log, dừng phát và hiện thông báo lỗi chung cho người dùng
   const handleError = useCallback((data: OnVideoErrorData) => {
     log.error('Video playback failed', data.error);
     setPaused(true);
@@ -109,6 +115,7 @@ export function useVideoPlayback(
     setErrorMessage('Không thể phát video. Vui lòng thử lại.');
   }, []);
 
+  // Mất audio focus (cuộc gọi, app khác phát tiếng) thì tạm dừng
   const handleAudioFocusChanged = useCallback(
     (data: OnAudioFocusChangedData) => {
       if (!data.hasAudioFocus) {
@@ -118,6 +125,7 @@ export function useVideoPlayback(
     [],
   );
 
+  // Thử lại sau lỗi: đặt lại toàn bộ state phát và tăng `reloadKey` để mount lại player
   const retry = useCallback(() => {
     setPaused(true);
     setBuffering(false);
@@ -128,6 +136,7 @@ export function useVideoPlayback(
     setReloadKey(value => value + 1);
   }, []);
 
+  // Các thao tác từ nút điều khiển; không đổi trạng thái phát khi đang hiện lỗi
   const togglePaused = useCallback(() => {
     if (!errorMessage) {
       setPaused(value => !value);
@@ -136,6 +145,7 @@ export function useVideoPlayback(
 
   const toggleMuted = useCallback(() => setMuted(value => !value), []);
 
+  // Chuyển sang tốc độ kế tiếp trong `PLAYBACK_RATES`
   const cyclePlaybackRate = useCallback(() => {
     setPlaybackRate(current => {
       const currentIndex = PLAYBACK_RATES.indexOf(

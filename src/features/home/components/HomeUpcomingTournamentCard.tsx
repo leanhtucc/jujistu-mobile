@@ -14,7 +14,7 @@ export interface HomeUpcomingTournamentCardProps {
   readonly onToggleRemind?: (reminded: boolean) => void;
 }
 
-/** Next tournament card with a remind-me toggle (reported via `onToggleRemind`). */
+/** Card giải đấu sắp tới: đồng hồ đếm ngược và nút bật/tắt nhắc (báo qua `onToggleRemind`). */
 export function HomeUpcomingTournamentCard({
   tournament = HOME_UPCOMING_TOURNAMENT,
   onPressTournament,
@@ -22,6 +22,8 @@ export function HomeUpcomingTournamentCard({
 }: HomeUpcomingTournamentCardProps) {
   const [isReminded, setIsReminded] = useState(false);
   const remindScale = useRef(new Animated.Value(1)).current;
+  // Đổi countdown dạng chuỗi (ngày/giờ/phút/giây) trong dữ liệu thành tổng số giây;
+  // giá trị không đọc được thì dùng số mặc định 16 ngày 12:27:39
   const [secondsLeft, setSecondsLeft] = useState(() => {
     const d = parseInt(tournament.countdown.days, 10) || 16;
     const h = parseInt(tournament.countdown.hours, 10) || 12;
@@ -30,6 +32,7 @@ export function HomeUpcomingTournamentCard({
     return d * 86400 + h * 3600 + m * 60 + s;
   });
 
+  // Giảm một giây mỗi giây, dừng ở 0; dọn timer khi unmount
   React.useEffect(() => {
     const timer = setInterval(() => {
       setSecondsLeft(prev => (prev > 0 ? prev - 1 : 0));
@@ -37,6 +40,7 @@ export function HomeUpcomingTournamentCard({
     return () => clearInterval(timer);
   }, []);
 
+  // Tách tổng số giây còn lại thành ngày/giờ/phút/giây, luôn đủ 2 chữ số
   const days = String(Math.floor(secondsLeft / 86400)).padStart(2, '0');
   const hours = String(Math.floor((secondsLeft % 86400) / 3600)).padStart(
     2,
@@ -48,6 +52,7 @@ export function HomeUpcomingTournamentCard({
   );
   const seconds = String(secondsLeft % 60).padStart(2, '0');
 
+  // Đổi trạng thái nhắc: nảy nút, cập nhật state và báo `onToggleRemind` với giá trị mới
   const handleRemindToggle = () => {
     Animated.sequence([
       Animated.timing(remindScale, {
@@ -86,12 +91,10 @@ export function HomeUpcomingTournamentCard({
           source={tournament.banner}
           style={[StyleSheet.absoluteFill, styles.bannerImage]}
         />
-        {/* Dark gradient overlay */}
+        {/* Lớp phủ tối để chữ nổi trên ảnh banner */}
         <View style={styles.overlay} />
 
-        {/* Content */}
         <View style={styles.content}>
-          {/* Header / Titles */}
           <View>
             <Text style={styles.overline}>{tournament.overline}</Text>
             <Text numberOfLines={2} style={styles.title}>
@@ -102,7 +105,7 @@ export function HomeUpcomingTournamentCard({
             </Text>
           </View>
 
-          {/* Countdown 4 blocks */}
+          {/* Đồng hồ đếm ngược 4 ô: ngày, giờ, phút, giây */}
           <View style={styles.countdownRow}>
             {countdownItems.map(item => (
               <View key={item.label} style={styles.countdownBox}>
@@ -112,7 +115,7 @@ export function HomeUpcomingTournamentCard({
             ))}
           </View>
 
-          {/* Bottom info and Remind button */}
+          {/* Ghi chú vé và nút nhắc */}
           <View style={styles.bottomRow}>
             <Text style={styles.ticketNotice}>{tournament.ticketNotice}</Text>
 

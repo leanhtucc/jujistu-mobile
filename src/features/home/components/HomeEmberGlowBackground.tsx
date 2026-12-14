@@ -2,7 +2,7 @@ import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import Svg, { Defs, RadialGradient, Rect, Stop } from 'react-native-svg';
 
-/** Decorative ember-glow background behind the Home content. */
+/** Nền gradient ánh lửa trang trí phía sau nội dung Home; không nhận thao tác chạm. */
 export function HomeEmberGlowBackground() {
   return (
     <View pointerEvents="none" style={StyleSheet.absoluteFill}>
