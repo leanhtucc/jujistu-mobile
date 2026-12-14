@@ -20,7 +20,7 @@ export interface TournamentListScreenProps {
   readonly onBack?: () => void;
 }
 
-/** Route entry listing tournaments by level; selection goes out via `onSelectTournament`. */
+/** Màn danh sách giải đấu lọc theo cấp giải; chọn một giải thì báo ra ngoài qua `onSelectTournament`. */
 export function TournamentListScreen({
   onSelectTournament,
   onBack,

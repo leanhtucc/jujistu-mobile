@@ -8,7 +8,7 @@ export interface TournamentMedalTableTabProps {
   readonly rows: readonly MedalTableRow[];
 }
 
-/** Medal table tab. */
+/** Tab bảng tổng sắp huy chương theo đoàn; top 3 được tô màu nhấn. */
 export function TournamentMedalTableTab({
   rows,
 }: TournamentMedalTableTabProps) {

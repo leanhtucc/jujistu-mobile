@@ -14,17 +14,19 @@ export interface TournamentListItemProps {
   readonly onPress?: (tournamentId: string) => void;
 }
 
+// Cường độ ánh lửa ở khối ngày theo trạng thái: giải đang diễn ra sáng nhất, đã kết thúc tắt hẳn
 const GLOW_BY_STATUS: Record<TournamentStatus, number> = {
   live: 1,
   upcoming: 0.45,
   done: 0,
 };
 
-/** One tournament row; press reports its id via `onPress`. */
+/** Một dòng giải đấu trong danh sách; bấm vào thì báo id giải qua `onPress`. */
 export function TournamentListItem({
   entry,
   onPress,
 }: TournamentListItemProps) {
+  // Dữ liệu hiển thị đã được tính sẵn trong entry; chỉ cần biết giải có đang diễn ra để viền nổi bật
   const { tournament, status, statusLabel, monthLabel, year } = entry;
   const live = status === 'live';
 

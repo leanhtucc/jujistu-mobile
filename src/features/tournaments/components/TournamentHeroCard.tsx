@@ -13,7 +13,7 @@ export interface TournamentHeroCardProps {
   readonly dateRange: string;
 }
 
-/** Hero card with name, status and date range. */
+/** Thẻ hero đầu màn chi tiết: cấp giải, trạng thái, tên, địa điểm, khoảng ngày và số liệu nổi bật. */
 export function TournamentHeroCard({
   tournament,
   status,

@@ -9,7 +9,7 @@ export interface AthleteStatsSectionProps {
   readonly profile: AthleteProfile;
 }
 
-/** Statistics block of an athlete profile. */
+/** Khối thống kê của hồ sơ VĐV: các chỉ số chính và số huy chương theo loại. */
 export function AthleteStatsSection({ profile }: AthleteStatsSectionProps) {
   return (
     <View style={styles.root} testID="athlete-stats">

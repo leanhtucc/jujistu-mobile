@@ -3,7 +3,7 @@ import type { IconName } from '@jujistu/ui';
 
 export type AthleteBelt = 'white' | 'blue' | 'purple' | 'brown' | 'black';
 
-/** 'Tất cả' or a discipline label derived from the organiser's discipline codes. */
+/** 'Tất cả' hoặc nhãn nội dung thi suy ra từ mã nội dung thi của ban tổ chức. */
 export type AthleteDisciplineFilter = string;
 
 export interface AthleteSummary {
@@ -14,7 +14,7 @@ export interface AthleteSummary {
   readonly disciplines: readonly AthleteDisciplineFilter[];
   readonly goldMedals: number;
   readonly belt?: AthleteBelt;
-  /** Only athletes with a profile open the journey screen. */
+  /** Chỉ VĐV có hồ sơ mới mở được màn hành trình. */
   readonly hasProfile: boolean;
   readonly avatarUrl?: string;
 }
@@ -40,7 +40,7 @@ export interface CareerEvent {
   readonly dateLabel: string;
   readonly name: string;
   readonly division: string;
-  /** Medal label, or a status such as `CK 20:00` while the final is pending. */
+  /** Nhãn huy chương, hoặc trạng thái như `CK 20:00` khi chung kết chưa diễn ra. */
   readonly outcome: string;
   readonly outcomeVariant: CareerMedalVariant;
   readonly isMedal: boolean;
@@ -82,7 +82,7 @@ export interface AthleteRival {
   readonly team: string;
   readonly record: string;
   readonly meetings: number;
-  /** True when the athlete is behind in the head-to-head. */
+  /** True khi VĐV đang bị dẫn trong thành tích đối đầu. */
   readonly trailing: boolean;
 }
 
@@ -90,12 +90,12 @@ export interface AthleteProfile {
   readonly athleteId: string;
   readonly overline: string;
   readonly subtitle: string;
-  /** Belt data is not recorded yet; the hero hides the belt row without it. */
+  /** Dữ liệu đai chưa được ghi nhận; thiếu thì hero ẩn hàng đai. */
   readonly belt?: AthleteBelt;
   readonly beltDegrees?: number;
   readonly beltLabel?: string;
   readonly yearsRange: string;
-  /** Absent when the athlete has no avatar; the hero then shows no photo. */
+  /** Không có khi VĐV chưa có avatar; hero sẽ không hiện ảnh. */
   readonly photo?: ImageSourcePropType;
   readonly stats: readonly AthleteStat[];
   readonly medals: readonly AthleteMedalCount[];

@@ -10,7 +10,7 @@ export interface TournamentInfoCardProps {
   readonly note: string;
 }
 
-/** Key facts (rows) and a note about the tournament. */
+/** Thẻ thông tin cơ bản của giải (danh sách dòng nhãn/giá trị) kèm ghi chú bên dưới. */
 export function TournamentInfoCard({ rows, note }: TournamentInfoCardProps) {
   return (
     <View style={styles.root} testID="tournament-info">

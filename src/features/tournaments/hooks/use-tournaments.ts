@@ -1,7 +1,6 @@
 /**
- * Tournaments feature, data hook: the public event list from the server.
- * Shared by the list and the detail screens through one query key, so opening a tournament
- * needs no second request.
+ * Hook dữ liệu của feature tournaments: danh sách sự kiện công khai từ server.
+ * Màn danh sách và màn chi tiết dùng chung một query key, nên mở một giải không cần gọi API lần hai.
  */
 import { useQuery } from '@tanstack/react-query';
 
@@ -11,6 +10,7 @@ import {
 } from '../services/tournament-service';
 import type { Tournament, TournamentSchedule } from '../types/tournament.types';
 
+// Query key của danh sách giải
 export const tournamentKeys = {
   list: ['tournaments', 'list'] as const,
 };
@@ -22,7 +22,7 @@ export interface UseTournamentsResult {
   readonly retry: () => void;
 }
 
-/** Public tournaments; `isLoading` is only true before the first answer. */
+/** Danh sách giải công khai; `isLoading` chỉ true trước lần phản hồi đầu tiên. */
 export function useTournaments(): UseTournamentsResult {
   const query = useQuery({
     queryKey: tournamentKeys.list,
@@ -38,7 +38,7 @@ export function useTournaments(): UseTournamentsResult {
   };
 }
 
-/** Published schedule of one API tournament; skipped (no request) for static tournaments. */
+/** Lịch đã công bố của một giải từ API; giải tĩnh thì bỏ qua (không gọi request). */
 export function useTournamentSchedule(
   tournamentId: string,
   enabled: boolean,

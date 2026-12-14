@@ -9,7 +9,7 @@ export type TournamentLevelFilter = 'Tất cả' | TournamentLevel;
 
 export type TournamentStatus = 'live' | 'upcoming' | 'done';
 
-/** Tabs rendered on the detail screen. The bracket tab is out of Phase 1 scope. */
+/** Các tab hiển thị ở màn chi tiết. Tab nhánh đấu nằm ngoài phạm vi Phase 1. */
 export type TournamentDetailTab = 'Lịch thi đấu' | 'Kết quả' | 'Tổng sắp';
 
 export interface TournamentStat {
@@ -19,22 +19,22 @@ export interface TournamentStat {
 
 export interface Tournament {
   readonly id: string;
-  /** Absent for tournaments from the API: the server has no level field. */
+  /** Không có ở giải từ API vì server chưa có trường cấp giải. */
   readonly level?: TournamentLevel;
-  /** Set by the server for API tournaments; static ones derive it from the dates. */
+  /** Do server đặt cho giải từ API; giải tĩnh suy ra từ ngày. */
   readonly status?: TournamentStatus;
   readonly name: string;
   readonly shortName: string;
   readonly place: string;
-  /** ISO calendar date, `YYYY-MM-DD`. */
+  /** Ngày theo lịch ISO, `YYYY-MM-DD`. */
   readonly startDate: string;
   readonly endDate: string;
-  /** Display range of days, e.g. `24–30`. */
+  /** Khoảng ngày để hiển thị, ví dụ `24–30`. */
   readonly dayRange: string;
   readonly disciplines: readonly string[];
   readonly organizer: string;
   readonly stats?: readonly TournamentStat[];
-  /** Full tournaments have a schedule, results and medal table. */
+  /** Giải đầy đủ có lịch thi đấu, kết quả và bảng tổng sắp. */
   readonly hasFullDetail: boolean;
 }
 
@@ -62,11 +62,11 @@ export type TournamentSessionKind =
 
 export interface TournamentSession {
   readonly time: string;
-  /** Static sessions use {@link TournamentSessionKind}; API matches use the round label. */
+  /** Phiên tĩnh dùng {@link TournamentSessionKind}; trận từ API dùng nhãn vòng đấu. */
   readonly kind: TournamentSessionKind | string;
   readonly title: string;
   readonly mats: string;
-  /** Marks the headline face-off of the day. */
+  /** Đánh dấu trận đối đầu nổi bật nhất trong ngày. */
   readonly isFaceOff?: boolean;
 }
 
@@ -84,7 +84,7 @@ export interface MedalWinner {
   readonly medal: MedalKind;
   readonly name: string;
   readonly team: string;
-  /** Present when the athlete has a profile screen. */
+  /** Có khi VĐV có màn hồ sơ. */
   readonly athleteId?: string;
 }
 
@@ -107,11 +107,11 @@ export interface TournamentDay {
   readonly index: number;
   readonly dateLabel: string;
   readonly focus: string;
-  /** ISO date YYYY-MM-DD; only API days carry it. */
+  /** Ngày ISO `YYYY-MM-DD`; chỉ ngày lấy từ API mới có. */
   readonly isoDate?: string;
 }
 
-/** Days and per-day session rows of a tournament loaded from the API. */
+/** Các ngày và danh sách phiên theo ngày của một giải tải từ API. */
 export interface TournamentSchedule {
   readonly days: readonly TournamentDay[];
   readonly entriesByDay: readonly (readonly TournamentSessionEntry[])[];

@@ -10,7 +10,7 @@ export interface AthleteListRowProps {
   readonly onPress?: (athlete: AthleteSummary) => void;
 }
 
-/** One athlete row in the list. */
+/** Một dòng VĐV trong danh sách: avatar, tên, đoàn, nội dung thi và số HCV; bấm vào thì báo VĐV qua `onPress`. */
 export function AthleteListRow({ athlete, onPress }: AthleteListRowProps) {
   return (
     <AppPressable

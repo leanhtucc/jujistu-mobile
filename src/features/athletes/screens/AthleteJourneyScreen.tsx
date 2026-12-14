@@ -21,11 +21,11 @@ const CONTENT_MAX_WIDTH = 720;
 export interface AthleteJourneyScreenProps {
   readonly athleteId?: string;
   readonly onBack: () => void;
-  /** Opens the match video player. */
+  /** Mở trình phát video trận đấu. */
   readonly onPressVideo?: () => void;
 }
 
-/** Route entry for one athlete: hero, stats, rivals and the career timeline (data from useAthleteProfile). */
+/** Màn hành trình một VĐV: hero, thống kê, đối thủ và dòng thời gian sự nghiệp (dữ liệu từ useAthleteProfile). */
 export function AthleteJourneyScreen({
   athleteId,
   onBack,
@@ -35,6 +35,7 @@ export function AthleteJourneyScreen({
   const journey = useAthleteProfile({ athleteId });
   const { athlete, profile } = journey;
 
+  // Chưa có dữ liệu thì chỉ hiện header kèm trạng thái đang tải, lỗi hoặc không có hồ sơ
   if (athlete === null || profile === null) {
     return (
       <View style={[styles.root, { paddingTop: insets.top }]}>
@@ -85,7 +86,7 @@ export function AthleteJourneyScreen({
         <View style={styles.column}>
           <View>
             <AthleteProfileHero athlete={athlete} profile={profile} />
-            {/* Inside the scroll content, so it leaves with the hero. */}
+            {/* Nằm trong nội dung cuộn nên header cuộn đi cùng hero */}
             <View
               pointerEvents="box-none"
               style={[styles.headerOverlay, { paddingTop: insets.top }]}

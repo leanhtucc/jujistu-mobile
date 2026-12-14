@@ -1,6 +1,6 @@
 import type { CareerFilter } from '../types/athlete.types';
 
-/** Fixed copy of the athletes screens. Athletes and profiles come from athlete-service. */
+/** Nội dung cố định của các màn VĐV. Danh sách VĐV và hồ sơ lấy từ athlete-service. */
 
 export const ALL_DISCIPLINES = 'Tất cả';
 

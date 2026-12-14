@@ -1,7 +1,7 @@
 /**
- * Tournaments feature, service layer: competition `/public/events` (no sign-in).
- * Flow: useTournaments -> this file -> apiRequest. Maps the snake_case wire format to
- * `Tournament`. The API has no level, end date, disciplines or organiser, so those stay empty.
+ * Service của feature tournaments: gọi `/public/events` (không cần đăng nhập).
+ * Luồng: useTournaments -> service này -> apiRequest. Đổi dữ liệu snake_case của API sang
+ * `Tournament`. API không có cấp giải, ngày kết thúc, nội dung thi và đơn vị tổ chức nên các trường này để trống.
  */
 import { apiRequest, TOURNAMENT_API_PATHS } from '@jujistu/shared/services/api';
 
@@ -25,7 +25,7 @@ const STATUS: Record<string, TournamentStatus> = {
   ENDED: 'done',
 };
 
-// shortcut: the level is guessed from the event name because the API has no field for it; drop when it does.
+// shortcut: cấp giải được đoán từ tên sự kiện vì API chưa có trường này; bỏ khi API bổ sung.
 const LEVEL_KEYWORDS: readonly (readonly [RegExp, TournamentLevel])[] = [
   [/quốc gia/i, 'Quốc gia'],
   [/quốc tế|asiad/i, 'Quốc tế'],
@@ -34,7 +34,7 @@ const LEVEL_KEYWORDS: readonly (readonly [RegExp, TournamentLevel])[] = [
   [/trẻ/i, 'Trẻ'],
 ];
 
-/** Vietnam calendar date `YYYY-MM-DD` of an ISO instant (the app and the events are in UTC+7). */
+/** Ngày theo lịch Việt Nam `YYYY-MM-DD` của một thời điểm ISO (app và sự kiện đều theo UTC+7). */
 function vnDate(iso: string): string {
   const ms = Date.parse(iso);
   return new Date((Number.isFinite(ms) ? ms : 0) + 7 * 3_600_000)
@@ -42,7 +42,7 @@ function vnDate(iso: string): string {
     .slice(0, 10);
 }
 
-/** Maps one item of `GET /public/events` to a tournament without schedule or results. */
+/** Đổi một phần tử của `GET /public/events` thành giải đấu (chưa có lịch và kết quả). */
 export function parseTournament(value: unknown): Tournament {
   if (typeof value !== 'object' || value === null || Array.isArray(value)) {
     throw new Error('Malformed tournament: expected an object.');
@@ -52,6 +52,7 @@ export function parseTournament(value: unknown): Tournament {
   const startDate = vnDate(text(data.start_time));
   const address = text(data.location_address);
   const place = [text(data.location_name), address].filter(Boolean).join(' · ');
+  // API chỉ có thời điểm bắt đầu nên ngày kết thúc lấy bằng ngày bắt đầu
   return {
     id: String(data.id),
     level: LEVEL_KEYWORDS.find(([pattern]) => pattern.test(name))?.[1],
@@ -68,7 +69,7 @@ export function parseTournament(value: unknown): Tournament {
   };
 }
 
-/** Every public tournament, latest start first as the server sends them. */
+/** Toàn bộ giải công khai, giữ nguyên thứ tự server trả về (bắt đầu muộn nhất trước). */
 export async function listTournaments(
   signal?: AbortSignal,
 ): Promise<readonly Tournament[]> {
@@ -80,6 +81,7 @@ export async function listTournaments(
   return Array.isArray(items) ? items.map(parseTournament) : [];
 }
 
+// Trạng thái trận từ API đổi sang trạng thái phiên; trận chưa đấu dùng MATCH_PENDING
 const MATCH_STATUS: Record<
   string,
   { readonly status: SessionStatus; readonly label: string }
@@ -94,20 +96,21 @@ const arr = (value: unknown): Wire[] =>
     ? value.filter(item => typeof item === 'object' && item !== null)
     : [];
 
-/** A corner's name, or a placeholder while the winner of the feeder bout is unknown. */
+/** Tên một góc đấu, hoặc chuỗi thay thế khi chưa biết người thắng ở trận trước. */
 function sideName(side: unknown): string {
   const name =
     typeof side === 'object' && side !== null ? text((side as Wire).name) : '';
   return name || 'Chưa xác định';
 }
 
-/** Maps `GET /public/events/:id/schedule` (days -> mats -> matches) to day tabs with one row per match. */
+/** Đổi `GET /public/events/:id/schedule` (ngày -> sàn -> trận) thành các tab ngày, mỗi trận một dòng. */
 export function parseSchedule(value: unknown): TournamentSchedule {
   if (typeof value !== 'object' || value === null || Array.isArray(value)) {
     throw new Error('Malformed schedule: expected an object.');
   }
   const days = arr((value as Wire).days);
   return {
+    // Mỗi ngày là một tab; phần "focus" hiển thị số sàn đấu
     days: days.map((day, index) => {
       const iso = text(day.date);
       return {
@@ -117,6 +120,7 @@ export function parseSchedule(value: unknown): TournamentSchedule {
         isoDate: iso,
       };
     }),
+    // Gộp trận của mọi sàn trong ngày thành các dòng phiên, sắp theo giờ
     entriesByDay: days.map(day =>
       arr(day.slots)
         .flatMap(slot =>
@@ -141,7 +145,7 @@ export function parseSchedule(value: unknown): TournamentSchedule {
   };
 }
 
-/** Published schedule of one tournament; empty days while the organiser has not published. */
+/** Lịch đã công bố của một giải; chưa công bố thì danh sách ngày rỗng. */
 export async function getTournamentSchedule(
   id: string,
   signal?: AbortSignal,
