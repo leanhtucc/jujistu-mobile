@@ -16,24 +16,26 @@ type AuthBackgroundProps = PropsWithChildren<{
 }>;
 
 /**
- * Full-screen background shared by auth screens.
- * Calls `onReady` once the image has settled and the layout is measured, so the
- * startup splash (ADR-0009) can hide without a flash. `dimmed` darkens it for forms.
+ * Nền toàn màn hình dùng chung cho các màn auth; `dimmed` làm tối nền khi có form.
+ * Gọi `onReady` khi ảnh đã tải xong (hoặc lỗi) và layout đã đo, để splash khởi động (ADR-0009) ẩn không bị chớp.
  */
 export function AuthBackground({
   children,
   dimmed = false,
   onReady,
 }: AuthBackgroundProps) {
+  // Nền "ổn định" khi ảnh đã load hoặc load lỗi; hasLayout khi View đã đo xong
   const [backgroundSettled, setBackgroundSettled] = useState(false);
   const [hasLayout, setHasLayout] = useState(false);
 
+  // Báo sẵn sàng đúng một lúc khi cả ảnh lẫn layout đều xong
   useEffect(() => {
     if (backgroundSettled && hasLayout) {
       onReady?.();
     }
   }, [backgroundSettled, hasLayout, onReady]);
 
+  // Ảnh lỗi vẫn coi là đã xong để splash không bị treo mãi
   const handleImageError = useCallback(() => {
     log.error('Authentication background failed to load');
     setBackgroundSettled(true);

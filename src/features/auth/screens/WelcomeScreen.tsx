@@ -13,7 +13,7 @@ type WelcomeScreenProps = {
   onLogin: () => void;
 };
 
-/** Entry screen of the auth stack: brand hero and a single call to action that calls `onLogin`. */
+/** Màn vào của auth stack: hero thương hiệu và một nút duy nhất gọi `onLogin`. */
 export function WelcomeScreen({ onLogin }: WelcomeScreenProps) {
   const responsive = useResponsive();
   const contentWidth = getResponsiveContentWidth(responsive);

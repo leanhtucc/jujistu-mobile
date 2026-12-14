@@ -17,10 +17,7 @@ export interface UseCurrentUserResult {
   refetch: () => Promise<void>;
 }
 
-/**
- * Feature hook for querying the current authenticated user's profile.
- * Supports signal cancellation and private auth query keys.
- */
+/** Hook lấy hồ sơ người dùng đang đăng nhập; truyền `signal` để huỷ request và dùng query key riêng của auth. */
 export function useCurrentUser(
   options?: UseCurrentUserOptions,
 ): UseCurrentUserResult {

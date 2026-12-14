@@ -1,11 +1,11 @@
 /**
- * Auth wire format (identity service) and its mapping to feature models.
- * Flow: auth-service -> apiRequest -> parse* here -> feature types.
- * Responsibility: boundary validation of snake_case DTOs. Not here: HTTP calls.
+ * Định dạng dữ liệu auth trên đường truyền (identity service) và ánh xạ sang model của feature.
+ * auth-service -> apiRequest -> parse* (file này) -> feature types.
+ * Kiểm tra DTO snake_case ở ranh giới; không gọi HTTP ở đây.
  */
 import type { TokenResponse, UserProfile } from '../types/auth.types';
 
-/** POST /auth/login and /auth/refresh body. `refresh_expires_at` is epoch milliseconds. */
+/** Body của POST /auth/login và /auth/refresh; `refresh_expires_at` là epoch tính bằng mili giây. */
 export type AuthTokenDataDto = {
   access_token: string;
   token_type: string;
@@ -14,7 +14,7 @@ export type AuthTokenDataDto = {
   refresh_expires_at: number;
 };
 
-/** GET /me and POST /auth/register body. */
+/** Body của GET /me và POST /auth/register. */
 export type UserProfileDataDto = {
   id: string;
   email: string;
@@ -39,7 +39,7 @@ function requireString(
   return value;
 }
 
-/** Parses a login/refresh response into the token pair the session stores. */
+/** Parse response login/refresh thành cặp token mà phiên lưu; thiếu trường thì ném lỗi. */
 export function parseTokenData(value: unknown): TokenResponse {
   if (!isRecord(value)) {
     throw new Error('Malformed token response: expected an object.');
@@ -51,7 +51,7 @@ export function parseTokenData(value: unknown): TokenResponse {
   };
 }
 
-/** Parses a /me or register response; `full_name` becomes `displayName`. */
+/** Parse response /me hoặc register; `full_name` được đổi thành `displayName`. */
 export function parseUserProfile(value: unknown): UserProfile {
   if (!isRecord(value)) {
     throw new Error('Malformed user profile response: expected an object.');

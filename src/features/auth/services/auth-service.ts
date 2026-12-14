@@ -1,3 +1,8 @@
+/**
+ * Gọi identity API cho auth: refresh, /me, logout, login, register.
+ * Hook (use-login, use-register, ...) -> auth-service (file này) -> apiRequest.
+ * Chưa có xoá tài khoản vì backend chưa có route.
+ */
 import {
   apiRequest,
   AUTH_API_PATHS,
@@ -17,10 +22,7 @@ export interface ServiceRequestOptions {
   signal?: AbortSignal;
 }
 
-/**
- * Exchange a valid refresh token for a fresh token pair.
- * Skips authorization header and 401 interceptor loop.
- */
+/** Đổi refresh token hợp lệ lấy cặp token mới; bỏ header Authorization và handler 401 để không bị lặp interceptor. */
 export async function refreshSession(
   refreshToken: string,
   options?: ServiceRequestOptions,
@@ -38,9 +40,7 @@ export async function refreshSession(
   return parseTokenData(response);
 }
 
-/**
- * Fetch the authenticated user's profile.
- */
+/** Lấy hồ sơ người dùng đang đăng nhập (GET /me). */
 export async function getCurrentUser(
   options?: ServiceRequestOptions,
 ): Promise<UserProfile> {
@@ -52,9 +52,7 @@ export async function getCurrentUser(
   return parseUserProfile(response);
 }
 
-/**
- * Revoke the current authenticated session on the server.
- */
+/** Thu hồi phiên đăng nhập hiện tại trên server. */
 export async function logout(options?: ServiceRequestOptions): Promise<void> {
   await apiRequest<void>(AUTH_API_PATHS.logout, {
     method: 'POST',
@@ -63,8 +61,8 @@ export async function logout(options?: ServiceRequestOptions): Promise<void> {
 }
 
 /**
- * Account deletion (Luật 91/2025/QH15 Điều 14, NĐ 356/2025 Điều 5) needs a fan-facing
- * backend route that does not exist yet. Fail loudly instead of reporting a fake success.
+ * Xoá tài khoản (Luật 91/2025/QH15 Điều 14, NĐ 356/2025 Điều 5) cần route backend cho fan
+ * nhưng chưa có. Ném lỗi rõ ràng thay vì báo thành công giả.
  */
 export async function deleteAccount(): Promise<{
   success: boolean;
@@ -73,10 +71,7 @@ export async function deleteAccount(): Promise<{
   throw new Error('Account deletion is not available on the backend yet.');
 }
 
-/**
- * Email + password login. Returns tokens only; the profile comes from {@link getCurrentUser}
- * once the tokens are stored.
- */
+/** Đăng nhập email + mật khẩu; chỉ trả token, hồ sơ lấy bằng {@link getCurrentUser} sau khi đã lưu token. */
 export async function login(
   credentials: LoginCredentials,
   options?: ServiceRequestOptions,
@@ -94,10 +89,7 @@ export async function login(
   return parseTokenData(response);
 }
 
-/**
- * Creates a fan account. The backend returns the profile without tokens, so the caller
- * signs in afterwards.
- */
+/** Tạo tài khoản fan; backend trả hồ sơ mà không có token nên nơi gọi phải đăng nhập sau đó. */
 export async function register(
   payload: RegisterPayload,
   options?: ServiceRequestOptions,
