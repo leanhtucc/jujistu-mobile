@@ -23,13 +23,14 @@ const FIGMA_INACTIVE_WIDTH = 222;
 const FIGMA_INACTIVE_HEIGHT = 125;
 const SLIDE_DURATION = 4500;
 
-/** Pure layout maths for the hero carousel: derives card sizes from the window width so the layout adapts to phones and tablets (ADR-0010). Kept separate so it is unit-tested without rendering. */
+/** Tính kích thước slide hero (active và inactive) từ độ rộng cửa sổ để layout thích ứng phone và tablet (ADR-0010). Tách riêng để unit test không cần render. */
 export function resolveHomeHeroGeometry(
   responsive: Pick<ResponsiveMetrics, 'shortestSide' | 'width'> &
     Partial<
       Pick<ResponsiveMetrics, 'isTablet' | 'isLargeTablet' | 'sizeClass'>
     >,
 ) {
+  // Nhận diện tablet từ nhiều tín hiệu (cờ responsive, sizeClass, cạnh ngắn >= 600)
   const isTablet =
     Boolean(responsive.isTablet) ||
     Boolean(responsive.isLargeTablet) ||
@@ -37,6 +38,7 @@ export function resolveHomeHeroGeometry(
     responsive.sizeClass === 'largeTablet' ||
     responsive.shortestSide >= 600;
 
+  // Tablet: slide 16:9, active tối đa 640, inactive bằng 79% active
   if (isTablet) {
     const activeWidth = Math.min(640, responsive.width * 0.72);
     const activeHeight = activeWidth * (9 / 16);
@@ -51,6 +53,7 @@ export function resolveHomeHeroGeometry(
     } as const;
   }
 
+  // Phone: giữ tỉ lệ theo thiết kế Figma
   const activeWidth = Math.min(
     responsive.width - 32,
     Math.max(250, responsive.width * 0.78),
@@ -75,13 +78,14 @@ export interface HomeHeroCarouselProps {
 }
 
 /**
- * Top carousel of hero slides. `onInitialImageSettled` tells the screen the first image is
- * ready, which the startup splash waits for (ADR-0009).
+ * Carousel hero đầu trang Home, tự chuyển slide mỗi 4.5 giây và vuốt tay được.
+ * `onInitialImageSettled` báo cho màn hình biết ảnh đầu đã tải xong, splash khởi động chờ tín hiệu này (ADR-0009).
  */
 export function HomeHeroCarousel({
   onInitialImageSettled,
   onPressSlide,
 }: HomeHeroCarouselProps) {
+  // State vị trí slide, độ rộng đo thực tế của container và animation thanh tiến độ
   const [activeIndex, setActiveIndex] = useState(0);
   const [containerWidth, setContainerWidth] = useState(
     Dimensions.get('window').width - 32,
@@ -91,6 +95,7 @@ export function HomeHeroCarousel({
   );
   const progressAnim = useRef(new Animated.Value(0)).current;
 
+  // Chạy lại thanh tiến độ của slide đang hiện từ 0 đến 100%
   const startProgressAnimation = useCallback(() => {
     progressAnim.setValue(0);
     Animated.timing(progressAnim, {
@@ -101,6 +106,7 @@ export function HomeHeroCarousel({
     }).start();
   }, [progressAnim]);
 
+  // Khi người dùng vuốt xong: suy ra slide mới từ offset, cập nhật index và chạy lại tiến độ
   const handleScroll = useCallback(
     (event: NativeSyntheticEvent<NativeScrollEvent>) => {
       const offsetX = event.nativeEvent.contentOffset.x;
@@ -117,6 +123,7 @@ export function HomeHeroCarousel({
     [activeIndex, containerWidth, startProgressAnimation],
   );
 
+  // Tự chuyển slide theo chu kỳ; dựng lại khi độ rộng container đổi, dọn timer và animation khi unmount
   useEffect(() => {
     startProgressAnimation();
 
@@ -149,6 +156,7 @@ export function HomeHeroCarousel({
     outputRange: ['0%', '100%'],
   });
 
+  // Chỉ báo `onInitialImageSettled` một lần, ở ảnh đầu tiên tải xong
   const initialSettledRef = useRef(false);
   const handleImageSettled = useCallback(() => {
     if (!initialSettledRef.current) {
@@ -202,11 +210,11 @@ export function HomeHeroCarousel({
                 source={slide.image}
                 style={[StyleSheet.absoluteFill, styles.cardImage]}
               />
-              {/* Subtle top & bottom dark scrim gradients */}
+              {/* Lớp phủ tối nhẹ ở trên và dưới để chữ dễ đọc */}
               <AppScrim edge="top" height={64} strength={0.5} />
               <AppScrim edge="bottom" height="72%" />
 
-              {/* Slide text and tag details at bottom */}
+              {/* Tag, tiêu đề và meta của slide ở phần dưới */}
               <View style={styles.textContainer}>
                 <View
                   style={[
@@ -240,7 +248,7 @@ export function HomeHeroCarousel({
         })}
       </ScrollView>
 
-      {/* Progress segment indicators at TOP */}
+      {/* Thanh tiến độ từng slide ở phía trên: slide đã qua đầy, slide đang hiện chạy theo animation */}
       <View style={styles.indicatorsContainer}>
         {HOME_HERO_SLIDES.map((slide, index) => {
           const isActive = index === activeIndex;

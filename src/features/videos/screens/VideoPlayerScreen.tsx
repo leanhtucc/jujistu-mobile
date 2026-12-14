@@ -20,17 +20,18 @@ export interface VideoPlayerScreenProps {
   readonly videoId: string;
 }
 
-/** Route entry that plays the video identified by `videoId` inside VideoPlaybackSurface. */
+/** Màn phát video theo `videoId` trong VideoPlaybackSurface; báo "Video không tồn tại" nếu không tìm thấy. */
 export function VideoPlayerScreen({ onBack, videoId }: VideoPlayerScreenProps) {
   const insets = useSafeAreaInsets();
   const responsive = useResponsive();
   const contentWidth = getResponsiveContentWidth(responsive, 0);
+  // Hệ số phóng chữ theo kích thước màn hình (tối đa 1.35)
   const textScale = scaleResponsiveValue(1, responsive, {
     maxScale: 1.35,
     roundToPixel: false,
   });
   const video = getFeaturedVideo(videoId);
-  // A video counts for the watch mission once it has been open for 30 seconds.
+  // Video được tính cho nhiệm vụ xem video sau khi mở đủ 30 giây
   useTrackMission('WATCH_VIDEO', video ? `video:${videoId}` : null, 30_000);
 
   return (

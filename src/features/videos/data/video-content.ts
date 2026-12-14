@@ -1,3 +1,4 @@
+// Danh mục và danh sách video nổi bật (dữ liệu tĩnh, chưa lấy từ API) cùng hàm tra cứu, lọc.
 import type { FeaturedVideo, VideoCategory } from '../types/video.types';
 
 export const VIDEO_CATEGORIES: ReadonlyArray<{
@@ -70,11 +71,12 @@ export const FEATURED_VIDEOS: ReadonlyArray<FeaturedVideo> = [
   },
 ];
 
+/** Tìm video nổi bật theo id; trả về `undefined` nếu không có. */
 export function getFeaturedVideo(videoId: string): FeaturedVideo | undefined {
   return FEATURED_VIDEOS.find(video => video.id === videoId);
 }
 
-/** Lowercase and strip diacritics so "doi dau" matches "Đối đầu". */
+/** Chuyển về chữ thường và bỏ dấu để "doi dau" khớp với "Đối đầu". */
 function normalizeSearch(value: string): string {
   return value
     .normalize('NFD')
@@ -84,6 +86,7 @@ function normalizeSearch(value: string): string {
     .trim();
 }
 
+/** Lọc video theo danh mục (`all` là mọi danh mục) và từ khoá tìm trong tiêu đề, không phân biệt dấu. */
 export function filterFeaturedVideos(
   category: VideoCategory,
   searchQuery: string,
@@ -91,8 +94,10 @@ export function filterFeaturedVideos(
   const normalizedQuery = normalizeSearch(searchQuery);
 
   return FEATURED_VIDEOS.filter(video => {
+    // Khớp danh mục
     const matchesCategory = category === 'all' || video.category === category;
 
+    // Khớp từ khoá; từ khoá rỗng thì khớp mọi video
     const matchesQuery =
       normalizedQuery.length === 0 ||
       normalizeSearch(video.title).includes(normalizedQuery);

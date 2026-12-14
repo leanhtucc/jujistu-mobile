@@ -13,7 +13,7 @@ export interface HomeAthleteSpotlightCardProps {
   readonly onPressJourney?: (athlete: HomeAthleteSpotlight) => void;
 }
 
-/** Featured athlete card; `onPressJourney` opens the athlete journey. */
+/** Card VĐV nổi bật; `onPressJourney` mở hành trình của VĐV. */
 export function HomeAthleteSpotlightCard({
   spotlight = HOME_ATHLETE_SPOTLIGHT,
   onPressJourney,
@@ -26,7 +26,7 @@ export function HomeAthleteSpotlightCard({
         onPress={() => onPressJourney?.(spotlight)}
         style={({ pressed }) => [styles.card, pressed && styles.cardPressed]}
       >
-        {/* Left Column: Athlete Photo */}
+        {/* Cột trái: ảnh VĐV */}
         <View style={styles.photoCol}>
           <Image
             resizeMode="cover"
@@ -35,7 +35,7 @@ export function HomeAthleteSpotlightCard({
           />
         </View>
 
-        {/* Right Column: Info, BeltBar, Action */}
+        {/* Cột phải: thông tin, thanh đai, link hành động */}
         <View style={styles.infoCol}>
           <View style={styles.titles}>
             <Text style={styles.overline}>{spotlight.overline}</Text>
@@ -47,7 +47,7 @@ export function HomeAthleteSpotlightCard({
             </Text>
           </View>
 
-          {/* Authentic BJJ Belt Graphic */}
+          {/* Thanh đai BJJ theo cấp đai và số vạch của VĐV */}
           <View style={styles.beltContainer}>
             <AppBeltBar
               belt={spotlight.belt}
@@ -56,7 +56,7 @@ export function HomeAthleteSpotlightCard({
             />
           </View>
 
-          {/* Action link */}
+          {/* Link xem hành trình (cả card là vùng bấm) */}
           <View style={styles.actionRow}>
             <Text style={styles.actionText}>XEM HÀNH TRÌNH</Text>
             <AppIcon

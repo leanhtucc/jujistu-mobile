@@ -13,9 +13,11 @@ export interface GuestAccountHeaderProps {
   readonly onLogin?: () => void;
 }
 
-/** Header shown to guests; the login button calls `onLogin`. */
+/** Header cho khách chưa đăng nhập; nút đăng nhập gọi `onLogin`. */
 export function GuestAccountHeader({ onLogin }: GuestAccountHeaderProps) {
   const responsive = useResponsive();
+
+  // Chọn kích thước logo, chữ, nút theo nhóm màn hình (phone nhỏ đến tablet lớn)
   const layout = selectResponsiveValue(responsive, {
     compactPhone: {
       buttonHeight: 30,

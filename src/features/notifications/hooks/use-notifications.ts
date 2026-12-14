@@ -10,10 +10,10 @@ export interface UseNotificationsResult {
   readonly items: readonly NotificationItem[];
   readonly hasUnread: boolean;
   readonly isOpen: boolean;
-  /** Opens the centre and marks everything as read. */
+  /** Mở trung tâm thông báo và đánh dấu tất cả đã đọc. */
   readonly open: () => void;
   readonly close: () => void;
-  /** Closes the centre and reports where the notification leads. */
+  /** Đóng trung tâm thông báo và báo thông báo dẫn tới đâu. */
   readonly select: (
     item: NotificationItem,
     onNavigate?: (target: NotificationTarget) => void,
@@ -21,18 +21,21 @@ export interface UseNotificationsResult {
 }
 
 /**
- * Open/close state of the notification centre. `hasUnread` starts true and clears on `open`;
- * `select` closes the centre and reports the target so the app shell can navigate.
+ * Hook trạng thái mở/đóng của trung tâm thông báo. `hasUnread` bắt đầu là true và được xoá khi `open`;
+ * `select` đóng trung tâm và báo đích đến để app shell điều hướng.
  */
 export function useNotifications(): UseNotificationsResult {
+  // Trạng thái mở và cờ chưa đọc; danh sách lấy từ dữ liệu tĩnh (chưa có API)
   const [isOpen, setIsOpen] = useState(false);
   const [hasUnread, setHasUnread] = useState(true);
 
+  // Mở trung tâm và xoá chấm chưa đọc
   const open = useCallback(() => {
     setIsOpen(true);
     setHasUnread(false);
   }, []);
   const close = useCallback(() => setIsOpen(false), []);
+  // Chọn thông báo: đóng trung tâm rồi để app shell điều hướng theo `item.target`
   const select = useCallback(
     (
       item: NotificationItem,

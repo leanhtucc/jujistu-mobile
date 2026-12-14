@@ -1,3 +1,6 @@
+// Màn Home: ghép các section (header, hero, lối tắt, giải đấu, vé, video, VĐV, shop, tin tức).
+// Luồng: MainNavigator -> HomeScreen (file này) -> các section trong `../components`.
+// Không giữ remote state và không tự điều hướng: mọi lần chạm báo lên qua `onPress*`.
 import {
   selectResponsiveValue,
   useResponsive,
@@ -67,8 +70,8 @@ export interface HomeScreenProps {
 }
 
 /**
- * Home route entry (ADR-0011/0017). Composes the Home sections; it holds no remote state and
- * reports every tap upward through the `onPress*` callbacks, so the app shell owns navigation.
+ * Màn Home (ADR-0011/0017): ghép các section và báo mọi lần chạm lên qua `onPress*`.
+ * Gọi `onReady` khi nền, ảnh hero đầu và layout đã sẵn sàng để splash khởi động ẩn đi (ADR-0009).
  */
 export function HomeScreen({
   coinBalance = 12500,
@@ -100,17 +103,21 @@ export function HomeScreen({
 }: HomeScreenProps) {
   const insets = useSafeAreaInsets();
   const responsive = useResponsive();
+  // `user === null` nghĩa là khách chưa đăng nhập; `undefined` vẫn coi là đã đăng nhập
   const isGuest = user === null;
+  // Tablet hoặc landscape dùng ảnh nền riêng, hiển thị dạng contain
   const backgroundImage =
     responsive.isTablet || responsive.isLandscape
       ? tabletBackgroundImage
       : phoneBackgroundImage;
   const backgroundResizeMode =
     responsive.isTablet || responsive.isLandscape ? 'contain' : 'cover';
+  // Ba điều kiện sẵn sàng: ảnh nền đã load (hoặc lỗi), ảnh hero đầu đã load, màn đã có layout
   const [backgroundSettled, setBackgroundSettled] = useState(false);
   const [criticalContentSettled, setCriticalContentSettled] = useState(false);
   const [hasLayout, setHasLayout] = useState(false);
 
+  // Khoảng cách dọc giữa các section theo nhóm màn hình
   const sectionSpacing = selectResponsiveValue(responsive, {
     compactPhone: {
       quick: 12,
@@ -129,16 +136,18 @@ export function HomeScreen({
     },
   });
 
+  // Đủ ba điều kiện thì báo `onReady` cho shell
   useEffect(() => {
     if (backgroundSettled && criticalContentSettled && hasLayout) {
       onReady?.();
     }
   }, [backgroundSettled, criticalContentSettled, hasLayout, onReady]);
 
+  // Chuyển lối tắt thành callback cụ thể (lịch giải, kết quả, vé, video) khi không có handler chung
   const handleShortcutPress = useCallback(
     (shortcut: HomeShortcut) => {
-      // A generic shortcut handler owns navigation; calling the specific
-      // handlers as well would push the destination twice.
+      // Đã có handler chung thì handler đó lo điều hướng; gọi thêm handler riêng
+      // sẽ đẩy cùng một màn hai lần
       if (onPressShortcut) {
         onPressShortcut(shortcut);
         return;
@@ -159,8 +168,9 @@ export function HomeScreen({
 
   return (
     <View onLayout={() => setHasLayout(true)} style={styles.root}>
-      {/* Background container: Ember Glow over deep dark canvas */}
+      {/* Nền: ánh lửa trên nền tối */}
       <HomeEmberGlowBackground />
+      {/* Ảnh nền ẩn (1x1, opacity 0) chỉ để biết khi nào ảnh nền đã tải xong cho `onReady` */}
       <Image
         accessibilityIgnoresInvertColors
         accessible={false}
@@ -170,7 +180,6 @@ export function HomeScreen({
         source={backgroundImage}
         style={styles.hiddenBackground}
       />
-      {/* Main Scroll Content matching Prototype */}
       <ScrollView
         contentContainerStyle={[
           styles.content,
@@ -179,7 +188,7 @@ export function HomeScreen({
         showsVerticalScrollIndicator={false}
         style={styles.screen}
       >
-        {/* Top Header matching prototype or Guest Header if user is null */}
+        {/* Khách thấy header đăng nhập, người dùng đã đăng nhập thấy header tài khoản */}
         {isGuest ? (
           <GuestAccountHeader onLogin={onLogin} />
         ) : (
@@ -193,12 +202,12 @@ export function HomeScreen({
           />
         )}
 
-        {/* 1. Quick Actions Shortcuts */}
+        {/* 1. Lối tắt */}
         <View style={{ marginTop: sectionSpacing.quick }}>
           <HomeQuickActions onPressAction={handleShortcutPress} />
         </View>
 
-        {/* 2. Upcoming Tournament Countdown Card */}
+        {/* 2. Giải đấu sắp tới (đếm ngược) */}
         <View style={{ marginTop: sectionSpacing.card }}>
           <HomeUpcomingTournamentCard
             onPressTournament={onPressTournament ?? onPressSchedule}
@@ -206,12 +215,12 @@ export function HomeScreen({
           />
         </View>
 
-        {/* 3. Recent Tournament Recap Card */}
+        {/* 3. Tổng kết giải vừa kết thúc */}
         <View style={{ marginTop: sectionSpacing.card }}>
           <HomeRecentRecapCard onPressResults={onPressResults} />
         </View>
 
-        {/* 4. Hero Banner Carousel */}
+        {/* 4. Carousel hero; ảnh đầu tải xong là điều kiện sẵn sàng của màn */}
         <View style={{ marginTop: sectionSpacing.card }}>
           <HomeHeroCarousel
             onInitialImageSettled={() => setCriticalContentSettled(true)}
@@ -219,7 +228,7 @@ export function HomeScreen({
           />
         </View>
 
-        {/* 5. Tickets Section (Voucher Style) */}
+        {/* 5. Vé vào sân; không có handler chọn chỗ riêng thì mở màn vé */}
         <View style={{ marginTop: sectionSpacing.section }}>
           <HomeEventTicketSection
             onPressChooseSeat={
@@ -229,7 +238,7 @@ export function HomeScreen({
           />
         </View>
 
-        {/* 6. Featured Replay & Highlight Videos */}
+        {/* 6. Video phát lại và highlight */}
         <View style={{ marginTop: sectionSpacing.section }}>
           <HomeFeaturedVideoSection
             onPressAll={onPressAllVideos}
@@ -237,7 +246,7 @@ export function HomeScreen({
           />
         </View>
 
-        {/* 7. Athlete Journey Spotlight */}
+        {/* 7. VĐV nổi bật; báo cả hành trình lẫn tên VĐV */}
         <View style={{ marginTop: sectionSpacing.section }}>
           <HomeAthleteSpotlightCard
             onPressJourney={ath => {
@@ -247,7 +256,7 @@ export function HomeScreen({
           />
         </View>
 
-        {/* 8. Products from Shop */}
+        {/* 8. Sản phẩm từ shop */}
         <View style={{ marginTop: sectionSpacing.section }}>
           <HomeProductsSection
             onOpenShop={onPressShop}
@@ -255,7 +264,7 @@ export function HomeScreen({
           />
         </View>
 
-        {/* 9. News & Results Section */}
+        {/* 9. Tin tức */}
         <View style={{ marginTop: sectionSpacing.section }}>
           <HomeNewsSection
             onPressAll={onPressAllNews}

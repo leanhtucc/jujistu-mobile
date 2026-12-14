@@ -3,7 +3,7 @@ import { AppIcon } from '@jujistu/ui';
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 
-/** Fullscreen icon drawn locally for the player controls. */
+/** Icon toàn màn hình ghép từ bốn góc, dùng cho nút điều khiển của trình phát. */
 export function FullscreenGlyph() {
   return (
     <View accessible={false} importantForAccessibility="no" style={styles.root}>

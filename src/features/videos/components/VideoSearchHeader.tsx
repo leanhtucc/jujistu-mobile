@@ -9,7 +9,7 @@ export interface VideoSearchHeaderProps {
   readonly value: string;
 }
 
-/** Header with the search field of the video library. */
+/** Header có ô tìm kiếm của thư viện video; tự focus ô nhập khi mở. */
 export function VideoSearchHeader({
   onBack,
   onChangeText,
@@ -17,6 +17,7 @@ export function VideoSearchHeader({
 }: VideoSearchHeaderProps) {
   const inputRef = useRef<React.ElementRef<typeof TextInput>>(null);
 
+  // Focus ô nhập sau frame đầu để bàn phím mở ngay khi vào màn tìm kiếm
   useEffect(() => {
     const frame = requestAnimationFrame(() => inputRef.current?.focus());
     return () => cancelAnimationFrame(frame);

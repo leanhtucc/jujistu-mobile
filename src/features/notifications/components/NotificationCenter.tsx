@@ -12,7 +12,7 @@ export interface NotificationCenterProps {
   readonly onSelect: (item: NotificationItem) => void;
 }
 
-/** Bottom sheet listing notifications, with an empty state. Pure view: selection is reported via `onSelect`. */
+/** Bottom sheet liệt kê thông báo, có trạng thái rỗng. Chỉ hiển thị: việc chọn thông báo báo qua `onSelect`. */
 export function NotificationCenter({
   visible,
   items,

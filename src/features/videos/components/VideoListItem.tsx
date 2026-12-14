@@ -12,12 +12,13 @@ export interface VideoListItemProps {
   readonly onPress: (videoId: string) => void;
 }
 
-/** One video row (thumbnail, title, duration). */
+/** Một dòng video (thumbnail, tiêu đề, thời lượng); `compact` là dạng rút gọn cho danh sách gợi ý. */
 export function VideoListItem({
   compact = false,
   item,
   onPress,
 }: VideoListItemProps) {
+  // Dạng compact: thumbnail nhỏ bên trái, tiêu đề và ngày đăng bên phải
   if (compact) {
     return (
       <Pressable
@@ -44,6 +45,7 @@ export function VideoListItem({
     );
   }
 
+  // Dạng đầy đủ: thumbnail rộng kèm badge thời lượng, bên dưới là logo, tiêu đề và ngày đăng
   return (
     <Pressable
       accessibilityLabel={`Phát ${item.title}`}

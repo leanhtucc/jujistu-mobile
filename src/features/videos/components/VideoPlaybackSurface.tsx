@@ -15,10 +15,12 @@ import { useVideoPlayback } from '../hooks/use-video-playback';
 import type { FeaturedVideo } from '../types/video.types';
 import { FullscreenGlyph } from './FullscreenGlyph';
 
+/** Giới hạn `value` trong khoảng `[minimum, maximum]`. */
 function clamp(value: number, minimum: number, maximum: number): number {
   return Math.min(maximum, Math.max(minimum, value));
 }
 
+/** Nút điều khiển tròn của trình phát, vùng chạm được nới thêm 8. */
 function ControlButton({
   accessibilityLabel,
   children,
@@ -46,22 +48,25 @@ export interface VideoPlaybackSurfaceProps {
 }
 
 /**
- * Player view with controls, buffering indicator and an error state with retry. The player
- * is keyed by `reloadKey`, so retry creates a fresh instance.
+ * Khung phát video kèm điều khiển, vòng chờ buffering và màn lỗi có nút thử lại.
+ * Player dùng key theo `reloadKey` nên thử lại sẽ tạo instance mới.
  */
 export function VideoPlaybackSurface({ video }: VideoPlaybackSurfaceProps) {
   const videoRef = useRef<VideoRef>(null);
   const playback = useVideoPlayback(videoRef);
+  // Tiến độ 0-1 cho thanh tiến trình; 0 khi chưa biết thời lượng
   const progress = useMemo(() => {
     if (playback.duration <= 0) {
       return 0;
     }
     return clamp(playback.currentTime / playback.duration, 0, 1);
   }, [playback.currentTime, playback.duration]);
+  // Hiện ảnh poster cho tới khi video load xong
   const showPoster = !playback.isLoaded;
 
   return (
     <View accessibilityLabel={`Trình phát ${video.title}`} style={styles.root}>
+      {/* Player; đổi key để mount lại khi thử lại, không phát nền, không phát khi app inactive */}
       <Video
         key={`${video.id}-${playback.reloadKey}`}
         muted={playback.isMuted}
@@ -88,6 +93,7 @@ export function VideoPlaybackSurface({ video }: VideoPlaybackSurfaceProps) {
         style={styles.video}
       />
 
+      {/* Poster che player trong lúc chờ load; màn lỗi, vòng buffering và thanh điều khiển nằm chồng lên */}
       {showPoster ? (
         <Image
           accessibilityIgnoresInvertColors

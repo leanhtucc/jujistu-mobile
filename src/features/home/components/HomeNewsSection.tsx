@@ -10,8 +10,9 @@ const FIGMA_IMAGE_WIDTH = 156;
 const FIGMA_IMAGE_HEIGHT = 87;
 const FIGMA_CONTENT_GAP = 19;
 
-/** Pure layout maths for the news row: derives card sizes from the window width so the layout adapts to phones and tablets (ADR-0010). Kept separate so it is unit-tested without rendering. */
+/** Tính kích thước ảnh và khoảng cách của dòng tin tức từ độ rộng cửa sổ để layout thích ứng phone và tablet (ADR-0010). Tách riêng để unit test không cần render. */
 export function resolveHomeNewsGeometry(windowWidth: number) {
+  // Mọi kích thước scale theo tỉ lệ section so với thiết kế Figma (rộng 360), tối đa 1.6 lần
   const sectionWidth = Math.min(720, Math.max(0, windowWidth - 30));
   const scale = Math.min(1.6, sectionWidth / FIGMA_SECTION_WIDTH);
 
@@ -30,7 +31,7 @@ export interface HomeNewsSectionProps {
   readonly onPressItem?: (item: HomeNewsItem) => void;
 }
 
-/** News row with a "see all" link. */
+/** Danh sách tin tức; link "xem tất cả" chỉ hiện khi có `onPressAll`. */
 export function HomeNewsSection({
   news = HOME_NEWS,
   onPressAll,
@@ -38,7 +39,6 @@ export function HomeNewsSection({
 }: HomeNewsSectionProps) {
   return (
     <View style={styles.root}>
-      {/* Header */}
       <View style={styles.header}>
         <Text style={styles.headerTitle}>Tin tức</Text>
         {onPressAll ? (
@@ -52,7 +52,7 @@ export function HomeNewsSection({
         ) : null}
       </View>
 
-      {/* Vertical News Items */}
+      {/* Các tin xếp dọc, kẻ đường phân cách trừ tin cuối */}
       <View style={styles.itemsList}>
         {news.map((item, index) => {
           const isLast = index === news.length - 1;
@@ -70,7 +70,6 @@ export function HomeNewsSection({
                 pressed && styles.itemPressed,
               ]}
             >
-              {/* Thumbnail */}
               <View style={styles.thumbnailContainer}>
                 <Image
                   resizeMode="cover"
@@ -79,7 +78,6 @@ export function HomeNewsSection({
                 />
               </View>
 
-              {/* Text metadata */}
               <View style={styles.infoCol}>
                 {item.category ? (
                   <Text style={styles.categoryOverline}>{item.category}</Text>

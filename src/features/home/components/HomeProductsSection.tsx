@@ -14,7 +14,7 @@ export interface HomeProductsSectionProps {
   readonly onSelectProduct?: (product: HomeProductHighlight) => void;
 }
 
-/** Highlighted shop products; opens the shop or a selected product. */
+/** Sản phẩm nổi bật từ shop; `onOpenShop` mở shop, `onSelectProduct` mở sản phẩm được chọn. */
 export function HomeProductsSection({
   products = HOME_FEATURED_PRODUCTS,
   onOpenShop,
@@ -24,7 +24,6 @@ export function HomeProductsSection({
 
   return (
     <View style={styles.root}>
-      {/* Section Header */}
       <View style={styles.header}>
         <Text style={styles.headerTitle}>Từ Shop</Text>
         <AppPressable
@@ -36,13 +35,14 @@ export function HomeProductsSection({
         </AppPressable>
       </View>
 
-      {/* Horizontal Product List */}
+      {/* Danh sách sản phẩm cuộn ngang */}
       <ScrollView
         contentContainerStyle={styles.scrollContent}
         horizontal
         showsHorizontalScrollIndicator={false}
       >
         {products.map(product => {
+          // Phân loại tag để chọn kiểu badge: giảm giá (bắt đầu bằng "-"), "MỚI" hoặc trung tính
           const isDiscount = product.tag?.startsWith('-');
           const isNew = product.tag === 'MỚI';
 
@@ -57,7 +57,6 @@ export function HomeProductsSection({
                 pressed && { opacity: 0.85, transform: [{ scale: 0.96 }] },
               ]}
             >
-              {/* Image & Tag */}
               <View style={styles.imageContainer}>
                 <Image
                   resizeMode="cover"
@@ -87,7 +86,6 @@ export function HomeProductsSection({
                 ) : null}
               </View>
 
-              {/* Title & Price */}
               <View style={styles.infoContainer}>
                 <Text numberOfLines={2} style={styles.productName}>
                   {product.name}
