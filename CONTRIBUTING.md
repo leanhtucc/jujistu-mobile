@@ -37,36 +37,50 @@ bypass hooks with `--no-verify`.
 
 ## Code comments
 
-Comments exist so a new reader can follow the logic flow without asking the author.
-Use three levels, each with one purpose:
+Comment viết bằng **tiếng Việt có dấu**; tên hàm, biến, thư viện và thuật ngữ kỹ
+thuật (hook, cache, mutation, token, retry…) giữ nguyên tiếng Anh. Mục tiêu: người
+mới đọc thân hàm là hiểu luồng xử lý mà không phải hỏi tác giả. Có ba mức:
 
-1. **File header** (screens, hooks, services, and any non-trivial module): what the
-   file does, where it sits in the flow, and what it deliberately does not do.
+1. **Đầu file** (screen, hook, service và module không tầm thường): 2–3 dòng nói
+   file làm gì, nằm ở đâu trong luồng, phần nào cố ý không làm ở đây.
 
    ```ts
    /**
-    * Login flow, hook layer.
-    * Flow: LoginScreen -> useLogin (this file) -> auth-service.login -> apiRequest.
-    * Responsibility: persist tokens via tokenManager and seed the currentUser cache.
-    * Not here: HTTP calls (service) and error display (screen).
+    * Luồng đăng nhập, tầng hook: LoginScreen -> useLogin (file này) -> signIn -> auth-service.
+    * Không làm ở đây: gọi HTTP (service) và hiển thị lỗi (screen).
     */
    ```
 
-2. **JSDoc on exports** (hooks, services, public components, shared utilities):
-   purpose, notable params, return value, and side effects (tokens saved, cache
-   invalidated, navigation triggered). ESLint (`jsdoc/require-jsdoc`) warns when an
-   exported function in those folders has none.
+2. **Đầu hàm** (hàm, hook, component, service): JSDoc 1–2 dòng tóm tắt hàm làm gì,
+   kèm side effect quan trọng nếu có (lưu token, xoá cache, điều hướng). Không liệt
+   kê lại từng bước ở đây. ESLint (`jsdoc/require-jsdoc`) báo lỗi khi hàm export
+   trong các thư mục đó thiếu JSDoc.
 
-3. **Inline comments** explain _why_, never _what_: workarounds, ordering
-   constraints, legal requirements, magic numbers, links to the ADR. Mark the main
-   steps of a long function with `// FLOW: <step>` so it reads as an outline.
+3. **Thân hàm**: phần giải thích chính. Comment ngắn trước mỗi bước hoặc nhóm bước
+   xử lý để thân hàm đọc như một dàn ý: chuẩn bị dữ liệu, gọi API, xử lý lỗi, cập
+   nhật cache… Gộp các dòng cùng một ý vào một comment, không cần mỗi dòng code
+   một comment. Ghi rõ _vì sao_ khi có lý do không hiển nhiên: workaround, thứ tự
+   bắt buộc, yêu cầu pháp lý, số magic, ADR liên quan.
 
-Rules:
+   ```ts
+   /** Hook đăng nhập email + mật khẩu; thành công thì lưu phiên và rời màn auth. */
+   export function useLogin(): UseLoginResult {
+     // Mutation gọi signIn; lỗi API được đổi thành câu báo lỗi cho người dùng
+     const mutation = useMutation({ … });
 
-- Do not restate code, leave commented-out code, or comment obvious JSX.
-- `TODO(owner): message (issue)` and `FIXME(owner): message`; never an anonymous TODO.
-- Comments are written in English, like the code and docs.
-- Update the comment in the same change that alters the behavior it describes.
+     // Bọc mutateAsync và reset để màn hình nhận hàm ổn định qua các lần render
+     const login = useCallback(…);
+     const clearError = useCallback(…);
+   ```
+
+Quy tắc:
+
+- Hàm chỉ có một bước, hoặc JSX đọc là hiểu, thì không cần comment trong thân.
+- Interface/type export chỉ comment field có tên chưa tự rõ nghĩa.
+- Không lặp lại nguyên văn code, không để code bị comment out.
+- `TODO(owner): nội dung (issue)` và `FIXME(owner): nội dung`; không TODO vô danh.
+- Không sửa comment trong code sinh tự động (`src/ui/atoms/icon/glyphs/`).
+- Sửa comment trong cùng thay đổi làm đổi hành vi mà nó mô tả.
 
 ## Dependency changes
 

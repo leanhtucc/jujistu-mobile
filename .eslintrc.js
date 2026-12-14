@@ -4,9 +4,8 @@ module.exports = {
   ignorePatterns: ['.tmp/**', 'scratch/**', '.agents/**'],
   overrides: [
     {
-      // Comment standard (CONTRIBUTING.md > "Code comments"): exported hooks,
-      // services and components must carry a JSDoc block. Error level: the
-      // existing code is documented.
+      // Chuẩn comment (CONTRIBUTING.md > "Code comments"): hook, service và
+      // component export phải có JSDoc. Để mức error vì code hiện tại đã có đủ.
       files: [
         'src/features/**/{hooks,services,screens,components}/*.{ts,tsx}',
         'src/shared/**/*.{ts,tsx}',
