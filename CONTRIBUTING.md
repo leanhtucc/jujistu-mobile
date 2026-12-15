@@ -124,7 +124,6 @@ export function parseAthleteSummary(value: unknown): IAthleteSummary { … }
 - Hàm thuần không gọi mạng (`parse*`, `disciplineLabel`) giữ tên thường.
 - Rule nhận diện hàm gọi API qua từ khoá `async`: hàm gọi API luôn khai báo `async`,
   không trả thẳng `apiRequest(...)` từ một hàm thường.
-- Key của object `authService` dùng cùng tên (`authService.loginApi`).
 
 ## Dependency changes
 
