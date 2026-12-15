@@ -113,12 +113,3 @@ export async function registerApi(
 
   return parseUserProfile(response);
 }
-
-export const authService = {
-  refreshSessionApi,
-  getCurrentUserApi,
-  logoutApi,
-  deleteAccountApi,
-  loginApi,
-  registerApi,
-};
