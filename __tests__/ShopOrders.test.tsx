@@ -19,13 +19,13 @@ import {
 import * as shopService from '../src/features/shop/services/shop-service';
 
 jest.mock('../src/features/shop/services/shop-service', () => ({
-  getCart: jest.fn(),
-  listOrders: jest.fn(),
-  getOrder: jest.fn(),
-  cancelOrder: jest.fn(),
-  completeOrder: jest.fn(),
-  startCheckout: jest.fn(),
-  createOrder: jest.fn(),
+  getCartApi: jest.fn(),
+  listOrdersApi: jest.fn(),
+  getOrderApi: jest.fn(),
+  cancelOrderApi: jest.fn(),
+  completeOrderApi: jest.fn(),
+  startCheckoutApi: jest.fn(),
+  createOrderApi: jest.fn(),
 }));
 
 jest.setTimeout(20000);
@@ -130,7 +130,7 @@ describe('order parsing', () => {
 
 describe('ShopOrdersScreen', () => {
   it('lists orders with their status and opens one', async () => {
-    service.listOrders.mockResolvedValue(
+    service.listOrdersApi.mockResolvedValue(
       parseOrderPage({
         items: [wire('SHIPPING', 'DH7')],
         total: 1,
@@ -150,7 +150,7 @@ describe('ShopOrdersScreen', () => {
   });
 
   it('shows an empty state', async () => {
-    service.listOrders.mockResolvedValue(
+    service.listOrdersApi.mockResolvedValue(
       parseOrderPage({ items: [], total: 0, page: 1, limit: 20 }),
     );
     await render(
@@ -172,30 +172,30 @@ describe('ShopOrderDetailScreen', () => {
     );
 
   it('pays or cancels an unpaid order', async () => {
-    service.getOrder.mockResolvedValue(order('PENDING_PAYMENT'));
-    service.cancelOrder.mockResolvedValue(order('CANCELLED'));
+    service.getOrderApi.mockResolvedValue(order('PENDING_PAYMENT'));
+    service.cancelOrderApi.mockResolvedValue(order('CANCELLED'));
     const onPay = jest.fn();
     await detail(onPay);
     expect(text()).toContain('Chờ thanh toán');
     await pressByLabel('Thanh toán');
     expect(onPay).toHaveBeenCalledWith('DH1');
     await pressByLabel('Hủy đơn');
-    expect(service.cancelOrder).toHaveBeenCalledWith('DH1');
+    expect(service.cancelOrderApi).toHaveBeenCalledWith('DH1');
     expect(text()).toContain('Đã hủy');
   });
 
   it('confirms receipt of a delivered order', async () => {
-    service.getOrder.mockResolvedValue(order('DELIVERED'));
-    service.completeOrder.mockResolvedValue(order('COMPLETED'));
+    service.getOrderApi.mockResolvedValue(order('DELIVERED'));
+    service.completeOrderApi.mockResolvedValue(order('COMPLETED'));
     await detail();
     await pressByLabel('Đã nhận hàng');
-    expect(service.completeOrder).toHaveBeenCalledWith('DH1');
+    expect(service.completeOrderApi).toHaveBeenCalledWith('DH1');
     expect(text()).toContain('Hoàn tất');
   });
 
   it('shows a Vietnamese error when the action is refused', async () => {
-    service.getOrder.mockResolvedValue(order('PENDING_PAYMENT'));
-    service.cancelOrder.mockRejectedValue(new Error('ORDER_STATUS_INVALID'));
+    service.getOrderApi.mockResolvedValue(order('PENDING_PAYMENT'));
+    service.cancelOrderApi.mockRejectedValue(new Error('ORDER_STATUS_INVALID'));
     await detail();
     await pressByLabel('Hủy đơn');
     expect(text()).toContain('Đơn đã đổi trạng thái');
@@ -204,17 +204,17 @@ describe('ShopOrderDetailScreen', () => {
 
 describe('paying an existing order', () => {
   it('opens payment without creating a new order', async () => {
-    service.getCart.mockResolvedValue({
+    service.getCartApi.mockResolvedValue({
       lines: [],
       itemsTotal: 0,
       shippingFee: 0,
       total: 0,
     });
-    service.getOrder.mockResolvedValue(order('PENDING_PAYMENT'));
-    service.startCheckout.mockResolvedValue('<html>sepay</html>');
+    service.getOrderApi.mockResolvedValue(order('PENDING_PAYMENT'));
+    service.startCheckoutApi.mockResolvedValue('<html>sepay</html>');
     await render(<ShopCheckoutScreen onBack={jest.fn()} orderCode="DH1" />);
-    expect(service.createOrder).not.toHaveBeenCalled();
-    expect(service.startCheckout).toHaveBeenCalledWith('DH1');
+    expect(service.createOrderApi).not.toHaveBeenCalled();
+    expect(service.startCheckoutApi).toHaveBeenCalledWith('DH1');
     expect(has('shop-payment-webview')).toBe(true);
   });
 });

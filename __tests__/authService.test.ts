@@ -6,12 +6,12 @@ import {
 } from '@jujistu/shared/services/api';
 
 import {
-  deleteAccount,
-  getCurrentUser,
-  login,
-  logout,
-  refreshSession,
-  register,
+  deleteAccountApi,
+  getCurrentUserApi,
+  loginApi,
+  logoutApi,
+  refreshSessionApi,
+  registerApi,
 } from '../src/features/auth/services/auth-service';
 import * as A from './__mocks__/data/auth';
 
@@ -37,11 +37,11 @@ describe('authService (identity API)', () => {
     });
   });
 
-  describe('login', () => {
+  describe('loginApi', () => {
     it('posts email + password without a token and returns the token pair', async () => {
       mockApi.mockResolvedValueOnce(A.makeTokenDto());
 
-      await expect(login(A.LOGIN_CREDENTIALS)).resolves.toEqual(A.TOKENS);
+      await expect(loginApi(A.LOGIN_CREDENTIALS)).resolves.toEqual(A.TOKENS);
 
       expect(mockApi).toHaveBeenCalledWith(
         AUTH_API_PATHS.login,
@@ -58,7 +58,7 @@ describe('authService (identity API)', () => {
 
     it('rejects a response with an empty access_token', async () => {
       mockApi.mockResolvedValueOnce(A.RESPONSE_MALFORMED_TOKENS);
-      await expect(login(A.LOGIN_CREDENTIALS)).rejects.toThrow(
+      await expect(loginApi(A.LOGIN_CREDENTIALS)).rejects.toThrow(
         'access_token is missing or empty',
       );
     });
@@ -66,15 +66,15 @@ describe('authService (identity API)', () => {
     it('propagates a 401 so the hook can show the credentials message', async () => {
       const error = A.makeInvalidCredentialsError();
       mockApi.mockRejectedValueOnce(error);
-      await expect(login(A.LOGIN_CREDENTIALS)).rejects.toBe(error);
+      await expect(loginApi(A.LOGIN_CREDENTIALS)).rejects.toBe(error);
     });
   });
 
-  describe('register', () => {
+  describe('registerApi', () => {
     it('sends full_name (and phone when given) and maps the profile back', async () => {
       mockApi.mockResolvedValueOnce(A.makeUserDto(A.USER_SECONDARY));
 
-      await expect(register(A.REGISTER_PAYLOAD)).resolves.toEqual(
+      await expect(registerApi(A.REGISTER_PAYLOAD)).resolves.toEqual(
         A.USER_SECONDARY,
       );
 
@@ -94,15 +94,15 @@ describe('authService (identity API)', () => {
 
     it('omits phone when it is not provided', async () => {
       mockApi.mockResolvedValueOnce(A.makeUserDto());
-      await register({ ...A.REGISTER_PAYLOAD, phone: undefined });
+      await registerApi({ ...A.REGISTER_PAYLOAD, phone: undefined });
       expect(mockApi.mock.calls[0][1].body).not.toHaveProperty('phone');
     });
   });
 
-  describe('getCurrentUser', () => {
+  describe('getCurrentUserApi', () => {
     it('maps full_name to displayName', async () => {
       mockApi.mockResolvedValueOnce(A.makeUserDto());
-      await expect(getCurrentUser()).resolves.toEqual(A.USER_PRIMARY);
+      await expect(getCurrentUserApi()).resolves.toEqual(A.USER_PRIMARY);
       expect(mockApi).toHaveBeenCalledWith(
         AUTH_API_PATHS.me,
         expect.objectContaining({ method: 'GET' }),
@@ -111,15 +111,17 @@ describe('authService (identity API)', () => {
 
     it('rejects a profile with an empty id', async () => {
       mockApi.mockResolvedValueOnce(A.RESPONSE_MALFORMED_USER);
-      await expect(getCurrentUser()).rejects.toThrow('id is missing or empty');
+      await expect(getCurrentUserApi()).rejects.toThrow(
+        'id is missing or empty',
+      );
     });
   });
 
-  describe('refreshSession', () => {
+  describe('refreshSessionApi', () => {
     it('sends refresh_token with both skip headers and returns the rotated pair', async () => {
       mockApi.mockResolvedValueOnce(A.makeTokenDto(A.TOKENS_REFRESHED));
 
-      await expect(refreshSession('old-refresh')).resolves.toEqual(
+      await expect(refreshSessionApi('old-refresh')).resolves.toEqual(
         A.TOKENS_REFRESHED,
       );
 
@@ -137,10 +139,10 @@ describe('authService (identity API)', () => {
     });
   });
 
-  describe('logout', () => {
+  describe('logoutApi', () => {
     it('posts to the logout endpoint and tolerates the empty 204 body', async () => {
       mockApi.mockResolvedValueOnce(undefined);
-      await expect(logout()).resolves.toBeUndefined();
+      await expect(logoutApi()).resolves.toBeUndefined();
       expect(mockApi).toHaveBeenCalledWith(
         AUTH_API_PATHS.logout,
         expect.objectContaining({ method: 'POST' }),
@@ -148,9 +150,9 @@ describe('authService (identity API)', () => {
     });
   });
 
-  describe('deleteAccount', () => {
+  describe('deleteAccountApi', () => {
     it('fails loudly because the backend has no fan deletion route yet', async () => {
-      await expect(deleteAccount()).rejects.toThrow('not available');
+      await expect(deleteAccountApi()).rejects.toThrow('not available');
       expect(mockApi).not.toHaveBeenCalled();
     });
   });

@@ -15,11 +15,11 @@ import {
 import * as shopService from '../src/features/shop/services/shop-service';
 
 jest.mock('../src/features/shop/services/shop-service', () => ({
-  getCart: jest.fn(),
-  createOrder: jest.fn(),
-  startCheckout: jest.fn(),
-  getOrder: jest.fn(),
-  cancelOrder: jest.fn(),
+  getCartApi: jest.fn(),
+  createOrderApi: jest.fn(),
+  startCheckoutApi: jest.fn(),
+  getOrderApi: jest.fn(),
+  cancelOrderApi: jest.fn(),
 }));
 
 jest.setTimeout(20000);
@@ -92,7 +92,7 @@ beforeAll(() => {
 
 beforeEach(() => {
   jest.clearAllMocks();
-  service.getCart.mockResolvedValue(
+  service.getCartApi.mockResolvedValue(
     parseCart({
       items: [
         {
@@ -111,8 +111,8 @@ beforeEach(() => {
       total: 930000,
     }),
   );
-  service.createOrder.mockResolvedValue(order('PENDING_PAYMENT'));
-  service.startCheckout.mockResolvedValue('<html>sepay</html>');
+  service.createOrderApi.mockResolvedValue(order('PENDING_PAYMENT'));
+  service.startCheckoutApi.mockResolvedValue('<html>sepay</html>');
 });
 
 afterEach(() => {
@@ -123,7 +123,7 @@ describe('ShopCheckoutScreen', () => {
   it('rejects a bad phone or empty address before calling the API', async () => {
     await renderScreen();
     await pressByLabel('Đặt hàng · 930.000₫');
-    expect(service.createOrder).not.toHaveBeenCalled();
+    expect(service.createOrderApi).not.toHaveBeenCalled();
 
     fillAddress();
     act(() => {
@@ -132,7 +132,7 @@ describe('ShopCheckoutScreen', () => {
         .props.onChangeText('12ab');
     });
     await pressByLabel('Đặt hàng · 930.000₫');
-    expect(service.createOrder).not.toHaveBeenCalled();
+    expect(service.createOrderApi).not.toHaveBeenCalled();
     expect(JSON.stringify(tree.toJSON())).toContain(
       'Số điện thoại không hợp lệ',
     );
@@ -143,7 +143,7 @@ describe('ShopCheckoutScreen', () => {
     fillAddress();
     await pressByLabel('Đặt hàng · 930.000₫');
 
-    expect(service.createOrder).toHaveBeenCalledWith(
+    expect(service.createOrderApi).toHaveBeenCalledWith(
       {
         fullName: 'An',
         phone: '0912345678',
@@ -152,7 +152,7 @@ describe('ShopCheckoutScreen', () => {
       },
       expect.stringMatching(/^ord-[a-z0-9-]{8,60}$/),
     );
-    expect(service.startCheckout).toHaveBeenCalledWith('DH1');
+    expect(service.startCheckoutApi).toHaveBeenCalledWith('DH1');
     expect(
       tree.root.findByProps({ testID: 'shop-payment-webview' }).props.source,
     ).toEqual({
@@ -161,7 +161,7 @@ describe('ShopCheckoutScreen', () => {
   });
 
   it('polls after the return page and shows success once PAID', async () => {
-    service.getOrder
+    service.getOrderApi
       .mockResolvedValueOnce(order('PENDING_PAYMENT'))
       .mockResolvedValueOnce(order('PAID'));
     await renderScreen();
@@ -188,13 +188,13 @@ describe('ShopCheckoutScreen', () => {
     });
     jest.useRealTimers();
 
-    expect(service.getOrder).toHaveBeenCalledTimes(2);
+    expect(service.getOrderApi).toHaveBeenCalledTimes(2);
     expect(has('shop-result')).toBe(true);
     expect(JSON.stringify(tree.toJSON())).toContain('Thanh toán thành công');
   });
 
   it('retries only the payment, not the order, when opening it failed', async () => {
-    service.startCheckout.mockRejectedValueOnce(
+    service.startCheckoutApi.mockRejectedValueOnce(
       new Error('ORDER_PAYMENT_EXPIRED'),
     );
     await renderScreen();
@@ -205,7 +205,7 @@ describe('ShopCheckoutScreen', () => {
     );
 
     await pressByLabel('Đặt hàng · 930.000₫');
-    expect(service.createOrder).toHaveBeenCalledTimes(1);
-    expect(service.startCheckout).toHaveBeenCalledTimes(2);
+    expect(service.createOrderApi).toHaveBeenCalledTimes(1);
+    expect(service.startCheckoutApi).toHaveBeenCalledTimes(2);
   });
 });

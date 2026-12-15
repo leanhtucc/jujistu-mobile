@@ -212,7 +212,7 @@ export function parseAthleteProfile(value: unknown): {
 }
 
 /** VĐV có đăng ký chính thức tại một giải công khai, đọc hết các trang; tìm kiếm và lọc chạy ở client. */
-export async function listAthletes(
+export async function listAthletesApi(
   signal?: AbortSignal,
 ): Promise<readonly IAthleteSummary[]> {
   const athletes: IAthleteSummary[] = [];
@@ -235,7 +235,7 @@ export async function listAthletes(
 }
 
 /** Hồ sơ công khai của một VĐV; không có thì server trả 404 ATHLETE_NOT_FOUND. */
-export async function getAthleteProfile(id: string, signal?: AbortSignal) {
+export async function getAthleteProfileApi(id: string, signal?: AbortSignal) {
   return parseAthleteProfile(
     await apiRequest<unknown>(ATHLETE_API_PATHS.athlete(id), {
       method: 'GET',

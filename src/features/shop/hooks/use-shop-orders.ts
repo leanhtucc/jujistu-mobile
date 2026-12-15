@@ -11,10 +11,10 @@ import {
 import { useCallback } from 'react';
 
 import {
-  cancelOrder,
-  completeOrder,
-  getOrder,
-  listOrders,
+  cancelOrderApi,
+  completeOrderApi,
+  getOrderApi,
+  listOrdersApi,
 } from '../services/shop-service';
 import type { IOrder } from '../types/shop.types';
 import { toShopError } from './shop-error-message';
@@ -41,7 +41,8 @@ export function useShopOrders(): IUseShopOrdersResult {
   const query = useInfiniteQuery({
     queryKey: shopOrderKeys.list,
     initialPageParam: 1,
-    queryFn: ({ pageParam, signal }) => listOrders(pageParam, 20, { signal }),
+    queryFn: ({ pageParam, signal }) =>
+      listOrdersApi(pageParam, 20, { signal }),
     getNextPageParam: last =>
       last.page * last.limit < last.total ? last.page + 1 : undefined,
   });
@@ -80,7 +81,7 @@ export function useShopOrder(code: string): IUseShopOrderResult {
   // Chi tiết đơn từ server
   const query = useQuery({
     queryKey: shopOrderKeys.detail(code),
-    queryFn: ({ signal }) => getOrder(code, { signal }),
+    queryFn: ({ signal }) => getOrderApi(code, { signal }),
   });
   // Ghi đơn mới vào cache chi tiết và làm mới danh sách đơn
   const apply = (order: IOrder) => {
@@ -89,14 +90,14 @@ export function useShopOrder(code: string): IUseShopOrderResult {
   };
   // Hai mutation huỷ đơn / xác nhận đã nhận hàng, cùng cập nhật cache khi thành công
   const cancelMutation = useMutation({
-    mutationFn: () => cancelOrder(code),
+    mutationFn: () => cancelOrderApi(code),
     onSuccess: apply,
     // Đơn có thể đã đổi trạng thái ở phía server; tải lại để hiện trạng thái thật
     onError: () =>
       queryClient.invalidateQueries({ queryKey: shopOrderKeys.detail(code) }),
   });
   const completeMutation = useMutation({
-    mutationFn: () => completeOrder(code),
+    mutationFn: () => completeOrderApi(code),
     onSuccess: apply,
     onError: () =>
       queryClient.invalidateQueries({ queryKey: shopOrderKeys.detail(code) }),

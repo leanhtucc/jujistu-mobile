@@ -1,7 +1,7 @@
 import { tokenManager } from '@jujistu/shared/services/api';
 import { useCallback } from 'react';
 
-import { refreshSession } from '../services/auth-service';
+import { refreshSessionApi } from '../services/auth-service';
 import type { ITokenResponse } from '../types/auth.types';
 
 export interface IUseAuthTransportBridgeResult {
@@ -19,7 +19,7 @@ export function useAuthTransportBridge(): IUseAuthTransportBridgeResult {
   }, []);
 
   const refreshSessionCallback = useCallback(async (refreshToken: string) => {
-    return refreshSession(refreshToken);
+    return refreshSessionApi(refreshToken);
   }, []);
 
   return {

@@ -22,12 +22,12 @@ import * as missionService from '../src/features/missions/services/mission-servi
 import type { IRemoteMission } from '../src/features/missions/types/mission.types';
 
 jest.mock('../src/features/missions/services/mission-service', () => ({
-  listMissions: jest.fn(),
-  reportProgress: jest.fn(),
-  claimMission: jest.fn(),
-  getWallet: jest.fn(),
-  getStreak: jest.fn(),
-  claimStreak: jest.fn(),
+  listMissionsApi: jest.fn(),
+  reportProgressApi: jest.fn(),
+  claimMissionApi: jest.fn(),
+  getWalletApi: jest.fn(),
+  getStreakApi: jest.fn(),
+  claimStreakApi: jest.fn(),
 }));
 
 const service = missionService as jest.Mocked<typeof missionService>;
@@ -119,21 +119,21 @@ beforeAll(() => {
 
 beforeEach(() => {
   jest.useFakeTimers({ now: Date.parse('2026-12-09T10:00:00Z') });
-  service.listMissions.mockImplementation(async period => ({
+  service.listMissionsApi.mockImplementation(async period => ({
     resetsAt: RESETS_AT,
     done: period === 'DAILY' ? 0 : 1,
     total: period === 'DAILY' ? 3 : 4,
     items: period === 'DAILY' ? DAILY : WEEKLY,
   }));
-  service.getWallet.mockResolvedValue({ balance: 12500 });
-  service.getStreak.mockResolvedValue({
+  service.getWalletApi.mockResolvedValue({ balance: 12500 });
+  service.getStreakApi.mockResolvedValue({
     day: 4,
     claimedToday: false,
     rewards: [10, 10, 20, 20, 30, 30, 100],
   });
-  service.claimMission.mockResolvedValue(10);
-  service.claimStreak.mockResolvedValue(30);
-  service.reportProgress.mockResolvedValue();
+  service.claimMissionApi.mockResolvedValue(10);
+  service.claimStreakApi.mockResolvedValue(30);
+  service.reportProgressApi.mockResolvedValue();
 });
 
 afterEach(() => {
@@ -181,7 +181,7 @@ describe('MissionScreen', () => {
     const onLogin = jest.fn();
     await render(<MissionScreen onLogin={onLogin} signedIn={false} />);
     expect(has('sign-in-gate')).toBe(true);
-    expect(service.listMissions).not.toHaveBeenCalled();
+    expect(service.listMissionsApi).not.toHaveBeenCalled();
   });
 
   it('renders the server balance, streak, week and daily missions', async () => {
@@ -203,9 +203,9 @@ describe('MissionScreen', () => {
 
   it('claims a finished mission and refetches the wallet', async () => {
     await render(<MissionScreen />);
-    service.getWallet.mockResolvedValue({ balance: 12510 });
+    service.getWalletApi.mockResolvedValue({ balance: 12510 });
     await pressRow('DAILY_LOGIN');
-    expect(service.claimMission).toHaveBeenCalledWith('DAILY_LOGIN');
+    expect(service.claimMissionApi).toHaveBeenCalledWith('DAILY_LOGIN');
     expect(has('mission-toast')).toBe(true);
     expect(coinLabel()).toBe('Số dư 12.510 Xu');
   });
@@ -215,13 +215,13 @@ describe('MissionScreen', () => {
     await render(<MissionScreen onOpenAction={onOpenAction} />);
     await pressRow('WATCH_VIDEO_3');
     expect(onOpenAction).toHaveBeenCalledWith('WATCH_VIDEO');
-    expect(service.reportProgress).not.toHaveBeenCalled();
+    expect(service.reportProgressApi).not.toHaveBeenCalled();
   });
 
   it('counts a step on press when the mission has no screen', async () => {
     await render(<MissionScreen onOpenAction={jest.fn()} />);
     await pressRow('READ_RULES');
-    expect(service.reportProgress).toHaveBeenCalledWith(
+    expect(service.reportProgressApi).toHaveBeenCalledWith(
       'READ_RULES',
       expect.stringMatching(/^app:\d{4}-\d{2}-\d{2}$/),
     );
@@ -232,7 +232,7 @@ describe('MissionScreen', () => {
     await act(async () => {
       tree.root.findByProps({ testID: 'mission-streak-claim' }).props.onPress();
     });
-    expect(service.claimStreak).toHaveBeenCalledTimes(1);
+    expect(service.claimStreakApi).toHaveBeenCalledTimes(1);
   });
 
   it('shows server-tracked weekly missions without an action button', async () => {
@@ -256,7 +256,7 @@ describe('MissionScreen', () => {
   });
 
   it('offers a retry when the missions fail to load', async () => {
-    service.listMissions.mockRejectedValue(new Error('offline'));
+    service.listMissionsApi.mockRejectedValue(new Error('offline'));
     await render(<MissionScreen />);
     expect(has('mission-error')).toBe(true);
   });

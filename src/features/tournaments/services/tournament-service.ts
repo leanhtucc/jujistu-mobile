@@ -70,7 +70,7 @@ export function parseTournament(value: unknown): ITournament {
 }
 
 /** Toàn bộ giải công khai, giữ nguyên thứ tự server trả về (bắt đầu muộn nhất trước). */
-export async function listTournaments(
+export async function listTournamentsApi(
   signal?: AbortSignal,
 ): Promise<readonly ITournament[]> {
   const items = await apiRequest<unknown>(TOURNAMENT_API_PATHS.events, {
@@ -146,7 +146,7 @@ export function parseSchedule(value: unknown): ITournamentSchedule {
 }
 
 /** Lịch đã công bố của một giải; chưa công bố thì danh sách ngày rỗng. */
-export async function getTournamentSchedule(
+export async function getTournamentScheduleApi(
   id: string,
   signal?: AbortSignal,
 ): Promise<ITournamentSchedule> {

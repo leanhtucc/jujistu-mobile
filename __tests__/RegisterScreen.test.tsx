@@ -21,9 +21,9 @@ beforeAll(() => {
 });
 
 jest.mock('../src/features/auth/services/auth-service', () => ({
-  register: jest.fn(),
-  login: jest.fn(),
-  getCurrentUser: jest.fn(),
+  registerApi: jest.fn(),
+  loginApi: jest.fn(),
+  getCurrentUserApi: jest.fn(),
 }));
 
 jest.mock('@jujistu/shared/services/api', () => {
@@ -108,17 +108,17 @@ describe('RegisterScreen', () => {
       });
 
       expect(JSON.stringify(tree.toJSON())).toContain(message);
-      expect(authService.register).not.toHaveBeenCalled();
+      expect(authService.registerApi).not.toHaveBeenCalled();
     },
   );
 
   it('registers with a normalized email and optional phone, then signs in', async () => {
-    (authService.register as jest.Mock).mockResolvedValue({ id: 'us_1' });
-    (authService.login as jest.Mock).mockResolvedValue({
+    (authService.registerApi as jest.Mock).mockResolvedValue({ id: 'us_1' });
+    (authService.loginApi as jest.Mock).mockResolvedValue({
       accessToken: 'a',
       refreshToken: 'r',
     });
-    (authService.getCurrentUser as jest.Mock).mockResolvedValue({
+    (authService.getCurrentUserApi as jest.Mock).mockResolvedValue({
       id: 'us_1',
       email: 'a@b.co',
       displayName: 'Test User',
@@ -132,20 +132,20 @@ describe('RegisterScreen', () => {
       await tree.root.findByType(AppButton).props.onPress();
     });
 
-    expect(authService.register).toHaveBeenCalledWith({
+    expect(authService.registerApi).toHaveBeenCalledWith({
       email: 'a@b.co',
       fullName: 'Test User',
       password: 'password1',
       phone: '0912345678',
     });
-    expect(authService.login).toHaveBeenCalledWith({
+    expect(authService.loginApi).toHaveBeenCalledWith({
       email: 'a@b.co',
       password: 'password1',
     });
   });
 
   it('shows the duplicate-email message from the backend', async () => {
-    (authService.register as jest.Mock).mockRejectedValue(
+    (authService.registerApi as jest.Mock).mockRejectedValue(
       new Error('EMAIL_EXISTS'),
     );
     const tree = renderRegisterScreen();
@@ -159,7 +159,7 @@ describe('RegisterScreen', () => {
     expect(JSON.stringify(tree.toJSON())).toContain(
       'Email này đã được đăng ký. Vui lòng đăng nhập',
     );
-    expect(authService.login).not.toHaveBeenCalled();
+    expect(authService.loginApi).not.toHaveBeenCalled();
   });
 
   it('goes back to login from the footer link', () => {

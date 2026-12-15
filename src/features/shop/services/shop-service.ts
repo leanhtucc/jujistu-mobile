@@ -23,7 +23,7 @@ export interface IServiceRequestOptions {
 }
 
 /** Catalogue công khai. Một trang 100 món đủ cho shop; lọc và tìm kiếm chạy ở client. */
-export async function listProducts(
+export async function listProductsApi(
   options?: IServiceRequestOptions,
 ): Promise<TProductListPage> {
   const response = await apiRequest<unknown>(
@@ -34,7 +34,7 @@ export async function listProducts(
 }
 
 /** Giỏ hàng của fan đang đăng nhập; server là nguồn sự thật. */
-export async function getCart(
+export async function getCartApi(
   options?: IServiceRequestOptions,
 ): Promise<ICart> {
   const response = await apiRequest<unknown>(COMMERCE_API_PATHS.cart, {
@@ -45,7 +45,7 @@ export async function getCart(
 }
 
 /** Đặt số lượng của một biến thể (giá trị tuyệt đối, không cộng dồn); 0 là xoá dòng. */
-export async function setCartItem(
+export async function setCartItemApi(
   variantId: number,
   quantity: number,
   options?: IServiceRequestOptions,
@@ -61,7 +61,7 @@ export async function setCartItem(
  * Đặt hàng toàn bộ giỏ. Idempotency key giúp retry sau lỗi mạng trả về đúng đơn cũ thay vì tạo
  * đơn thứ hai; mỗi lần đặt mới phải dùng key mới.
  */
-export async function createOrder(
+export async function createOrderApi(
   delivery: IDeliveryInfo,
   idempotencyKey: string,
   options?: IServiceRequestOptions,
@@ -83,7 +83,7 @@ export async function createOrder(
 }
 
 /** Trả về trang form SePay tự submit để nạp vào WebView. */
-export async function startCheckout(
+export async function startCheckoutApi(
   code: string,
   options?: IServiceRequestOptions,
 ): Promise<string> {
@@ -95,7 +95,7 @@ export async function startCheckout(
 }
 
 /** Trạng thái hiện tại của một đơn của fan; poll hàm này sau khi thanh toán. */
-export async function getOrder(
+export async function getOrderApi(
   code: string,
   options?: IServiceRequestOptions,
 ): Promise<IOrder> {
@@ -107,7 +107,7 @@ export async function getOrder(
 }
 
 /** Huỷ đơn chưa trả; tồn kho được hoàn lại ngay. */
-export async function cancelOrder(
+export async function cancelOrderApi(
   code: string,
   note?: string,
   options?: IServiceRequestOptions,
@@ -124,7 +124,7 @@ export async function cancelOrder(
 }
 
 /** Xác nhận đơn DELIVERED là đã nhận hàng (-> COMPLETED). */
-export async function completeOrder(
+export async function completeOrderApi(
   code: string,
   options?: IServiceRequestOptions,
 ): Promise<IOrder> {
@@ -136,7 +136,7 @@ export async function completeOrder(
 }
 
 /** Một trang đơn hàng của fan, mới nhất trước. */
-export async function listOrders(
+export async function listOrdersApi(
   page: number,
   limit = 20,
   options?: IServiceRequestOptions,
@@ -149,7 +149,7 @@ export async function listOrders(
 }
 
 /** Một sản phẩm theo id; 404 PRODUCT_NOT_FOUND khi không còn được bán. */
-export async function getProduct(
+export async function getProductApi(
   id: string,
   options?: IServiceRequestOptions,
 ): Promise<IProduct> {

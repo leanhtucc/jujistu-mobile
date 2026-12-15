@@ -2,7 +2,7 @@ import { tokenManager } from '@jujistu/shared/services/api';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useCallback } from 'react';
 
-import { deleteAccount as deleteAccountService } from '../services/auth-service';
+import { deleteAccountApi } from '../services/auth-service';
 import { clearAuthCache } from './auth-query-keys';
 
 export interface IUseDeleteAccountResult {
@@ -26,7 +26,7 @@ export function useDeleteAccount(): IUseDeleteAccountResult {
     void
   >({
     mutationFn: async () => {
-      return await deleteAccountService();
+      return await deleteAccountApi();
     },
     onSettled: async () => {
       await tokenManager.clearTokens();

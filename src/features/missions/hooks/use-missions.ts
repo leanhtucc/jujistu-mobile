@@ -20,11 +20,11 @@ import {
   localDayKey,
 } from '../data/mission-selectors';
 import {
-  claimMission,
-  claimStreak as claimStreakRequest,
-  getStreak,
-  listMissions,
-  reportProgress,
+  claimMissionApi,
+  claimStreakApi,
+  getStreakApi,
+  listMissionsApi,
+  reportProgressApi,
 } from '../services/mission-service';
 import type {
   TMissionAction,
@@ -86,18 +86,18 @@ export function useMissions({
       {
         queryKey: missionKeys.list('DAILY'),
         queryFn: ({ signal }: { signal: AbortSignal }) =>
-          listMissions('DAILY', signal),
+          listMissionsApi('DAILY', signal),
         enabled: signedIn,
       },
       {
         queryKey: missionKeys.list('WEEKLY'),
         queryFn: ({ signal }: { signal: AbortSignal }) =>
-          listMissions('WEEKLY', signal),
+          listMissionsApi('WEEKLY', signal),
         enabled: signedIn,
       },
       {
         queryKey: missionKeys.streak,
-        queryFn: ({ signal }: { signal: AbortSignal }) => getStreak(signal),
+        queryFn: ({ signal }: { signal: AbortSignal }) => getStreakApi(signal),
         enabled: signedIn,
       },
     ],
@@ -154,7 +154,7 @@ export function useMissions({
   // Ba mutation: nhận thưởng nhiệm vụ, ghi nhận một bước tiến độ, nhận thưởng chuỗi đăng nhập.
   // Mỗi mutation đều refetch khi kết thúc để số liệu khớp server.
   const claim = useMutation({
-    mutationFn: (code: string) => claimMission(code),
+    mutationFn: (code: string) => claimMissionApi(code),
     onMutate: code => setBusyId(code),
     onSuccess: (reward, code) => {
       shake(code);
@@ -168,7 +168,7 @@ export function useMissions({
   });
   const step = useMutation({
     mutationFn: (code: string) =>
-      reportProgress(code, `app:${localDayKey(new Date())}`),
+      reportProgressApi(code, `app:${localDayKey(new Date())}`),
     onMutate: code => setBusyId(code),
     onError: () => showToast('Chưa ghi nhận được, thử lại sau'),
     onSettled: () => {
@@ -177,7 +177,7 @@ export function useMissions({
     },
   });
   const streakClaim = useMutation({
-    mutationFn: claimStreakRequest,
+    mutationFn: claimStreakApi,
     onSuccess: reward => showToast(`Đã nhận ${formatCoins(reward)} Xu`),
     onError: () => showToast('Hôm nay bạn đã nhận thưởng đăng nhập'),
     onSettled: refresh,

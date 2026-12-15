@@ -23,7 +23,7 @@ export interface IServiceRequestOptions {
 }
 
 /** Đổi refresh token hợp lệ lấy cặp token mới; bỏ header Authorization và handler 401 để không bị lặp interceptor. */
-export async function refreshSession(
+export async function refreshSessionApi(
   refreshToken: string,
   options?: IServiceRequestOptions,
 ): Promise<ITokenResponse> {
@@ -41,7 +41,7 @@ export async function refreshSession(
 }
 
 /** Lấy hồ sơ người dùng đang đăng nhập (GET /me). */
-export async function getCurrentUser(
+export async function getCurrentUserApi(
   options?: IServiceRequestOptions,
 ): Promise<IUserProfile> {
   const response = await apiRequest<unknown>(AUTH_API_PATHS.me, {
@@ -53,7 +53,9 @@ export async function getCurrentUser(
 }
 
 /** Thu hồi phiên đăng nhập hiện tại trên server. */
-export async function logout(options?: IServiceRequestOptions): Promise<void> {
+export async function logoutApi(
+  options?: IServiceRequestOptions,
+): Promise<void> {
   await apiRequest<void>(AUTH_API_PATHS.logout, {
     method: 'POST',
     signal: options?.signal,
@@ -64,15 +66,15 @@ export async function logout(options?: IServiceRequestOptions): Promise<void> {
  * Xoá tài khoản (Luật 91/2025/QH15 Điều 14, NĐ 356/2025 Điều 5) cần route backend cho fan
  * nhưng chưa có. Ném lỗi rõ ràng thay vì báo thành công giả.
  */
-export async function deleteAccount(): Promise<{
+export async function deleteAccountApi(): Promise<{
   success: boolean;
   message: string;
 }> {
   throw new Error('Account deletion is not available on the backend yet.');
 }
 
-/** Đăng nhập email + mật khẩu; chỉ trả token, hồ sơ lấy bằng {@link getCurrentUser} sau khi đã lưu token. */
-export async function login(
+/** Đăng nhập email + mật khẩu; chỉ trả token, hồ sơ lấy bằng {@link getCurrentUserApi} sau khi đã lưu token. */
+export async function loginApi(
   credentials: ILoginCredentials,
   options?: IServiceRequestOptions,
 ): Promise<ITokenResponse> {
@@ -90,7 +92,7 @@ export async function login(
 }
 
 /** Tạo tài khoản fan; backend trả hồ sơ mà không có token nên nơi gọi phải đăng nhập sau đó. */
-export async function register(
+export async function registerApi(
   payload: IRegisterPayload,
   options?: IServiceRequestOptions,
 ): Promise<IUserProfile> {
@@ -113,10 +115,10 @@ export async function register(
 }
 
 export const authService = {
-  refreshSession,
-  getCurrentUser,
-  logout,
-  deleteAccount,
-  login,
-  register,
+  refreshSessionApi,
+  getCurrentUserApi,
+  logoutApi,
+  deleteAccountApi,
+  loginApi,
+  registerApi,
 };

@@ -20,7 +20,7 @@ jest.mock('@jujistu/shared/services/api', () => {
 });
 
 jest.mock('../src/features/auth/services/auth-service', () => ({
-  getCurrentUser: jest.fn(),
+  getCurrentUserApi: jest.fn(),
 }));
 
 function TestConsumer({
@@ -89,7 +89,7 @@ describe('AuthFlowIntegration & useAuthState', () => {
       displayName: 'Champion',
     };
 
-    (authService.getCurrentUser as jest.Mock).mockResolvedValue(mockUser);
+    (authService.getCurrentUserApi as jest.Mock).mockResolvedValue(mockUser);
 
     const queryClient = new QueryClient({
       defaultOptions: {

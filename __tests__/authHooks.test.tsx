@@ -19,9 +19,9 @@ beforeAll(() => {
 });
 
 jest.mock('../src/features/auth/services/auth-service', () => ({
-  login: jest.fn(),
-  getCurrentUser: jest.fn(),
-  logout: jest.fn(),
+  loginApi: jest.fn(),
+  getCurrentUserApi: jest.fn(),
+  logoutApi: jest.fn(),
 }));
 
 jest.mock('@jujistu/shared/services/api', () => {
@@ -85,11 +85,11 @@ describe('Auth Feature Hooks', () => {
     }
 
     it('saves tokens, then loads the profile and seeds the currentUser cache', async () => {
-      (authService.login as jest.Mock).mockResolvedValueOnce({
+      (authService.loginApi as jest.Mock).mockResolvedValueOnce({
         accessToken: 'access-123',
         refreshToken: 'refresh-456',
       });
-      (authService.getCurrentUser as jest.Mock).mockResolvedValueOnce(user);
+      (authService.getCurrentUserApi as jest.Mock).mockResolvedValueOnce(user);
       const { queryClient, result } = renderLogin();
 
       await act(async () => {
@@ -102,7 +102,7 @@ describe('Auth Feature Hooks', () => {
       });
       const saveOrder = (tokenManager.saveTokens as jest.Mock).mock
         .invocationCallOrder[0];
-      const meOrder = (authService.getCurrentUser as jest.Mock).mock
+      const meOrder = (authService.getCurrentUserApi as jest.Mock).mock
         .invocationCallOrder[0];
       expect(saveOrder).toBeLessThan(meOrder);
       expect(queryClient.getQueryData(authQueryKeys.currentUser())).toEqual(
@@ -111,11 +111,11 @@ describe('Auth Feature Hooks', () => {
     });
 
     it('clears the tokens again when the profile call fails', async () => {
-      (authService.login as jest.Mock).mockResolvedValueOnce({
+      (authService.loginApi as jest.Mock).mockResolvedValueOnce({
         accessToken: 'a',
         refreshToken: 'r',
       });
-      (authService.getCurrentUser as jest.Mock).mockRejectedValueOnce(
+      (authService.getCurrentUserApi as jest.Mock).mockRejectedValueOnce(
         new Error('NOT_FOUND'),
       );
       const { queryClient, result } = renderLogin();
@@ -143,7 +143,9 @@ describe('Auth Feature Hooks', () => {
     ])(
       'shows friendly copy for %s and never saves tokens',
       async (code, copy) => {
-        (authService.login as jest.Mock).mockRejectedValueOnce(new Error(code));
+        (authService.loginApi as jest.Mock).mockRejectedValueOnce(
+          new Error(code),
+        );
         const { result } = renderLogin();
 
         await act(async () => {
@@ -161,7 +163,7 @@ describe('Auth Feature Hooks', () => {
 
   describe('useLogout', () => {
     it('clears credentials and removes auth cache even if server fails', async () => {
-      (authService.logout as jest.Mock).mockRejectedValueOnce(
+      (authService.logoutApi as jest.Mock).mockRejectedValueOnce(
         new Error('Server error revoking token'),
       );
 
@@ -194,7 +196,7 @@ describe('Auth Feature Hooks', () => {
 
   describe('useCurrentUser', () => {
     it('fetches current user and returns auth state', async () => {
-      (authService.getCurrentUser as jest.Mock).mockResolvedValueOnce({
+      (authService.getCurrentUserApi as jest.Mock).mockResolvedValueOnce({
         id: 'u-current',
         email: 'current@jujistu.app',
       });
@@ -257,7 +259,7 @@ describe('Auth Feature Hooks', () => {
       (tokenManager.getAccessToken as jest.Mock).mockResolvedValueOnce(
         'valid-token',
       );
-      (authService.getCurrentUser as jest.Mock).mockResolvedValueOnce({
+      (authService.getCurrentUserApi as jest.Mock).mockResolvedValueOnce({
         id: 'u-persisted',
         email: 'persisted@jujistu.app',
         displayName: 'Persisted User',
