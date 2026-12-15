@@ -8,12 +8,12 @@ import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Rect } from 'react-native-svg';
 
-import type { UseTicketPassResult } from '../hooks/use-ticket-pass';
+import type { IUseTicketPassResult } from '../hooks/use-ticket-pass';
 
 const QR_SIZE = 21;
 
-export interface TicketPassProps {
-  readonly pass: UseTicketPassResult;
+export interface ITicketPassProps {
+  readonly pass: IUseTicketPassResult;
 }
 
 /** Vẽ mã QR từ ma trận ô bật/tắt (lưới QR_SIZE x QR_SIZE) bằng SVG. */
@@ -44,7 +44,7 @@ function Qr({ cells }: { readonly cells: readonly boolean[] }) {
 }
 
 /** Thẻ vé: sự kiện, chọn ghế, mã kiểu QR và các dòng thông tin. */
-export function TicketPass({ pass }: TicketPassProps) {
+export function TicketPass({ pass }: ITicketPassProps) {
   const { ticket } = pass;
   if (!ticket) {
     return null;
@@ -125,7 +125,7 @@ export function TicketPass({ pass }: TicketPassProps) {
 }
 
 /** Nút hành động dưới thẻ vé (lưu ảnh, mở bản đồ địa điểm). */
-export function TicketPassActions({ pass }: TicketPassProps) {
+export function TicketPassActions({ pass }: ITicketPassProps) {
   return (
     <View style={styles.actions}>
       <Text style={styles.note}>{pass.note}</Text>

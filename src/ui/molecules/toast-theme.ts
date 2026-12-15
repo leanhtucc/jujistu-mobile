@@ -5,10 +5,10 @@ import {
   spacing,
 } from '@jujistu/shared/theme';
 
-import type { ToastStatus, ToastStyleVariant } from './toast.types';
+import type { TToastStatus, TToastStyleVariant } from './toast.types';
 
 /** Màu nền, viền, chữ và icon của toast theo status và kiểu hiển thị. */
-export interface ToastColors {
+export interface IToastColors {
   backgroundColor: string;
   borderColor?: string;
   borderWidth?: number;
@@ -30,22 +30,22 @@ export interface ToastColors {
  *   giữ nguyên cấu trúc component nhưng được đánh dấu là chưa có mapping.
  * - KHÔNG dùng màu accent thương hiệu làm màu success/warning tự đặt.
  */
-export const unresolvedToastStatuses = new Set<ToastStatus>([
+export const unresolvedToastStatuses = new Set<TToastStatus>([
   'success',
   'warning',
   'information',
 ]);
 
 /** Cho biết status có thuộc nhóm chưa có mapping màu hay không. */
-export function isToastStatusUnresolved(status: ToastStatus): boolean {
+export function isToastStatusUnresolved(status: TToastStatus): boolean {
   return unresolvedToastStatuses.has(status);
 }
 
 /** Chọn màu toast theo status và kiểu hiển thị (`style2`/`push` là dạng nền đặc). */
 export function resolveToastColors(
-  status: ToastStatus = 'neutral',
-  styleVariant: ToastStyleVariant = 'style1',
-): ToastColors {
+  status: TToastStatus = 'neutral',
+  styleVariant: TToastStyleVariant = 'style1',
+): IToastColors {
   const isPush = styleVariant === 'style2' || styleVariant === 'push';
 
   if (status === 'error') {

@@ -7,10 +7,10 @@ import {
   spacing,
 } from '@jujistu/shared/theme';
 
-import type { TooltipDirection, TooltipStyle } from './tooltip.types';
+import type { TTooltipDirection, TTooltipStyle } from './tooltip.types';
 
 /** Màu nền, viền và chữ của tooltip theo kiểu hiển thị. */
-export interface TooltipColors {
+export interface ITooltipColors {
   backgroundColor: string;
   borderColor?: string;
   borderWidth?: number;
@@ -23,8 +23,8 @@ export const ARROW_WIDTH = 16;
 
 /** Chọn màu tooltip theo kiểu `solid` (mặc định) hoặc `soft`. */
 export function resolveTooltipColors(
-  styleVariant: TooltipStyle = 'solid',
-): TooltipColors {
+  styleVariant: TTooltipStyle = 'solid',
+): ITooltipColors {
   if (styleVariant === 'soft') {
     return {
       backgroundColor: semanticColors.background.surfaceSubtle,
@@ -44,7 +44,7 @@ export function resolveTooltipColors(
 
 /** Style sắp xếp mũi tên và bong bóng theo hướng của tooltip. */
 export function getTooltipDirectionStyle(
-  direction: TooltipDirection,
+  direction: TTooltipDirection,
 ): ViewStyle {
   switch (direction) {
     case 'top':
@@ -71,7 +71,7 @@ export function getTooltipDirectionStyle(
 }
 
 /** Kích thước và toạ độ đa giác SVG của mũi tên theo hướng tooltip. */
-export function getArrowSvgProps(direction: TooltipDirection) {
+export function getArrowSvgProps(direction: TTooltipDirection) {
   switch (direction) {
     case 'top':
       return {

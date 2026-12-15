@@ -2,7 +2,7 @@ import { createLogger } from '@jujistu/shared/logger/logger';
 import * as Keychain from 'react-native-keychain';
 
 /**
- * Lớp lưu trữ token: code nghiệp vụ và feature chỉ làm việc qua `tokenManager` và interface `TokenStorage`.
+ * Lớp lưu trữ token: code nghiệp vụ và feature chỉ làm việc qua `tokenManager` và interface `ITokenStorage`.
  * Token được lưu an toàn bằng react-native-keychain (Keychain trên iOS, Keystore trên Android).
  * Quan trọng: feature không được import react-native-keychain trực tiếp.
  */
@@ -10,20 +10,20 @@ import * as Keychain from 'react-native-keychain';
 const log = createLogger('KeychainStorage');
 const KEYCHAIN_SERVICE = 'com.jujistu.auth';
 
-export interface TokenPair {
+export interface ITokenPair {
   accessToken: string;
   refreshToken: string;
 }
 
-export interface TokenStorage {
-  getTokens(): Promise<TokenPair | null>;
-  saveTokens(tokens: TokenPair): Promise<void>;
+export interface ITokenStorage {
+  getTokens(): Promise<ITokenPair | null>;
+  saveTokens(tokens: ITokenPair): Promise<void>;
   clearTokens(): Promise<void>;
 }
 
 /** Lưu cặp token trong Keychain/Keystore dưới dạng JSON ở một mục duy nhất. */
-export class KeychainTokenStorage implements TokenStorage {
-  async getTokens(): Promise<TokenPair | null> {
+export class KeychainTokenStorage implements ITokenStorage {
+  async getTokens(): Promise<ITokenPair | null> {
     // Đọc và parse mục đã lưu; thiếu, thiếu trường hoặc lỗi đọc đều coi như chưa có token (null)
     try {
       const credentials = await Keychain.getGenericPassword({
@@ -34,7 +34,7 @@ export class KeychainTokenStorage implements TokenStorage {
         return null;
       }
 
-      const parsed = JSON.parse(credentials.password) as TokenPair;
+      const parsed = JSON.parse(credentials.password) as ITokenPair;
       if (parsed.accessToken && parsed.refreshToken) {
         return parsed;
       }
@@ -45,7 +45,7 @@ export class KeychainTokenStorage implements TokenStorage {
     }
   }
 
-  async saveTokens(tokens: TokenPair): Promise<void> {
+  async saveTokens(tokens: ITokenPair): Promise<void> {
     // Ghi đè mục cũ; lỗi ghi được log rồi ném lại để nơi gọi biết phiên không được lưu
     try {
       await Keychain.setGenericPassword('auth_tokens', JSON.stringify(tokens), {
@@ -68,14 +68,14 @@ export class KeychainTokenStorage implements TokenStorage {
 }
 
 /** Lưu token trong bộ nhớ, mất khi tắt app; dùng cho test. */
-export class InMemoryTokenStorage implements TokenStorage {
-  private tokens: TokenPair | null = null;
+export class InMemoryTokenStorage implements ITokenStorage {
+  private tokens: ITokenPair | null = null;
 
-  async getTokens(): Promise<TokenPair | null> {
+  async getTokens(): Promise<ITokenPair | null> {
     return this.tokens;
   }
 
-  async saveTokens(tokens: TokenPair): Promise<void> {
+  async saveTokens(tokens: ITokenPair): Promise<void> {
     this.tokens = tokens;
   }
 
@@ -84,17 +84,17 @@ export class InMemoryTokenStorage implements TokenStorage {
   }
 }
 
-let storage: TokenStorage = new KeychainTokenStorage();
+let storage: ITokenStorage = new KeychainTokenStorage();
 
 /** Đổi backend lưu token. Mặc định là keychain; test truyền bản in-memory. */
-export function setTokenStorage(impl: TokenStorage): void {
+export function setTokenStorage(impl: ITokenStorage): void {
   storage = impl;
 }
 
 /** Cổng truy cập token duy nhất cho app: đọc/lưu/xoá cặp token qua storage đang dùng. */
 export const tokenManager = {
-  getTokens: (): Promise<TokenPair | null> => storage.getTokens(),
-  saveTokens: (tokens: TokenPair): Promise<void> => storage.saveTokens(tokens),
+  getTokens: (): Promise<ITokenPair | null> => storage.getTokens(),
+  saveTokens: (tokens: ITokenPair): Promise<void> => storage.saveTokens(tokens),
   clearTokens: (): Promise<void> => storage.clearTokens(),
 
   async getAccessToken(): Promise<string | null> {

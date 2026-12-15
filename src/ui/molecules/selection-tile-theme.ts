@@ -9,12 +9,12 @@ import {
 } from '@jujistu/shared/theme';
 
 import type {
-  SelectionTileState,
-  SelectionTileTitleWeight,
+  TSelectionTileState,
+  TSelectionTileTitleWeight,
 } from './selection-tile.types';
 
 /** Màu nền, viền, chữ và badge của ô chọn theo trạng thái. */
-export interface SelectionTileColors {
+export interface ISelectionTileColors {
   background: string;
   border: string;
   titleText: string;
@@ -50,8 +50,8 @@ export const SELECTION_TILE_THEME = {
  * - 'default': dùng `surface`, `border.strong`, `text.primary`.
  */
 export function resolveSelectionTileColors(
-  state: SelectionTileState,
-): SelectionTileColors {
+  state: TSelectionTileState,
+): ISelectionTileColors {
   switch (state) {
     case 'focus':
     case 'selected':
@@ -107,7 +107,7 @@ export function resolveSelectionTileColors(
 
 /** Chọn font family, size và weight của tiêu đề ô chọn theo độ đậm. */
 export function resolveSelectionTileTitleStyle(
-  weight: SelectionTileTitleWeight,
+  weight: TSelectionTileTitleWeight,
 ) {
   return {
     fontFamily:
@@ -128,11 +128,11 @@ export function resolveSelectionTileEffectiveState({
   selected,
   disabled,
 }: {
-  state?: SelectionTileState;
+  state?: TSelectionTileState;
   checked?: boolean;
   selected?: boolean;
   disabled?: boolean;
-}): SelectionTileState {
+}): TSelectionTileState {
   if (disabled || state === 'disabled') {
     return 'disabled';
   }

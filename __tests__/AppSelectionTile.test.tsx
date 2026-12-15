@@ -3,10 +3,10 @@ import { StyleSheet, Text } from 'react-native';
 import ReactTestRenderer, { act } from 'react-test-renderer';
 
 import { AppCheckbox, AppSelectionTile } from '@jujistu/ui';
-import type { SelectionTileProps } from '@jujistu/ui';
+import type { ISelectionTileProps } from '@jujistu/ui';
 import { semanticColors } from '../src/shared/theme/semantic/colors';
 
-function renderSelectionTile(props: Partial<SelectionTileProps> = {}) {
+function renderSelectionTile(props: Partial<ISelectionTileProps> = {}) {
   let tree!: ReactTestRenderer.ReactTestRenderer;
   act(() => {
     tree = ReactTestRenderer.create(

@@ -7,18 +7,18 @@
  * Not here: the real roster (see `athlete-content.ts`). Fake data only.
  */
 import type {
-  AthleteProfile,
-  AthleteRival,
-  AthleteSummary,
-  CareerEvent,
-  CareerMilestone,
-  CareerYear,
+  IAthleteProfile,
+  IAthleteRival,
+  IAthleteSummary,
+  ICareerEvent,
+  ICareerMilestone,
+  ICareerYear,
 } from '@jujistu/features/athletes/types/athlete.types';
 
 const PHOTO = { uri: 'https://example.test/athletes/photo.jpg' };
 
 /** Athlete with a published journey. */
-export const ATHLETE_WITH_PROFILE: AthleteSummary = {
+export const ATHLETE_WITH_PROFILE: IAthleteSummary = {
   id: 'fx-ath-full',
   name: 'Nguyễn Văn Thử',
   team: 'CLB Thử Nghiệm',
@@ -30,7 +30,7 @@ export const ATHLETE_WITH_PROFILE: AthleteSummary = {
 };
 
 /** Athlete without a journey: opening raises the "being updated" notice. */
-export const ATHLETE_NO_PROFILE: AthleteSummary = {
+export const ATHLETE_NO_PROFILE: IAthleteSummary = {
   id: 'fx-ath-sparse',
   name: 'Lê Chưa Hồ Sơ',
   team: 'CLB Mới',
@@ -41,7 +41,7 @@ export const ATHLETE_NO_PROFILE: AthleteSummary = {
 };
 
 /** Very long name, team and division, with no belt. */
-export const ATHLETE_LONG_NAME: AthleteSummary = {
+export const ATHLETE_LONG_NAME: IAthleteSummary = {
   id: 'fx-ath-long',
   name: 'Nguyễn Hoàng Thiên Bảo Trần Đức Anh Minh Khoa Phạm Gia Thử Nghiệm',
   team: 'Câu lạc bộ Jujitsu thể thao thanh thiếu niên tỉnh Thái Nguyên mở rộng',
@@ -52,7 +52,7 @@ export const ATHLETE_LONG_NAME: AthleteSummary = {
 };
 
 /** Many athletes: mixed disciplines, diacritic names, one without profile. */
-export const ATHLETE_LIST: readonly AthleteSummary[] = [
+export const ATHLETE_LIST: readonly IAthleteSummary[] = [
   ATHLETE_WITH_PROFILE,
   ATHLETE_NO_PROFILE,
   ATHLETE_LONG_NAME,
@@ -77,15 +77,15 @@ export const ATHLETE_SEARCH_QUERIES = {
 } as const;
 
 /** Single-athlete list. */
-export const ATHLETE_LIST_SINGLE: readonly AthleteSummary[] = [
+export const ATHLETE_LIST_SINGLE: readonly IAthleteSummary[] = [
   ATHLETE_WITH_PROFILE,
 ];
 
 /** Empty roster. */
-export const ATHLETE_LIST_EMPTY: readonly AthleteSummary[] = [];
+export const ATHLETE_LIST_EMPTY: readonly IAthleteSummary[] = [];
 
 /** Medal event with a pending final: carries video and a live badge. */
-export const CAREER_EVENT_LIVE: CareerEvent = {
+export const CAREER_EVENT_LIVE: ICareerEvent = {
   kind: 'event',
   id: 'fx-ev-live',
   dateLabel: '01/2026',
@@ -110,7 +110,7 @@ export const CAREER_EVENT_LIVE: CareerEvent = {
 };
 
 /** Finished medal event, no video and no matches recorded. */
-export const CAREER_EVENT_MEDAL: CareerEvent = {
+export const CAREER_EVENT_MEDAL: ICareerEvent = {
   kind: 'event',
   id: 'fx-ev-medal',
   dateLabel: '06/2025',
@@ -126,7 +126,7 @@ export const CAREER_EVENT_MEDAL: CareerEvent = {
 };
 
 /** Non-medal event with a recorded video. */
-export const CAREER_EVENT_VIDEO_ONLY: CareerEvent = {
+export const CAREER_EVENT_VIDEO_ONLY: ICareerEvent = {
   ...CAREER_EVENT_MEDAL,
   id: 'fx-ev-video',
   name: 'Giải Có Video',
@@ -137,7 +137,7 @@ export const CAREER_EVENT_VIDEO_ONLY: CareerEvent = {
 };
 
 /** Career milestone (no result, no video). */
-export const CAREER_MILESTONE: CareerMilestone = {
+export const CAREER_MILESTONE: ICareerMilestone = {
   kind: 'milestone',
   id: 'fx-ms',
   dateLabel: '01/2024',
@@ -147,18 +147,18 @@ export const CAREER_MILESTONE: CareerMilestone = {
 };
 
 /** Career with every item kind, across two years. */
-export const CAREER_FULL: readonly CareerYear[] = [
+export const CAREER_FULL: readonly ICareerYear[] = [
   { year: '2026', items: [CAREER_EVENT_LIVE, CAREER_EVENT_VIDEO_ONLY] },
   { year: '2025', items: [CAREER_EVENT_MEDAL, CAREER_MILESTONE] },
 ];
 
 /** Career with a year that holds only a milestone (disappears under medal filters). */
-export const CAREER_MILESTONE_ONLY: readonly CareerYear[] = [
+export const CAREER_MILESTONE_ONLY: readonly ICareerYear[] = [
   { year: '2024', items: [CAREER_MILESTONE] },
 ];
 
 /** Rivals: one leading and one trailing head-to-head. */
-export const RIVALS_LIST: readonly AthleteRival[] = [
+export const RIVALS_LIST: readonly IAthleteRival[] = [
   {
     name: 'Đối Thủ Một',
     team: 'CLB A',
@@ -176,10 +176,10 @@ export const RIVALS_LIST: readonly AthleteRival[] = [
 ];
 
 /** No rivals recorded. */
-export const RIVALS_EMPTY: readonly AthleteRival[] = [];
+export const RIVALS_EMPTY: readonly IAthleteRival[] = [];
 
 /** Full profile: stats, medals, career and rivals all populated. */
-export const PROFILE_FULL: AthleteProfile = {
+export const PROFILE_FULL: IAthleteProfile = {
   athleteId: ATHLETE_WITH_PROFILE.id,
   overline: 'HỒ SƠ VĐV',
   subtitle: 'Hạng 69 kg · CLB Thử Nghiệm',
@@ -202,7 +202,7 @@ export const PROFILE_FULL: AthleteProfile = {
 };
 
 /** Sparse profile: no stats, medals, career or rivals. */
-export const PROFILE_SPARSE: AthleteProfile = {
+export const PROFILE_SPARSE: IAthleteProfile = {
   ...PROFILE_FULL,
   athleteId: ATHLETE_NO_PROFILE.id,
   belt: 'white',

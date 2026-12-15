@@ -9,12 +9,12 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AuthHero } from '../components/AuthHero';
 
-type WelcomeScreenProps = {
+type TWelcomeScreenProps = {
   onLogin: () => void;
 };
 
 /** Màn vào của auth stack: hero thương hiệu và một nút duy nhất gọi `onLogin`. */
-export function WelcomeScreen({ onLogin }: WelcomeScreenProps) {
+export function WelcomeScreen({ onLogin }: TWelcomeScreenProps) {
   const responsive = useResponsive();
   const contentWidth = getResponsiveContentWidth(responsive);
 

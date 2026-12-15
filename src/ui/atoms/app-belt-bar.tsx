@@ -7,10 +7,10 @@ import {
   type ViewStyle,
 } from 'react-native';
 
-export type BeltRank = 'white' | 'blue' | 'purple' | 'brown' | 'black';
+export type TBeltRank = 'white' | 'blue' | 'purple' | 'brown' | 'black';
 
-export interface AppBeltBarProps {
-  readonly belt?: BeltRank;
+export interface IAppBeltBarProps {
+  readonly belt?: TBeltRank;
   readonly degrees?: number;
   readonly height?: number;
   readonly width?: DimensionValue;
@@ -19,7 +19,7 @@ export interface AppBeltBarProps {
 }
 
 // Màu thân đai theo cấp đai
-const BELT_COLORS: Record<BeltRank, string> = {
+const BELT_COLORS: Record<TBeltRank, string> = {
   white: '#EFEAE1',
   blue: '#2F5DA8',
   purple: '#6C3FA3',
@@ -28,7 +28,7 @@ const BELT_COLORS: Record<BeltRank, string> = {
 };
 
 // Màu dải tay đai (nơi hiển thị các vạch); đai đen dùng dải đỏ theo chuẩn BJJ
-const BAR_COLORS: Record<BeltRank, string> = {
+const BAR_COLORS: Record<TBeltRank, string> = {
   white: '#0A0A0A',
   blue: '#0A0A0A',
   purple: '#0A0A0A',
@@ -44,7 +44,7 @@ export function AppBeltBar({
   width = '100%',
   style,
   testID = 'app-belt-bar',
-}: AppBeltBarProps) {
+}: IAppBeltBarProps) {
   // Giới hạn số vạch trong 0..4 và tỉ lệ độ rộng dải tay theo chiều cao đai
   const safeDegrees = Math.min(4, Math.max(0, degrees));
   const sleeveWidth = Math.max(28, height * 2.4);

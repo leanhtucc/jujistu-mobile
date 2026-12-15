@@ -2,13 +2,13 @@ import { semanticColors, typography } from '@jujistu/shared/theme';
 import React from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 
-import type { FeaturedVideo } from '../types/video.types';
+import type { IFeaturedVideo } from '../types/video.types';
 
 const currentAppLogo = require('../../../../assets/app/LogoApp.png');
 
-export interface VideoListItemProps {
+export interface IVideoListItemProps {
   readonly compact?: boolean;
-  readonly item: FeaturedVideo;
+  readonly item: IFeaturedVideo;
   readonly onPress: (videoId: string) => void;
 }
 
@@ -17,7 +17,7 @@ export function VideoListItem({
   compact = false,
   item,
   onPress,
-}: VideoListItemProps) {
+}: IVideoListItemProps) {
   // Dạng compact: thumbnail nhỏ bên trái, tiêu đề và ngày đăng bên phải
   if (compact) {
     return (

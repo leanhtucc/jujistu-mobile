@@ -3,14 +3,14 @@ import { AppTag } from '@jujistu/ui';
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
-import type { AthleteProfile } from '../types/athlete.types';
+import type { IAthleteProfile } from '../types/athlete.types';
 
-export interface AthleteStatsSectionProps {
-  readonly profile: AthleteProfile;
+export interface IAthleteStatsSectionProps {
+  readonly profile: IAthleteProfile;
 }
 
 /** Khối thống kê của hồ sơ VĐV: các chỉ số chính và số huy chương theo loại. */
-export function AthleteStatsSection({ profile }: AthleteStatsSectionProps) {
+export function AthleteStatsSection({ profile }: IAthleteStatsSectionProps) {
   return (
     <View style={styles.root} testID="athlete-stats">
       <View style={styles.stats}>

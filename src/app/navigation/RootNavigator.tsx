@@ -12,12 +12,12 @@ import { AuthNavigator } from './AuthNavigator';
 import { MainNavigator } from './MainNavigator';
 import { NavigationFallback } from './NavigationFallback';
 import { ROOT_ROUTES } from './routes';
-import type { RootStackParamList } from './types';
+import type { TRootStackParamList } from './types';
 
 // Thời gian tối thiểu màn loading hiển thị trước khi mờ dần
 export const MIN_LOADING_VISIBLE_MS = 4000;
 
-const Stack = createNativeStackNavigator<RootStackParamList>();
+const Stack = createNativeStackNavigator<TRootStackParamList>();
 // Theme tối, nền đen đồng bộ với màn loading để không nháy màu khi chuyển cảnh
 const navigationTheme = {
   ...DarkTheme,

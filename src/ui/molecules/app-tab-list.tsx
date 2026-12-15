@@ -2,7 +2,7 @@ import React from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
 import { AppTab } from './app-tab';
-import type { TabListProps } from './tab-list.types';
+import type { ITabListProps } from './tab-list.types';
 
 /** Danh sách tab ngang, cuộn được khi `scrollable`; tab đang chọn xác định theo `activeKey`. */
 export function AppTabList<Key extends string = string>({
@@ -18,7 +18,7 @@ export function AppTabList<Key extends string = string>({
   contentContainerStyle,
   tabStyle,
   testID,
-}: TabListProps<Key>) {
+}: ITabListProps<Key>) {
   // Hàng tab dùng chung cho cả dạng cuộn và dạng thường
   const content = (
     <View

@@ -27,7 +27,7 @@ import { AuthHero } from '../components/AuthHero';
 import { PrivacyPolicySheet } from '../components/PrivacyPolicySheet';
 import { useLogin } from '../hooks/use-login';
 
-type LoginScreenProps = {
+type TLoginScreenProps = {
   onBack?: () => void;
   onRegister?: () => void;
 };
@@ -35,7 +35,7 @@ type LoginScreenProps = {
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /** Màn đăng nhập: nhập email + mật khẩu, kiểm tra định dạng email rồi gọi đăng nhập. */
-export function LoginScreen({ onBack, onRegister }: LoginScreenProps) {
+export function LoginScreen({ onBack, onRegister }: TLoginScreenProps) {
   const responsive = useResponsive();
   const contentWidth = getResponsiveContentWidth(responsive);
 

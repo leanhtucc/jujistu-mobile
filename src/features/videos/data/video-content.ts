@@ -1,8 +1,8 @@
 // Danh mục và danh sách video nổi bật (dữ liệu tĩnh, chưa lấy từ API) cùng hàm tra cứu, lọc.
-import type { FeaturedVideo, VideoCategory } from '../types/video.types';
+import type { IFeaturedVideo, TVideoCategory } from '../types/video.types';
 
 export const VIDEO_CATEGORIES: ReadonlyArray<{
-  readonly key: VideoCategory;
+  readonly key: TVideoCategory;
   readonly label: string;
 }> = [
   { key: 'all', label: 'Tất cả' },
@@ -12,7 +12,7 @@ export const VIDEO_CATEGORIES: ReadonlyArray<{
   { key: 'full-fight', label: 'Full fight' },
 ];
 
-export const FEATURED_VIDEOS: ReadonlyArray<FeaturedVideo> = [
+export const FEATURED_VIDEOS: ReadonlyArray<IFeaturedVideo> = [
   {
     id: 'tran-quoc-toan-zakhar-dzmitrychenka',
     category: 'faceoff',
@@ -72,7 +72,7 @@ export const FEATURED_VIDEOS: ReadonlyArray<FeaturedVideo> = [
 ];
 
 /** Tìm video nổi bật theo id; trả về `undefined` nếu không có. */
-export function getFeaturedVideo(videoId: string): FeaturedVideo | undefined {
+export function getFeaturedVideo(videoId: string): IFeaturedVideo | undefined {
   return FEATURED_VIDEOS.find(video => video.id === videoId);
 }
 
@@ -88,9 +88,9 @@ function normalizeSearch(value: string): string {
 
 /** Lọc video theo danh mục (`all` là mọi danh mục) và từ khoá tìm trong tiêu đề, không phân biệt dấu. */
 export function filterFeaturedVideos(
-  category: VideoCategory,
+  category: TVideoCategory,
   searchQuery: string,
-): ReadonlyArray<FeaturedVideo> {
+): ReadonlyArray<IFeaturedVideo> {
   const normalizedQuery = normalizeSearch(searchQuery);
 
   return FEATURED_VIDEOS.filter(video => {

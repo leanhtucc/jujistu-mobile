@@ -34,17 +34,17 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MissionRow } from '../components/MissionRow';
 import { MissionStreakCard } from '../components/MissionStreakCard';
 import { useMissions } from '../hooks/use-missions';
-import type { MissionAction, MissionTab } from '../types/mission.types';
+import type { TMissionAction, TMissionTab } from '../types/mission.types';
 
 const CONTENT_MAX_WIDTH = 720;
 
-export interface MissionScreenProps {
+export interface IMissionScreenProps {
   readonly onBack?: () => void;
   /** Nhiệm vụ gắn với tài khoản nên người dùng chưa đăng nhập sẽ thấy lời mời đăng nhập. */
   readonly signedIn?: boolean;
   readonly onLogin?: () => void;
   /** Mở màn hình nơi thực hiện hành động của nhiệm vụ (video, vận động viên, cửa hàng). */
-  readonly onOpenAction?: (action: MissionAction) => void;
+  readonly onOpenAction?: (action: TMissionAction) => void;
 }
 
 /** Tab Nhiệm vụ: ví Xu, chuỗi đăng nhập, tiến độ tuần và danh sách nhiệm vụ ngày / tuần. */
@@ -53,7 +53,7 @@ export function MissionScreen({
   signedIn = true,
   onLogin,
   onOpenAction,
-}: MissionScreenProps) {
+}: IMissionScreenProps) {
   const insets = useSafeAreaInsets();
   const missions = useMissions({ signedIn, onOpenAction });
 
@@ -151,7 +151,7 @@ export function MissionScreen({
           <View style={styles.gutter}>
             <AppSegmentedControl
               activeKey={missions.activeTab}
-              onChange={key => missions.selectTab(key as MissionTab)}
+              onChange={key => missions.selectTab(key as TMissionTab)}
               options={missions.tabs}
               testID="mission-tabs"
             />

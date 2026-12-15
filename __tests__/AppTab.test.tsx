@@ -3,9 +3,9 @@ import { Text } from 'react-native';
 import ReactTestRenderer, { act } from 'react-test-renderer';
 
 import { AppTab } from '@jujistu/ui';
-import type { TabProps } from '@jujistu/ui';
+import type { ITabProps } from '@jujistu/ui';
 
-function renderTab(props: Partial<TabProps> = {}) {
+function renderTab(props: Partial<ITabProps> = {}) {
   let tree!: ReactTestRenderer.ReactTestRenderer;
   act(() => {
     tree = ReactTestRenderer.create(

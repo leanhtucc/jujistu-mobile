@@ -4,7 +4,7 @@ export { useAuthTransportBridge } from './hooks/use-auth-transport-bridge';
 export { useCurrentUser } from './hooks/use-current-user';
 export { useLogout } from './hooks/use-logout';
 export { useDeleteAccount } from './hooks/use-delete-account';
-export type { UseDeleteAccountResult } from './hooks/use-delete-account';
+export type { IUseDeleteAccountResult } from './hooks/use-delete-account';
 export { useLogin } from './hooks/use-login';
 export { useRegister } from './hooks/use-register';
 export { AuthBackground } from './components/AuthBackground';

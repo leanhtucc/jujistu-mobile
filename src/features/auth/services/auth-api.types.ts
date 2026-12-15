@@ -3,10 +3,10 @@
  * auth-service -> apiRequest -> parse* (file này) -> feature types.
  * Kiểm tra DTO snake_case ở ranh giới; không gọi HTTP ở đây.
  */
-import type { TokenResponse, UserProfile } from '../types/auth.types';
+import type { ITokenResponse, IUserProfile } from '../types/auth.types';
 
 /** Body của POST /auth/login và /auth/refresh; `refresh_expires_at` là epoch tính bằng mili giây. */
-export type AuthTokenDataDto = {
+export type TAuthTokenDataDto = {
   access_token: string;
   token_type: string;
   expires_in: number;
@@ -15,7 +15,7 @@ export type AuthTokenDataDto = {
 };
 
 /** Body của GET /me và POST /auth/register. */
-export type UserProfileDataDto = {
+export type TUserProfileDataDto = {
   id: string;
   email: string;
   full_name: string;
@@ -40,7 +40,7 @@ function requireString(
 }
 
 /** Parse response login/refresh thành cặp token mà phiên lưu; thiếu trường thì ném lỗi. */
-export function parseTokenData(value: unknown): TokenResponse {
+export function parseTokenData(value: unknown): ITokenResponse {
   if (!isRecord(value)) {
     throw new Error('Malformed token response: expected an object.');
   }
@@ -52,7 +52,7 @@ export function parseTokenData(value: unknown): TokenResponse {
 }
 
 /** Parse response /me hoặc register; `full_name` được đổi thành `displayName`. */
-export function parseUserProfile(value: unknown): UserProfile {
+export function parseUserProfile(value: unknown): IUserProfile {
   if (!isRecord(value)) {
     throw new Error('Malformed user profile response: expected an object.');
   }

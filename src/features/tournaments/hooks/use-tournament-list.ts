@@ -13,21 +13,21 @@ import {
   todayIso,
 } from '../data/tournament-selectors';
 import type {
-  TournamentLevelFilter,
-  TournamentSection,
+  TTournamentLevelFilter,
+  ITournamentSection,
 } from '../types/tournament.types';
 import { useTournaments } from './use-tournaments';
 
-export interface UseTournamentListOptions {
+export interface IUseTournamentListOptions {
   /** Ngày ISO được coi là "hôm nay"; mặc định là ngày thật. */
   readonly today?: string;
 }
 
-export interface UseTournamentListResult {
-  readonly levels: readonly TournamentLevelFilter[];
-  readonly activeLevel: TournamentLevelFilter;
-  readonly selectLevel: (level: TournamentLevelFilter) => void;
-  readonly sections: readonly TournamentSection[];
+export interface IUseTournamentListResult {
+  readonly levels: readonly TTournamentLevelFilter[];
+  readonly activeLevel: TTournamentLevelFilter;
+  readonly selectLevel: (level: TTournamentLevelFilter) => void;
+  readonly sections: readonly ITournamentSection[];
   readonly isLoading: boolean;
   readonly isError: boolean;
   readonly retry: () => void;
@@ -36,10 +36,10 @@ export interface UseTournamentListResult {
 /** Bộ lọc cấp giải cùng các nhóm giải được tính theo `today` (truyền được từ ngoài để test). */
 export function useTournamentList({
   today = todayIso(),
-}: UseTournamentListOptions = {}): UseTournamentListResult {
+}: IUseTournamentListOptions = {}): IUseTournamentListResult {
   // Cấp giải đang lọc và danh sách giải dùng chung với màn chi tiết
   const [activeLevel, setActiveLevel] =
-    useState<TournamentLevelFilter>('Tất cả');
+    useState<TTournamentLevelFilter>('Tất cả');
   const { tournaments, isLoading, isError, retry } = useTournaments();
 
   // Lọc theo cấp giải rồi gom nhóm theo trạng thái

@@ -4,9 +4,9 @@ import ReactTestRenderer, { act } from 'react-test-renderer';
 import { Polygon } from 'react-native-svg';
 
 import { AppTooltip } from '@jujistu/ui';
-import type { TooltipProps } from '@jujistu/ui';
+import type { ITooltipProps } from '@jujistu/ui';
 
-function renderTooltip(props: Partial<TooltipProps> = {}) {
+function renderTooltip(props: Partial<ITooltipProps> = {}) {
   let tree!: ReactTestRenderer.ReactTestRenderer;
   act(() => {
     tree = ReactTestRenderer.create(

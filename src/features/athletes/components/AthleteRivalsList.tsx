@@ -3,14 +3,14 @@ import { AppAvatar } from '@jujistu/ui';
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
-import type { AthleteRival } from '../types/athlete.types';
+import type { IAthleteRival } from '../types/athlete.types';
 
-export interface AthleteRivalsListProps {
-  readonly rivals: readonly AthleteRival[];
+export interface IAthleteRivalsListProps {
+  readonly rivals: readonly IAthleteRival[];
 }
 
 /** Danh sách các đối thủ thường gặp của VĐV; tỷ số được tô nhạt khi VĐV đang bị dẫn. */
-export function AthleteRivalsList({ rivals }: AthleteRivalsListProps) {
+export function AthleteRivalsList({ rivals }: IAthleteRivalsListProps) {
   return (
     <View testID="athlete-rivals">
       <Text accessibilityRole="header" style={styles.title}>

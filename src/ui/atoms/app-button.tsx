@@ -16,7 +16,7 @@ import {
   resolveAppButtonSizeRecipe,
   resolveAppButtonVisualRecipe,
 } from './button-theme';
-import type { ButtonProps } from './button.types';
+import type { IButtonProps } from './button.types';
 
 /** Nút bấm chuẩn của design system; `loading`/`disabled` đều chặn onPress và báo trạng thái cho accessibility. */
 export function AppButton({
@@ -33,7 +33,7 @@ export function AppButton({
   accessibilityLabel,
   containerStyle,
   labelStyle,
-}: ButtonProps) {
+}: IButtonProps) {
   // Tính recipe kích thước và gộp loading vào trạng thái không bấm được
   const hasIcon = icon !== undefined;
   const sizeRecipe = resolveAppButtonSizeRecipe(size, hasIcon);

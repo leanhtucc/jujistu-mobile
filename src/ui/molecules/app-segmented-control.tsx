@@ -3,13 +3,13 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { dsTypography, radius, semanticColors } from '@jujistu/shared/theme';
 
-export interface SegmentedOption {
+export interface ISegmentedOption {
   readonly key: string;
   readonly label: string;
 }
 
-export interface SegmentedControlProps {
-  readonly options: ReadonlyArray<SegmentedOption>;
+export interface ISegmentedControlProps {
+  readonly options: ReadonlyArray<ISegmentedOption>;
   readonly activeKey: string;
   readonly onChange: (key: string) => void;
   readonly testID?: string;
@@ -21,7 +21,7 @@ export function AppSegmentedControl({
   activeKey,
   onChange,
   testID = 'app-segmented-control',
-}: SegmentedControlProps) {
+}: ISegmentedControlProps) {
   return (
     <View accessibilityRole="tablist" style={styles.root} testID={testID}>
       {options.map(option => {

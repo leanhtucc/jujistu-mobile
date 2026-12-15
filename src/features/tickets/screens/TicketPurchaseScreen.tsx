@@ -24,14 +24,14 @@ import { TicketZonePanel } from '../components/TicketZonePanel';
 import { usePurchasedTicket } from '../data/ticket-store';
 import { useTicketPass } from '../hooks/use-ticket-pass';
 import { useTicketPurchase } from '../hooks/use-ticket-purchase';
-import type { ZoneId } from '../types/ticket.types';
+import type { TZoneId } from '../types/ticket.types';
 
 const CONTENT_MAX_WIDTH = 720;
 
-export interface TicketPurchaseScreenProps {
+export interface ITicketPurchaseScreenProps {
   readonly tournamentId?: string;
   /** Khán đài chọn sẵn khi mở từ sản phẩm vé trong shop. */
-  readonly initialZone?: ZoneId;
+  readonly initialZone?: TZoneId;
   readonly onBack: () => void;
   readonly onOpenMyTickets?: () => void;
   /** Rời luồng mua sau khi vé đã được phát hành. */
@@ -45,7 +45,7 @@ export function TicketPurchaseScreen({
   onBack,
   onOpenMyTickets,
   onGoHome,
-}: TicketPurchaseScreenProps) {
+}: ITicketPurchaseScreenProps) {
   // State mua vé, thẻ vé sau khi mua và thông báo tạm (ưu tiên thông báo của luồng mua)
   const insets = useSafeAreaInsets();
   const purchase = useTicketPurchase({ initialZone });

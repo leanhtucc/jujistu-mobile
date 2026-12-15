@@ -5,13 +5,13 @@ import { Image, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import {
   HOME_FEATURED_PRODUCTS,
-  type HomeProductHighlight,
+  type IHomeProductHighlight,
 } from '../data/home-content';
 
-export interface HomeProductsSectionProps {
-  readonly products?: ReadonlyArray<HomeProductHighlight>;
+export interface IHomeProductsSectionProps {
+  readonly products?: ReadonlyArray<IHomeProductHighlight>;
   readonly onOpenShop?: () => void;
-  readonly onSelectProduct?: (product: HomeProductHighlight) => void;
+  readonly onSelectProduct?: (product: IHomeProductHighlight) => void;
 }
 
 /** Sản phẩm nổi bật từ shop; `onOpenShop` mở shop, `onSelectProduct` mở sản phẩm được chọn. */
@@ -19,7 +19,7 @@ export function HomeProductsSection({
   products = HOME_FEATURED_PRODUCTS,
   onOpenShop,
   onSelectProduct,
-}: HomeProductsSectionProps) {
+}: IHomeProductsSectionProps) {
   const vnd = (n: number) => n.toLocaleString('vi-VN') + 'đ';
 
   return (

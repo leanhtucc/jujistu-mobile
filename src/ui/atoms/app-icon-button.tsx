@@ -6,11 +6,11 @@ import { radius } from '@jujistu/shared/theme';
 import { PrimaryGradientFill } from '../utils/primary-gradient-fill';
 import { resolveAppButtonVisualRecipe } from './button-theme';
 import { AppIcon } from './icon';
-import type { IconButtonProps, IconButtonSize } from './icon-button.types';
+import type { IIconButtonProps, TIconButtonSize } from './icon-button.types';
 
 // Kích thước nút, icon và vùng hitSlop mở rộng cho từng size (nút nhỏ có hitSlop lớn hơn để dễ chạm)
 const sizeRecipes: Record<
-  IconButtonSize,
+  TIconButtonSize,
   { control: number; icon: number; hitSlop: number }
 > = {
   sm: { control: 40, icon: 16, hitSlop: 4 },
@@ -30,7 +30,7 @@ export function AppIconButton({
   loading = false,
   shape = 'square',
   containerStyle,
-}: IconButtonProps) {
+}: IIconButtonProps) {
   // Loading được xem như disabled khi xử lý nhấn
   const unavailable = disabled || loading;
   const sizeRecipe = sizeRecipes[size];

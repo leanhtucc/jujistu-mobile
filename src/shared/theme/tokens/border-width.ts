@@ -7,4 +7,4 @@ export const borderWidth = {
   medium: 2,
 } as const;
 
-export type BorderWidth = typeof borderWidth;
+export type TBorderWidth = typeof borderWidth;

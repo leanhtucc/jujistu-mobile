@@ -11,22 +11,22 @@ import {
 } from '@jujistu/shared/services/api';
 
 import type {
-  LoginCredentials,
-  RegisterPayload,
-  TokenResponse,
-  UserProfile,
+  ILoginCredentials,
+  IRegisterPayload,
+  ITokenResponse,
+  IUserProfile,
 } from '../types/auth.types';
 import { parseTokenData, parseUserProfile } from './auth-api.types';
 
-export interface ServiceRequestOptions {
+export interface IServiceRequestOptions {
   signal?: AbortSignal;
 }
 
 /** Đổi refresh token hợp lệ lấy cặp token mới; bỏ header Authorization và handler 401 để không bị lặp interceptor. */
 export async function refreshSession(
   refreshToken: string,
-  options?: ServiceRequestOptions,
-): Promise<TokenResponse> {
+  options?: IServiceRequestOptions,
+): Promise<ITokenResponse> {
   const response = await apiRequest<unknown>(AUTH_API_PATHS.refreshToken, {
     method: 'POST',
     body: { refresh_token: refreshToken },
@@ -42,8 +42,8 @@ export async function refreshSession(
 
 /** Lấy hồ sơ người dùng đang đăng nhập (GET /me). */
 export async function getCurrentUser(
-  options?: ServiceRequestOptions,
-): Promise<UserProfile> {
+  options?: IServiceRequestOptions,
+): Promise<IUserProfile> {
   const response = await apiRequest<unknown>(AUTH_API_PATHS.me, {
     method: 'GET',
     signal: options?.signal,
@@ -53,7 +53,7 @@ export async function getCurrentUser(
 }
 
 /** Thu hồi phiên đăng nhập hiện tại trên server. */
-export async function logout(options?: ServiceRequestOptions): Promise<void> {
+export async function logout(options?: IServiceRequestOptions): Promise<void> {
   await apiRequest<void>(AUTH_API_PATHS.logout, {
     method: 'POST',
     signal: options?.signal,
@@ -73,9 +73,9 @@ export async function deleteAccount(): Promise<{
 
 /** Đăng nhập email + mật khẩu; chỉ trả token, hồ sơ lấy bằng {@link getCurrentUser} sau khi đã lưu token. */
 export async function login(
-  credentials: LoginCredentials,
-  options?: ServiceRequestOptions,
-): Promise<TokenResponse> {
+  credentials: ILoginCredentials,
+  options?: IServiceRequestOptions,
+): Promise<ITokenResponse> {
   const response = await apiRequest<unknown>(AUTH_API_PATHS.login, {
     method: 'POST',
     body: { email: credentials.email, password: credentials.password },
@@ -91,9 +91,9 @@ export async function login(
 
 /** Tạo tài khoản fan; backend trả hồ sơ mà không có token nên nơi gọi phải đăng nhập sau đó. */
 export async function register(
-  payload: RegisterPayload,
-  options?: ServiceRequestOptions,
-): Promise<UserProfile> {
+  payload: IRegisterPayload,
+  options?: IServiceRequestOptions,
+): Promise<IUserProfile> {
   const response = await apiRequest<unknown>(AUTH_API_PATHS.register, {
     method: 'POST',
     body: {

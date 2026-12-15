@@ -6,23 +6,23 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useCallback } from 'react';
 
-import type { AuthSession, LoginCredentials } from '../types/auth.types';
+import type { IAuthSession, ILoginCredentials } from '../types/auth.types';
 import { toAuthError } from './auth-error-message';
 import { signIn } from './sign-in';
 
-export interface UseLoginResult {
-  login: (credentials: LoginCredentials) => Promise<AuthSession>;
+export interface IUseLoginResult {
+  login: (credentials: ILoginCredentials) => Promise<IAuthSession>;
   isSubmitting: boolean;
   error: Error | null;
   clearError: () => void;
 }
 
 /** Hook đăng nhập email + mật khẩu; thành công thì seed cache currentUser và app rời auth stack. */
-export function useLogin(): UseLoginResult {
+export function useLogin(): IUseLoginResult {
   const queryClient = useQueryClient();
 
   // Mutation gọi signIn; lỗi được đổi thành câu báo lỗi cho người dùng
-  const mutation = useMutation<AuthSession, Error, LoginCredentials>({
+  const mutation = useMutation<IAuthSession, Error, ILoginCredentials>({
     mutationFn: async credentials => {
       try {
         return await signIn(credentials, queryClient);
@@ -34,7 +34,7 @@ export function useLogin(): UseLoginResult {
 
   // Bọc mutateAsync và reset trong useCallback để màn hình nhận hàm ổn định
   const login = useCallback(
-    (credentials: LoginCredentials) => mutation.mutateAsync(credentials),
+    (credentials: ILoginCredentials) => mutation.mutateAsync(credentials),
     [mutation],
   );
 

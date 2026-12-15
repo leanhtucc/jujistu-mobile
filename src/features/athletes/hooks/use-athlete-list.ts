@@ -14,8 +14,8 @@ import {
 } from '../data/athlete-selectors';
 import { listAthletes } from '../services/athlete-service';
 import type {
-  AthleteDisciplineFilter,
-  AthleteSummary,
+  TAthleteDisciplineFilter,
+  IAthleteSummary,
 } from '../types/athlete.types';
 
 // Query key của danh sách và hồ sơ VĐV (hồ sơ dùng chung với use-athlete-profile)
@@ -24,27 +24,27 @@ export const athleteKeys = {
   profile: (id: string) => ['athletes', 'profile', id] as const,
 };
 
-export interface UseAthleteListResult {
+export interface IUseAthleteListResult {
   readonly isLoading: boolean;
   readonly isError: boolean;
   readonly retry: () => void;
   readonly query: string;
   readonly setQuery: (value: string) => void;
-  readonly disciplines: readonly AthleteDisciplineFilter[];
-  readonly activeDiscipline: AthleteDisciplineFilter;
-  readonly selectDiscipline: (value: AthleteDisciplineFilter) => void;
+  readonly disciplines: readonly TAthleteDisciplineFilter[];
+  readonly activeDiscipline: TAthleteDisciplineFilter;
+  readonly selectDiscipline: (value: TAthleteDisciplineFilter) => void;
   /** VĐV nổi bật, chỉ hiện khi không có tìm kiếm hay bộ lọc nào. */
-  readonly spotlight: AthleteSummary | null;
+  readonly spotlight: IAthleteSummary | null;
   readonly spotlightTeaser: string;
   readonly listTitle: string;
   readonly countLabel: string;
-  readonly athletes: readonly AthleteSummary[];
+  readonly athletes: readonly IAthleteSummary[];
   readonly isEmpty: boolean;
   /** Thông báo tạm thời khi VĐV chưa có hành trình. */
   readonly notice: string | null;
   /** Mở hành trình, hoặc hiện thông báo khi chưa có hành trình được công bố. */
   readonly openAthlete: (
-    athlete: AthleteSummary,
+    athlete: IAthleteSummary,
     onOpen?: (athleteId: string) => void,
   ) => void;
 }
@@ -56,7 +56,7 @@ const NOTICE_DURATION_MS = 2400;
  * Hook tìm kiếm, lọc nội dung thi và danh sách VĐV kết quả; VĐV nổi bật chỉ hiện khi chưa lọc.
  * `openAthlete` hiện thông báo có hẹn giờ tự ẩn khi VĐV chưa có hành trình.
  */
-export function useAthleteList(): UseAthleteListResult {
+export function useAthleteList(): IUseAthleteListResult {
   // Tải danh sách VĐV một lần; tìm kiếm và lọc chạy trên dữ liệu đã có
   const listQuery = useQuery({
     queryKey: athleteKeys.list,
@@ -65,7 +65,7 @@ export function useAthleteList(): UseAthleteListResult {
   const all = listQuery.data;
   const [query, setQuery] = useState('');
   const [activeDiscipline, setActiveDiscipline] =
-    useState<AthleteDisciplineFilter>(ALL_DISCIPLINES);
+    useState<TAthleteDisciplineFilter>(ALL_DISCIPLINES);
 
   // Danh sách sau lọc và VĐV nổi bật (tính trên toàn bộ danh sách, không theo bộ lọc)
   const athletes = useMemo(
@@ -88,7 +88,7 @@ export function useAthleteList(): UseAthleteListResult {
 
   // Có hồ sơ thì điều hướng qua callback; chưa có thì hiện thông báo rồi tự ẩn sau NOTICE_DURATION_MS
   const openAthlete = useCallback(
-    (athlete: AthleteSummary, onOpen?: (athleteId: string) => void) => {
+    (athlete: IAthleteSummary, onOpen?: (athleteId: string) => void) => {
       if (athlete.hasProfile) {
         onOpen?.(athlete.id);
         return;

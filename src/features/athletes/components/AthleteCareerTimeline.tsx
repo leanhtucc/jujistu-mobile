@@ -4,29 +4,29 @@ import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import type {
-  CareerEvent,
-  CareerMatch,
-  CareerMilestone,
-  CareerYear,
-  MatchResult,
+  ICareerEvent,
+  ICareerMatch,
+  ICareerMilestone,
+  ICareerYear,
+  TMatchResult,
 } from '../types/athlete.types';
 
-export interface AthleteCareerTimelineProps {
-  readonly career: readonly CareerYear[];
+export interface IAthleteCareerTimelineProps {
+  readonly career: readonly ICareerYear[];
   readonly isExpanded: (eventId: string) => boolean;
   readonly onToggleEvent: (eventId: string) => void;
   readonly onPressVideo?: () => void;
 }
 
 // Ký hiệu một chữ cái hiển thị trong ô kết quả trận (T: thắng, B: bại)
-const RESULT_CODES: Record<MatchResult, string> = {
+const RESULT_CODES: Record<TMatchResult, string> = {
   win: 'T',
   loss: 'B',
   pending: '·',
 };
 
 // Tên kết quả đọc cho trình đọc màn hình
-const RESULT_NAMES: Record<MatchResult, string> = {
+const RESULT_NAMES: Record<TMatchResult, string> = {
   win: 'Thắng',
   loss: 'Thua',
   pending: 'Chưa đấu',
@@ -37,7 +37,7 @@ function MatchRow({
   match,
   onPressVideo,
 }: {
-  readonly match: CareerMatch;
+  readonly match: ICareerMatch;
   readonly onPressVideo?: () => void;
 }) {
   return (
@@ -101,7 +101,7 @@ function EventCard({
   onToggle,
   onPressVideo,
 }: {
-  readonly event: CareerEvent;
+  readonly event: ICareerEvent;
   readonly expanded: boolean;
   readonly onToggle: () => void;
   readonly onPressVideo?: () => void;
@@ -155,7 +155,11 @@ function EventCard({
 }
 
 /** Thẻ cột mốc sự nghiệp (không có trận đấu đi kèm). */
-function MilestoneCard({ milestone }: { readonly milestone: CareerMilestone }) {
+function MilestoneCard({
+  milestone,
+}: {
+  readonly milestone: ICareerMilestone;
+}) {
   return (
     <View style={styles.milestone} testID={`athlete-milestone-${milestone.id}`}>
       <View style={styles.milestoneIcon}>
@@ -181,7 +185,7 @@ export function AthleteCareerTimeline({
   isExpanded,
   onToggleEvent,
   onPressVideo,
-}: AthleteCareerTimelineProps) {
+}: IAthleteCareerTimelineProps) {
   return (
     <View testID="athlete-career">
       {career.map(year => (

@@ -1,8 +1,8 @@
 import { Platform, type ViewStyle } from 'react-native';
 
-export type ElevationLevel = 'none' | 'sm' | 'md' | 'lg';
+export type TElevationLevel = 'none' | 'sm' | 'md' | 'lg';
 
-export const elevation: Record<ElevationLevel, ViewStyle> = {
+export const elevation: Record<TElevationLevel, ViewStyle> = {
   none: Platform.select({
     ios: {
       shadowColor: 'transparent',

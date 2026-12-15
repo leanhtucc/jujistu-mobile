@@ -29,38 +29,38 @@ import {
 } from '../data/ticket-selectors';
 import { nextTicketSeed, savePurchasedTicket } from '../data/ticket-store';
 import type {
-  PaymentMethod,
-  SeatRow,
-  TicketEvent,
-  TicketSession,
-  TicketZone,
-  ZoneAvailability,
-  ZoneId,
+  TPaymentMethod,
+  ISeatRow,
+  ITicketEvent,
+  ITicketSession,
+  ITicketZone,
+  IZoneAvailability,
+  TZoneId,
 } from '../types/ticket.types';
 
-export type PurchaseStage = 'pick' | 'done';
+export type TPurchaseStage = 'pick' | 'done';
 
-export interface SummaryRow {
+export interface ISummaryRow {
   readonly label: string;
   readonly value: string;
 }
 
-export interface UseTicketPurchaseOptions {
+export interface IUseTicketPurchaseOptions {
   /** Khán đài chọn sẵn khi mở luồng, ví dụ từ sản phẩm vé trong shop. */
-  readonly initialZone?: ZoneId;
+  readonly initialZone?: TZoneId;
 }
 
-export interface UseTicketPurchaseResult {
-  readonly event: TicketEvent;
-  readonly stage: PurchaseStage;
-  readonly sessions: readonly TicketSession[];
+export interface IUseTicketPurchaseResult {
+  readonly event: ITicketEvent;
+  readonly stage: TPurchaseStage;
+  readonly sessions: readonly ITicketSession[];
   readonly sessionIndex: number;
   readonly selectSession: (index: number) => void;
   readonly priceFromLabel: string;
-  readonly zones: readonly ZoneAvailability[];
-  readonly zone: TicketZone;
-  readonly selectZone: (zoneId: ZoneId) => void;
-  readonly seatRows: readonly SeatRow[];
+  readonly zones: readonly IZoneAvailability[];
+  readonly zone: ITicketZone;
+  readonly selectZone: (zoneId: TZoneId) => void;
+  readonly seatRows: readonly ISeatRow[];
   readonly toggleSeat: (seatId: string) => void;
   readonly quantity: number;
   readonly changeGeneralQuantity: (delta: number) => void;
@@ -71,11 +71,11 @@ export interface UseTicketPurchaseResult {
   readonly confirmOpen: boolean;
   readonly openConfirm: () => void;
   readonly closeConfirm: () => void;
-  readonly summaryRows: readonly SummaryRow[];
+  readonly summaryRows: readonly ISummaryRow[];
   readonly totalLabel: string;
-  readonly paymentMethods: readonly PaymentMethod[];
-  readonly paymentMethod: PaymentMethod;
-  readonly selectPaymentMethod: (method: PaymentMethod) => void;
+  readonly paymentMethods: readonly TPaymentMethod[];
+  readonly paymentMethod: TPaymentMethod;
+  readonly selectPaymentMethod: (method: TPaymentMethod) => void;
   readonly paying: boolean;
   readonly payLabel: string;
   readonly pay: () => void;
@@ -89,18 +89,18 @@ export interface UseTicketPurchaseResult {
  */
 export function useTicketPurchase({
   initialZone = 'vip',
-}: UseTicketPurchaseOptions = {}): UseTicketPurchaseResult {
+}: IUseTicketPurchaseOptions = {}): IUseTicketPurchaseResult {
   // State của luồng mua: suất, khu, ghế đã chọn, số vé tự do, confirm sheet, thanh toán và bước
   const [sessionIndex, setSessionIndex] = useState(0);
-  const [zoneId, setZoneId] = useState<ZoneId>(initialZone);
+  const [zoneId, setZoneId] = useState<TZoneId>(initialZone);
   const [seats, setSeats] = useState<readonly string[]>([]);
   const [generalQuantity, setGeneralQuantity] = useState(2);
   const [confirmOpen, setConfirmOpen] = useState(false);
-  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>(
+  const [paymentMethod, setPaymentMethod] = useState<TPaymentMethod>(
     PAYMENT_METHODS[0],
   );
   const [paying, setPaying] = useState(false);
-  const [stage, setStage] = useState<PurchaseStage>('pick');
+  const [stage, setStage] = useState<TPurchaseStage>('pick');
   const notice = useTransientMessage();
   const payTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -143,7 +143,7 @@ export function useTicketPurchase({
 
   // Đổi khu: khu hết vé chỉ báo thông báo; khu hợp lệ thì bỏ ghế đã chọn
   const selectZone = useCallback(
-    (nextZone: ZoneId) => {
+    (nextZone: TZoneId) => {
       const target = findZone(nextZone);
       if (zoneRemaining(session, nextZone) === 0) {
         notice.show(`${target.name} đã hết vé buổi này`);
@@ -215,7 +215,7 @@ export function useTicketPurchase({
   }, [notice, paying, quantity, seats, session, zone]);
 
   // Các dòng tóm tắt đơn hiển thị trong confirm sheet
-  const summaryRows: readonly SummaryRow[] = [
+  const summaryRows: readonly ISummaryRow[] = [
     {
       label: 'Buổi',
       value: `${session.date} · ${session.kindShort} · ${session.startTime}`,

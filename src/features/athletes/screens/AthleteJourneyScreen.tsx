@@ -18,7 +18,7 @@ import { useAthleteProfile } from '../hooks/use-athlete-profile';
 
 const CONTENT_MAX_WIDTH = 720;
 
-export interface AthleteJourneyScreenProps {
+export interface IAthleteJourneyScreenProps {
   readonly athleteId?: string;
   readonly onBack: () => void;
   /** Mở trình phát video trận đấu. */
@@ -30,7 +30,7 @@ export function AthleteJourneyScreen({
   athleteId,
   onBack,
   onPressVideo,
-}: AthleteJourneyScreenProps) {
+}: IAthleteJourneyScreenProps) {
   const insets = useSafeAreaInsets();
   const journey = useAthleteProfile({ athleteId });
   const { athlete, profile } = journey;

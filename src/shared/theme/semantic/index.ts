@@ -1,8 +1,8 @@
-export { semanticColors, type SemanticColors } from './colors';
-export { semanticGradients, type SemanticGradients } from './gradients';
+export { semanticColors, type TSemanticColors } from './colors';
+export { semanticGradients, type TSemanticGradients } from './gradients';
 export {
   typography,
   componentTypography,
-  type Typography,
-  type ComponentTypography,
+  type TTypography,
+  type TComponentTypography,
 } from './typography';

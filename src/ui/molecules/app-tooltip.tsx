@@ -8,14 +8,14 @@ import {
   resolveTooltipColors,
   tooltipTheme,
 } from './tooltip-theme';
-import type { TooltipDirection, TooltipProps } from './tooltip.types';
+import type { TTooltipDirection, ITooltipProps } from './tooltip.types';
 
 /** Mũi tên nhỏ của tooltip, hướng theo `direction`. */
 function TooltipArrow({
   direction,
   color,
 }: {
-  direction: TooltipDirection;
+  direction: TTooltipDirection;
   color: string;
 }) {
   const svgProps = getArrowSvgProps(direction);
@@ -46,7 +46,7 @@ export function AppTooltip({
   textStyle,
   style,
   testID,
-}: TooltipProps) {
+}: ITooltipProps) {
   // Ẩn hoàn toàn khi không visible
   if (!visible) {
     return null;

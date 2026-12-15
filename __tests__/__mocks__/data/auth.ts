@@ -8,19 +8,19 @@
 import { ApiError } from '@jujistu/shared/services/api';
 import { normalizeHttpError } from '@jujistu/shared/services/api/api-error';
 import type {
-  AuthTokenDataDto,
-  UserProfileDataDto,
+  TAuthTokenDataDto,
+  TUserProfileDataDto,
 } from '../../../src/features/auth/services/auth-api.types';
 import type {
-  AuthSession,
-  LoginCredentials,
-  RegisterPayload,
-  TokenResponse,
-  UserProfile,
+  IAuthSession,
+  ILoginCredentials,
+  IRegisterPayload,
+  ITokenResponse,
+  IUserProfile,
 } from '../../../src/features/auth/types/auth.types';
 
 /** Builds a user profile, overriding any field. */
-export function makeUser(overrides: Partial<UserProfile> = {}): UserProfile {
+export function makeUser(overrides: Partial<IUserProfile> = {}): IUserProfile {
   return {
     id: 'us_fixture_1',
     email: 'athlete@jujistu.app',
@@ -31,9 +31,9 @@ export function makeUser(overrides: Partial<UserProfile> = {}): UserProfile {
 }
 
 /** Primary user. */
-export const USER_PRIMARY: UserProfile = makeUser();
+export const USER_PRIMARY: IUserProfile = makeUser();
 /** Second user, used for the register flow. */
-export const USER_SECONDARY: UserProfile = makeUser({
+export const USER_SECONDARY: IUserProfile = makeUser({
   id: 'us_fixture_2',
   email: 'coach@jujistu.app',
   displayName: 'Coach Fixture',
@@ -41,17 +41,19 @@ export const USER_SECONDARY: UserProfile = makeUser({
 });
 
 /** Token pair in domain (camelCase) form. */
-export const TOKENS: TokenResponse = {
+export const TOKENS: ITokenResponse = {
   accessToken: 'fixture-access-token',
   refreshToken: 'fixture-refresh-token',
 };
 /** Rotated token pair returned by refresh. */
-export const TOKENS_REFRESHED: TokenResponse = {
+export const TOKENS_REFRESHED: ITokenResponse = {
   accessToken: 'fixture-access-token-2',
   refreshToken: 'fixture-refresh-token-2',
 };
 /** Builds a login/refresh wire response (expires_in 900 s, refresh_expires_at in ms). */
-export function makeTokenDto(tokens: TokenResponse = TOKENS): AuthTokenDataDto {
+export function makeTokenDto(
+  tokens: ITokenResponse = TOKENS,
+): TAuthTokenDataDto {
   return {
     access_token: tokens.accessToken,
     token_type: 'Bearer',
@@ -61,15 +63,15 @@ export function makeTokenDto(tokens: TokenResponse = TOKENS): AuthTokenDataDto {
   };
 }
 /** Authenticated session for USER_PRIMARY. */
-export const SESSION_PRIMARY: AuthSession = { user: USER_PRIMARY, ...TOKENS };
+export const SESSION_PRIMARY: IAuthSession = { user: USER_PRIMARY, ...TOKENS };
 
 /** Password login credentials. */
-export const LOGIN_CREDENTIALS: LoginCredentials = {
+export const LOGIN_CREDENTIALS: ILoginCredentials = {
   email: USER_PRIMARY.email,
   password: 'Fixture-Pass-1!',
 };
 /** Registration payload for the second user. */
-export const REGISTER_PAYLOAD: RegisterPayload = {
+export const REGISTER_PAYLOAD: IRegisterPayload = {
   email: USER_SECONDARY.email,
   password: 'Fixture-Pass-2!',
   fullName: USER_SECONDARY.displayName,
@@ -78,8 +80,8 @@ export const REGISTER_PAYLOAD: RegisterPayload = {
 
 /** Wire user DTO (`full_name`, as GET /me and register return it). */
 export function makeUserDto(
-  user: UserProfile = USER_PRIMARY,
-): UserProfileDataDto {
+  user: IUserProfile = USER_PRIMARY,
+): TUserProfileDataDto {
   return {
     id: user.id,
     email: user.email,

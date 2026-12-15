@@ -1,4 +1,4 @@
-import type { BottomNavigationItemData } from '@jujistu/ui';
+import type { IBottomNavigationItemData } from '@jujistu/ui';
 
 import { TAB_ICON_ASSETS } from './tab-icon-assets';
 
@@ -34,7 +34,7 @@ export const BOTTOM_NAVIGATION_ITEMS = [
     activeIcon: TAB_ICON_ASSETS.mission.active,
     inactiveIcon: TAB_ICON_ASSETS.mission.inactive,
   },
-] as const satisfies ReadonlyArray<BottomNavigationItemData>;
+] as const satisfies ReadonlyArray<IBottomNavigationItemData>;
 
-export type BottomNavigationProductKey =
+export type TBottomNavigationProductKey =
   (typeof BOTTOM_NAVIGATION_ITEMS)[number]['key'];

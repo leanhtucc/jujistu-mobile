@@ -6,12 +6,12 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { ShopProductImage } from './ShopProductImage';
 import { TAG_LABELS, TAG_VARIANTS } from '../data/shop-content';
 import { formatVnd } from '../data/shop-selectors';
-import type { Product } from '../types/shop.types';
+import type { IProduct } from '../types/shop.types';
 
-export interface ShopProductCardProps {
-  readonly product: Product;
-  readonly onPress: (product: Product) => void;
-  readonly onQuickAdd: (product: Product) => void;
+export interface IShopProductCardProps {
+  readonly product: IProduct;
+  readonly onPress: (product: IProduct) => void;
+  readonly onQuickAdd: (product: IProduct) => void;
 }
 
 /** Thẻ sản phẩm trong lưới: bấm để mở chi tiết, nút thêm nhanh để bỏ vào giỏ. */
@@ -19,7 +19,7 @@ export function ShopProductCard({
   product,
   onPress,
   onQuickAdd,
-}: ShopProductCardProps) {
+}: IShopProductCardProps) {
   return (
     <View style={styles.root} testID={`shop-product-${product.id}`}>
       <Pressable

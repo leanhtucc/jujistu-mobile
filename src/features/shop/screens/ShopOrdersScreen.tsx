@@ -14,9 +14,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ORDER_STATUS_LABELS } from '../data/shop-content';
 import { formatDateTime, formatVnd } from '../data/shop-selectors';
 import { useShopOrders } from '../hooks/use-shop-orders';
-import type { Order } from '../types/shop.types';
+import type { IOrder } from '../types/shop.types';
 
-export interface ShopOrdersScreenProps {
+export interface IShopOrdersScreenProps {
   readonly onBack: () => void;
   readonly onOpenOrder: (code: string) => void;
 }
@@ -26,7 +26,7 @@ function OrderRow({
   order,
   onPress,
 }: {
-  readonly order: Order;
+  readonly order: IOrder;
   readonly onPress: (code: string) => void;
 }) {
   const label = ORDER_STATUS_LABELS[order.status];
@@ -64,7 +64,7 @@ function OrderRow({
 export function ShopOrdersScreen({
   onBack,
   onOpenOrder,
-}: ShopOrdersScreenProps) {
+}: IShopOrdersScreenProps) {
   const insets = useSafeAreaInsets();
   const orders = useShopOrders();
 

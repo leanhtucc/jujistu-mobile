@@ -6,7 +6,7 @@ import { HomeScreen } from '@jujistu/features/home';
 import {
   NotificationCenter,
   useNotifications,
-  type NotificationTarget,
+  type TNotificationTarget,
 } from '@jujistu/features/notifications';
 import { AppButton, AppStampIn } from '@jujistu/ui';
 
@@ -46,7 +46,7 @@ afterEach(() => {
 function NotificationHarness({
   onNavigate,
 }: {
-  readonly onNavigate: (target: NotificationTarget) => void;
+  readonly onNavigate: (target: TNotificationTarget) => void;
 }) {
   const notifications = useNotifications();
 

@@ -3,11 +3,11 @@ import { type StyleProp, StyleSheet, View, type ViewStyle } from 'react-native';
 
 import { radius, semanticColors } from '@jujistu/shared/theme';
 
-export type CardVariant = 'surface' | 'elevated';
+export type TCardVariant = 'surface' | 'elevated';
 
-export interface CardProps {
+export interface ICardProps {
   readonly children?: React.ReactNode;
-  readonly variant?: CardVariant;
+  readonly variant?: TCardVariant;
   /** Gập góc trên bên phải theo đường chéo 45 độ như ve áo gi. Mặc định bật. */
   readonly lapel?: boolean;
   /** Đường chỉ khâu nét đứt bên trong; chỉ dùng cho một hai card quan trọng trên mỗi màn hình. */
@@ -33,7 +33,7 @@ export function AppCard({
   cutColor = semanticColors.background.canvas,
   style,
   testID = 'app-card',
-}: CardProps) {
+}: ICardProps) {
   return (
     <View
       style={[

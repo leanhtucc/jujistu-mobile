@@ -4,7 +4,7 @@ import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
 import { semanticColors } from '@jujistu/shared/theme';
 
-export interface ScrimProps {
+export interface IScrimProps {
   /** Cạnh mà scrim bám vào; mờ dần về phía cạnh đối diện. */
   readonly edge?: 'top' | 'bottom';
   readonly height?: DimensionValue;
@@ -22,7 +22,7 @@ export function AppScrim({
   height = '60%',
   strength = 0.88,
   testID = 'app-scrim',
-}: ScrimProps) {
+}: IScrimProps) {
   // Id gradient theo cạnh để scrim trên và dưới trên cùng màn hình không đè nhau
   const id = `app-scrim-${edge}`;
   const anchored = edge === 'bottom';

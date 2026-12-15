@@ -4,18 +4,18 @@ import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import type {
-  TournamentListEntry,
-  TournamentStatus,
+  ITournamentListEntry,
+  TTournamentStatus,
 } from '../types/tournament.types';
 import { TournamentStatusLabel } from './TournamentStatusLabel';
 
-export interface TournamentListItemProps {
-  readonly entry: TournamentListEntry;
+export interface ITournamentListItemProps {
+  readonly entry: ITournamentListEntry;
   readonly onPress?: (tournamentId: string) => void;
 }
 
 // Cường độ ánh lửa ở khối ngày theo trạng thái: giải đang diễn ra sáng nhất, đã kết thúc tắt hẳn
-const GLOW_BY_STATUS: Record<TournamentStatus, number> = {
+const GLOW_BY_STATUS: Record<TTournamentStatus, number> = {
   live: 1,
   upcoming: 0.45,
   done: 0,
@@ -25,7 +25,7 @@ const GLOW_BY_STATUS: Record<TournamentStatus, number> = {
 export function TournamentListItem({
   entry,
   onPress,
-}: TournamentListItemProps) {
+}: ITournamentListItemProps) {
   // Dữ liệu hiển thị đã được tính sẵn trong entry; chỉ cần biết giải có đang diễn ra để viền nổi bật
   const { tournament, status, statusLabel, monthLabel, year } = entry;
   const live = status === 'live';

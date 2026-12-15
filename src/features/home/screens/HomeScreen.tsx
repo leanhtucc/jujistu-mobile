@@ -11,15 +11,15 @@ import { Image, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type {
-  HomeAthleteSpotlight,
-  HomeHeroSlide,
-  HomeMode,
-  HomeNewsItem,
-  HomeProductHighlight,
-  HomeShortcut,
-  HomeUpcomingTournament,
-  HomeVideoItem,
-  TicketSession,
+  IHomeAthleteSpotlight,
+  IHomeHeroSlide,
+  THomeMode,
+  IHomeNewsItem,
+  IHomeProductHighlight,
+  IHomeShortcut,
+  IHomeUpcomingTournament,
+  IHomeVideoItem,
+  ITicketSession,
 } from '../data/home-content';
 import { GuestAccountHeader } from '../components/GuestAccountHeader';
 import { HomeAthleteSpotlightCard } from '../components/HomeAthleteSpotlightCard';
@@ -37,30 +37,30 @@ import { HomeQuickActions } from '../components/HomeQuickActions';
 import { HomeRecentRecapCard } from '../components/HomeRecentRecapCard';
 import { HomeUpcomingTournamentCard } from '../components/HomeUpcomingTournamentCard';
 
-export interface HomeScreenProps {
+export interface IHomeScreenProps {
   readonly coinBalance?: number;
   readonly hasUnreadNotifications?: boolean;
-  readonly mode?: HomeMode;
+  readonly mode?: THomeMode;
   readonly onLogin?: () => void;
   readonly onLogout?: () => void;
   readonly onPressAllNews?: () => void;
   readonly onPressAllVideos?: () => void;
   readonly onPressAthlete?: (name: string) => void;
-  readonly onPressAthleteJourney?: (athlete: HomeAthleteSpotlight) => void;
-  readonly onPressChooseSeat?: (session: TicketSession) => void;
+  readonly onPressAthleteJourney?: (athlete: IHomeAthleteSpotlight) => void;
+  readonly onPressChooseSeat?: (session: ITicketSession) => void;
   readonly onPressCoins?: () => void;
-  readonly onPressHeroSlide?: (slide: HomeHeroSlide) => void;
+  readonly onPressHeroSlide?: (slide: IHomeHeroSlide) => void;
   readonly onPressLive?: () => void;
-  readonly onPressNews?: (item: HomeNewsItem) => void;
+  readonly onPressNews?: (item: IHomeNewsItem) => void;
   readonly onPressNotifications?: () => void;
-  readonly onPressProduct?: (product: HomeProductHighlight) => void;
+  readonly onPressProduct?: (product: IHomeProductHighlight) => void;
   readonly onPressResults?: () => void;
   readonly onPressSchedule?: () => void;
   readonly onPressShop?: () => void;
-  readonly onPressShortcut?: (shortcut: HomeShortcut) => void;
+  readonly onPressShortcut?: (shortcut: IHomeShortcut) => void;
   readonly onPressTickets?: () => void;
-  readonly onPressTournament?: (tournament: HomeUpcomingTournament) => void;
-  readonly onPressVideo?: (item: HomeVideoItem) => void;
+  readonly onPressTournament?: (tournament: IHomeUpcomingTournament) => void;
+  readonly onPressVideo?: (item: IHomeVideoItem) => void;
   readonly onReady?: () => void;
   readonly onToggleRemind?: (reminded: boolean) => void;
   readonly user?: {
@@ -100,7 +100,7 @@ export function HomeScreen({
   onReady,
   onToggleRemind,
   user,
-}: HomeScreenProps) {
+}: IHomeScreenProps) {
   const insets = useSafeAreaInsets();
   const responsive = useResponsive();
   // `user === null` nghĩa là khách chưa đăng nhập; `undefined` vẫn coi là đã đăng nhập
@@ -145,7 +145,7 @@ export function HomeScreen({
 
   // Chuyển lối tắt thành callback cụ thể (lịch giải, kết quả, vé, video) khi không có handler chung
   const handleShortcutPress = useCallback(
-    (shortcut: HomeShortcut) => {
+    (shortcut: IHomeShortcut) => {
       // Đã có handler chung thì handler đó lo điều hướng; gọi thêm handler riêng
       // sẽ đẩy cùng một màn hai lần
       if (onPressShortcut) {

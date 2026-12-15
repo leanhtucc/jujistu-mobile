@@ -1,6 +1,6 @@
-import type { IconName } from '@jujistu/ui';
+import type { TIconName } from '@jujistu/ui';
 
-import type { MissionAction, MissionTab } from '../types/mission.types';
+import type { TMissionAction, TMissionTab } from '../types/mission.types';
 
 /**
  * Nội dung cố định và icon của màn nhiệm vụ. Nhiệm vụ, tiến độ, chuỗi đăng nhập và ví
@@ -8,7 +8,7 @@ import type { MissionAction, MissionTab } from '../types/mission.types';
  */
 
 export const MISSION_TABS: readonly {
-  readonly key: MissionTab;
+  readonly key: TMissionTab;
   readonly label: string;
 }[] = [
   { key: 'today', label: 'Hôm nay' },
@@ -16,7 +16,7 @@ export const MISSION_TABS: readonly {
 ];
 
 /** Tên icon từ server là text tự do nên app tự chọn icon theo từng action. */
-export const MISSION_ACTION_ICONS: Record<MissionAction, IconName> = {
+export const MISSION_ACTION_ICONS: Record<TMissionAction, TIconName> = {
   LOGIN: 'calendarCheck',
   WATCH_VIDEO: 'playCirclePhosphor',
   WATCH_LIVE: 'youtubeLogo',
@@ -26,7 +26,7 @@ export const MISSION_ACTION_ICONS: Record<MissionAction, IconName> = {
 };
 
 /** Các action có nội dung ở màn khác; những action còn lại được tính ngay khi bấm. */
-export const MISSION_OPENABLE_ACTIONS: readonly MissionAction[] = [
+export const MISSION_OPENABLE_ACTIONS: readonly TMissionAction[] = [
   'WATCH_VIDEO',
   'VIEW_ATHLETE',
   'BUY_PRODUCT',

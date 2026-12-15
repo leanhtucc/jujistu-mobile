@@ -3,10 +3,10 @@ import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { SESSION_URGENT_BELOW } from '../data/ticket-selectors';
-import type { TicketSession } from '../types/ticket.types';
+import type { ITicketSession } from '../types/ticket.types';
 
-export interface TicketSessionPickerProps {
-  readonly sessions: readonly TicketSession[];
+export interface ITicketSessionPickerProps {
+  readonly sessions: readonly ITicketSession[];
   readonly activeIndex: number;
   readonly onSelect: (index: number) => void;
 }
@@ -16,7 +16,7 @@ export function TicketSessionPicker({
   sessions,
   activeIndex,
   onSelect,
-}: TicketSessionPickerProps) {
+}: ITicketSessionPickerProps) {
   return (
     <View style={styles.root} testID="ticket-sessions">
       {sessions.map((session, index) => {

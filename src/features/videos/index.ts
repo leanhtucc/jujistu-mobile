@@ -1,9 +1,9 @@
 export {
   VideoLibraryScreen,
-  type VideoLibraryScreenProps,
+  type IVideoLibraryScreenProps,
 } from './screens/VideoLibraryScreen';
 export {
   VideoPlayerScreen,
-  type VideoPlayerScreenProps,
+  type IVideoPlayerScreenProps,
 } from './screens/VideoPlayerScreen';
-export type { FeaturedVideo, VideoCategory } from './types/video.types';
+export type { IFeaturedVideo, TVideoCategory } from './types/video.types';

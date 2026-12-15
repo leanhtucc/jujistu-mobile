@@ -5,7 +5,7 @@ import { useCallback } from 'react';
 import { deleteAccount as deleteAccountService } from '../services/auth-service';
 import { clearAuthCache } from './auth-query-keys';
 
-export interface UseDeleteAccountResult {
+export interface IUseDeleteAccountResult {
   deleteAccount: () => Promise<{ success: boolean; message: string }>;
   isSubmitting: boolean;
   isSuccess: boolean;
@@ -16,7 +16,7 @@ export interface UseDeleteAccountResult {
  * Bắt buộc theo luật bảo vệ dữ liệu cá nhân (Luật 91/2025/QH15, Điều 14;
  * Nghị định 356/2025/NĐ-CP, Điều 5; vn-law-check Checklist 09 mục C).
  */
-export function useDeleteAccount(): UseDeleteAccountResult {
+export function useDeleteAccount(): IUseDeleteAccountResult {
   const queryClient = useQueryClient();
 
   // Mutation gọi service; dù thành công hay lỗi đều dọn phiên cục bộ ở onSettled

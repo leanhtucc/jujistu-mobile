@@ -18,8 +18,8 @@ export {
   USER_API_PATHS,
   SYSTEM_API_PATHS,
 } from './paths';
-export type { ApiEnvelope } from './schema';
-export { ApiError, type ApiErrorBody, type ApiRequestOptions } from './types';
+export type { TApiEnvelope } from './schema';
+export { ApiError, type TApiErrorBody, type TApiRequestOptions } from './types';
 export { hasMockApiResponse, mockApiRequest } from './mock-api';
 export {
   trackApiRequestActivity,
@@ -44,6 +44,6 @@ export {
   setTokenStorage,
   KeychainTokenStorage,
   InMemoryTokenStorage,
-  type TokenPair,
-  type TokenStorage,
+  type ITokenPair,
+  type ITokenStorage,
 } from './token-manager';

@@ -12,28 +12,28 @@ import { CAREER_FILTERS } from '../data/athlete-content';
 import { filterCareer } from '../data/athlete-selectors';
 import { getAthleteProfile } from '../services/athlete-service';
 import type {
-  AthleteProfile,
-  AthleteSummary,
-  CareerFilter,
-  CareerYear,
+  IAthleteProfile,
+  IAthleteSummary,
+  TCareerFilter,
+  ICareerYear,
 } from '../types/athlete.types';
 import { athleteKeys } from './use-athlete-list';
 
-export interface UseAthleteProfileOptions {
+export interface IUseAthleteProfileOptions {
   readonly athleteId?: string;
 }
 
-export interface UseAthleteProfileResult {
+export interface IUseAthleteProfileResult {
   readonly isLoading: boolean;
   /** Lỗi mạng hoặc server; VĐV không tồn tại thì `athlete === null` chứ không phải lỗi. */
   readonly isError: boolean;
   readonly retry: () => void;
-  readonly athlete: AthleteSummary | null;
-  readonly profile: AthleteProfile | null;
-  readonly filters: readonly CareerFilter[];
-  readonly activeFilter: CareerFilter;
-  readonly selectFilter: (filter: CareerFilter) => void;
-  readonly career: readonly CareerYear[];
+  readonly athlete: IAthleteSummary | null;
+  readonly profile: IAthleteProfile | null;
+  readonly filters: readonly TCareerFilter[];
+  readonly activeFilter: TCareerFilter;
+  readonly selectFilter: (filter: TCareerFilter) => void;
+  readonly career: readonly ICareerYear[];
   readonly isExpanded: (eventId: string) => boolean;
   readonly toggleEvent: (eventId: string) => void;
   readonly following: boolean;
@@ -46,7 +46,7 @@ const isNotFound = (error: unknown) => error instanceof NotFoundError;
 /** Hook view model hồ sơ một VĐV: bộ lọc sự nghiệp, các giải đang mở rộng và nút theo dõi; mở hồ sơ tính nhiệm vụ VIEW_ATHLETE. */
 export function useAthleteProfile({
   athleteId,
-}: UseAthleteProfileOptions): UseAthleteProfileResult {
+}: IUseAthleteProfileOptions): IUseAthleteProfileResult {
   // Tải hồ sơ; VĐV không tồn tại thì không retry, lỗi khác retry tối đa 2 lần
   const query = useQuery({
     queryKey: athleteKeys.profile(athleteId ?? ''),
@@ -62,7 +62,7 @@ export function useAthleteProfile({
     profile ? `athlete:${profile.athleteId}` : null,
   );
 
-  const [activeFilter, setActiveFilter] = useState<CareerFilter>('Tất cả');
+  const [activeFilter, setActiveFilter] = useState<TCareerFilter>('Tất cả');
   // State UI: bộ lọc sự nghiệp, các giải đã bật/tắt tay (giải mới nhất mặc định mở) và trạng thái theo dõi
   const [toggled, setToggled] = useState<ReadonlySet<string>>(() => new Set());
   const firstEventId = profile?.career[0]?.items[0]?.id;

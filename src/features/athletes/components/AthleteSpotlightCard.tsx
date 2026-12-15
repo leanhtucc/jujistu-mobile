@@ -3,12 +3,12 @@ import { AppAvatar, AppBeltBar, AppCard, AppIcon } from '@jujistu/ui';
 import React from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 
-import type { AthleteSummary } from '../types/athlete.types';
+import type { IAthleteSummary } from '../types/athlete.types';
 
-export interface AthleteSpotlightCardProps {
-  readonly athlete: AthleteSummary;
+export interface IAthleteSpotlightCardProps {
+  readonly athlete: IAthleteSummary;
   readonly teaser: string;
-  readonly onPress?: (athlete: AthleteSummary) => void;
+  readonly onPress?: (athlete: IAthleteSummary) => void;
 }
 
 /** Thẻ lớn giới thiệu VĐV nổi bật kèm câu teaser ngắn; bấm vào để xem hành trình. */
@@ -16,7 +16,7 @@ export function AthleteSpotlightCard({
   athlete,
   teaser,
   onPress,
-}: AthleteSpotlightCardProps) {
+}: IAthleteSpotlightCardProps) {
   return (
     <Pressable
       accessibilityLabel={`VĐV nổi bật tuần: ${athlete.name}. ${teaser}. Xem hành trình`}

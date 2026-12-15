@@ -3,15 +3,15 @@ import { AppAvatar, AppIcon, AppPressable } from '@jujistu/ui';
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
-import type { AthleteSummary } from '../types/athlete.types';
+import type { IAthleteSummary } from '../types/athlete.types';
 
-export interface AthleteListRowProps {
-  readonly athlete: AthleteSummary;
-  readonly onPress?: (athlete: AthleteSummary) => void;
+export interface IAthleteListRowProps {
+  readonly athlete: IAthleteSummary;
+  readonly onPress?: (athlete: IAthleteSummary) => void;
 }
 
 /** Một dòng VĐV trong danh sách: avatar, tên, đoàn, nội dung thi và số HCV; bấm vào thì báo VĐV qua `onPress`. */
-export function AthleteListRow({ athlete, onPress }: AthleteListRowProps) {
+export function AthleteListRow({ athlete, onPress }: IAthleteListRowProps) {
   return (
     <AppPressable
       accessibilityLabel={`${athlete.name}, ${athlete.team}, ${athlete.division}, ${athlete.goldMedals} huy chương vàng`}

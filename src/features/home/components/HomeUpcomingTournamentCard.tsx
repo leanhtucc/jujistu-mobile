@@ -5,12 +5,12 @@ import { Animated, Image, StyleSheet, Text, View } from 'react-native';
 
 import {
   HOME_UPCOMING_TOURNAMENT,
-  type HomeUpcomingTournament,
+  type IHomeUpcomingTournament,
 } from '../data/home-content';
 
-export interface HomeUpcomingTournamentCardProps {
-  readonly tournament?: HomeUpcomingTournament;
-  readonly onPressTournament?: (tournament: HomeUpcomingTournament) => void;
+export interface IHomeUpcomingTournamentCardProps {
+  readonly tournament?: IHomeUpcomingTournament;
+  readonly onPressTournament?: (tournament: IHomeUpcomingTournament) => void;
   readonly onToggleRemind?: (reminded: boolean) => void;
 }
 
@@ -19,7 +19,7 @@ export function HomeUpcomingTournamentCard({
   tournament = HOME_UPCOMING_TOURNAMENT,
   onPressTournament,
   onToggleRemind,
-}: HomeUpcomingTournamentCardProps) {
+}: IHomeUpcomingTournamentCardProps) {
   const [isReminded, setIsReminded] = useState(false);
   const remindScale = useRef(new Animated.Value(1)).current;
   // Đổi countdown dạng chuỗi (ngày/giờ/phút/giây) trong dữ liệu thành tổng số giây;

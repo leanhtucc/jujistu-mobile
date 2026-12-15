@@ -1,23 +1,23 @@
 import type { StyleProp, ViewStyle } from 'react-native';
 
-import type { IconName } from '../atoms/icon';
+import type { TIconName } from '../atoms/icon';
 
-export type ToastStatus =
+export type TToastStatus =
   | 'neutral'
   | 'success'
   | 'warning'
   | 'information'
   | 'error';
 
-export type ToastStyleVariant = 'style1' | 'style2' | 'inline' | 'push';
+export type TToastStyleVariant = 'style1' | 'style2' | 'inline' | 'push';
 
-export interface ToastProps {
+export interface IToastProps {
   message: string;
   title?: string;
-  status?: ToastStatus;
-  styleVariant?: ToastStyleVariant;
+  status?: TToastStatus;
+  styleVariant?: TToastStyleVariant;
   visible?: boolean;
-  icon?: IconName;
+  icon?: TIconName;
   accessibilityLabel?: string;
   style?: StyleProp<ViewStyle>;
   testID?: string;

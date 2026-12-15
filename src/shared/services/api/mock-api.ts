@@ -3,14 +3,14 @@
  * http-client gọi file này; không phải dữ liệu production.
  */
 import { AUTH_API_PATHS, SYSTEM_API_PATHS } from './paths';
-import type { ApiEnvelope } from './schema';
-import type { ApiRequestOptions } from './types';
+import type { TApiEnvelope } from './schema';
+import type { TApiRequestOptions } from './types';
 
 const MOCK_ACCESS_TOKEN = 'jujistu-mock-access-token';
 const MOCK_REFRESH_TOKEN = 'jujistu-mock-refresh-token';
 
 // Khớp định dạng wire của identity service (snake_case, không có envelope)
-type MockUserProfile = {
+type TMockUserProfile = {
   id: string;
   email: string;
   full_name: string;
@@ -24,7 +24,7 @@ function waitForMockLatency(ms = 120): Promise<void> {
 }
 
 /** Bọc dữ liệu vào envelope thành công 200. */
-function ok<TData>(message: string, data?: TData): ApiEnvelope<TData> {
+function ok<TData>(message: string, data?: TData): TApiEnvelope<TData> {
   return {
     data,
     message,
@@ -33,7 +33,7 @@ function ok<TData>(message: string, data?: TData): ApiEnvelope<TData> {
   };
 }
 
-const MOCK_USER: MockUserProfile = {
+const MOCK_USER: TMockUserProfile = {
   id: 'us_jujistu_mock_1',
   email: 'athlete@jujistu.app',
   full_name: 'Jujitsu Athlete',
@@ -72,7 +72,7 @@ export function hasMockApiResponse(path: string): boolean {
 /** Trả response dựng sẵn cho path sau một độ trễ giả lập. Chỉ là điểm mock, không phải dữ liệu production. */
 export async function mockApiRequest<TResponse>(
   path: string,
-  options: ApiRequestOptions = {},
+  options: TApiRequestOptions = {},
 ): Promise<TResponse> {
   await waitForMockLatency();
 

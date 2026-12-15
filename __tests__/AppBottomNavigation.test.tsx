@@ -11,9 +11,9 @@ const path = require('path');
 
 import { AppBottomNavigation, AppIcon } from '@jujistu/ui';
 import type {
-  AppBottomNavigationProps,
-  BottomNavigationIconNameSource,
-  BottomNavigationItemData,
+  IAppBottomNavigationProps,
+  IBottomNavigationIconNameSource,
+  IBottomNavigationItemData,
 } from '@jujistu/ui';
 import * as PublicUi from '@jujistu/ui';
 import { BottomNavigationItem } from '../src/ui/organisms/bottom-navigation-item';
@@ -29,9 +29,9 @@ import {
 // ---------------------------------------------------------------------------
 
 function makeIconSlot(
-  name: BottomNavigationIconNameSource['iconName'],
+  name: IBottomNavigationIconNameSource['iconName'],
   size: number,
-): BottomNavigationIconNameSource {
+): IBottomNavigationIconNameSource {
   return { iconName: name, size };
 }
 
@@ -42,7 +42,7 @@ const SHOP_INACTIVE = makeIconSlot('shopInactive', 20);
 const MISSION_ACTIVE = makeIconSlot('missionActive', 26);
 const MISSION_INACTIVE = makeIconSlot('missionInactive', 26);
 
-const FIVE_ITEMS: ReadonlyArray<BottomNavigationItemData<string>> = [
+const FIVE_ITEMS: ReadonlyArray<IBottomNavigationItemData<string>> = [
   {
     key: 'home',
     label: 'Home',
@@ -77,7 +77,7 @@ const FIVE_ITEMS: ReadonlyArray<BottomNavigationItemData<string>> = [
 ];
 
 function renderNav(
-  props: Partial<AppBottomNavigationProps<string>> = {},
+  props: Partial<IAppBottomNavigationProps<string>> = {},
 ): ReactTestRenderer.ReactTestRenderer {
   let tree!: ReactTestRenderer.ReactTestRenderer;
   act(() => {
@@ -554,7 +554,7 @@ describe('AppBottomNavigation — 17. Public barrel contract', () => {
     expect((PublicUi as any).BOTTOM_NAV_ACTIVE_LABEL_GRADIENT).toBeUndefined();
   });
 
-  it('exports BottomNavigationIconNameSource and BottomNavigationIconSlot types (verified at JS level via undefined check)', () => {
+  it('exports IBottomNavigationIconNameSource and TBottomNavigationIconSlot types (verified at JS level via undefined check)', () => {
     // Type-only exports — verified at TS compilation time; no runtime value
     expect(true).toBe(true);
   });

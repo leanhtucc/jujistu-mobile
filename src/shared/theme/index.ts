@@ -1,14 +1,14 @@
-export { primitiveColors, type PrimitiveColors } from './tokens/colors';
-export { spacing, type Spacing } from './tokens/spacing';
-export { radius, type Radius } from './tokens/radius';
-export { borderWidth, type BorderWidth } from './tokens/border-width';
-export { opacity, type Opacity } from './tokens/opacity';
-export { elevation, type ElevationLevel } from './tokens/elevation';
+export { primitiveColors, type TPrimitiveColors } from './tokens/colors';
+export { spacing, type TSpacing } from './tokens/spacing';
+export { radius, type TRadius } from './tokens/radius';
+export { borderWidth, type TBorderWidth } from './tokens/border-width';
+export { opacity, type TOpacity } from './tokens/opacity';
+export { elevation, type TElevationLevel } from './tokens/elevation';
 export {
   motionDuration,
   motionEasing,
-  type MotionDuration,
-  type MotionEasing,
+  type TMotionDuration,
+  type TMotionEasing,
 } from './tokens/motion';
 export {
   fontFamilies,
@@ -16,25 +16,25 @@ export {
   fontWeights,
   lineHeights,
   letterSpacings,
-  type FontFamilies,
-  type FontSizes,
-  type FontWeights,
-  type LineHeights,
-  type LetterSpacings,
+  type TFontFamilies,
+  type TFontSizes,
+  type TFontWeights,
+  type TLineHeights,
+  type TLetterSpacings,
 } from './tokens/typography';
-export { semanticColors, type SemanticColors } from './semantic/colors';
+export { semanticColors, type TSemanticColors } from './semantic/colors';
 export { semanticColors as colors } from './semantic/colors';
 export {
   semanticGradients,
-  type SemanticGradients,
+  type TSemanticGradients,
 } from './semantic/gradients';
 export {
   typography,
   componentTypography,
   dsTypography,
-  type DsTypography,
-  type Typography,
-  type ComponentTypography,
+  type TDsTypography,
+  type TTypography,
+  type TComponentTypography,
 } from './semantic/typography';
-export { theme, type Theme } from './theme';
+export { theme, type TTheme } from './theme';
 export { useAppTheme } from './useAppTheme';

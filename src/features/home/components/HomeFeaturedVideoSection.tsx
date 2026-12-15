@@ -3,7 +3,10 @@ import { AppIcon, AppPressable } from '@jujistu/ui';
 import React from 'react';
 import { Image, ScrollView, StyleSheet, Text, View } from 'react-native';
 
-import { HOME_FEATURED_VIDEOS, type HomeVideoItem } from '../data/home-content';
+import {
+  HOME_FEATURED_VIDEOS,
+  type IHomeVideoItem,
+} from '../data/home-content';
 
 const FIGMA_SECTION_WIDTH = 364;
 const VIDEO_WIDTH = 166;
@@ -28,10 +31,10 @@ export function resolveHomeFeaturedVideoGeometry(windowWidth: number) {
   } as const;
 }
 
-export interface HomeFeaturedVideoSectionProps {
-  readonly items?: ReadonlyArray<HomeVideoItem>;
+export interface IHomeFeaturedVideoSectionProps {
+  readonly items?: ReadonlyArray<IHomeVideoItem>;
   readonly onPressAll?: () => void;
-  readonly onPressItem?: (item: HomeVideoItem) => void;
+  readonly onPressItem?: (item: IHomeVideoItem) => void;
 }
 
 /** Hàng video nổi bật, có link "xem tất cả"; bấm card gọi `onPressItem`. */
@@ -39,7 +42,7 @@ export function HomeFeaturedVideoSection({
   items = HOME_FEATURED_VIDEOS,
   onPressAll,
   onPressItem,
-}: HomeFeaturedVideoSectionProps) {
+}: IHomeFeaturedVideoSectionProps) {
   return (
     <View style={styles.root}>
       <View style={styles.header}>

@@ -9,14 +9,14 @@
  */
 import { TOURNAMENT_MOCK_TODAY } from '../../../src/features/tournaments/data/tournament-content';
 import type {
-  DivisionResult,
-  MedalTableRow,
-  Tournament,
-  TournamentDay,
-  TournamentLevel,
-  TournamentSession,
+  IDivisionResult,
+  IMedalTableRow,
+  ITournament,
+  ITournamentDay,
+  TTournamentLevel,
+  ITournamentSession,
 } from '../../../src/features/tournaments/types/tournament.types';
-import type { SessionClock } from '../../../src/features/tournaments/data/tournament-selectors';
+import type { ISessionClock } from '../../../src/features/tournaments/data/tournament-selectors';
 
 /** Shifts an ISO `YYYY-MM-DD` date by whole days (UTC maths, so DST cannot interfere). */
 export function shiftIsoDate(iso: string, days: number): string {
@@ -32,11 +32,11 @@ export const FIXTURE_TODAY = TOURNAMENT_MOCK_TODAY;
 /** Builds a tournament with sane defaults; only the varying fields are passed. */
 function makeTournament(
   id: string,
-  level: TournamentLevel,
+  level: TTournamentLevel,
   startOffset: number,
   endOffset: number,
-  extra: Partial<Tournament> = {},
-): Tournament {
+  extra: Partial<ITournament> = {},
+): ITournament {
   const startDate = shiftIsoDate(FIXTURE_TODAY, startOffset);
   const endDate = shiftIsoDate(FIXTURE_TODAY, endOffset);
   return {
@@ -136,7 +136,7 @@ export const TOURNAMENT_FINISHED_FULL = makeTournament(
 );
 
 /** One tournament per status and level, in no particular order, for list tests. */
-export const TOURNAMENT_FIXTURES: readonly Tournament[] = [
+export const TOURNAMENT_FIXTURES: readonly ITournament[] = [
   TOURNAMENT_FAR_PAST,
   TOURNAMENT_STARTS_TOMORROW,
   TOURNAMENT_ONGOING,
@@ -149,7 +149,7 @@ export const TOURNAMENT_FIXTURES: readonly Tournament[] = [
 ];
 
 /** Empty list: a level filter that matches nothing. */
-export const NO_TOURNAMENTS: readonly Tournament[] = [];
+export const NO_TOURNAMENTS: readonly ITournament[] = [];
 
 /** Reference dates around the mock day. */
 export const FIXTURE_DATES = {
@@ -161,7 +161,7 @@ export const FIXTURE_DATES = {
 } as const;
 
 /** Session clocks: before, at, inside, and after the 30-minute session window. */
-export const SESSION_CLOCKS: Readonly<Record<string, SessionClock>> = {
+export const SESSION_CLOCKS: Readonly<Record<string, ISessionClock>> = {
   /** Day 5 of the national event, 5 minutes before the 20:00 final. */
   beforeStart: { todayIndex: 4, nowMinutes: 19 * 60 + 55 },
   /** Exactly the start minute of the 20:00 final. */
@@ -177,20 +177,20 @@ export const SESSION_CLOCKS: Readonly<Record<string, SessionClock>> = {
 };
 
 /** A tiny two-day schedule with one face-off, for components that take explicit props. */
-export const SCHEDULE_DAYS: readonly TournamentDay[] = [
+export const SCHEDULE_DAYS: readonly ITournamentDay[] = [
   { index: 0, dateLabel: 'T2 · 01/01', focus: 'Khai mạc' },
   { index: 1, dateLabel: 'T3 · 02/01', focus: 'Chung kết' },
 ];
 
 /** Sessions with and without the face-off flag. */
-export const SESSION_WITH_FACE_OFF: TournamentSession = {
+export const SESSION_WITH_FACE_OFF: ITournamentSession = {
   time: '20:00',
   kind: 'CHUNG KẾT',
   title: 'Fixture final',
   mats: 'THẢM 1',
   isFaceOff: true,
 };
-export const SESSION_PLAIN: TournamentSession = {
+export const SESSION_PLAIN: ITournamentSession = {
   time: '08:00',
   kind: 'VÒNG LOẠI',
   title: 'Fixture heats',
@@ -198,7 +198,7 @@ export const SESSION_PLAIN: TournamentSession = {
 };
 
 /** Division with all three medals; the gold medallist has an athlete profile. */
-export const RESULT_FULL_PODIUM: DivisionResult = {
+export const RESULT_FULL_PODIUM: IDivisionResult = {
   division: 'Fixture -60kg',
   finalSummary: 'Final: A beat B on points',
   medals: [
@@ -214,23 +214,23 @@ export const RESULT_FULL_PODIUM: DivisionResult = {
 };
 
 /** Division where nobody entered: no medals at all. */
-export const RESULT_NO_MEDALS: DivisionResult = {
+export const RESULT_NO_MEDALS: IDivisionResult = {
   division: 'Fixture empty division',
   finalSummary: 'No entries',
   medals: [],
 };
 
 /** Results lists: populated and empty. */
-export const RESULTS_POPULATED: readonly DivisionResult[] = [
+export const RESULTS_POPULATED: readonly IDivisionResult[] = [
   RESULT_FULL_PODIUM,
   RESULT_NO_MEDALS,
 ];
-export const RESULTS_EMPTY: readonly DivisionResult[] = [];
+export const RESULTS_EMPTY: readonly IDivisionResult[] = [];
 
 /** Medal table: a tie on gold broken by silver, plus a team with zero medals. */
-export const MEDAL_ROWS: readonly MedalTableRow[] = [
+export const MEDAL_ROWS: readonly IMedalTableRow[] = [
   { rank: 1, team: 'Team A', gold: 3, silver: 1, bronze: 0, total: 4 },
   { rank: 2, team: 'Team B', gold: 3, silver: 0, bronze: 2, total: 5 },
   { rank: 3, team: 'Team C', gold: 0, silver: 0, bronze: 0, total: 0 },
 ];
-export const MEDAL_ROWS_EMPTY: readonly MedalTableRow[] = [];
+export const MEDAL_ROWS_EMPTY: readonly IMedalTableRow[] = [];

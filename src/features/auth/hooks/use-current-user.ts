@@ -1,15 +1,15 @@
 import { useQuery } from '@tanstack/react-query';
 
 import { getCurrentUser } from '../services/auth-service';
-import type { UserProfile } from '../types/auth.types';
+import type { IUserProfile } from '../types/auth.types';
 import { authQueryKeys } from './auth-query-keys';
 
-export interface UseCurrentUserOptions {
+export interface IUseCurrentUserOptions {
   enabled?: boolean;
 }
 
-export interface UseCurrentUserResult {
-  user: UserProfile | null;
+export interface IUseCurrentUserResult {
+  user: IUserProfile | null;
   isLoading: boolean;
   isError: boolean;
   error: Error | null;
@@ -19,9 +19,9 @@ export interface UseCurrentUserResult {
 
 /** Hook lấy hồ sơ người dùng đang đăng nhập; truyền `signal` để huỷ request và dùng query key riêng của auth. */
 export function useCurrentUser(
-  options?: UseCurrentUserOptions,
-): UseCurrentUserResult {
-  const query = useQuery<UserProfile, Error>({
+  options?: IUseCurrentUserOptions,
+): IUseCurrentUserResult {
+  const query = useQuery<IUserProfile, Error>({
     queryKey: authQueryKeys.currentUser(),
     queryFn: ({ signal }) => getCurrentUser({ signal }),
     enabled: options?.enabled,

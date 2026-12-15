@@ -3,7 +3,7 @@ import { AppIcon, AppIconButton } from '@jujistu/ui';
 import React, { useEffect, useRef } from 'react';
 import { StyleSheet, TextInput, View } from 'react-native';
 
-export interface VideoSearchHeaderProps {
+export interface IVideoSearchHeaderProps {
   readonly onBack: () => void;
   readonly onChangeText: (value: string) => void;
   readonly value: string;
@@ -14,7 +14,7 @@ export function VideoSearchHeader({
   onBack,
   onChangeText,
   value,
-}: VideoSearchHeaderProps) {
+}: IVideoSearchHeaderProps) {
   const inputRef = useRef<React.ElementRef<typeof TextInput>>(null);
 
   // Focus ô nhập sau frame đầu để bàn phím mở ngay khi vào màn tìm kiếm

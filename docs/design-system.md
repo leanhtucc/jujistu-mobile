@@ -141,7 +141,7 @@ The project uses a build-time, manual glyph registry pipeline (`ADR-0004`):
 - Feature and screen folders do not own icon copies or runtime image assets.
 - Glyphs are SVGR-compiled TypeScript components stored in `src/ui/atoms/icon/glyphs/`.
 - Only verified, canonical Figma glyphs are registered in `glyphs.ts`.
-- The public `IconName` type union is derived directly from `keyof typeof glyphs`.
+- The public `TIconName` type union is derived directly from `keyof typeof glyphs`.
 
 Current Verified Glyphs include:
 

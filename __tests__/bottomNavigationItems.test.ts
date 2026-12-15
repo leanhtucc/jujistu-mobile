@@ -6,11 +6,11 @@ const path = require('path');
 
 import {
   BOTTOM_NAVIGATION_ITEMS,
-  type BottomNavigationProductKey,
+  type TBottomNavigationProductKey,
 } from '@jujistu/app/navigation/bottom-navigation-items';
 import { TAB_ICON_ASSETS } from '@jujistu/app/navigation/tab-icon-assets';
 
-const EXPECTED_KEYS: readonly BottomNavigationProductKey[] = [
+const EXPECTED_KEYS: readonly TBottomNavigationProductKey[] = [
   'home',
   'shop',
   'tournament',
@@ -78,7 +78,7 @@ describe('BOTTOM_NAVIGATION_ITEMS', () => {
     const source = fs.readFileSync(sourcePath, 'utf8');
 
     expect(source).toMatch(
-      /import type \{ BottomNavigationItemData \} from '@jujistu\/ui';/,
+      /import type \{ IBottomNavigationItemData \} from '@jujistu\/ui';/,
     );
     expect(source).not.toMatch(/(?:src\/ui|@jujistu\/ui)\/organisms/);
   });

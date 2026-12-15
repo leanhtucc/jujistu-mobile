@@ -2,18 +2,18 @@ import {
   tokenManager,
   setTokenStorage,
   KeychainTokenStorage,
-  type TokenPair,
-  type TokenStorage,
+  type ITokenPair,
+  type ITokenStorage,
 } from '@jujistu/shared/services/api/token-manager';
 
-class TestTokenStorage implements TokenStorage {
-  private tokens: TokenPair | null = null;
+class TestTokenStorage implements ITokenStorage {
+  private tokens: ITokenPair | null = null;
 
   async getTokens() {
     return this.tokens;
   }
 
-  async saveTokens(tokens: TokenPair) {
+  async saveTokens(tokens: ITokenPair) {
     this.tokens = tokens;
   }
 
@@ -34,7 +34,7 @@ describe('tokenManager', () => {
   });
 
   it('saves and retrieves tokens', async () => {
-    const tokens: TokenPair = {
+    const tokens: ITokenPair = {
       accessToken: 'access-123',
       refreshToken: 'refresh-456',
     };
@@ -75,7 +75,7 @@ describe('tokenManager', () => {
 describe('KeychainTokenStorage', () => {
   it('saves and retrieves tokens using Keychain mock', async () => {
     const keychainStorage = new KeychainTokenStorage();
-    const tokens: TokenPair = {
+    const tokens: ITokenPair = {
       accessToken: 'kc-access-test',
       refreshToken: 'kc-refresh-test',
     };

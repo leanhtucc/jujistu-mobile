@@ -7,15 +7,15 @@
  * Not here: assertions (the test owns those) and anything under `src/`.
  */
 import type {
-  MissionDefinition,
-  MissionProgress,
-  MissionStatus,
-  StreakDay,
-  StreakDayState,
+  IMissionDefinition,
+  IMissionProgress,
+  TMissionStatus,
+  IStreakDay,
+  TStreakDayState,
 } from '@jujistu/features/missions/types/mission.types';
 
 /** One-step daily mission with a normal reward. */
-export const MISSION_DEF_SINGLE_STEP: MissionDefinition = {
+export const MISSION_DEF_SINGLE_STEP: IMissionDefinition = {
   id: 'fx-daily-single',
   icon: 'calendarCheck',
   title: 'Fixture single step',
@@ -24,7 +24,7 @@ export const MISSION_DEF_SINGLE_STEP: MissionDefinition = {
 };
 
 /** Multi-step daily mission, so a progress bar is shown. */
-export const MISSION_DEF_MULTI_STEP: MissionDefinition = {
+export const MISSION_DEF_MULTI_STEP: IMissionDefinition = {
   id: 'fx-daily-multi',
   icon: 'playCirclePhosphor',
   title: 'Fixture three steps',
@@ -33,7 +33,7 @@ export const MISSION_DEF_MULTI_STEP: MissionDefinition = {
 };
 
 /** System-recorded mission: `target` 0 means no player action. */
-export const MISSION_DEF_SYSTEM_RECORDED: MissionDefinition = {
+export const MISSION_DEF_SYSTEM_RECORDED: IMissionDefinition = {
   id: 'fx-daily-system',
   icon: 'youtubeLogo',
   title: 'Fixture system recorded',
@@ -42,7 +42,7 @@ export const MISSION_DEF_SYSTEM_RECORDED: MissionDefinition = {
 };
 
 /** Edge: a mission that pays nothing. */
-export const MISSION_DEF_ZERO_REWARD: MissionDefinition = {
+export const MISSION_DEF_ZERO_REWARD: IMissionDefinition = {
   id: 'fx-daily-zero',
   icon: 'medal',
   title: 'Fixture zero reward',
@@ -51,7 +51,7 @@ export const MISSION_DEF_ZERO_REWARD: MissionDefinition = {
 };
 
 /** Edge: a reward large enough to need two thousands separators. */
-export const MISSION_DEF_MAX_REWARD: MissionDefinition = {
+export const MISSION_DEF_MAX_REWARD: IMissionDefinition = {
   id: 'fx-daily-max',
   icon: 'target',
   title: 'Fixture max reward',
@@ -60,7 +60,7 @@ export const MISSION_DEF_MAX_REWARD: MissionDefinition = {
 };
 
 /** Edge: a title long enough to wrap several lines. */
-export const MISSION_DEF_LONG_TITLE: MissionDefinition = {
+export const MISSION_DEF_LONG_TITLE: IMissionDefinition = {
   id: 'fx-daily-long',
   icon: 'medal',
   title:
@@ -70,7 +70,7 @@ export const MISSION_DEF_LONG_TITLE: MissionDefinition = {
 };
 
 /** Weekly mission with a high target. */
-export const MISSION_DEF_WEEKLY_MULTI: MissionDefinition = {
+export const MISSION_DEF_WEEKLY_MULTI: IMissionDefinition = {
   id: 'fx-week-multi',
   icon: 'path',
   title: 'Fixture weekly seven steps',
@@ -79,7 +79,7 @@ export const MISSION_DEF_WEEKLY_MULTI: MissionDefinition = {
 };
 
 /** Weekly one-step mission. */
-export const MISSION_DEF_WEEKLY_SINGLE: MissionDefinition = {
+export const MISSION_DEF_WEEKLY_SINGLE: IMissionDefinition = {
   id: 'fx-week-single',
   icon: 'storefront',
   title: 'Fixture weekly single',
@@ -88,7 +88,7 @@ export const MISSION_DEF_WEEKLY_SINGLE: MissionDefinition = {
 };
 
 /** Daily list covering every kind of definition. */
-export const MISSION_DAILY_DEFINITIONS: readonly MissionDefinition[] = [
+export const MISSION_DAILY_DEFINITIONS: readonly IMissionDefinition[] = [
   MISSION_DEF_SINGLE_STEP,
   MISSION_DEF_MULTI_STEP,
   MISSION_DEF_SYSTEM_RECORDED,
@@ -98,13 +98,13 @@ export const MISSION_DAILY_DEFINITIONS: readonly MissionDefinition[] = [
 ];
 
 /** Weekly list. */
-export const MISSION_WEEKLY_DEFINITIONS: readonly MissionDefinition[] = [
+export const MISSION_WEEKLY_DEFINITIONS: readonly IMissionDefinition[] = [
   MISSION_DEF_WEEKLY_MULTI,
   MISSION_DEF_WEEKLY_SINGLE,
 ];
 
 /** Edge: no missions at all (empty tab). */
-export const MISSION_EMPTY_DEFINITIONS: readonly MissionDefinition[] = [];
+export const MISSION_EMPTY_DEFINITIONS: readonly IMissionDefinition[] = [];
 
 /**
  * One progress value per mission state.
@@ -118,10 +118,10 @@ export const MISSION_STATE_PROGRESS = {
   busy: { progress: 1, status: 'todo', busy: true },
   completed: { progress: 1, status: 'claimable', busy: false },
   claimed: { progress: 1, status: 'claimed', busy: false },
-} as const satisfies Record<string, MissionProgress>;
+} as const satisfies Record<string, IMissionProgress>;
 
 /** Every status the type allows, for exhaustive checks. */
-export const MISSION_ALL_STATUSES: readonly MissionStatus[] = [
+export const MISSION_ALL_STATUSES: readonly TMissionStatus[] = [
   'todo',
   'claimable',
   'claimed',
@@ -129,7 +129,7 @@ export const MISSION_ALL_STATUSES: readonly MissionStatus[] = [
 ];
 
 /** Progress map that puts the daily and weekly definitions in different states. */
-export const MISSION_PROGRESS_MIXED: Record<string, MissionProgress> = {
+export const MISSION_PROGRESS_MIXED: Record<string, IMissionProgress> = {
   [MISSION_DEF_SINGLE_STEP.id]: {
     progress: 1,
     status: 'claimable',
@@ -149,7 +149,7 @@ export const MISSION_PROGRESS_MIXED: Record<string, MissionProgress> = {
 };
 
 /** Every mission claimed: nothing is left to do. */
-export const MISSION_PROGRESS_ALL_CLAIMED: Record<string, MissionProgress> =
+export const MISSION_PROGRESS_ALL_CLAIMED: Record<string, IMissionProgress> =
   Object.fromEntries(
     [...MISSION_DAILY_DEFINITIONS, ...MISSION_WEEKLY_DEFINITIONS].map(
       definition => [
@@ -158,13 +158,13 @@ export const MISSION_PROGRESS_ALL_CLAIMED: Record<string, MissionProgress> =
           progress: definition.target,
           status: 'claimed',
           busy: false,
-        } satisfies MissionProgress,
+        } satisfies IMissionProgress,
       ],
     ),
   );
 
 /** Edge: progress with no entry for any mission (selectors fall back to `todo`). */
-export const MISSION_PROGRESS_NONE: Record<string, MissionProgress> = {};
+export const MISSION_PROGRESS_NONE: Record<string, IMissionProgress> = {};
 
 /** Wallet balances: empty, typical and very large. */
 export const MISSION_WALLET_COINS = {
@@ -175,9 +175,9 @@ export const MISSION_WALLET_COINS = {
 
 /** Builds a seven-day streak from day states. */
 function streak(
-  states: readonly StreakDayState[],
+  states: readonly TStreakDayState[],
   rewards: readonly number[],
-): readonly StreakDay[] {
+): readonly IStreakDay[] {
   return states.map((state, index) => ({
     index,
     reward: rewards[index],
@@ -197,25 +197,25 @@ export const STREAK_REWARDS_EDGE: readonly number[] = [
 ];
 
 /** Streak at 0: nothing done, today is the first day. */
-export const STREAK_DAYS_ZERO: readonly StreakDay[] = streak(
+export const STREAK_DAYS_ZERO: readonly IStreakDay[] = streak(
   ['today', 'locked', 'locked', 'locked', 'locked', 'locked', 'locked'],
   STREAK_REWARDS_NORMAL,
 );
 
 /** Streak in the middle: three done, today is the fourth. */
-export const STREAK_DAYS_MID: readonly StreakDay[] = streak(
+export const STREAK_DAYS_MID: readonly IStreakDay[] = streak(
   ['done', 'done', 'done', 'today', 'locked', 'locked', 'locked'],
   STREAK_REWARDS_NORMAL,
 );
 
 /** Streak at max: all seven done, no claim button. */
-export const STREAK_DAYS_MAX: readonly StreakDay[] = streak(
+export const STREAK_DAYS_MAX: readonly IStreakDay[] = streak(
   ['done', 'done', 'done', 'done', 'done', 'done', 'done'],
   STREAK_REWARDS_NORMAL,
 );
 
 /** Broken streak: a missed day (locked) sits between done days and today. */
-export const STREAK_DAYS_BROKEN: readonly StreakDay[] = streak(
+export const STREAK_DAYS_BROKEN: readonly IStreakDay[] = streak(
   ['done', 'done', 'locked', 'today', 'locked', 'locked', 'locked'],
   STREAK_REWARDS_EDGE,
 );

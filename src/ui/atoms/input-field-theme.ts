@@ -6,10 +6,10 @@ import {
   spacing,
 } from '@jujistu/shared/theme';
 
-import type { InputFieldSize } from './input-field.types';
+import type { TInputFieldSize } from './input-field.types';
 
 /** Trạng thái hiển thị của ô nhập, suy ra từ error, disabled, focus và giá trị. */
-export type InputVisualState =
+export type TInputVisualState =
   | 'default'
   | 'focused'
   | 'filled'
@@ -17,7 +17,7 @@ export type InputVisualState =
   | 'error';
 
 /** Kích thước, khoảng đệm và viền của ô nhập theo size. */
-export interface InputFieldSizeRecipe {
+export interface IInputFieldSizeRecipe {
   height: number;
   paddingHorizontal: number;
   paddingVertical: number;
@@ -27,7 +27,7 @@ export interface InputFieldSizeRecipe {
 }
 
 /** Màu sắc và độ mờ của ô nhập theo trạng thái hiển thị. */
-export interface InputFieldVisualRecipe {
+export interface IInputFieldVisualRecipe {
   backgroundColor: string;
   borderColor: string;
   textColor: string;
@@ -65,7 +65,7 @@ export function resolveInputVisualState({
   focused: boolean;
   disabled?: boolean;
   value: string;
-}): InputVisualState {
+}): TInputVisualState {
   if (error) {
     return 'error';
   }
@@ -87,8 +87,8 @@ export function resolveInputVisualState({
 
 /** Chọn recipe kích thước của ô nhập theo size (`sm` là mặc định). */
 export function resolveInputFieldSizeRecipe(
-  size: InputFieldSize,
-): InputFieldSizeRecipe {
+  size: TInputFieldSize,
+): IInputFieldSizeRecipe {
   if (size === 'lg') {
     return {
       height: 62,
@@ -112,8 +112,8 @@ export function resolveInputFieldSizeRecipe(
 
 /** Chọn recipe màu sắc của ô nhập theo trạng thái hiển thị. */
 export function resolveInputFieldVisualRecipe(
-  state: InputVisualState,
-): InputFieldVisualRecipe {
+  state: TInputVisualState,
+): IInputFieldVisualRecipe {
   // Phần dùng chung cho mọi trạng thái, từng trạng thái ghi đè phần khác biệt
   const common = {
     backgroundColor: inputFieldComponentTokens.surface,

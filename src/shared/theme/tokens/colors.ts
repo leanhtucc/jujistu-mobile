@@ -63,4 +63,4 @@ export const primitiveColors = {
   },
 } as const;
 
-export type PrimitiveColors = typeof primitiveColors;
+export type TPrimitiveColors = typeof primitiveColors;

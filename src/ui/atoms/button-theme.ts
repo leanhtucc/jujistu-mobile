@@ -9,9 +9,9 @@ import {
 } from '@jujistu/shared/theme';
 
 import type {
-  ButtonAppearance,
-  ButtonSize,
-  ButtonVariant,
+  TButtonAppearance,
+  TButtonSize,
+  TButtonVariant,
 } from './button.types';
 
 // Màu nền riêng của từng variant khi không dùng gradient
@@ -28,7 +28,7 @@ const buttonComponentTokens = {
 } as const;
 
 /** Style hiển thị của nút (màu nền, viền, gradient, độ mờ) theo trạng thái. */
-export interface AppButtonVisualRecipe {
+export interface IAppButtonVisualRecipe {
   backgroundColor?: string;
   foregroundColor: string;
   gradient?: {
@@ -41,7 +41,7 @@ export interface AppButtonVisualRecipe {
 }
 
 /** Kích thước, khoảng đệm và bo góc của nút theo size. */
-export interface AppButtonSizeRecipe {
+export interface IAppButtonSizeRecipe {
   height: number;
   paddingHorizontal: number;
   paddingVertical: number;
@@ -52,11 +52,11 @@ export interface AppButtonSizeRecipe {
 
 /** Chọn recipe hiển thị của nút theo variant, appearance, disabled và pressed. */
 export function resolveAppButtonVisualRecipe(
-  variant: ButtonVariant,
+  variant: TButtonVariant,
   disabled: boolean,
-  appearance: ButtonAppearance = 'filled',
+  appearance: TButtonAppearance = 'filled',
   pressed = false,
-): AppButtonVisualRecipe {
+): IAppButtonVisualRecipe {
   // Độ mờ: disabled mờ nhất, đang nhấn mờ nhẹ
   const resolvedOpacity = disabled
     ? opacity.disabled
@@ -138,9 +138,9 @@ export function resolveAppButtonVisualRecipe(
 
 /** Chọn recipe kích thước của nút; size `sm` thấp hơn một chút khi không có icon. */
 export function resolveAppButtonSizeRecipe(
-  size: ButtonSize,
+  size: TButtonSize,
   hasIcon: boolean,
-): AppButtonSizeRecipe {
+): IAppButtonSizeRecipe {
   if (size === 'lg') {
     return {
       height: 56,

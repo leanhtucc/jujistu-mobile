@@ -1,7 +1,7 @@
 import React from 'react';
 import Svg, { Path } from 'react-native-svg';
-import type { GlyphProps } from '../../icon.types';
-export function PhoneGlyph({ size, color }: GlyphProps) {
+import type { IGlyphProps } from '../../icon.types';
+export function PhoneGlyph({ size, color }: IGlyphProps) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
       <Path

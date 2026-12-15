@@ -1,12 +1,12 @@
 import { useSyncExternalStore } from 'react';
 
-import type { PurchasedTicket } from '../types/ticket.types';
+import type { IPurchasedTicket } from '../types/ticket.types';
 
 /**
  * Store trong bộ nhớ cho vé mua trong phiên này. Đóng vai ticket service để màn mua vé
  * và màn "vé của tôi" dùng chung một nguồn; sẽ được thay bằng hook gọi API.
  */
-let current: PurchasedTicket | null = null;
+let current: IPurchasedTicket | null = null;
 let purchases = 0;
 const listeners = new Set<() => void>();
 
@@ -24,12 +24,12 @@ function subscribe(listener: () => void): () => void {
 }
 
 /** Vé đã mua trong phiên, hoặc null nếu chưa mua. */
-export function getPurchasedTicket(): PurchasedTicket | null {
+export function getPurchasedTicket(): IPurchasedTicket | null {
   return current;
 }
 
 /** Lưu vé vừa mua, tăng bộ đếm lượt mua và thông báo cho các màn đang theo dõi. */
-export function savePurchasedTicket(ticket: PurchasedTicket): void {
+export function savePurchasedTicket(ticket: IPurchasedTicket): void {
   current = ticket;
   purchases += 1;
   emit();
@@ -48,7 +48,7 @@ export function resetTicketStore(): void {
 }
 
 /** Hook đọc vé đã mua và render lại khi store thay đổi. */
-export function usePurchasedTicket(): PurchasedTicket | null {
+export function usePurchasedTicket(): IPurchasedTicket | null {
   return useSyncExternalStore(
     subscribe,
     getPurchasedTicket,

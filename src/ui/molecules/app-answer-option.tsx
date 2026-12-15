@@ -9,7 +9,7 @@ import {
   resolveAnswerOptionColors,
   resolveAnswerOptionEffectiveState,
 } from './answer-option-theme';
-import type { AnswerOptionProps } from './answer-option.types';
+import type { IAnswerOptionProps } from './answer-option.types';
 
 // Kích thước ảnh tối đa của đáp án dạng ảnh (px)
 const IMAGE_MAX_SIZE = 140;
@@ -31,7 +31,7 @@ export function AppAnswerOption({
   accessibilityLabel,
   style,
   testID,
-}: AnswerOptionProps) {
+}: IAnswerOptionProps) {
   const [isPressed, setIsPressed] = useState(false);
   // Gộp state, selected và disabled thành trạng thái hiệu lực rồi suy ra cờ bấm/chọn
   const effectiveState = resolveAnswerOptionEffectiveState({

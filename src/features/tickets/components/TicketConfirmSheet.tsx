@@ -4,19 +4,19 @@ import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { MOCK_CONTACT_EMAIL } from '../data/ticket-content';
-import type { SummaryRow } from '../hooks/use-ticket-purchase';
-import type { PaymentMethod } from '../types/ticket.types';
+import type { ISummaryRow } from '../hooks/use-ticket-purchase';
+import type { TPaymentMethod } from '../types/ticket.types';
 
-export interface TicketConfirmSheetProps {
+export interface ITicketConfirmSheetProps {
   readonly visible: boolean;
-  readonly rows: readonly SummaryRow[];
+  readonly rows: readonly ISummaryRow[];
   readonly total: string;
-  readonly methods: readonly PaymentMethod[];
-  readonly method: PaymentMethod;
+  readonly methods: readonly TPaymentMethod[];
+  readonly method: TPaymentMethod;
   readonly paying: boolean;
   readonly payLabel: string;
   readonly onClose: () => void;
-  readonly onSelectMethod: (method: PaymentMethod) => void;
+  readonly onSelectMethod: (method: TPaymentMethod) => void;
   readonly onPay: () => void;
 }
 
@@ -35,7 +35,7 @@ export function TicketConfirmSheet({
   onClose,
   onSelectMethod,
   onPay,
-}: TicketConfirmSheetProps) {
+}: ITicketConfirmSheetProps) {
   return (
     <AppBottomSheet
       onClose={onClose}

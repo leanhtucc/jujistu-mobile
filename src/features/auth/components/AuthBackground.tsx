@@ -10,7 +10,7 @@ import { Image, StyleSheet, View } from 'react-native';
 const background = require('../../../../assets/image/backgrounds/bg_login.png');
 const log = createLogger('AuthBackground');
 
-type AuthBackgroundProps = PropsWithChildren<{
+type TAuthBackgroundProps = PropsWithChildren<{
   dimmed?: boolean;
   onReady?: () => void;
 }>;
@@ -23,7 +23,7 @@ export function AuthBackground({
   children,
   dimmed = false,
   onReady,
-}: AuthBackgroundProps) {
+}: TAuthBackgroundProps) {
   // Nền "ổn định" khi ảnh đã load hoặc load lỗi; hasLayout khi View đã đo xong
   const [backgroundSettled, setBackgroundSettled] = useState(false);
   const [hasLayout, setHasLayout] = useState(false);

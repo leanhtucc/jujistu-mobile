@@ -4,15 +4,15 @@ import { View } from 'react-native';
 import { semanticColors } from '@jujistu/shared/theme';
 
 import { glyphs } from './glyphs';
-import type { GlyphComponent, IconProps } from './icon.types';
+import type { TGlyphComponent, IIconProps } from './icon.types';
 
-export interface AppIconPresentationProps {
-  Glyph?: GlyphComponent;
+export interface IAppIconPresentationProps {
+  Glyph?: TGlyphComponent;
   size?: number;
   color?: string;
   accessibilityLabel?: string;
   accessible?: boolean;
-  style?: IconProps['style'];
+  style?: IIconProps['style'];
 }
 
 /** Component hiển thị thuần tuý, dùng làm điểm tách nội bộ để test. */
@@ -23,7 +23,7 @@ export function AppIconPresentation({
   accessibilityLabel,
   accessible,
   style,
-}: AppIconPresentationProps) {
+}: IAppIconPresentationProps) {
   // Không có glyph thì không vẽ gì
   if (!Glyph) {
     return null;
@@ -53,8 +53,8 @@ export function AppIcon({
   accessibilityLabel,
   accessible,
   style,
-}: IconProps) {
-  const Glyph = (glyphs as Record<string, GlyphComponent | undefined>)[name];
+}: IIconProps) {
+  const Glyph = (glyphs as Record<string, TGlyphComponent | undefined>)[name];
 
   return (
     <AppIconPresentation

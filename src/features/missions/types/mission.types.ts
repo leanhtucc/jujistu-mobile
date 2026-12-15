@@ -1,15 +1,15 @@
-import type { IconName } from '@jujistu/ui';
+import type { TIconName } from '@jujistu/ui';
 
-export type MissionTab = 'today' | 'week';
+export type TMissionTab = 'today' | 'week';
 
 /**
  * Nhiệm vụ `pending` do hệ thống ghi nhận nên không có nút hành động.
  */
-export type MissionStatus = 'todo' | 'claimable' | 'claimed' | 'pending';
+export type TMissionStatus = 'todo' | 'claimable' | 'claimed' | 'pending';
 
-export interface MissionDefinition {
+export interface IMissionDefinition {
   readonly id: string;
-  readonly icon: IconName;
+  readonly icon: TIconName;
   readonly title: string;
   /** Số Xu được cộng khi nhận thưởng. */
   readonly reward: number;
@@ -17,16 +17,16 @@ export interface MissionDefinition {
   readonly target: number;
 }
 
-export interface MissionProgress {
+export interface IMissionProgress {
   readonly progress: number;
-  readonly status: MissionStatus;
+  readonly status: TMissionStatus;
   /** True khi nội dung nhiệm vụ đang được mở. */
   readonly busy: boolean;
 }
 
-export interface MissionRowModel extends MissionDefinition {
+export interface IMissionRowModel extends IMissionDefinition {
   readonly progress: number;
-  readonly status: MissionStatus;
+  readonly status: TMissionStatus;
   readonly busy: boolean;
   /** Chỉ hiện tiến độ với nhiệm vụ nhiều bước. */
   readonly showProgress: boolean;
@@ -34,22 +34,22 @@ export interface MissionRowModel extends MissionDefinition {
   readonly progressLabel: string;
 }
 
-export type StreakDayState = 'done' | 'today' | 'locked';
+export type TStreakDayState = 'done' | 'today' | 'locked';
 
-export interface StreakDay {
+export interface IStreakDay {
   readonly index: number;
   readonly reward: number;
-  readonly state: StreakDayState;
+  readonly state: TStreakDayState;
   readonly isFinal: boolean;
 }
 
-export interface MissionToast {
+export interface IMissionToast {
   readonly message: string;
   /** Đổi sau mỗi toast để các thông báo trùng nội dung vẫn kích hoạt lại. */
   readonly key: number;
 }
 
-export type MissionAction =
+export type TMissionAction =
   | 'LOGIN'
   | 'WATCH_VIDEO'
   | 'WATCH_LIVE'
@@ -58,19 +58,19 @@ export type MissionAction =
   | 'BUY_PRODUCT';
 
 /** Nhiệm vụ do identity service trả về, kèm tiến độ của người dùng. */
-export interface RemoteMission {
+export interface IRemoteMission {
   readonly code: string;
   readonly title: string;
   readonly reward: number;
   readonly target: number;
-  readonly action: MissionAction;
+  readonly action: TMissionAction;
   /** Do server tự đếm (đăng nhập, mua hàng) nên dòng không có nút hành động. */
   readonly systemTracked: boolean;
   readonly progress: number;
   readonly status: 'IN_PROGRESS' | 'CLAIMABLE' | 'CLAIMED';
 }
 
-export interface MissionList {
+export interface IMissionList {
   /** Thời điểm ISO tiến độ của kỳ được đặt lại. */
   readonly resetsAt: string;
   readonly done: number;
@@ -78,14 +78,14 @@ export interface MissionList {
   /** Số đã nhận / tổng của cả tuần; không có ở server cũ chưa có tổng kết tuần. */
   readonly weekDone?: number;
   readonly weekTotal?: number;
-  readonly items: readonly RemoteMission[];
+  readonly items: readonly IRemoteMission[];
 }
 
-export interface WalletInfo {
+export interface IWalletInfo {
   readonly balance: number;
 }
 
-export interface StreakInfo {
+export interface IStreakInfo {
   /** Số ngày đã nhận trong chuỗi hiện tại. */
   readonly day: number;
   readonly claimedToday: boolean;

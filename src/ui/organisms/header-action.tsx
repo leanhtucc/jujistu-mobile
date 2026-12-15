@@ -10,7 +10,7 @@ import Svg, {
 import { semanticColors } from '@jujistu/shared/theme';
 
 import { AppIcon } from '../atoms/icon';
-import type { IconName } from '../atoms/icon';
+import type { TIconName } from '../atoms/icon';
 import {
   HEADER_ACTION_GRADIENT,
   HEADER_ACTION_INSIDE_STROKE,
@@ -19,8 +19,8 @@ import {
 } from './header-theme';
 
 /** Props của nút action ở hai đầu header. */
-export interface HeaderActionProps {
-  icon: IconName;
+export interface IHeaderActionProps {
+  icon: TIconName;
   onPress: () => void;
   accessibilityLabel: string;
   iconSize?: number;
@@ -82,7 +82,7 @@ export function HeaderActionComponent({
   onPress,
   accessibilityLabel,
   iconSize,
-}: HeaderActionProps) {
+}: IHeaderActionProps) {
   const resolvedSize = iconSize ?? resolveHeaderIconSize(icon);
 
   return (

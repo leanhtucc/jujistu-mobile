@@ -3,12 +3,12 @@ import { StyleSheet, View } from 'react-native';
 
 import { semanticColors } from '@jujistu/shared/theme';
 
-export interface OverlayProps {
+export interface IOverlayProps {
   visible: boolean;
 }
 
 /** Lớp phủ mờ che toàn bộ parent; ẩn khỏi accessibility và không render khi `visible` là false. */
-export function AppOverlay({ visible }: OverlayProps) {
+export function AppOverlay({ visible }: IOverlayProps) {
   if (!visible) {
     return null;
   }

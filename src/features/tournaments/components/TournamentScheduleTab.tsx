@@ -8,23 +8,23 @@ import {
   FACE_OFF_DONE_SUMMARY,
 } from '../data/tournament-content';
 import type {
-  SessionStatus,
-  TournamentDay,
-  TournamentSessionEntry,
+  TSessionStatus,
+  ITournamentDay,
+  ITournamentSessionEntry,
 } from '../types/tournament.types';
 
-export interface TournamentScheduleTabProps {
-  readonly days: readonly TournamentDay[];
-  readonly activeDay: TournamentDay;
+export interface ITournamentScheduleTabProps {
+  readonly days: readonly ITournamentDay[];
+  readonly activeDay: ITournamentDay;
   readonly todayIndex: number | null;
   readonly onSelectDay: (index: number) => void;
-  readonly sessions: readonly TournamentSessionEntry[];
+  readonly sessions: readonly ITournamentSessionEntry[];
   readonly onPressAthlete?: (athleteId: string) => void;
   readonly onPressWatch?: () => void;
 }
 
 // Màu nút mốc trên timeline theo trạng thái phiên thi đấu
-const DOT_COLORS: Record<SessionStatus, string> = {
+const DOT_COLORS: Record<TSessionStatus, string> = {
   now: semanticColors.action.primary,
   soon: semanticColors.text.accent,
   done: semanticColors.border.strong,
@@ -32,7 +32,7 @@ const DOT_COLORS: Record<SessionStatus, string> = {
 };
 
 // Màu chữ nhãn trạng thái của phiên
-const STATUS_TEXT_COLORS: Record<SessionStatus, string> = {
+const STATUS_TEXT_COLORS: Record<TSessionStatus, string> = {
   now: semanticColors.text.accent,
   soon: semanticColors.text.secondary,
   done: semanticColors.text.tertiary,
@@ -48,7 +48,7 @@ export function TournamentScheduleTab({
   sessions,
   onPressAthlete,
   onPressWatch,
-}: TournamentScheduleTabProps) {
+}: ITournamentScheduleTabProps) {
   return (
     <View style={styles.root} testID="tournament-schedule-tab">
       <View style={styles.dayGrid}>

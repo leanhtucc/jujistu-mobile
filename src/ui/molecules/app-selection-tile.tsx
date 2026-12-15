@@ -16,7 +16,7 @@ import {
   resolveSelectionTileTitleStyle,
   SELECTION_TILE_THEME,
 } from './selection-tile-theme';
-import type { SelectionTileProps } from './selection-tile.types';
+import type { ISelectionTileProps } from './selection-tile.types';
 
 /** Ô chọn lớn có icon/ảnh, tiêu đề, badge, mô tả và checkbox tuỳ chọn; màu theo state, checked, selected hoặc disabled. */
 export function AppSelectionTile({
@@ -36,7 +36,7 @@ export function AppSelectionTile({
   accessibilityLabel,
   style,
   testID,
-}: SelectionTileProps) {
+}: ISelectionTileProps) {
   const [isPressed, setIsPressed] = useState(false);
   // Gộp state, checked, selected, disabled thành trạng thái hiệu lực rồi suy ra cờ chọn/bấm
   const effectiveState = resolveSelectionTileEffectiveState({

@@ -5,12 +5,12 @@
  * Covers: playable VOD, live stream, unplayable source, list / empty list, search inputs, and resume-position edge values fed to the progress handler.
  * Not here: the real catalogue (see `video-content.ts`). Fake data only.
  */
-import type { FeaturedVideo } from '@jujistu/features/videos/types/video.types';
+import type { IFeaturedVideo } from '@jujistu/features/videos/types/video.types';
 
 const THUMBNAIL = { uri: 'https://example.test/videos/thumb.jpg' };
 
 /** Playable on-demand video. */
-export const VIDEO_VOD: FeaturedVideo = {
+export const VIDEO_VOD: IFeaturedVideo = {
   id: 'fx-vod',
   category: 'highlight',
   title: 'Đối đầu thử nghiệm',
@@ -22,7 +22,7 @@ export const VIDEO_VOD: FeaturedVideo = {
 };
 
 /** Live stream: HLS manifest and a LIVE duration label instead of a length. */
-export const VIDEO_LIVE: FeaturedVideo = {
+export const VIDEO_LIVE: IFeaturedVideo = {
   id: 'fx-live',
   category: 'full-fight',
   title: 'Trực tiếp chung kết thử nghiệm',
@@ -34,7 +34,7 @@ export const VIDEO_LIVE: FeaturedVideo = {
 };
 
 /** Unplayable source: empty URI, used to drive the error / retry state. */
-export const VIDEO_BROKEN_SOURCE: FeaturedVideo = {
+export const VIDEO_BROKEN_SOURCE: IFeaturedVideo = {
   ...VIDEO_VOD,
   id: 'fx-broken',
   title: 'Video hỏng nguồn',
@@ -42,7 +42,7 @@ export const VIDEO_BROKEN_SOURCE: FeaturedVideo = {
 };
 
 /** Very long title and channel name, for truncation. */
-export const VIDEO_LONG_TITLE: FeaturedVideo = {
+export const VIDEO_LONG_TITLE: IFeaturedVideo = {
   ...VIDEO_VOD,
   id: 'fx-long',
   category: 'news',
@@ -52,7 +52,7 @@ export const VIDEO_LONG_TITLE: FeaturedVideo = {
 };
 
 /** One video per category, in tab order. */
-export const VIDEO_LIST: readonly FeaturedVideo[] = [
+export const VIDEO_LIST: readonly IFeaturedVideo[] = [
   VIDEO_VOD,
   VIDEO_LIVE,
   VIDEO_LONG_TITLE,
@@ -60,10 +60,10 @@ export const VIDEO_LIST: readonly FeaturedVideo[] = [
 ];
 
 /** Single-item list. */
-export const VIDEO_LIST_SINGLE: readonly FeaturedVideo[] = [VIDEO_VOD];
+export const VIDEO_LIST_SINGLE: readonly IFeaturedVideo[] = [VIDEO_VOD];
 
 /** Empty list (no uploads). */
-export const VIDEO_LIST_EMPTY: readonly FeaturedVideo[] = [];
+export const VIDEO_LIST_EMPTY: readonly IFeaturedVideo[] = [];
 
 /** Search inputs for the library search box: padded/upper-case hit, no hit, blank. */
 export const VIDEO_SEARCH_QUERIES = {

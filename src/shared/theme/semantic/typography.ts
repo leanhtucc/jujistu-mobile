@@ -176,6 +176,6 @@ export const componentTypography = {
   },
 } as const satisfies Record<string, TextStyle>;
 
-export type DsTypography = typeof dsTypography;
-export type Typography = typeof typography;
-export type ComponentTypography = typeof componentTypography;
+export type TDsTypography = typeof dsTypography;
+export type TTypography = typeof typography;
+export type TComponentTypography = typeof componentTypography;

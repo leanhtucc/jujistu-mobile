@@ -6,16 +6,16 @@ import { appConfig } from '@jujistu/shared/config/appConfig';
 
 import { redactSensitiveValues } from './redact';
 
-export type LogLevel = 'debug' | 'info' | 'warn' | 'error';
+export type TLogLevel = 'debug' | 'info' | 'warn' | 'error';
 
-export interface Logger {
+export interface ILogger {
   debug(message: string, ...args: unknown[]): void;
   info(message: string, ...args: unknown[]): void;
   warn(message: string, ...args: unknown[]): void;
   error(message: string, ...args: unknown[]): void;
 }
 
-const LOG_LEVEL_PRIORITY: Record<LogLevel, number> = {
+const LOG_LEVEL_PRIORITY: Record<TLogLevel, number> = {
   debug: 0,
   info: 1,
   warn: 2,
@@ -28,19 +28,19 @@ const LOG_LEVEL_PRIORITY: Record<LogLevel, number> = {
  * - Bật debug logging (mặc định ở development/staging): ghi mọi level kể cả debug.
  * - Production hoặc tắt debug logging: chỉ ghi warn trở lên.
  */
-const minLevel: LogLevel = appConfig.enableDebugLogging ? 'debug' : 'warn';
+const minLevel: TLogLevel = appConfig.enableDebugLogging ? 'debug' : 'warn';
 
 /** Cho biết level này có đạt ngưỡng `minLevel` để được ghi hay không. */
-function shouldLog(level: LogLevel): boolean {
+function shouldLog(level: TLogLevel): boolean {
   return LOG_LEVEL_PRIORITY[level] >= LOG_LEVEL_PRIORITY[minLevel];
 }
 
 /** Ghép tag + level vào message, sau khi che dữ liệu nhạy cảm trong message. */
-function formatMessage(tag: string, level: LogLevel, message: string): string {
+function formatMessage(tag: string, level: TLogLevel, message: string): string {
   return `[${tag}] ${level.toUpperCase()}: ${redactSensitiveValues(message)}`;
 }
 
-const consoleMethods: Record<LogLevel, (...args: unknown[]) => void> = {
+const consoleMethods: Record<TLogLevel, (...args: unknown[]) => void> = {
   debug: console.debug,
   info: console.info,
   warn: console.warn,
@@ -59,9 +59,9 @@ const consoleMethods: Record<LogLevel, (...args: unknown[]) => void> = {
  * log.error('Token refresh failed', error);
  * ```
  */
-export function createLogger(tag: string): Logger {
+export function createLogger(tag: string): ILogger {
   // Bỏ qua level thấp hơn ngưỡng, còn lại in ra console tương ứng
-  function log(level: LogLevel, message: string, args: unknown[]): void {
+  function log(level: TLogLevel, message: string, args: unknown[]): void {
     if (!shouldLog(level)) {
       return;
     }

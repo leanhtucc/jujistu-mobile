@@ -6,12 +6,12 @@
  * so the read/unread mix is expressed through `UNREAD_IDS`.
  */
 import type {
-  NotificationItem,
-  NotificationTarget,
+  INotificationItem,
+  TNotificationTarget,
 } from '../../../src/features/notifications/types/notification.types';
 
-/** One target of every NotificationTarget variant, plus every tournament tab. */
-export const TARGETS: readonly NotificationTarget[] = [
+/** One target of every TNotificationTarget variant, plus every tournament tab. */
+export const TARGETS: readonly TNotificationTarget[] = [
   { type: 'tournament', tournamentId: 'nat26', tab: 'Lịch thi đấu' },
   { type: 'tournament', tournamentId: 'nat26', tab: 'Kết quả' },
   { type: 'tournament', tournamentId: 'nat26', tab: 'Tổng sắp' },
@@ -21,8 +21,8 @@ export const TARGETS: readonly NotificationTarget[] = [
 
 /** Builds a notification, overriding any field. */
 export function makeNotification(
-  overrides: Partial<NotificationItem> = {},
-): NotificationItem {
+  overrides: Partial<INotificationItem> = {},
+): INotificationItem {
   return {
     id: 'notif-fixture-1',
     icon: 'storefront',
@@ -55,7 +55,7 @@ export const NOTIFICATION_SHOP = makeNotification({
 });
 
 /** Notifications covering every target type. */
-export const NOTIFICATIONS_ALL_TARGETS: readonly NotificationItem[] = [
+export const NOTIFICATIONS_ALL_TARGETS: readonly INotificationItem[] = [
   NOTIFICATION_TOURNAMENT,
   NOTIFICATION_MISSIONS,
   NOTIFICATION_SHOP,
@@ -66,14 +66,14 @@ export const UNREAD_IDS: readonly string[] = [
   NOTIFICATION_MISSIONS.id,
 ];
 /** Empty list. */
-export const NOTIFICATIONS_EMPTY: readonly NotificationItem[] = [];
+export const NOTIFICATIONS_EMPTY: readonly INotificationItem[] = [];
 /** Edge case: very long title that must not break layout. */
 export const NOTIFICATION_LONG_TITLE = makeNotification({
   id: 'notif-long-title',
   title: 'Thông báo rất dài '.repeat(20).trim(),
 });
 /** Long list for scroll/performance paths (cycles through every target). */
-export const NOTIFICATIONS_LONG: readonly NotificationItem[] = Array.from(
+export const NOTIFICATIONS_LONG: readonly INotificationItem[] = Array.from(
   { length: 100 },
   (_, index) =>
     makeNotification({

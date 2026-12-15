@@ -1,10 +1,10 @@
 import React from 'react';
 import Svg, { Path } from 'react-native-svg';
 
-import type { GlyphProps } from '../icon.types';
+import type { IGlyphProps } from '../icon.types';
 
 /** Exact mail glyph exported from Figma node 24855:5539. */
-export function MailGlyph({ size, color }: GlyphProps) {
+export function MailGlyph({ size, color }: IGlyphProps) {
   return (
     <Svg accessible={false} height={size} viewBox="0 0 22 18" width={size}>
       <Path

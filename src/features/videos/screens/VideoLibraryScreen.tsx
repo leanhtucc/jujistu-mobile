@@ -11,10 +11,10 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { VideoCategoryTabs } from '../components/VideoCategoryTabs';
 import { VideoListItem } from '../components/VideoListItem';
 import { filterFeaturedVideos } from '../data/video-content';
-import type { VideoCategory } from '../types/video.types';
+import type { TVideoCategory } from '../types/video.types';
 import { VideoSearchHeader } from '../components/VideoSearchHeader';
 
-export interface VideoLibraryScreenProps {
+export interface IVideoLibraryScreenProps {
   readonly onBack: () => void;
   readonly onSelectVideo: (videoId: string) => void;
 }
@@ -23,13 +23,13 @@ export interface VideoLibraryScreenProps {
 export function VideoLibraryScreen({
   onBack,
   onSelectVideo,
-}: VideoLibraryScreenProps) {
+}: IVideoLibraryScreenProps) {
   const insets = useSafeAreaInsets();
   const responsive = useResponsive();
   const contentWidth = getResponsiveContentWidth(responsive, 0);
   // State danh mục đang chọn (mặc định faceoff) và chế độ tìm kiếm
   const [activeCategory, setActiveCategory] =
-    useState<VideoCategory>('faceoff');
+    useState<TVideoCategory>('faceoff');
   const [isSearching, setSearching] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   // Đang tìm kiếm thì tìm trên mọi danh mục theo từ khoá; ngược lại lọc theo tab danh mục

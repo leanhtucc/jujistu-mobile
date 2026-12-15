@@ -1,7 +1,7 @@
 import type {
-  PaymentMethod,
-  TicketEvent,
-  TicketZone,
+  TPaymentMethod,
+  ITicketEvent,
+  ITicketZone,
 } from '../types/ticket.types';
 
 /**
@@ -9,7 +9,7 @@ import type {
  * khi có API bán vé.
  */
 
-export const TICKET_EVENT: TicketEvent = {
+export const TICKET_EVENT: ITicketEvent = {
   name: 'Giải vô địch Jujitsu Quốc gia 2026',
   venue: 'Cung thể thao Tiên Sơn · Đà Nẵng',
   venueShort: 'TIÊN SƠN · ĐÀ NẴNG',
@@ -46,8 +46,8 @@ export const TICKET_EVENT: TicketEvent = {
   ],
 };
 
-/** Thứ tự khớp với `TicketSession.remaining`. */
-export const ZONES: readonly TicketZone[] = [
+/** Thứ tự khớp với `ITicketSession.remaining`. */
+export const ZONES: readonly ITicketZone[] = [
   {
     id: 'vip',
     name: 'VIP sát thảm',
@@ -88,7 +88,7 @@ export const MAX_GENERAL_TICKETS = 6;
 /** Khu ghế tự do còn nhiều hơn mức này thì hiện `TỰ DO`. */
 export const GENERAL_ADMISSION_URGENT_BELOW = 4;
 
-export const PAYMENT_METHODS: readonly PaymentMethod[] = [
+export const PAYMENT_METHODS: readonly TPaymentMethod[] = [
   'Ví MoMo',
   'VNPay QR',
   'Thẻ ATM',

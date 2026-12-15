@@ -7,20 +7,20 @@ import {
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import type { ZoneAvailability, ZoneId } from '../types/ticket.types';
+import type { IZoneAvailability, TZoneId } from '../types/ticket.types';
 
-export interface TicketSeatMapProps {
-  readonly zones: readonly ZoneAvailability[];
-  readonly onSelectZone: (zoneId: ZoneId) => void;
+export interface ITicketSeatMapProps {
+  readonly zones: readonly IZoneAvailability[];
+  readonly onSelectZone: (zoneId: TZoneId) => void;
 }
 
 /** Lấy khu theo id; sơ đồ luôn có đủ bốn khu a, b, c, vip nên không kiểm tra thiếu. */
-function find(zones: readonly ZoneAvailability[], id: ZoneId) {
-  return zones.find(item => item.zone.id === id) as ZoneAvailability;
+function find(zones: readonly IZoneAvailability[], id: TZoneId) {
+  return zones.find(item => item.zone.id === id) as IZoneAvailability;
 }
 
 /** Chọn màu viền, nền, chữ và chữ trạng thái theo khu: hết vé, đang chọn hoặc bình thường. */
-function zoneColors(item: ZoneAvailability) {
+function zoneColors(item: IZoneAvailability) {
   return {
     borderColor: item.soldOut
       ? semanticColors.border.strong
@@ -52,8 +52,8 @@ function ZoneButton({
   children,
   style,
 }: {
-  readonly item: ZoneAvailability;
-  readonly onPress: (zoneId: ZoneId) => void;
+  readonly item: IZoneAvailability;
+  readonly onPress: (zoneId: TZoneId) => void;
   readonly children: React.ReactNode;
   readonly style: object;
 }) {
@@ -89,9 +89,9 @@ function SideZone({
   onPress,
   style,
 }: {
-  readonly item: ZoneAvailability;
+  readonly item: IZoneAvailability;
   readonly letter: string;
-  readonly onPress: (zoneId: ZoneId) => void;
+  readonly onPress: (zoneId: TZoneId) => void;
   readonly style: object;
 }) {
   const colors = zoneColors(item);
@@ -110,7 +110,7 @@ function SideZone({
 }
 
 /** Sơ đồ địa điểm; mỗi khu hiện tình trạng còn vé và gọi `onSelectZone` khi bấm. */
-export function TicketSeatMap({ zones, onSelectZone }: TicketSeatMapProps) {
+export function TicketSeatMap({ zones, onSelectZone }: ITicketSeatMapProps) {
   const a = find(zones, 'a');
   const b = find(zones, 'b');
   const c = find(zones, 'c');

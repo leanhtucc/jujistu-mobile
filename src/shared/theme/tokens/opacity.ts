@@ -5,4 +5,4 @@ export const opacity = {
   full: 1,
 } as const;
 
-export type Opacity = typeof opacity;
+export type TOpacity = typeof opacity;

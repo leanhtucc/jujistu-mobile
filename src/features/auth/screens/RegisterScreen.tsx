@@ -26,7 +26,7 @@ import { AuthHero } from '../components/AuthHero';
 import { PrivacyPolicySheet } from '../components/PrivacyPolicySheet';
 import { useRegister } from '../hooks/use-register';
 
-type RegisterScreenProps = {
+type TRegisterScreenProps = {
   onLogin?: () => void;
 };
 
@@ -69,7 +69,7 @@ function validate(fields: {
 }
 
 /** Màn đăng ký: thu thập các trường, kiểm tra phía client rồi tạo tài khoản. */
-export function RegisterScreen({ onLogin }: RegisterScreenProps) {
+export function RegisterScreen({ onLogin }: TRegisterScreenProps) {
   const responsive = useResponsive();
   const contentWidth = getResponsiveContentWidth(responsive);
   // State form, trạng thái đồng ý và kết quả đăng ký từ hook

@@ -4,7 +4,7 @@
  * (vd `src/features/<feature>/services/*-api.types.ts`).
  */
 
-export type ApiEnvelope<TData = unknown> = {
+export type TApiEnvelope<TData = unknown> = {
   data?: TData;
   message: string;
   status: number;

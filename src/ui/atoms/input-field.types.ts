@@ -1,16 +1,16 @@
 import type { StyleProp, TextInputProps, ViewStyle } from 'react-native';
 
-import type { IconName } from './icon';
+import type { TIconName } from './icon';
 
-export type InputFieldSize = 'sm' | 'md' | 'lg';
-export type InputFieldStatus = 'neutral' | 'error';
+export type TInputFieldSize = 'sm' | 'md' | 'lg';
+export type TInputFieldStatus = 'neutral' | 'error';
 
-export interface InputFieldProps {
+export interface IInputFieldProps {
   value: string;
   onChangeText: (value: string) => void;
   placeholder?: string;
-  size?: InputFieldSize;
-  status?: InputFieldStatus;
+  size?: TInputFieldSize;
+  status?: TInputFieldStatus;
   error?: boolean;
   disabled?: boolean;
   secureTextEntry?: boolean;
@@ -23,5 +23,5 @@ export interface InputFieldProps {
   onSubmitEditing?: () => void;
   onBlur?: () => void;
   containerStyle?: StyleProp<ViewStyle>;
-  leadingIcon?: IconName;
+  leadingIcon?: TIconName;
 }

@@ -4,15 +4,15 @@ import {
   ROOT_ROUTES,
 } from '@jujistu/app/navigation/routes';
 import type {
-  AuthStackParamList,
-  MainStackParamList,
-  RootStackParamList,
+  TAuthStackParamList,
+  TMainStackParamList,
+  TRootStackParamList,
 } from '@jujistu/app/navigation/types';
 
 describe('navigation contract', () => {
   it('defines stable root route names for auth and main navigators', () => {
-    const authRoute: keyof RootStackParamList = ROOT_ROUTES.AUTH;
-    const mainRoute: keyof RootStackParamList = ROOT_ROUTES.MAIN;
+    const authRoute: keyof TRootStackParamList = ROOT_ROUTES.AUTH;
+    const mainRoute: keyof TRootStackParamList = ROOT_ROUTES.MAIN;
 
     expect(authRoute).toBe('Auth');
     expect(mainRoute).toBe('Main');
@@ -20,8 +20,8 @@ describe('navigation contract', () => {
   });
 
   it('defines stable auth route names', () => {
-    const welcomeRoute: keyof AuthStackParamList = AUTH_ROUTES.WELCOME;
-    const loginRoute: keyof AuthStackParamList = AUTH_ROUTES.LOGIN;
+    const welcomeRoute: keyof TAuthStackParamList = AUTH_ROUTES.WELCOME;
+    const loginRoute: keyof TAuthStackParamList = AUTH_ROUTES.LOGIN;
 
     expect(welcomeRoute).toBe('Welcome');
     expect(loginRoute).toBe('Login');
@@ -33,7 +33,7 @@ describe('navigation contract', () => {
   });
 
   it('defines stable main route names', () => {
-    const homeRoute: keyof MainStackParamList = MAIN_ROUTES.HOME;
+    const homeRoute: keyof TMainStackParamList = MAIN_ROUTES.HOME;
 
     expect(homeRoute).toBe('Home');
     expect(Object.values(MAIN_ROUTES)).toEqual([

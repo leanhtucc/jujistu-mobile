@@ -11,8 +11,8 @@ import {
 
 import {
   HOME_SHORTCUTS,
-  type HomeMode,
-  type HomeShortcut,
+  type THomeMode,
+  type IHomeShortcut,
 } from '../data/home-content';
 
 const FIGMA_ITEM_WIDTH = 104;
@@ -36,17 +36,17 @@ export function resolveHomeQuickActionGeometry(windowWidth: number) {
   } as const;
 }
 
-export interface HomeQuickActionsProps {
-  readonly mode?: HomeMode;
-  readonly shortcuts?: ReadonlyArray<HomeShortcut>;
-  readonly onPressAction?: (shortcut: HomeShortcut) => void;
+export interface IHomeQuickActionsProps {
+  readonly mode?: THomeMode;
+  readonly shortcuts?: ReadonlyArray<IHomeShortcut>;
+  readonly onPressAction?: (shortcut: IHomeShortcut) => void;
 }
 
 /** Hàng lối tắt (vé, nhiệm vụ, shop...). `mode` là `guest` hoặc `authenticated` (chưa dùng). */
 export function HomeQuickActions({
   shortcuts = HOME_SHORTCUTS,
   onPressAction,
-}: HomeQuickActionsProps) {
+}: IHomeQuickActionsProps) {
   const { width } = useWindowDimensions();
   // Bốn ô vừa khít một hàng; nhiều hơn bốn ô thì cuộn ngang
   const tileSize = Math.min(76, Math.floor((width - 32 - TILE_GAP * 3) / 4));

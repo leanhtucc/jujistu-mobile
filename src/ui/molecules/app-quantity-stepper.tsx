@@ -5,7 +5,7 @@ import { dsTypography, semanticColors } from '@jujistu/shared/theme';
 
 import { AppIconButton } from '../atoms/app-icon-button';
 
-export interface QuantityStepperProps {
+export interface IQuantityStepperProps {
   readonly value: number;
   readonly onDecrement: () => void;
   readonly onIncrement: () => void;
@@ -28,7 +28,7 @@ export function AppQuantityStepper({
   incrementDisabled = false,
   size = 'md',
   testID = 'app-quantity-stepper',
-}: QuantityStepperProps) {
+}: IQuantityStepperProps) {
   return (
     <View style={styles.root} testID={testID}>
       <AppIconButton

@@ -14,14 +14,17 @@ import { useTicketPass } from '../hooks/use-ticket-pass';
 
 const CONTENT_MAX_WIDTH = 720;
 
-export interface MyTicketsScreenProps {
+export interface IMyTicketsScreenProps {
   readonly onBack: () => void;
   /** Mở luồng mua vé từ trạng thái chưa có vé. */
   readonly onBuyTicket?: () => void;
 }
 
 /** Màn hình hiển thị thẻ vé đã mua (TicketPass) cùng các nút hành động; chưa có vé thì hiện lời mời mua. */
-export function MyTicketsScreen({ onBack, onBuyTicket }: MyTicketsScreenProps) {
+export function MyTicketsScreen({
+  onBack,
+  onBuyTicket,
+}: IMyTicketsScreenProps) {
   const insets = useSafeAreaInsets();
   const pass = useTicketPass();
 

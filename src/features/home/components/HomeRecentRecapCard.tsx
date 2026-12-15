@@ -3,10 +3,10 @@ import { AppIcon, AppPressable } from '@jujistu/ui';
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { HOME_RECENT_RECAP, type HomeRecentRecap } from '../data/home-content';
+import { HOME_RECENT_RECAP, type IHomeRecentRecap } from '../data/home-content';
 
-export interface HomeRecentRecapCardProps {
-  readonly recap?: HomeRecentRecap;
+export interface IHomeRecentRecapCardProps {
+  readonly recap?: IHomeRecentRecap;
   readonly onPressResults?: () => void;
 }
 
@@ -14,7 +14,7 @@ export interface HomeRecentRecapCardProps {
 export function HomeRecentRecapCard({
   recap = HOME_RECENT_RECAP,
   onPressResults,
-}: HomeRecentRecapCardProps) {
+}: IHomeRecentRecapCardProps) {
   return (
     <View style={styles.root}>
       <AppPressable

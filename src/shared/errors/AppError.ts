@@ -3,7 +3,7 @@
  * để error boundary, logger và http-client phân biệt được lỗi vận hành với crash bất ngờ.
  */
 
-export type AppErrorCode =
+export type TAppErrorCode =
   | 'NETWORK_ERROR'
   | 'AUTHENTICATION_ERROR'
   | 'VALIDATION_ERROR'
@@ -15,13 +15,13 @@ export type AppErrorCode =
  * cờ `isOperational` cho handler toàn cục chọn giữa phục hồi nhẹ nhàng và báo crash.
  */
 export class AppError extends Error {
-  readonly code: AppErrorCode;
+  readonly code: TAppErrorCode;
   readonly isOperational: boolean;
   override readonly cause?: Error;
 
   constructor(
     message: string,
-    code: AppErrorCode = 'UNKNOWN_ERROR',
+    code: TAppErrorCode = 'UNKNOWN_ERROR',
     options?: { isOperational?: boolean; cause?: Error },
   ) {
     super(message);

@@ -1,12 +1,12 @@
 import type {
-  OrderStatus,
-  ProductTagVariant,
-  ShopTag,
-  ShopTagFilter,
+  TOrderStatus,
+  TProductTagVariant,
+  TShopTag,
+  TShopTagFilter,
 } from '../types/shop.types';
 
 /** Các chip lọc theo thứ tự hiển thị; server gắn tag sản phẩm HOT / POPULAR / NEW. */
-export const SHOP_TAGS: readonly { key: ShopTagFilter; label: string }[] = [
+export const SHOP_TAGS: readonly { key: TShopTagFilter; label: string }[] = [
   { key: 'ALL', label: 'Tất cả' },
   { key: 'HOT', label: 'Hot' },
   { key: 'POPULAR', label: 'Phổ biến' },
@@ -14,14 +14,14 @@ export const SHOP_TAGS: readonly { key: ShopTagFilter; label: string }[] = [
 ];
 
 /** Nhãn hiển thị cho từng tag sản phẩm. */
-export const TAG_LABELS: Record<ShopTag, string> = {
+export const TAG_LABELS: Record<TShopTag, string> = {
   HOT: 'Hot',
   POPULAR: 'Phổ biến',
   NEW: 'Mới',
 };
 
 /** Biến thể giao diện của AppTag tương ứng với từng tag sản phẩm. */
-export const TAG_VARIANTS: Record<ShopTag, ProductTagVariant> = {
+export const TAG_VARIANTS: Record<TShopTag, TProductTagVariant> = {
   HOT: 'accent',
   POPULAR: 'neutral',
   NEW: 'solid',
@@ -31,7 +31,7 @@ export const TAG_VARIANTS: Record<ShopTag, ProductTagVariant> = {
 export const MAX_LINE_QUANTITY = 99;
 
 /** Nội dung trạng thái đơn hiển thị cho khách (api-commerce-user.md mục 7). */
-export const ORDER_STATUS_LABELS: Record<OrderStatus, string> = {
+export const ORDER_STATUS_LABELS: Record<TOrderStatus, string> = {
   PENDING_PAYMENT: 'Chờ thanh toán',
   PAID: 'Đã thanh toán, chờ duyệt',
   APPROVED: 'Đã duyệt, đang chuẩn bị',

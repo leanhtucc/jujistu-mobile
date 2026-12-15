@@ -20,5 +20,5 @@ export const motionEasing = {
   spring: [0.34, 1.56, 0.64, 1],
 } as const;
 
-export type MotionDuration = typeof motionDuration;
-export type MotionEasing = typeof motionEasing;
+export type TMotionDuration = typeof motionDuration;
+export type TMotionEasing = typeof motionEasing;

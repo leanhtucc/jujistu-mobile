@@ -16,7 +16,7 @@ import {
   getOrder,
   listOrders,
 } from '../services/shop-service';
-import type { Order } from '../types/shop.types';
+import type { IOrder } from '../types/shop.types';
 import { toShopError } from './shop-error-message';
 
 /** Query key của danh sách và chi tiết đơn hàng. */
@@ -26,8 +26,8 @@ export const shopOrderKeys = {
   detail: (code: string) => ['shop', 'orders', 'detail', code] as const,
 };
 
-export interface UseShopOrdersResult {
-  readonly orders: readonly Order[];
+export interface IUseShopOrdersResult {
+  readonly orders: readonly IOrder[];
   readonly isLoading: boolean;
   readonly isError: boolean;
   readonly isRefreshing: boolean;
@@ -36,7 +36,7 @@ export interface UseShopOrdersResult {
 }
 
 /** Lịch sử đơn hàng theo trang, mới nhất trước. */
-export function useShopOrders(): UseShopOrdersResult {
+export function useShopOrders(): IUseShopOrdersResult {
   // Phân trang vô hạn: còn trang kế khi số đã tải chưa đủ total
   const query = useInfiniteQuery({
     queryKey: shopOrderKeys.list,
@@ -63,8 +63,8 @@ export function useShopOrders(): UseShopOrdersResult {
   };
 }
 
-export interface UseShopOrderResult {
-  readonly order: Order | null;
+export interface IUseShopOrderResult {
+  readonly order: IOrder | null;
   readonly isLoading: boolean;
   readonly isError: boolean;
   readonly busy: boolean;
@@ -75,7 +75,7 @@ export interface UseShopOrderResult {
 }
 
 /** Một đơn hàng cùng thao tác của fan: huỷ khi chưa trả tiền, xác nhận đã nhận hàng khi đã giao. */
-export function useShopOrder(code: string): UseShopOrderResult {
+export function useShopOrder(code: string): IUseShopOrderResult {
   const queryClient = useQueryClient();
   // Chi tiết đơn từ server
   const query = useQuery({
@@ -83,7 +83,7 @@ export function useShopOrder(code: string): UseShopOrderResult {
     queryFn: ({ signal }) => getOrder(code, { signal }),
   });
   // Ghi đơn mới vào cache chi tiết và làm mới danh sách đơn
-  const apply = (order: Order) => {
+  const apply = (order: IOrder) => {
     queryClient.setQueryData(shopOrderKeys.detail(code), order);
     queryClient.invalidateQueries({ queryKey: shopOrderKeys.list });
   };

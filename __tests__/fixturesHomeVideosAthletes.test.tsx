@@ -29,7 +29,7 @@ import {
 } from '../src/features/athletes/data/athlete-selectors';
 import { useAthleteList } from '../src/features/athletes/hooks/use-athlete-list';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import type { VideoPlaybackController } from '../src/features/videos/hooks/use-video-playback';
+import type { IVideoPlaybackController } from '../src/features/videos/hooks/use-video-playback';
 import {
   HOME_HEADER_SIGNED_IN,
   HOME_HEADER_SIGNED_IN_EMPTY,
@@ -301,7 +301,7 @@ describe('video fixtures', () => {
   });
 
   describe('playback with edge values', () => {
-    let controller: () => VideoPlaybackController;
+    let controller: () => IVideoPlaybackController;
 
     beforeEach(() => {
       controller = renderHook(() =>
@@ -313,7 +313,7 @@ describe('video fixtures', () => {
       act(() =>
         controller().handleLoad({
           duration: PLAYBACK_DURATIONS.vod,
-        } as Parameters<VideoPlaybackController['handleLoad']>[0]),
+        } as Parameters<IVideoPlaybackController['handleLoad']>[0]),
       );
       expect(controller().duration).toBe(PLAYBACK_DURATIONS.vod);
 
@@ -322,7 +322,7 @@ describe('video fixtures', () => {
           act(() =>
             controller().handleLoad({
               duration,
-            } as Parameters<VideoPlaybackController['handleLoad']>[0]),
+            } as Parameters<IVideoPlaybackController['handleLoad']>[0]),
           );
           expect(controller().duration).toBe(0);
           expect(controller().isLoaded).toBe(true);
@@ -335,7 +335,7 @@ describe('video fixtures', () => {
         act(() =>
           controller().handleProgress({
             currentTime,
-          } as Parameters<VideoPlaybackController['handleProgress']>[0]),
+          } as Parameters<IVideoPlaybackController['handleProgress']>[0]),
         );
 
       progress(PLAYBACK_POSITIONS.middle);
@@ -353,7 +353,7 @@ describe('video fixtures', () => {
       act(() =>
         controller().handleError({
           error: { errorString: 'source error' },
-        } as Parameters<VideoPlaybackController['handleError']>[0]),
+        } as Parameters<IVideoPlaybackController['handleError']>[0]),
       );
       expect(controller().errorMessage).not.toBeNull();
       act(() => controller().togglePaused());

@@ -1,7 +1,7 @@
 import {
   apiClient,
   setTokenStorage,
-  type TokenStorage,
+  type ITokenStorage,
 } from '@jujistu/shared/services/api';
 
 jest.mock('@jujistu/shared/config/appConfig', () => ({
@@ -16,7 +16,7 @@ describe('apiClient', () => {
   const originalFetch = globalThis.fetch;
 
   beforeEach(() => {
-    const memoryStorage: TokenStorage = {
+    const memoryStorage: ITokenStorage = {
       getTokens: async () => ({
         accessToken: 'valid-test-token',
         refreshToken: 'valid-refresh-token',

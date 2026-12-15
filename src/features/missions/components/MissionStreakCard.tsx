@@ -4,10 +4,10 @@ import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import Svg, { Path, Rect } from 'react-native-svg';
 
-import type { StreakDay } from '../types/mission.types';
+import type { IStreakDay } from '../types/mission.types';
 
-export interface MissionStreakCardProps {
-  readonly days: readonly StreakDay[];
+export interface IMissionStreakCardProps {
+  readonly days: readonly IStreakDay[];
   readonly label: string;
   /** Đóng dấu cho ngày vừa nhận thưởng. */
   readonly justClaimed?: boolean;
@@ -72,7 +72,7 @@ export function MissionStreakCard({
   label,
   justClaimed = false,
   onClaim,
-}: MissionStreakCardProps) {
+}: IMissionStreakCardProps) {
   // Con dấu chỉ chạy animation ở ngày vừa nhận, tức ngày done cuối cùng
   const lastDone = days.filter(day => day.state === 'done').length - 1;
   return (

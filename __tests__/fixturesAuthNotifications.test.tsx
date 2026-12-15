@@ -193,7 +193,7 @@ describe('notification fixtures', () => {
   beforeEach(() => jest.useFakeTimers());
   afterEach(() => jest.useRealTimers());
 
-  it('covers every NotificationTarget type and tournament tab', () => {
+  it('covers every TNotificationTarget type and tournament tab', () => {
     const types = new Set(N.TARGETS.map(target => target.type));
     expect(types).toEqual(new Set(['tournament', 'missions', 'shop']));
     expect(

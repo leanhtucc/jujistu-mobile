@@ -9,12 +9,12 @@ import { AppButton } from '@jujistu/ui';
 
 const logo = require('../../../../assets/app/LogoApp.png');
 
-export interface GuestAccountHeaderProps {
+export interface IGuestAccountHeaderProps {
   readonly onLogin?: () => void;
 }
 
 /** Header cho khách chưa đăng nhập; nút đăng nhập gọi `onLogin`. */
-export function GuestAccountHeader({ onLogin }: GuestAccountHeaderProps) {
+export function GuestAccountHeader({ onLogin }: IGuestAccountHeaderProps) {
   const responsive = useResponsive();
 
   // Chọn kích thước logo, chữ, nút theo nhóm màn hình (phone nhỏ đến tablet lớn)

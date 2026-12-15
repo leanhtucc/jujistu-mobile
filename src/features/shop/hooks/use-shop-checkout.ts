@@ -15,7 +15,7 @@ import {
   getOrder,
   startCheckout,
 } from '../services/shop-service';
-import type { Cart, DeliveryInfo, Order } from '../types/shop.types';
+import type { ICart, IDeliveryInfo, IOrder } from '../types/shop.types';
 import { toShopError } from './shop-error-message';
 import { shopQueryKeys } from './use-shop';
 import { shopOrderKeys } from './use-shop-orders';
@@ -27,20 +27,20 @@ const POLL_TRIES = 15;
 const RETURN_MARKER = '/payments/sepay/return/';
 
 /** Các bước của luồng thanh toán, từ form giao hàng tới kết quả đơn. */
-export type CheckoutStep =
+export type TCheckoutStep =
   | { readonly kind: 'form' }
   | { readonly kind: 'opening' }
   | { readonly kind: 'paying'; readonly html: string }
   | { readonly kind: 'confirming' }
-  | { readonly kind: 'result'; readonly order: Order };
+  | { readonly kind: 'result'; readonly order: IOrder };
 
-export interface UseShopCheckoutResult {
-  readonly step: CheckoutStep;
+export interface IUseShopCheckoutResult {
+  readonly step: TCheckoutStep;
   /** Giỏ hàng đang đặt; null cho tới khi tải xong. */
-  readonly cart: Cart | null;
+  readonly cart: ICart | null;
   readonly busy: boolean;
   readonly error: string | null;
-  readonly submit: (delivery: DeliveryInfo) => void;
+  readonly submit: (delivery: IDeliveryInfo) => void;
   /** Truyền mọi URL điều hướng của WebView vào; trả true nếu đó là trang quay lại sau thanh toán. */
   readonly handleNavigation: (url: string) => boolean;
   readonly retryPayment: () => void;
@@ -58,7 +58,7 @@ function newIdempotencyKey(): string {
  * Dẫn một đơn hàng từ form giao hàng tới trạng thái đã xác nhận; ngừng poll khi unmount.
  * Truyền `orderCode` để thanh toán lại đơn chưa trả (từ màn đơn hàng) thay vì tạo đơn từ giỏ.
  */
-export function useShopCheckout(orderCode?: string): UseShopCheckoutResult {
+export function useShopCheckout(orderCode?: string): IUseShopCheckoutResult {
   const queryClient = useQueryClient();
   // Giỏ hàng từ server, dùng để hiển thị tóm tắt đơn ở form
   const cartQuery = useQuery({
@@ -66,7 +66,7 @@ export function useShopCheckout(orderCode?: string): UseShopCheckoutResult {
     queryFn: ({ signal }) => getCart({ signal }),
   });
   // State bước hiện tại; có orderCode thì bỏ qua form, vào thẳng bước mở thanh toán
-  const [step, setStep] = useState<CheckoutStep>({
+  const [step, setStep] = useState<TCheckoutStep>({
     kind: orderCode ? 'opening' : 'form',
   });
   const [busy, setBusy] = useState(false);
@@ -74,9 +74,9 @@ export function useShopCheckout(orderCode?: string): UseShopCheckoutResult {
   // Các ref giữ giá trị xuyên các lần render: key idempotency, đơn đang xử lý, cờ còn mounted
   // và bước hiện tại (để callback của WebView đọc được giá trị mới nhất)
   const key = useRef(newIdempotencyKey());
-  const order = useRef<Order | null>(null);
+  const order = useRef<IOrder | null>(null);
   const alive = useRef(true);
-  const stepKind = useRef<CheckoutStep['kind']>('form');
+  const stepKind = useRef<TCheckoutStep['kind']>('form');
   stepKind.current = step.kind;
 
   // Đánh dấu unmount để các tác vụ async không setState sau khi màn hình đã đóng
@@ -127,7 +127,7 @@ export function useShopCheckout(orderCode?: string): UseShopCheckoutResult {
     run(async () => {
       try {
         const existing =
-          queryClient.getQueryData<Order>(shopOrderKeys.detail(orderCode)) ??
+          queryClient.getQueryData<IOrder>(shopOrderKeys.detail(orderCode)) ??
           (await getOrder(orderCode));
         order.current = existing;
         if (existing.status !== 'PENDING_PAYMENT') {
@@ -150,7 +150,7 @@ export function useShopCheckout(orderCode?: string): UseShopCheckoutResult {
 
   // Gửi form: tạo đơn (một lần) rồi mở thanh toán
   const submit = useCallback(
-    (delivery: DeliveryInfo) =>
+    (delivery: IDeliveryInfo) =>
       run(async () => {
         // Lần thử trước có thể đã tạo đơn nhưng mở thanh toán lỗi; dùng lại đơn đó, không tạo đơn thứ hai
         if (!order.current) {
@@ -169,7 +169,7 @@ export function useShopCheckout(orderCode?: string): UseShopCheckoutResult {
       return;
     }
     setStep({ kind: 'confirming' });
-    let latest = order.current as Order;
+    let latest = order.current as IOrder;
     for (let tries = 0; tries < POLL_TRIES && alive.current; tries += 1) {
       try {
         latest = await getOrder(code);

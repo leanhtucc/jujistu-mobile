@@ -15,13 +15,16 @@ import { getFeaturedVideo } from '../data/video-content';
 
 const currentAppLogo = require('../../../../assets/app/LogoApp.png');
 
-export interface VideoPlayerScreenProps {
+export interface IVideoPlayerScreenProps {
   readonly onBack: () => void;
   readonly videoId: string;
 }
 
 /** Màn phát video theo `videoId` trong VideoPlaybackSurface; báo "Video không tồn tại" nếu không tìm thấy. */
-export function VideoPlayerScreen({ onBack, videoId }: VideoPlayerScreenProps) {
+export function VideoPlayerScreen({
+  onBack,
+  videoId,
+}: IVideoPlayerScreenProps) {
   const insets = useSafeAreaInsets();
   const responsive = useResponsive();
   const contentWidth = getResponsiveContentWidth(responsive, 0);

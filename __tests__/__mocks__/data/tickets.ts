@@ -16,10 +16,10 @@ import {
   savePurchasedTicket,
 } from '../../../src/features/tickets/data/ticket-store';
 import type {
-  PaymentMethod,
-  PurchasedTicket,
-  TicketSession,
-  TicketZone,
+  TPaymentMethod,
+  IPurchasedTicket,
+  ITicketSession,
+  ITicketZone,
 } from '../../../src/features/tickets/types/ticket.types';
 
 /** Seat caps of the purchase flow, re-exported so tests assert against the real limits. */
@@ -31,9 +31,9 @@ export const SEAT_LIMITS = {
 /** Builds a session; `remaining` order is vip, a, b, c. */
 function makeSession(
   date: string,
-  remaining: TicketSession['remaining'],
-  extra: Partial<TicketSession> = {},
-): TicketSession {
+  remaining: ITicketSession['remaining'],
+  extra: Partial<ITicketSession> = {},
+): ITicketSession {
   return {
     date,
     label: `FIXTURE ${date}`,
@@ -62,7 +62,7 @@ export const SESSION_GENERAL_ONLY = makeSession('04/10', [0, 0, 50, 60]);
 export const SESSION_URGENT_BOUNDARY = makeSession('05/10', [5, 5, 4, 5]);
 
 /** All session fixtures, for loops. */
-export const SESSION_FIXTURES: readonly TicketSession[] = [
+export const SESSION_FIXTURES: readonly ITicketSession[] = [
   SESSION_AVAILABLE,
   SESSION_SOLD_OUT,
   SESSION_LAST_VIP,
@@ -71,7 +71,7 @@ export const SESSION_FIXTURES: readonly TicketSession[] = [
 ];
 
 /** A seated zone with a single row, for tiny deterministic seat maps. */
-export const ZONE_SEATED_SMALL: TicketZone = {
+export const ZONE_SEATED_SMALL: ITicketZone = {
   id: 'vip',
   name: 'Fixture seated',
   price: 100_000,
@@ -81,7 +81,7 @@ export const ZONE_SEATED_SMALL: TicketZone = {
 };
 
 /** A free-priced general admission zone (the "free ticket" edge). */
-export const ZONE_FREE_GENERAL: TicketZone = {
+export const ZONE_FREE_GENERAL: ITicketZone = {
   id: 'c',
   name: 'Fixture free',
   price: 0,
@@ -90,14 +90,14 @@ export const ZONE_FREE_GENERAL: TicketZone = {
 };
 
 /** Payment methods in the order the confirm sheet lists them. */
-export const PAYMENT_METHOD_FIXTURES: readonly PaymentMethod[] = [
+export const PAYMENT_METHOD_FIXTURES: readonly TPaymentMethod[] = [
   'Ví MoMo',
   'VNPay QR',
   'Thẻ ATM',
 ];
 
 /** One seated ticket. */
-export const TICKET_SINGLE_SEAT: PurchasedTicket = {
+export const TICKET_SINGLE_SEAT: IPurchasedTicket = {
   date: '01/10',
   kind: 'Fixture session',
   startTime: '18:00',
@@ -110,7 +110,7 @@ export const TICKET_SINGLE_SEAT: PurchasedTicket = {
 };
 
 /** Four seats, the seated booking maximum. */
-export const TICKET_MAX_SEATED: PurchasedTicket = {
+export const TICKET_MAX_SEATED: IPurchasedTicket = {
   ...TICKET_SINGLE_SEAT,
   zoneName: 'Fixture seated',
   seats: ['A1', 'A2', 'B1', 'B2'],
@@ -120,7 +120,7 @@ export const TICKET_MAX_SEATED: PurchasedTicket = {
 };
 
 /** Six general-admission tickets, the general maximum ("many tickets"). */
-export const TICKET_MAX_GENERAL: PurchasedTicket = {
+export const TICKET_MAX_GENERAL: IPurchasedTicket = {
   ...TICKET_SINGLE_SEAT,
   zoneName: 'Fixture general',
   seats: Array.from(
@@ -133,14 +133,14 @@ export const TICKET_MAX_GENERAL: PurchasedTicket = {
 };
 
 /** Pass variants for QR/pass tests. */
-export const TICKET_FIXTURES: readonly PurchasedTicket[] = [
+export const TICKET_FIXTURES: readonly IPurchasedTicket[] = [
   TICKET_SINGLE_SEAT,
   TICKET_MAX_SEATED,
   TICKET_MAX_GENERAL,
 ];
 
 /** Seeded in-memory store states: empty wallet, or one of the tickets above. */
-export function seedTicketStore(ticket: PurchasedTicket | null): void {
+export function seedTicketStore(ticket: IPurchasedTicket | null): void {
   resetTicketStore();
   if (ticket) {
     savePurchasedTicket(ticket);

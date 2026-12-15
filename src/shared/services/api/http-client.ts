@@ -12,31 +12,31 @@ import { normalizeHttpError, normalizeNetworkError } from './api-error';
 import { hasMockApiResponse, mockApiRequest } from './mock-api';
 import { trackApiRequestActivity } from './request-activity';
 import { tokenManager } from './token-manager';
-import type { ApiRequestOptions } from './types';
+import type { TApiRequestOptions } from './types';
 
 const log = createLogger('HttpClient');
 
-type AccessTokenProvider = () =>
+type TAccessTokenProvider = () =>
   | string
   | null
   | undefined
   | Promise<string | null | undefined>;
 
-type UnauthorizedHandlerResult = {
+type TUnauthorizedHandlerResult = {
   /** true nếu handler đã khôi phục phiên (vd refresh token xong) và request nên được gửi lại. */
   retry: boolean;
 };
 
-type UnauthorizedHandler = (context: {
+type TUnauthorizedHandler = (context: {
   body: unknown;
   method: string;
   status: number;
   url: string;
-}) => UnauthorizedHandlerResult | Promise<UnauthorizedHandlerResult>;
+}) => TUnauthorizedHandlerResult | Promise<TUnauthorizedHandlerResult>;
 
-let accessTokenProvider: AccessTokenProvider | null = async () =>
+let accessTokenProvider: TAccessTokenProvider | null = async () =>
   tokenManager.getAccessToken();
-let unauthorizedHandler: UnauthorizedHandler | null = null;
+let unauthorizedHandler: TUnauthorizedHandler | null = null;
 
 // Header đánh dấu nội bộ (bị gỡ trước khi gửi đi): bỏ qua gắn token / bỏ qua unauthorized handler
 export const SKIP_ACCESS_TOKEN_HEADER = 'x-skip-access-token';
@@ -44,14 +44,14 @@ export const SKIP_UNAUTHORIZED_HANDLER_HEADER = 'x-skip-unauthorized-handler';
 
 /** Đổi cách lấy access token (mặc định: tokenManager); provider của app dùng để chèn cơ chế auth. */
 export function setApiAccessTokenProvider(
-  provider: AccessTokenProvider | null,
+  provider: TAccessTokenProvider | null,
 ): void {
   accessTokenProvider = provider;
 }
 
 /** Đăng ký callback chạy khi gặp 401; callback quyết định có retry request hay không (vd sau khi refresh token). */
 export function setApiUnauthorizedHandler(
-  handler: UnauthorizedHandler | null,
+  handler: TUnauthorizedHandler | null,
 ): void {
   unauthorizedHandler = handler;
 }
@@ -149,7 +149,7 @@ function combineAbortSignals(
  */
 async function performApiFetch(
   path: string,
-  options: ApiRequestOptions,
+  options: TApiRequestOptions,
   retryOnUnauthorized: boolean,
 ): Promise<unknown> {
   // Tách các option riêng của client khỏi option truyền thẳng cho fetch
@@ -300,37 +300,37 @@ async function performApiFetch(
 /** Gửi một API request có kiểu qua HTTP client dùng chung; 401 được retry một lần qua unauthorized handler. */
 export async function apiRequest<TResponse>(
   path: string,
-  options: ApiRequestOptions = {},
+  options: TApiRequestOptions = {},
 ): Promise<TResponse> {
   return performApiFetch(path, options, true) as Promise<TResponse>;
 }
 
 /** Các hàm tắt theo HTTP method (get/post/put/patch/delete) bọc quanh `apiRequest`, giữ tương thích code cũ. */
 export const apiClient = {
-  get: <T>(path: string, options?: ApiRequestOptions) =>
+  get: <T>(path: string, options?: TApiRequestOptions) =>
     apiRequest<T>(path, { ...options, method: 'GET' }),
 
-  post: <T>(path: string, body?: unknown, options?: ApiRequestOptions) =>
+  post: <T>(path: string, body?: unknown, options?: TApiRequestOptions) =>
     apiRequest<T>(path, {
       ...options,
       body: body as Record<string, unknown>,
       method: 'POST',
     }),
 
-  put: <T>(path: string, body?: unknown, options?: ApiRequestOptions) =>
+  put: <T>(path: string, body?: unknown, options?: TApiRequestOptions) =>
     apiRequest<T>(path, {
       ...options,
       body: body as Record<string, unknown>,
       method: 'PUT',
     }),
 
-  patch: <T>(path: string, body?: unknown, options?: ApiRequestOptions) =>
+  patch: <T>(path: string, body?: unknown, options?: TApiRequestOptions) =>
     apiRequest<T>(path, {
       ...options,
       body: body as Record<string, unknown>,
       method: 'PATCH',
     }),
 
-  delete: <T>(path: string, options?: ApiRequestOptions) =>
+  delete: <T>(path: string, options?: TApiRequestOptions) =>
     apiRequest<T>(path, { ...options, method: 'DELETE' }),
 };

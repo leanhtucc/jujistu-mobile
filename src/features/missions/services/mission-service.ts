@@ -6,24 +6,24 @@
 import { apiRequest, MISSION_API_PATHS } from '@jujistu/shared/services/api';
 
 import type {
-  MissionAction,
-  MissionList,
-  RemoteMission,
-  StreakInfo,
-  WalletInfo,
+  TMissionAction,
+  IMissionList,
+  IRemoteMission,
+  IStreakInfo,
+  IWalletInfo,
 } from '../types/mission.types';
 
-type Wire = Record<string, unknown>;
+type TWire = Record<string, unknown>;
 
 // Các helper đọc payload: kiểm tra kiểu và ném lỗi kèm tên đối tượng (`what`) khi sai
-function obj(value: unknown, what: string): Wire {
+function obj(value: unknown, what: string): TWire {
   if (typeof value !== 'object' || value === null || Array.isArray(value)) {
     throw new Error(`Malformed ${what}: expected an object.`);
   }
-  return value as Wire;
+  return value as TWire;
 }
 
-function num(data: Wire, key: string, what: string): number {
+function num(data: TWire, key: string, what: string): number {
   const value = data[key];
   if (typeof value !== 'number' || !Number.isFinite(value)) {
     throw new Error(`Malformed ${what}: ${key} must be a number.`);
@@ -31,7 +31,7 @@ function num(data: Wire, key: string, what: string): number {
   return value;
 }
 
-function str(data: Wire, key: string, what: string): string {
+function str(data: TWire, key: string, what: string): string {
   const value = data[key];
   if (typeof value !== 'string') {
     throw new Error(`Malformed ${what}: ${key} must be a string.`);
@@ -42,7 +42,7 @@ function str(data: Wire, key: string, what: string): string {
 const STATUSES = ['IN_PROGRESS', 'CLAIMABLE', 'CLAIMED'] as const;
 
 /** Kiểm tra và đổi một nhiệm vụ từ API; status lạ được coi là `IN_PROGRESS`. */
-function parseMission(value: unknown): RemoteMission {
+function parseMission(value: unknown): IRemoteMission {
   const data = obj(value, 'mission');
   const status = str(data, 'status', 'mission');
   return {
@@ -50,17 +50,17 @@ function parseMission(value: unknown): RemoteMission {
     title: str(data, 'title', 'mission'),
     reward: num(data, 'reward', 'mission'),
     target: num(data, 'target', 'mission'),
-    action: str(data, 'action', 'mission') as MissionAction,
+    action: str(data, 'action', 'mission') as TMissionAction,
     systemTracked: data.tracking === 'SYSTEM',
     progress: num(data, 'progress', 'mission'),
     status: (STATUSES as readonly string[]).includes(status)
-      ? (status as RemoteMission['status'])
+      ? (status as IRemoteMission['status'])
       : 'IN_PROGRESS',
   };
 }
 
 /** Kiểm tra và đổi một response `GET /me/missions`. */
-export function parseMissionList(value: unknown): MissionList {
+export function parseMissionList(value: unknown): IMissionList {
   const data = obj(value, 'mission list');
   if (!Array.isArray(data.items)) {
     throw new Error('Malformed mission list: items must be a list.');
@@ -79,7 +79,7 @@ export function parseMissionList(value: unknown): MissionList {
 }
 
 /** Kiểm tra và đổi `GET /me/streak`; phần thưởng không phải số sẽ bị loại. */
-export function parseStreak(value: unknown): StreakInfo {
+export function parseStreak(value: unknown): IStreakInfo {
   const data = obj(value, 'streak');
   const rewards = Array.isArray(data.rewards)
     ? data.rewards.filter((r): r is number => typeof r === 'number')
@@ -95,7 +95,7 @@ export function parseStreak(value: unknown): StreakInfo {
 export async function listMissions(
   period: 'DAILY' | 'WEEKLY',
   signal?: AbortSignal,
-): Promise<MissionList> {
+): Promise<IMissionList> {
   return parseMissionList(
     await apiRequest<unknown>(
       `${MISSION_API_PATHS.missions}?period=${period}`,
@@ -127,7 +127,7 @@ export async function claimMission(code: string): Promise<number> {
 }
 
 /** Số dư Xu: tổng sổ cái của người dùng; Xu chỉ để hiển thị. */
-export async function getWallet(signal?: AbortSignal): Promise<WalletInfo> {
+export async function getWallet(signal?: AbortSignal): Promise<IWalletInfo> {
   const data = obj(
     await apiRequest<unknown>(MISSION_API_PATHS.wallet, {
       method: 'GET',
@@ -139,7 +139,7 @@ export async function getWallet(signal?: AbortSignal): Promise<WalletInfo> {
 }
 
 /** Trạng thái chuỗi đăng nhập 7 ngày. */
-export async function getStreak(signal?: AbortSignal): Promise<StreakInfo> {
+export async function getStreak(signal?: AbortSignal): Promise<IStreakInfo> {
   return parseStreak(
     await apiRequest<unknown>(MISSION_API_PATHS.streak, {
       method: 'GET',

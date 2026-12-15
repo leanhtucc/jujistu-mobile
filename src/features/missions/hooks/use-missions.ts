@@ -27,36 +27,36 @@ import {
   reportProgress,
 } from '../services/mission-service';
 import type {
-  MissionAction,
-  MissionRowModel,
-  MissionTab,
-  MissionToast,
-  StreakDay,
+  TMissionAction,
+  IMissionRowModel,
+  TMissionTab,
+  IMissionToast,
+  IStreakDay,
 } from '../types/mission.types';
 import { missionKeys, useWallet } from './use-wallet';
 
 const TOAST_MS = 2400;
 const SHAKE_MS = 600;
 
-export interface UseMissionsOptions {
+export interface IUseMissionsOptions {
   /** Người dùng chưa đăng nhập chỉ thấy lời mời đăng nhập và không gọi API nào. */
   readonly signedIn?: boolean;
   /** Mở màn hình nơi thực hiện hành động của nhiệm vụ (video, vận động viên, cửa hàng). */
-  readonly onOpenAction?: (action: MissionAction) => void;
+  readonly onOpenAction?: (action: TMissionAction) => void;
 }
 
-export interface UseMissionsResult {
+export interface IUseMissionsResult {
   readonly isLoading: boolean;
   readonly isError: boolean;
   readonly retry: () => void;
   readonly coins: number;
   readonly coinsLabel: string;
   readonly tabs: typeof MISSION_TABS;
-  readonly activeTab: MissionTab;
-  readonly selectTab: (tab: MissionTab) => void;
-  readonly missions: readonly MissionRowModel[];
+  readonly activeTab: TMissionTab;
+  readonly selectTab: (tab: TMissionTab) => void;
+  readonly missions: readonly IMissionRowModel[];
   readonly onPressMission: (missionId: string) => void;
-  readonly streak: readonly StreakDay[];
+  readonly streak: readonly IStreakDay[];
   readonly streakLabel: string;
   /** True khi đã nhận thưởng chuỗi đăng nhập hôm nay. */
   readonly streakClaimed: boolean;
@@ -65,7 +65,7 @@ export interface UseMissionsResult {
   readonly weekTotal: number;
   readonly weekFraction: number;
   readonly refreshLabel: string;
-  readonly toast: MissionToast | null;
+  readonly toast: IMissionToast | null;
   readonly shakingId: string | null;
 }
 
@@ -76,7 +76,7 @@ export interface UseMissionsResult {
 export function useMissions({
   signedIn = true,
   onOpenAction,
-}: UseMissionsOptions = {}): UseMissionsResult {
+}: IUseMissionsOptions = {}): IUseMissionsResult {
   const queryClient = useQueryClient();
   const wallet = useWallet(signedIn);
 
@@ -103,10 +103,10 @@ export function useMissions({
     ],
   });
   // State cục bộ: tab đang chọn, nhiệm vụ đang xử lý, mốc thời gian cho đếm ngược, toast và dòng đang lắc
-  const [activeTab, setActiveTab] = useState<MissionTab>('today');
+  const [activeTab, setActiveTab] = useState<TMissionTab>('today');
   const [busyId, setBusyId] = useState<string | null>(null);
   const [now, setNow] = useState(() => Date.now());
-  const [toast, setToast] = useState<MissionToast | null>(null);
+  const [toast, setToast] = useState<IMissionToast | null>(null);
   const [shakingId, setShakingId] = useState<string | null>(null);
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const shakeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);

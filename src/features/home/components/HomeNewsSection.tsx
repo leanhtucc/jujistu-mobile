@@ -3,7 +3,7 @@ import { AppPressable } from '@jujistu/ui';
 import React from 'react';
 import { Image, StyleSheet, Text, View } from 'react-native';
 
-import { HOME_NEWS, type HomeNewsItem } from '../data/home-content';
+import { HOME_NEWS, type IHomeNewsItem } from '../data/home-content';
 
 const FIGMA_SECTION_WIDTH = 360;
 const FIGMA_IMAGE_WIDTH = 156;
@@ -25,10 +25,10 @@ export function resolveHomeNewsGeometry(windowWidth: number) {
   } as const;
 }
 
-export interface HomeNewsSectionProps {
-  readonly news?: ReadonlyArray<HomeNewsItem>;
+export interface IHomeNewsSectionProps {
+  readonly news?: ReadonlyArray<IHomeNewsItem>;
   readonly onPressAll?: () => void;
-  readonly onPressItem?: (item: HomeNewsItem) => void;
+  readonly onPressItem?: (item: IHomeNewsItem) => void;
 }
 
 /** Danh sách tin tức; link "xem tất cả" chỉ hiện khi có `onPressAll`. */
@@ -36,7 +36,7 @@ export function HomeNewsSection({
   news = HOME_NEWS,
   onPressAll,
   onPressItem,
-}: HomeNewsSectionProps) {
+}: IHomeNewsSectionProps) {
   return (
     <View style={styles.root}>
       <View style={styles.header}>

@@ -2,15 +2,15 @@ import { dsTypography, radius, semanticColors } from '@jujistu/shared/theme';
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
-import type { TournamentStatus } from '../types/tournament.types';
+import type { TTournamentStatus } from '../types/tournament.types';
 
-export interface TournamentStatusLabelProps {
-  readonly status: TournamentStatus;
+export interface ITournamentStatusLabelProps {
+  readonly status: TTournamentStatus;
   readonly label: string;
 }
 
 // Màu chữ nhãn theo trạng thái giải
-const STATUS_COLORS: Record<TournamentStatus, string> = {
+const STATUS_COLORS: Record<TTournamentStatus, string> = {
   live: semanticColors.text.accent,
   upcoming: semanticColors.text.secondary,
   done: semanticColors.text.tertiary,
@@ -20,7 +20,7 @@ const STATUS_COLORS: Record<TournamentStatus, string> = {
 export function TournamentStatusLabel({
   status,
   label,
-}: TournamentStatusLabelProps) {
+}: ITournamentStatusLabelProps) {
   return (
     <View style={styles.root} testID="tournament-status-label">
       {status === 'live' ? (

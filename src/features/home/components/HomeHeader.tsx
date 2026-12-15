@@ -3,7 +3,7 @@ import { AppIcon, AppPressable } from '@jujistu/ui';
 import React, { useRef } from 'react';
 import { Animated, StyleSheet, Text, View } from 'react-native';
 
-export interface HomeHeaderProps {
+export interface IHomeHeaderProps {
   readonly dateText?: string;
   readonly userName?: string;
   readonly coinBalance?: number;
@@ -23,7 +23,7 @@ export function HomeHeader({
   onLogout,
   onOpenCoins,
   onOpenNotifications,
-}: HomeHeaderProps) {
+}: IHomeHeaderProps) {
   const formattedCoins = coinBalance.toLocaleString('vi-VN');
   const coinScale = useRef(new Animated.Value(1)).current;
   const prevCoins = useRef(coinBalance);

@@ -1,6 +1,6 @@
 import type { QueryClient } from '@tanstack/react-query';
 
-import type { UserProfile } from '../types/auth.types';
+import type { IUserProfile } from '../types/auth.types';
 
 /**
  * Query key riêng của auth cho server state của người dùng hiện tại.
@@ -16,7 +16,7 @@ export const authQueryKeys = {
  * Query bị remove sẽ để các observer đang mount (và app shell) vẫn giữ user cũ.
  */
 export function clearAuthCache(queryClient: QueryClient): void {
-  queryClient.setQueryData<UserProfile | null>(
+  queryClient.setQueryData<IUserProfile | null>(
     authQueryKeys.currentUser(),
     null,
   );

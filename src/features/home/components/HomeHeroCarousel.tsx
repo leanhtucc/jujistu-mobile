@@ -1,4 +1,4 @@
-import type { ResponsiveMetrics } from '@jujistu/shared/constants/responsive';
+import type { IResponsiveMetrics } from '@jujistu/shared/constants/responsive';
 import { primitiveColors } from '@jujistu/shared/theme';
 import { AppPressable, AppScrim } from '@jujistu/ui';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
@@ -15,7 +15,7 @@ import {
   type NativeSyntheticEvent,
 } from 'react-native';
 
-import { HOME_HERO_SLIDES, type HomeHeroSlide } from '../data/home-content';
+import { HOME_HERO_SLIDES, type IHomeHeroSlide } from '../data/home-content';
 
 const FIGMA_ACTIVE_WIDTH = 281;
 const FIGMA_ACTIVE_HEIGHT = 158.0625;
@@ -25,9 +25,9 @@ const SLIDE_DURATION = 4500;
 
 /** Tính kích thước slide hero (active và inactive) từ độ rộng cửa sổ để layout thích ứng phone và tablet (ADR-0010). Tách riêng để unit test không cần render. */
 export function resolveHomeHeroGeometry(
-  responsive: Pick<ResponsiveMetrics, 'shortestSide' | 'width'> &
+  responsive: Pick<IResponsiveMetrics, 'shortestSide' | 'width'> &
     Partial<
-      Pick<ResponsiveMetrics, 'isTablet' | 'isLargeTablet' | 'sizeClass'>
+      Pick<IResponsiveMetrics, 'isTablet' | 'isLargeTablet' | 'sizeClass'>
     >,
 ) {
   // Nhận diện tablet từ nhiều tín hiệu (cờ responsive, sizeClass, cạnh ngắn >= 600)
@@ -72,9 +72,9 @@ export function resolveHomeHeroGeometry(
   } as const;
 }
 
-export interface HomeHeroCarouselProps {
+export interface IHomeHeroCarouselProps {
   readonly onInitialImageSettled?: () => void;
-  readonly onPressSlide?: (slide: HomeHeroSlide) => void;
+  readonly onPressSlide?: (slide: IHomeHeroSlide) => void;
 }
 
 /**
@@ -84,7 +84,7 @@ export interface HomeHeroCarouselProps {
 export function HomeHeroCarousel({
   onInitialImageSettled,
   onPressSlide,
-}: HomeHeroCarouselProps) {
+}: IHomeHeroCarouselProps) {
   // State vị trí slide, độ rộng đo thực tế của container và animation thanh tiến độ
   const [activeIndex, setActiveIndex] = useState(0);
   const [containerWidth, setContainerWidth] = useState(

@@ -8,17 +8,17 @@ import {
   TOURNAMENTS,
 } from './tournament-content';
 import type {
-  DivisionResult,
-  MedalTableRow,
-  SessionStatus,
-  Tournament,
-  TournamentDay,
-  TournamentLevelFilter,
-  TournamentListEntry,
-  TournamentSection,
-  TournamentSession,
-  TournamentSessionEntry,
-  TournamentStatus,
+  IDivisionResult,
+  IMedalTableRow,
+  TSessionStatus,
+  ITournament,
+  ITournamentDay,
+  TTournamentLevelFilter,
+  ITournamentListEntry,
+  ITournamentSection,
+  ITournamentSession,
+  ITournamentSessionEntry,
+  TTournamentStatus,
 } from '../types/tournament.types';
 
 const MS_PER_DAY = 86_400_000;
@@ -38,9 +38,9 @@ export function todayIso(): string {
 
 /** Xác định trạng thái giải và số ngày còn lại đến lúc khai mạc (0 nếu không phải sắp diễn ra). */
 export function getTournamentStatus(
-  tournament: Tournament,
+  tournament: ITournament,
   today: Date,
-): { readonly status: TournamentStatus; readonly daysUntilStart: number } {
+): { readonly status: TTournamentStatus; readonly daysUntilStart: number } {
   const start = parseIsoDate(tournament.startDate);
   const end = parseIsoDate(tournament.endDate);
 
@@ -73,7 +73,7 @@ export function getTournamentStatus(
 
 /** Nhãn trạng thái hiển thị cho giải (kèm số ngày còn lại khi sắp diễn ra). */
 export function getStatusLabel(
-  status: TournamentStatus,
+  status: TTournamentStatus,
   daysUntilStart: number,
 ): string {
   if (status === 'live') {
@@ -86,12 +86,12 @@ export function getStatusLabel(
 }
 
 /** Nhãn tháng ngắn của khối ngày, ví dụ `TH09`. */
-export function getMonthLabel(tournament: Tournament): string {
+export function getMonthLabel(tournament: ITournament): string {
   return `TH${tournament.startDate.slice(5, 7)}`;
 }
 
 /** Chuỗi khoảng ngày đầy đủ của giải, ví dụ `24–30/09/2026`. */
-export function formatDateRange(tournament: Tournament): string {
+export function formatDateRange(tournament: ITournament): string {
   const month = tournament.startDate.slice(5, 7);
   const year = tournament.startDate.slice(0, 4);
   return `${tournament.dayRange}/${month}/${year}`;
@@ -99,7 +99,7 @@ export function formatDateRange(tournament: Tournament): string {
 
 // Thứ tự hiển thị các nhóm trên danh sách giải
 const SECTION_ORDER: readonly {
-  readonly status: TournamentStatus;
+  readonly status: TTournamentStatus;
   readonly title: string;
 }[] = [
   { status: 'live', title: 'ĐANG DIỄN RA' },
@@ -112,12 +112,12 @@ const SECTION_ORDER: readonly {
  * giải đã kết thúc xếp theo ngày bắt đầu mới nhất.
  */
 export function buildTournamentSections(
-  level: TournamentLevelFilter,
+  level: TTournamentLevelFilter,
   today: Date,
-  tournaments: readonly Tournament[] = TOURNAMENTS,
-): readonly TournamentSection[] {
+  tournaments: readonly ITournament[] = TOURNAMENTS,
+): readonly ITournamentSection[] {
   // Lọc theo cấp giải và tính sẵn dữ liệu hiển thị cho từng giải
-  const entries: TournamentListEntry[] = tournaments
+  const entries: ITournamentListEntry[] = tournaments
     .filter(tournament => level === 'Tất cả' || tournament.level === level)
     .map(tournament => {
       const { status, daysUntilStart } = getTournamentStatus(tournament, today);
@@ -149,13 +149,13 @@ export function buildTournamentSections(
 /** Tìm giải theo id trong danh sách (mặc định là dữ liệu tĩnh). */
 export function findTournament(
   id: string,
-  tournaments: readonly Tournament[] = TOURNAMENTS,
-): Tournament | undefined {
+  tournaments: readonly ITournament[] = TOURNAMENTS,
+): ITournament | undefined {
   return tournaments.find(tournament => tournament.id === id);
 }
 
 /** Danh sách ngày thi đấu của giải vô địch quốc gia (dữ liệu tĩnh). */
-export function getTournamentDays(): readonly TournamentDay[] {
+export function getTournamentDays(): readonly ITournamentDay[] {
   return NATIONAL_DAYS.map((day, index) => ({
     index,
     dateLabel: day.date,
@@ -164,7 +164,7 @@ export function getTournamentDays(): readonly TournamentDay[] {
 }
 
 /** Các phiên của một ngày: ngày hôm nay có lịch chi tiết, ngày khác dựng lịch mẫu theo nội dung của ngày. */
-function sessionsForDay(dayIndex: number): readonly TournamentSession[] {
+function sessionsForDay(dayIndex: number): readonly ITournamentSession[] {
   if (dayIndex === NATIONAL_TODAY_INDEX) {
     return NATIONAL_TODAY_SESSIONS;
   }
@@ -173,7 +173,7 @@ function sessionsForDay(dayIndex: number): readonly TournamentSession[] {
   const focus = NATIONAL_DAYS[dayIndex].focus
     .replace('Khai mạc · ', '')
     .replace(' · Bế mạc', '');
-  const sessions: TournamentSession[] = [
+  const sessions: ITournamentSession[] = [
     {
       time: '08:00',
       kind: 'VÒNG LOẠI',
@@ -210,7 +210,7 @@ function toMinutes(time: string): number {
   return hours * 60 + minutes;
 }
 
-export interface SessionClock {
+export interface ISessionClock {
   /** Vị trí của hôm nay trong các ngày thi đấu, hoặc `null` khi giải đã kết thúc. */
   readonly todayIndex: number | null;
   readonly nowMinutes: number;
@@ -218,10 +218,10 @@ export interface SessionClock {
 
 /** Trạng thái và nhãn của một phiên so với đồng hồ hiện tại (ngày đã qua, ngày sau, hoặc theo giờ trong ngày). */
 function resolveSessionStatus(
-  session: TournamentSession,
+  session: ITournamentSession,
   dayIndex: number,
-  clock: SessionClock,
-): { readonly status: SessionStatus; readonly label: string } {
+  clock: ISessionClock,
+): { readonly status: TSessionStatus; readonly label: string } {
   const { todayIndex, nowMinutes } = clock;
 
   if (todayIndex === null || dayIndex < todayIndex) {
@@ -245,8 +245,8 @@ function resolveSessionStatus(
 /** Gắn trạng thái và nhãn thời gian cho các phiên của một ngày. */
 export function buildSessionEntries(
   dayIndex: number,
-  clock: SessionClock,
-): readonly TournamentSessionEntry[] {
+  clock: ISessionClock,
+): readonly ITournamentSessionEntry[] {
   return sessionsForDay(dayIndex).map(session => {
     const { status, label } = resolveSessionStatus(session, dayIndex, clock);
     return { session, status, statusLabel: label };
@@ -255,15 +255,15 @@ export function buildSessionEntries(
 
 /** Kết quả hiển thị; giải đã kết thúc có thêm chung kết NoGi của ngày thứ 5. */
 export function buildResults(
-  status: TournamentStatus,
-): readonly DivisionResult[] {
+  status: TTournamentStatus,
+): readonly IDivisionResult[] {
   return status === 'done'
     ? [RESULT_NOGI_FINAL, ...RESULTS_BASE]
     : RESULTS_BASE;
 }
 
 /** Dựng bảng tổng sắp huy chương: thứ hạng theo thứ tự có sẵn, tổng là vàng + bạc + đồng. */
-export function buildMedalTable(): readonly MedalTableRow[] {
+export function buildMedalTable(): readonly IMedalTableRow[] {
   return MEDAL_STANDINGS.map(([team, gold, silver, bronze], index) => ({
     rank: index + 1,
     team,

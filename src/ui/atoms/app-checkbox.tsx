@@ -8,15 +8,15 @@ import {
   resolveSelectionControlLabelColor,
   SELECTION_CONTROL_GAP,
   selectionControlSizeRecipes,
-  type SelectionControlSize,
+  type TSelectionControlSize,
 } from './selection-control-theme';
 
-export type CheckboxSize = SelectionControlSize;
+export type TCheckboxSize = TSelectionControlSize;
 
-export interface CheckboxProps {
+export interface ICheckboxProps {
   checked: boolean;
   onValueChange: (checked: boolean) => void;
-  size: CheckboxSize;
+  size: TCheckboxSize;
   disabled?: boolean;
   indeterminate?: boolean;
   label?: string;
@@ -32,7 +32,7 @@ export function AppCheckbox({
   indeterminate = false,
   label,
   accessibilityLabel,
-}: CheckboxProps) {
+}: ICheckboxProps) {
   // Trạng thái indeterminate cũng được vẽ như đã chọn
   const recipe = selectionControlSizeRecipes[size];
   const selected = checked || indeterminate;

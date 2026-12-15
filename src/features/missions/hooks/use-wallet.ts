@@ -15,13 +15,13 @@ export const missionKeys = {
   streak: ['missions', 'streak'] as const,
 };
 
-export interface UseWalletResult {
+export interface IUseWalletResult {
   readonly coins: number;
   readonly coinsLabel: string;
 }
 
 /** Số dư Xu của người dùng đã đăng nhập; bằng 0 khi chưa đăng nhập hoặc đang tải. */
-export function useWallet(enabled = true): UseWalletResult {
+export function useWallet(enabled = true): IUseWalletResult {
   const query = useQuery({
     queryKey: missionKeys.wallet,
     queryFn: ({ signal }) => getWallet(signal),

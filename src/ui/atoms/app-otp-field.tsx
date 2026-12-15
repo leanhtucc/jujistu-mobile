@@ -5,7 +5,7 @@ import {
   resolveOtpCellVisualRecipe,
   resolveOtpFieldSizeRecipe,
 } from './otp-field-theme';
-import type { OtpFieldProps } from './otp-field.types';
+import type { IOtpFieldProps } from './otp-field.types';
 
 const DEFAULT_DIGIT_COUNT = 6;
 
@@ -27,7 +27,7 @@ export function AppOtpField({
   disabled = false,
   accessibilityLabel = 'One-time passcode',
   containerStyle,
-}: OtpFieldProps) {
+}: IOtpFieldProps) {
   const [focused, setFocused] = useState(false);
   // Chuẩn hoá số ô và giá trị, rồi tách thành mảng chữ số cho từng ô
   const safeDigitCount = Number.isFinite(digitCount)

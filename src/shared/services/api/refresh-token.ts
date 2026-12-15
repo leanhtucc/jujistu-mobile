@@ -14,7 +14,7 @@ const log = createLogger('RefreshToken');
  * Hàm gọi endpoint refresh của backend: nhận refresh token hiện tại, trả cặp token mới.
  * Do module API của feature auth truyền vào (không đặt trong shared) để tránh phụ thuộc vòng.
  */
-type RefreshFn = (
+type TRefreshFn = (
   refreshToken: string,
 ) => Promise<{ accessToken: string; refreshToken: string }>;
 
@@ -27,7 +27,7 @@ let inflightRefresh: Promise<string> | null = null;
  * nên không có vòng retry.
  */
 export async function refreshAccessToken(
-  refreshFn: RefreshFn,
+  refreshFn: TRefreshFn,
 ): Promise<string> {
   // Đã có refresh đang chạy thì chờ kết quả của nó thay vì gửi thêm request
   if (inflightRefresh) {
@@ -46,7 +46,7 @@ export async function refreshAccessToken(
 }
 
 /** Thực hiện một lần refresh: lấy refresh token, gọi `refreshFn`, lưu cặp token mới; lỗi thì xoá phiên. */
-async function executeRefresh(refreshFn: RefreshFn): Promise<string> {
+async function executeRefresh(refreshFn: TRefreshFn): Promise<string> {
   const currentRefreshToken = await tokenManager.getRefreshToken();
 
   // Không có refresh token thì không thể khôi phục: xoá phiên và báo lỗi

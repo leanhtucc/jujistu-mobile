@@ -3,17 +3,17 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import { dsTypography, radius, semanticColors } from '@jujistu/shared/theme';
 
-export type TagVariant = 'neutral' | 'accent' | 'solid' | 'outline';
+export type TTagVariant = 'neutral' | 'accent' | 'solid' | 'outline';
 
-export interface TagProps {
+export interface ITagProps {
   readonly label: string;
-  readonly variant?: TagVariant;
+  readonly variant?: TTagVariant;
   readonly testID?: string;
 }
 
 // Màu nền, chữ và viền theo từng biến thể tag
 const VARIANTS: Record<
-  TagVariant,
+  TTagVariant,
   { background: string; foreground: string; border: string }
 > = {
   neutral: {
@@ -39,7 +39,7 @@ const VARIANTS: Record<
 };
 
 /** Nhãn nhỏ dạng viên chữ nhật bo góc, màu theo biến thể. */
-export function AppTag({ label, variant = 'neutral', testID }: TagProps) {
+export function AppTag({ label, variant = 'neutral', testID }: ITagProps) {
   const recipe = VARIANTS[variant];
 
   return (

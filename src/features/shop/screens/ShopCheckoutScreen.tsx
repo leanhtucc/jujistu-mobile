@@ -22,13 +22,13 @@ import { WebView } from 'react-native-webview';
 
 import { formatVnd } from '../data/shop-selectors';
 import { useShopCheckout } from '../hooks/use-shop-checkout';
-import type { Order } from '../types/shop.types';
+import type { IOrder } from '../types/shop.types';
 import { PendingCountdown } from './PendingCountdown';
 
 // Số điện thoại Việt Nam: bắt đầu bằng 0 hoặc +84, theo sau 9-10 chữ số
 const PHONE_PATTERN = /^(0|\+84)\d{9,10}$/;
 
-export interface ShopCheckoutScreenProps {
+export interface IShopCheckoutScreenProps {
   readonly onBack: () => void;
   /** Thanh toán đơn chưa trả có sẵn này thay vì đặt đơn từ giỏ hàng. */
   readonly orderCode?: string;
@@ -37,14 +37,14 @@ export interface ShopCheckoutScreenProps {
   readonly defaultPhone?: string;
 }
 
-type ResultCopy = {
+type TResultCopy = {
   readonly icon: 'check' | 'clock' | 'shoppingBag';
   readonly title: string;
   readonly note: string;
 };
 
 /** Chọn icon, tiêu đề và ghi chú hiển thị cho kết quả đơn theo trạng thái. */
-function resultCopy(order: Order): ResultCopy {
+function resultCopy(order: IOrder): TResultCopy {
   if (order.status === 'PENDING_PAYMENT') {
     return {
       icon: 'clock',
@@ -75,7 +75,7 @@ function StatusLayout({
   testID,
   children,
 }: {
-  readonly icon: ResultCopy['icon'] | 'spinner';
+  readonly icon: TResultCopy['icon'] | 'spinner';
   readonly title: string;
   readonly note: string;
   readonly expiresAt?: string;
@@ -119,7 +119,7 @@ export function ShopCheckoutScreen({
   orderCode,
   defaultName = '',
   defaultPhone = '',
-}: ShopCheckoutScreenProps) {
+}: IShopCheckoutScreenProps) {
   const insets = useSafeAreaInsets();
   // Toàn bộ luồng đặt hàng/thanh toán do hook điều khiển; màn hình chỉ giữ state của form
   const checkout = useShopCheckout(orderCode);

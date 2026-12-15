@@ -1,8 +1,8 @@
 import React from 'react';
 import Svg, { Path } from 'react-native-svg';
-import type { GlyphProps } from '../../icon.types';
+import type { IGlyphProps } from '../../icon.types';
 
-export function AthletesActiveGlyph({ size, color }: GlyphProps) {
+export function AthletesActiveGlyph({ size, color }: IGlyphProps) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
       <Path

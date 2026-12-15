@@ -4,20 +4,20 @@
  * Chỉ kiểm tra dữ liệu ở biên; không gọi HTTP ở đây.
  */
 import type {
-  Cart,
-  DeliveryInfo,
-  OrderItem,
-  CartLine,
-  Order,
-  OrderStatus,
-  Product,
-  ProductVariant,
-  ShopTag,
+  ICart,
+  IDeliveryInfo,
+  IOrderItem,
+  ICartLine,
+  IOrder,
+  TOrderStatus,
+  IProduct,
+  IProductVariant,
+  TShopTag,
 } from '../types/shop.types';
 
 /** Một trang sản phẩm đã parse. */
-export type ProductListPage = {
-  readonly items: readonly Product[];
+export type TProductListPage = {
+  readonly items: readonly IProduct[];
   readonly total: number;
 };
 
@@ -59,7 +59,7 @@ function str(data: Record<string, unknown>, key: string, what: string) {
 }
 
 /** Parse một biến thể; chỉ coi là còn hàng khi server báo in_stock và tồn kho > 0. */
-function parseVariant(value: unknown): ProductVariant {
+function parseVariant(value: unknown): IProductVariant {
   const data = record(value, 'variant');
   const stock = num(data, 'stock', 'variant');
   return {
@@ -72,7 +72,7 @@ function parseVariant(value: unknown): ProductVariant {
 }
 
 /** Parse một sản phẩm; display_price chỉ thành giá gạch ngang khi lớn hơn giá bán. */
-function parseProduct(value: unknown): Product {
+function parseProduct(value: unknown): IProduct {
   const data = record(value, 'product');
   const price = num(data, 'default_price', 'product');
   const display = data.display_price;
@@ -84,7 +84,7 @@ function parseProduct(value: unknown): Product {
     price,
     oldPrice:
       typeof display === 'number' && display > price ? display : undefined,
-    tag: tag ? (data.tag as ShopTag) : undefined,
+    tag: tag ? (data.tag as TShopTag) : undefined,
     optionLabel: typeof data.option_label === 'string' ? data.option_label : '',
     variants: list(data.variants, 'product').map(parseVariant),
     imageUrl: typeof data.image_url === 'string' ? data.image_url : null,
@@ -92,7 +92,7 @@ function parseProduct(value: unknown): Product {
 }
 
 /** Parse GET /public/products; biến thể hết hàng vẫn được giữ để sheet làm mờ chúng. */
-export function parseProductPage(value: unknown): ProductListPage {
+export function parseProductPage(value: unknown): TProductListPage {
   const data = record(value, 'product list');
   return {
     items: list(data.items, 'product list').map(parseProduct),
@@ -101,7 +101,7 @@ export function parseProductPage(value: unknown): ProductListPage {
 }
 
 /** Parse một dòng giỏ hàng. */
-function parseCartLine(value: unknown): CartLine {
+function parseCartLine(value: unknown): ICartLine {
   const data = record(value, 'cart line');
   return {
     variantId: num(data, 'variant_id', 'cart line'),
@@ -117,7 +117,7 @@ function parseCartLine(value: unknown): CartLine {
 }
 
 /** Parse mọi route giỏ hàng: tất cả đều trả về toàn bộ giỏ. */
-export function parseCart(value: unknown): Cart {
+export function parseCart(value: unknown): ICart {
   const data = record(value, 'cart');
   return {
     lines: list(data.items, 'cart').map(parseCartLine),
@@ -127,7 +127,7 @@ export function parseCart(value: unknown): Cart {
   };
 }
 
-// Các trạng thái đơn hợp lệ, khớp với OrderStatus
+// Các trạng thái đơn hợp lệ, khớp với TOrderStatus
 const STATUSES: readonly string[] = [
   'PENDING_PAYMENT',
   'PAID',
@@ -141,7 +141,7 @@ const STATUSES: readonly string[] = [
 ];
 
 /** Parse một món trong đơn. */
-function parseOrderItem(value: unknown): OrderItem {
+function parseOrderItem(value: unknown): IOrderItem {
   const data = record(value, 'order item');
   return {
     variantId: num(data, 'variant_id', 'order item'),
@@ -154,7 +154,7 @@ function parseOrderItem(value: unknown): OrderItem {
 }
 
 /** Parse thông tin giao hàng; ghi chú là tuỳ chọn. */
-function parseDelivery(value: unknown): DeliveryInfo {
+function parseDelivery(value: unknown): IDeliveryInfo {
   const data = record(value, 'delivery info');
   return {
     fullName: str(data, 'full_name', 'delivery info'),
@@ -165,7 +165,7 @@ function parseDelivery(value: unknown): DeliveryInfo {
 }
 
 /** Parse một đơn hàng; trạng thái lạ bị từ chối để UI không bao giờ hiện trạng thái bịa ra. */
-export function parseOrder(value: unknown): Order {
+export function parseOrder(value: unknown): IOrder {
   const data = record(value, 'order');
   const status = str(data, 'status', 'order');
   if (!STATUSES.includes(status)) {
@@ -173,7 +173,7 @@ export function parseOrder(value: unknown): Order {
   }
   return {
     code: str(data, 'code', 'order'),
-    status: status as OrderStatus,
+    status: status as TOrderStatus,
     items: list(data.items, 'order').map(parseOrderItem),
     itemsTotal: num(data, 'items_total', 'order'),
     shippingFee: num(data, 'shipping_fee', 'order'),
@@ -189,15 +189,15 @@ export function parseOrder(value: unknown): Order {
 }
 
 /** Một trang đơn hàng đã parse. */
-export type OrderListPage = {
-  readonly items: readonly Order[];
+export type TOrderListPage = {
+  readonly items: readonly IOrder[];
   readonly total: number;
   readonly page: number;
   readonly limit: number;
 };
 
 /** Parse GET /me/orders. */
-export function parseOrderPage(value: unknown): OrderListPage {
+export function parseOrderPage(value: unknown): TOrderListPage {
   const data = record(value, 'order list');
   return {
     items: list(data.items, 'order list').map(parseOrder),
@@ -208,7 +208,7 @@ export function parseOrderPage(value: unknown): OrderListPage {
 }
 
 /** Parse GET /public/products/:id (cùng dạng với một phần tử trong danh sách). */
-export function parseProductDetail(value: unknown): Product {
+export function parseProductDetail(value: unknown): IProduct {
   return parseProduct(value);
 }
 

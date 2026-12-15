@@ -9,10 +9,10 @@ import {
   typography,
 } from '@jujistu/shared/theme';
 
-export type SelectionControlSize = 'sm' | 'md' | 'lg';
+export type TSelectionControlSize = 'sm' | 'md' | 'lg';
 
 // Kích thước ô chọn, độ dày viền, nét dấu và kiểu chữ nhãn của checkbox/radio
-interface SelectionControlSizeRecipe {
+interface ISelectionControlSizeRecipe {
   slotSize: number;
   controlSize: number;
   borderWidth: number;
@@ -26,8 +26,8 @@ export const SELECTION_CONTROL_GAP = spacing[2];
 
 /** Recipe kích thước dùng chung cho checkbox và radio theo size. */
 export const selectionControlSizeRecipes: Record<
-  SelectionControlSize,
-  SelectionControlSizeRecipe
+  TSelectionControlSize,
+  ISelectionControlSizeRecipe
 > = {
   sm: {
     slotSize: 24,

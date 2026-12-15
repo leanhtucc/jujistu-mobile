@@ -16,7 +16,7 @@ import {
   resolveInputFieldVisualRecipe,
   resolveInputVisualState,
 } from './input-field-theme';
-import type { InputFieldProps } from './input-field.types';
+import type { IInputFieldProps } from './input-field.types';
 
 const FOCUSED_BORDER_GRADIENT_ID = 'input-field-focused-border-gradient';
 
@@ -76,7 +76,7 @@ export function AppInputField({
   onSubmitEditing,
   containerStyle,
   leadingIcon,
-}: InputFieldProps) {
+}: IInputFieldProps) {
   const [focused, setFocused] = useState(false);
   // Trường mật khẩu mặc định bị ẩn; nút hiện/ẩn chỉ tồn tại cho trường này
   const [revealed, setRevealed] = useState(false);

@@ -7,23 +7,23 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useCallback } from 'react';
 
 import { register as registerService } from '../services/auth-service';
-import type { AuthSession, RegisterPayload } from '../types/auth.types';
+import type { IAuthSession, IRegisterPayload } from '../types/auth.types';
 import { toAuthError } from './auth-error-message';
 import { signIn } from './sign-in';
 
-export interface UseRegisterResult {
-  register: (payload: RegisterPayload) => Promise<AuthSession>;
+export interface IUseRegisterResult {
+  register: (payload: IRegisterPayload) => Promise<IAuthSession>;
   isSubmitting: boolean;
   error: Error | null;
   clearError: () => void;
 }
 
 /** Hook đăng ký tài khoản; thành công thì đăng nhập luôn cho người dùng mới. */
-export function useRegister(): UseRegisterResult {
+export function useRegister(): IUseRegisterResult {
   const queryClient = useQueryClient();
 
   // Mutation: tạo tài khoản rồi signIn; mỗi bước có câu báo lỗi riêng
-  const mutation = useMutation<AuthSession, Error, RegisterPayload>({
+  const mutation = useMutation<IAuthSession, Error, IRegisterPayload>({
     mutationFn: async payload => {
       try {
         await registerService(payload);
@@ -44,7 +44,7 @@ export function useRegister(): UseRegisterResult {
 
   // Bọc mutateAsync và reset trong useCallback để màn hình nhận hàm ổn định
   const register = useCallback(
-    (payload: RegisterPayload) => mutation.mutateAsync(payload),
+    (payload: IRegisterPayload) => mutation.mutateAsync(payload),
     [mutation],
   );
 
