@@ -12,7 +12,7 @@ import {
   filterAthletes,
   pickSpotlight,
 } from '../data/athlete-selectors';
-import { listAthletes } from '../services/athlete-service';
+import { listAthletesApi } from '../services/athlete-service';
 import type {
   TAthleteDisciplineFilter,
   IAthleteSummary,
@@ -60,7 +60,7 @@ export function useAthleteList(): IUseAthleteListResult {
   // Tải danh sách VĐV một lần; tìm kiếm và lọc chạy trên dữ liệu đã có
   const listQuery = useQuery({
     queryKey: athleteKeys.list,
-    queryFn: ({ signal }) => listAthletes(signal),
+    queryFn: ({ signal }) => listAthletesApi(signal),
   });
   const all = listQuery.data;
   const [query, setQuery] = useState('');

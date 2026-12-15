@@ -9,7 +9,11 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { MAX_LINE_QUANTITY, SHOP_TAGS } from '../data/shop-content';
 import { defaultVariantId, filterProducts } from '../data/shop-selectors';
-import { getCart, listProducts, setCartItem } from '../services/shop-service';
+import {
+  getCartApi,
+  listProductsApi,
+  setCartItemApi,
+} from '../services/shop-service';
 import type {
   ICart,
   IProduct,
@@ -99,12 +103,12 @@ export function useShop(): IUseShopResult {
   // Query catalogue và giỏ hàng từ server
   const catalogue = useQuery({
     queryKey: shopQueryKeys.products,
-    queryFn: ({ signal }) => listProducts({ signal }),
+    queryFn: ({ signal }) => listProductsApi({ signal }),
     staleTime: PRODUCTS_STALE_MS,
   });
   const cartQuery = useQuery({
     queryKey: shopQueryKeys.cart,
-    queryFn: ({ signal }) => getCart({ signal }),
+    queryFn: ({ signal }) => getCartApi({ signal }),
   });
   const cart = cartQuery.data ?? null;
 
@@ -116,7 +120,7 @@ export function useShop(): IUseShopResult {
   >({
     mutationFn: async ({ variantId, quantity }) => {
       try {
-        return await setCartItem(variantId, quantity);
+        return await setCartItemApi(variantId, quantity);
       } catch (error) {
         throw toShopError(error);
       }

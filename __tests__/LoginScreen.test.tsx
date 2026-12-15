@@ -22,8 +22,8 @@ beforeAll(() => {
 });
 
 jest.mock('../src/features/auth/services/auth-service', () => ({
-  login: jest.fn(),
-  getCurrentUser: jest.fn(),
+  loginApi: jest.fn(),
+  getCurrentUserApi: jest.fn(),
 }));
 
 jest.mock('@jujistu/shared/services/api', () => {
@@ -105,7 +105,7 @@ describe('LoginScreen', () => {
 
     const json = JSON.stringify(tree.toJSON());
     expect(json).toContain('Định dạng email không đúng. Vui lòng kiểm tra lại');
-    expect(authService.login).not.toHaveBeenCalled();
+    expect(authService.loginApi).not.toHaveBeenCalled();
 
     const error = tree.root
       .findAllByType(Text)
@@ -157,11 +157,11 @@ describe('LoginScreen', () => {
   });
 
   it('logs in with the normalized email and password, then loads the profile', async () => {
-    (authService.login as jest.Mock).mockResolvedValueOnce({
+    (authService.loginApi as jest.Mock).mockResolvedValueOnce({
       accessToken: 'a',
       refreshToken: 'r',
     });
-    (authService.getCurrentUser as jest.Mock).mockResolvedValueOnce({
+    (authService.getCurrentUserApi as jest.Mock).mockResolvedValueOnce({
       id: 'us_1',
       email: 'test.user@example.com',
       displayName: 'Test User',
@@ -179,15 +179,15 @@ describe('LoginScreen', () => {
       tree.root.findByType(AppButton).props.onPress();
     });
 
-    expect(authService.login).toHaveBeenCalledWith({
+    expect(authService.loginApi).toHaveBeenCalledWith({
       email: 'test.user@example.com',
       password: 'secret-pass',
     });
-    expect(authService.getCurrentUser).toHaveBeenCalledTimes(1);
+    expect(authService.getCurrentUserApi).toHaveBeenCalledTimes(1);
   });
 
   it('shows the friendly message when the credentials are wrong', async () => {
-    (authService.login as jest.Mock).mockRejectedValueOnce(
+    (authService.loginApi as jest.Mock).mockRejectedValueOnce(
       new Error('INVALID_CREDENTIALS'),
     );
 
@@ -222,7 +222,7 @@ describe('LoginScreen', () => {
   });
 
   it('submits from the keyboard Enter key on the password field', async () => {
-    (authService.login as jest.Mock).mockRejectedValueOnce(
+    (authService.loginApi as jest.Mock).mockRejectedValueOnce(
       new Error('INVALID_CREDENTIALS'),
     );
     const tree = renderLoginScreen();
@@ -238,7 +238,7 @@ describe('LoginScreen', () => {
       passwordInput.props.onSubmitEditing();
     });
 
-    expect(authService.login).toHaveBeenCalledWith({
+    expect(authService.loginApi).toHaveBeenCalledWith({
       email: 'user@example.com',
       password: 'secret-pass',
     });

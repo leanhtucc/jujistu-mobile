@@ -3,17 +3,17 @@
  * Luồng: ShopCheckoutScreen -> useShopCheckout (file này) -> shop-service.
  * Các bước: form -> tạo đơn -> trang SePay trong WebView -> poll đơn -> kết quả.
  * Trang "success" của WebView không có nghĩa là đã trả tiền: chỉ trạng thái đơn mới đúng (BE biết
- * thanh toán qua IPN của SePay), nên sau khi WebView đóng ta poll `getOrder`.
+ * thanh toán qua IPN của SePay), nên sau khi WebView đóng ta poll `getOrderApi`.
  */
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import {
-  cancelOrder,
-  createOrder,
-  getCart,
-  getOrder,
-  startCheckout,
+  cancelOrderApi,
+  createOrderApi,
+  getCartApi,
+  getOrderApi,
+  startCheckoutApi,
 } from '../services/shop-service';
 import type { ICart, IDeliveryInfo, IOrder } from '../types/shop.types';
 import { toShopError } from './shop-error-message';
@@ -63,7 +63,7 @@ export function useShopCheckout(orderCode?: string): IUseShopCheckoutResult {
   // Giỏ hàng từ server, dùng để hiển thị tóm tắt đơn ở form
   const cartQuery = useQuery({
     queryKey: shopQueryKeys.cart,
-    queryFn: ({ signal }) => getCart({ signal }),
+    queryFn: ({ signal }) => getCartApi({ signal }),
   });
   // State bước hiện tại; có orderCode thì bỏ qua form, vào thẳng bước mở thanh toán
   const [step, setStep] = useState<TCheckoutStep>({
@@ -95,7 +95,7 @@ export function useShopCheckout(orderCode?: string): IUseShopCheckoutResult {
 
   // Lấy trang thanh toán SePay (HTML) cho đơn và chuyển sang bước paying
   const pay = useCallback(async (code: string) => {
-    const html = await startCheckout(code);
+    const html = await startCheckoutApi(code);
     if (alive.current) {
       setStep({ kind: 'paying', html });
     }
@@ -128,7 +128,7 @@ export function useShopCheckout(orderCode?: string): IUseShopCheckoutResult {
       try {
         const existing =
           queryClient.getQueryData<IOrder>(shopOrderKeys.detail(orderCode)) ??
-          (await getOrder(orderCode));
+          (await getOrderApi(orderCode));
         order.current = existing;
         if (existing.status !== 'PENDING_PAYMENT') {
           setStep({ kind: 'result', order: existing });
@@ -154,7 +154,7 @@ export function useShopCheckout(orderCode?: string): IUseShopCheckoutResult {
       run(async () => {
         // Lần thử trước có thể đã tạo đơn nhưng mở thanh toán lỗi; dùng lại đơn đó, không tạo đơn thứ hai
         if (!order.current) {
-          order.current = await createOrder(delivery, key.current);
+          order.current = await createOrderApi(delivery, key.current);
           refreshCart();
         }
         await pay(order.current.code);
@@ -172,7 +172,7 @@ export function useShopCheckout(orderCode?: string): IUseShopCheckoutResult {
     let latest = order.current as IOrder;
     for (let tries = 0; tries < POLL_TRIES && alive.current; tries += 1) {
       try {
-        latest = await getOrder(code);
+        latest = await getOrderApi(code);
       } catch {
         // Một lần poll lỗi không nghiêm trọng; lần sau có thể thành công
       }
@@ -218,7 +218,7 @@ export function useShopCheckout(orderCode?: string): IUseShopCheckoutResult {
     () =>
       run(async () => {
         if (order.current) {
-          const cancelled = await cancelOrder(order.current.code);
+          const cancelled = await cancelOrderApi(order.current.code);
           order.current = cancelled;
           setStep({ kind: 'result', order: cancelled });
           refreshCart();

@@ -5,8 +5,8 @@
 import { useQuery } from '@tanstack/react-query';
 
 import {
-  getTournamentSchedule,
-  listTournaments,
+  getTournamentScheduleApi,
+  listTournamentsApi,
 } from '../services/tournament-service';
 import type {
   ITournament,
@@ -29,7 +29,7 @@ export interface IUseTournamentsResult {
 export function useTournaments(): IUseTournamentsResult {
   const query = useQuery({
     queryKey: tournamentKeys.list,
-    queryFn: ({ signal }) => listTournaments(signal),
+    queryFn: ({ signal }) => listTournamentsApi(signal),
   });
   return {
     tournaments: query.data ?? [],
@@ -48,7 +48,7 @@ export function useTournamentSchedule(
 ): ITournamentSchedule | undefined {
   return useQuery({
     queryKey: ['tournaments', 'schedule', tournamentId] as const,
-    queryFn: ({ signal }) => getTournamentSchedule(tournamentId, signal),
+    queryFn: ({ signal }) => getTournamentScheduleApi(tournamentId, signal),
     enabled,
   }).data;
 }

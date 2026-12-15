@@ -1,6 +1,6 @@
 /**
  * Hook hồ sơ VĐV của feature athletes.
- * Luồng: AthleteJourneyScreen -> useAthleteProfile (file này) -> athlete-service.getAthleteProfile.
+ * Luồng: AthleteJourneyScreen -> useAthleteProfile (file này) -> athlete-service.getAthleteProfileApi.
  * Mở hồ sơ sẽ tính một bước của nhiệm vụ "xem VĐV".
  */
 import { useTrackMission } from '@jujistu/shared/hooks/use-track-mission';
@@ -10,7 +10,7 @@ import { useCallback, useMemo, useState } from 'react';
 
 import { CAREER_FILTERS } from '../data/athlete-content';
 import { filterCareer } from '../data/athlete-selectors';
-import { getAthleteProfile } from '../services/athlete-service';
+import { getAthleteProfileApi } from '../services/athlete-service';
 import type {
   IAthleteProfile,
   IAthleteSummary,
@@ -50,7 +50,7 @@ export function useAthleteProfile({
   // Tải hồ sơ; VĐV không tồn tại thì không retry, lỗi khác retry tối đa 2 lần
   const query = useQuery({
     queryKey: athleteKeys.profile(athleteId ?? ''),
-    queryFn: ({ signal }) => getAthleteProfile(athleteId ?? '', signal),
+    queryFn: ({ signal }) => getAthleteProfileApi(athleteId ?? '', signal),
     enabled: !!athleteId,
     retry: (failures, error) => !isNotFound(error) && failures < 2,
   });

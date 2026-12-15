@@ -106,6 +106,26 @@ export type TAuthStatus =
   `ReactNavigation.RootParamList` trong `src/app/navigation/types.ts`), tắt rule
   tại dòng đó kèm comment lý do.
 
+## Đặt tên hàm gọi API
+
+Hàm `async` export trong `src/features/<feature>/services/*-service.ts` (hàm gọi API,
+hoặc giữ chỗ cho API backend chưa có như `deleteAccountApi`) có tên kết thúc bằng `Api`,
+để ở hook hay screen nhìn là biết lời gọi đó đi qua mạng.
+ESLint báo lỗi với mọi hàm `async` export trong file service thiếu hậu tố này.
+
+```ts
+// src/features/athletes/services/athlete-service.ts
+export async function listAthletesApi(
+  signal?: AbortSignal,
+): Promise<readonly IAthleteSummary[]> { … }
+export function parseAthleteSummary(value: unknown): IAthleteSummary { … }
+```
+
+- Hàm thuần không gọi mạng (`parse*`, `disciplineLabel`) giữ tên thường.
+- Rule nhận diện hàm gọi API qua từ khoá `async`: hàm gọi API luôn khai báo `async`,
+  không trả thẳng `apiRequest(...)` từ một hàm thường.
+- Key của object `authService` dùng cùng tên (`authService.loginApi`).
+
 ## Dependency changes
 
 - npm is the only package manager.

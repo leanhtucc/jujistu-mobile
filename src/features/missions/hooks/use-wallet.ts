@@ -1,11 +1,11 @@
 /**
  * Hook ví của feature nhiệm vụ: số dư Xu hiển thị ở Home và Nhiệm vụ.
- * Luồng: MainNavigator / useMissions -> useWallet (file này) -> mission-service.getWallet.
+ * Luồng: MainNavigator / useMissions -> useWallet (file này) -> mission-service.getWalletApi.
  */
 import { useQuery } from '@tanstack/react-query';
 
 import { formatCoins } from '../data/mission-selectors';
-import { getWallet } from '../services/mission-service';
+import { getWalletApi } from '../services/mission-service';
 
 /** Mọi query nhiệm vụ nằm dưới key này nên một lần invalidate làm mới được tất cả. */
 export const missionKeys = {
@@ -24,7 +24,7 @@ export interface IUseWalletResult {
 export function useWallet(enabled = true): IUseWalletResult {
   const query = useQuery({
     queryKey: missionKeys.wallet,
-    queryFn: ({ signal }) => getWallet(signal),
+    queryFn: ({ signal }) => getWalletApi(signal),
     enabled,
   });
   const coins = enabled ? query.data?.balance ?? 0 : 0;

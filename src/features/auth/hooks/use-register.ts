@@ -1,12 +1,12 @@
 /**
  * Luồng đăng ký, tầng hook.
- * RegisterScreen -> useRegister (file này) -> auth-service.register -> signIn.
+ * RegisterScreen -> useRegister (file này) -> auth-service.registerApi -> signIn.
  * Backend tạo tài khoản mà không trả token nên đăng ký xong phải đăng nhập lại bằng cùng credential.
  */
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useCallback } from 'react';
 
-import { register as registerService } from '../services/auth-service';
+import { registerApi } from '../services/auth-service';
 import type { IAuthSession, IRegisterPayload } from '../types/auth.types';
 import { toAuthError } from './auth-error-message';
 import { signIn } from './sign-in';
@@ -26,7 +26,7 @@ export function useRegister(): IUseRegisterResult {
   const mutation = useMutation<IAuthSession, Error, IRegisterPayload>({
     mutationFn: async payload => {
       try {
-        await registerService(payload);
+        await registerApi(payload);
       } catch (error) {
         throw toAuthError(error, 'register');
       }

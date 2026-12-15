@@ -31,8 +31,8 @@ const { parseAthleteProfile, parseAthleteSummary } = jest.requireActual<
 
 jest.mock('../src/features/athletes/services/athlete-service', () => ({
   ...jest.requireActual('../src/features/athletes/services/athlete-service'),
-  listAthletes: jest.fn(),
-  getAthleteProfile: jest.fn(),
+  listAthletesApi: jest.fn(),
+  getAthleteProfileApi: jest.fn(),
 }));
 
 const service = athleteService as jest.Mocked<typeof athleteService>;
@@ -148,8 +148,8 @@ beforeAll(() => {
 });
 
 beforeEach(() => {
-  service.listAthletes.mockResolvedValue(LIST);
-  service.getAthleteProfile.mockResolvedValue(
+  service.listAthletesApi.mockResolvedValue(LIST);
+  service.getAthleteProfileApi.mockResolvedValue(
     parseAthleteProfile(PROFILE_WIRE),
   );
 });
@@ -233,7 +233,7 @@ describe('AthleteListScreen', () => {
   });
 
   it('offers a retry when the list fails to load', async () => {
-    service.listAthletes.mockRejectedValue(new Error('offline'));
+    service.listAthletesApi.mockRejectedValue(new Error('offline'));
     await render(<AthleteListScreen />);
     expect(has('athlete-error')).toBe(true);
   });
@@ -242,7 +242,7 @@ describe('AthleteListScreen', () => {
 describe('AthleteJourneyScreen', () => {
   it('renders the hero, stats, career and rivals', async () => {
     await render(<AthleteJourneyScreen athleteId="7" onBack={jest.fn()} />);
-    expect(service.getAthleteProfile).toHaveBeenCalledWith(
+    expect(service.getAthleteProfileApi).toHaveBeenCalledWith(
       '7',
       expect.anything(),
     );
@@ -267,14 +267,14 @@ describe('AthleteJourneyScreen', () => {
   });
 
   it('shows a not-found state for an unknown athlete', async () => {
-    service.getAthleteProfile.mockRejectedValue(new NotFoundError('nope'));
+    service.getAthleteProfileApi.mockRejectedValue(new NotFoundError('nope'));
     await render(<AthleteJourneyScreen athleteId="404" onBack={jest.fn()} />);
     expect(has('athlete-not-found')).toBe(true);
     expect(has('athlete-hero')).toBe(false);
   });
 
   it('offers a retry when the profile fails to load', async () => {
-    service.getAthleteProfile.mockRejectedValue(new Error('offline'));
+    service.getAthleteProfileApi.mockRejectedValue(new Error('offline'));
     // The profile hook retries twice (1 s, 2 s) before giving up.
     jest.useFakeTimers();
     try {

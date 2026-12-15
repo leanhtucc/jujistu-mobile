@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 
-import { getCurrentUser } from '../services/auth-service';
+import { getCurrentUserApi } from '../services/auth-service';
 import type { IUserProfile } from '../types/auth.types';
 import { authQueryKeys } from './auth-query-keys';
 
@@ -23,7 +23,7 @@ export function useCurrentUser(
 ): IUseCurrentUserResult {
   const query = useQuery<IUserProfile, Error>({
     queryKey: authQueryKeys.currentUser(),
-    queryFn: ({ signal }) => getCurrentUser({ signal }),
+    queryFn: ({ signal }) => getCurrentUserApi({ signal }),
     enabled: options?.enabled,
   });
 

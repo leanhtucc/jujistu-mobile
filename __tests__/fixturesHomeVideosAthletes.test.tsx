@@ -87,7 +87,7 @@ jest.mock('@jujistu/shared/logger/logger', () => ({
 
 jest.mock('../src/features/athletes/services/athlete-service', () => ({
   ...jest.requireActual('../src/features/athletes/services/athlete-service'),
-  listAthletes: jest.fn().mockResolvedValue([]),
+  listAthletesApi: jest.fn().mockResolvedValue([]),
 }));
 
 const metrics = {

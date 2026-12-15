@@ -1,12 +1,12 @@
 /**
  * Chuỗi đăng nhập dùng chung cho useLogin và useRegister.
- * Luồng: login (token) -> tokenManager.saveTokens -> GET /me -> seed cache currentUser.
+ * Luồng: loginApi (token) -> tokenManager.saveTokens -> GET /me -> seed cache currentUser.
  * Gọi /me cần token đã lưu nên phải lưu token trước; /me lỗi thì xoá token lại để không giữ phiên dở dang.
  */
 import { tokenManager } from '@jujistu/shared/services/api';
 import type { QueryClient } from '@tanstack/react-query';
 
-import { getCurrentUser, login } from '../services/auth-service';
+import { getCurrentUserApi, loginApi } from '../services/auth-service';
 import type { IAuthSession, ILoginCredentials } from '../types/auth.types';
 import { authQueryKeys } from './auth-query-keys';
 
@@ -16,11 +16,11 @@ export async function signIn(
   queryClient: QueryClient,
 ): Promise<IAuthSession> {
   // Đăng nhập lấy token rồi lưu ngay để request /me có Authorization
-  const tokens = await login(credentials);
+  const tokens = await loginApi(credentials);
   await tokenManager.saveTokens(tokens);
   try {
     // Lấy hồ sơ và seed cache để app shell nhận ra đã đăng nhập
-    const user = await getCurrentUser();
+    const user = await getCurrentUserApi();
     queryClient.setQueryData(authQueryKeys.currentUser(), user);
     return { user, ...tokens };
   } catch (error) {

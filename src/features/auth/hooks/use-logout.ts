@@ -2,7 +2,7 @@ import { tokenManager } from '@jujistu/shared/services/api';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useCallback } from 'react';
 
-import { logout as logoutService } from '../services/auth-service';
+import { logoutApi } from '../services/auth-service';
 import { clearAuthCache } from './auth-query-keys';
 
 export interface IUseLogoutResult {
@@ -14,11 +14,11 @@ export interface IUseLogoutResult {
 export function useLogout(): IUseLogoutResult {
   const queryClient = useQueryClient();
 
-  // Mutation gọi service logout; dọn phiên cục bộ ở onSettled
+  // Mutation gọi logoutApi; dọn phiên cục bộ ở onSettled
   const mutation = useMutation<void, Error, void>({
     mutationFn: async () => {
       try {
-        await logoutService();
+        await logoutApi();
       } catch {
         // Server thu hồi lỗi cũng không sao: credential cục bộ vẫn phải bị xoá ở onSettled
       }

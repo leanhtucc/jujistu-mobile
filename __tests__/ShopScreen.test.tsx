@@ -20,9 +20,9 @@ import {
 import * as shopService from '../src/features/shop/services/shop-service';
 
 jest.mock('../src/features/shop/services/shop-service', () => ({
-  listProducts: jest.fn(),
-  getCart: jest.fn(),
-  setCartItem: jest.fn(),
+  listProductsApi: jest.fn(),
+  getCartApi: jest.fn(),
+  setCartItemApi: jest.fn(),
 }));
 
 jest.setTimeout(20000);
@@ -140,9 +140,9 @@ beforeAll(() => {
 
 beforeEach(() => {
   jest.clearAllMocks();
-  service.listProducts.mockResolvedValue(parseProductPage(PRODUCT_WIRE));
-  service.getCart.mockResolvedValue(parseCart(cartWire([])));
-  service.setCartItem.mockImplementation(async (variantId, quantity) =>
+  service.listProductsApi.mockResolvedValue(parseProductPage(PRODUCT_WIRE));
+  service.getCartApi.mockResolvedValue(parseCart(cartWire([])));
+  service.setCartItemApi.mockImplementation(async (variantId, quantity) =>
     parseCart(cartWire(quantity > 0 ? [{ id: variantId, q: quantity }] : [])),
   );
 });
@@ -206,13 +206,13 @@ describe('ShopScreen on the commerce API', () => {
     await renderShop();
     expect(has('shop-product-5')).toBe(true);
     expect(has('shop-product-6')).toBe(true);
-    expect(service.listProducts).toHaveBeenCalledTimes(1);
-    expect(service.getCart).toHaveBeenCalledTimes(1);
+    expect(service.listProductsApi).toHaveBeenCalledTimes(1);
+    expect(service.getCartApi).toHaveBeenCalledTimes(1);
     expect(badge()).toBeNull();
   });
 
   it('offers a retry when the catalogue fails', async () => {
-    service.listProducts.mockRejectedValueOnce(new Error('boom'));
+    service.listProductsApi.mockRejectedValueOnce(new Error('boom'));
     await renderShop();
     expect(has('shop-error')).toBe(true);
     await act(async () => {
@@ -238,7 +238,7 @@ describe('ShopScreen on the commerce API', () => {
   it('adds a single-variant product straight to the server cart', async () => {
     await renderShop();
     await pressLabel('Thêm Đai tím vào giỏ');
-    expect(service.setCartItem).toHaveBeenCalledWith(20, 1);
+    expect(service.setCartItemApi).toHaveBeenCalledWith(20, 1);
     expect(badge()).toBe(1);
   });
 
@@ -260,11 +260,13 @@ describe('ShopScreen on the commerce API', () => {
         .findAll(node => node.props.label === 'Thêm vào giỏ · 940.000₫')[0]
         .props.onPress();
     });
-    expect(service.setCartItem).toHaveBeenCalledWith(11, 2);
+    expect(service.setCartItemApi).toHaveBeenCalledWith(11, 2);
   });
 
   it('sets absolute quantities from the cart sheet and shows server totals', async () => {
-    service.getCart.mockResolvedValue(parseCart(cartWire([{ id: 9, q: 2 }])));
+    service.getCartApi.mockResolvedValue(
+      parseCart(cartWire([{ id: 9, q: 2 }])),
+    );
     await renderShop();
     expect(badge()).toBe(2);
     await act(async () => {
@@ -278,11 +280,11 @@ describe('ShopScreen on the commerce API', () => {
     await act(async () => {
       tree.root.findByProps({ testID: 'shop-cart-qty-9' }).props.onDecrement();
     });
-    expect(service.setCartItem).toHaveBeenCalledWith(9, 1);
+    expect(service.setCartItemApi).toHaveBeenCalledWith(9, 1);
   });
 
   it('shows the backend error as Vietnamese copy and keeps the cart', async () => {
-    service.setCartItem.mockRejectedValueOnce(new Error('OUT_OF_STOCK'));
+    service.setCartItemApi.mockRejectedValueOnce(new Error('OUT_OF_STOCK'));
     await renderShop();
     await pressLabel('Thêm Đai tím vào giỏ');
     expect(
@@ -294,7 +296,7 @@ describe('ShopScreen on the commerce API', () => {
   });
 
   it('blocks checkout while a line is unavailable', async () => {
-    service.getCart.mockResolvedValue(
+    service.getCartApi.mockResolvedValue(
       parseCart(cartWire([{ id: 9, q: 1, available: false }])),
     );
     const onCheckout = jest.fn();

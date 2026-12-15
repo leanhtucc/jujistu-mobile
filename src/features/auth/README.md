@@ -24,10 +24,10 @@ sequenceDiagram
   participant H as useLogin / signIn
   participant S as auth-service
   L->>H: login({ email, password })
-  H->>S: login (POST /auth/login)
+  H->>S: loginApi (POST /auth/login)
   S-->>H: access + refresh token
   H->>H: tokenManager.saveTokens
-  H->>S: getCurrentUser (GET /me)
+  H->>S: getCurrentUserApi (GET /me)
   S-->>H: profile (full_name to displayName)
   H->>H: seed currentUser cache
 ```

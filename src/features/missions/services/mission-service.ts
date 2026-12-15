@@ -92,7 +92,7 @@ export function parseStreak(value: unknown): IStreakInfo {
 }
 
 /** Nhiệm vụ của một kỳ kèm tiến độ của người dùng; lần gọi đầu tiên trong ngày được tính là đăng nhập. */
-export async function listMissions(
+export async function listMissionsApi(
   period: 'DAILY' | 'WEEKLY',
   signal?: AbortSignal,
 ): Promise<IMissionList> {
@@ -108,7 +108,10 @@ export async function listMissions(
 }
 
 /** Ghi nhận một bước của nhiệm vụ do app theo dõi; server bỏ qua `ref` đã đếm rồi. */
-export async function reportProgress(code: string, ref: string): Promise<void> {
+export async function reportProgressApi(
+  code: string,
+  ref: string,
+): Promise<void> {
   await apiRequest<unknown>(MISSION_API_PATHS.progress(code), {
     method: 'POST',
     body: { ref },
@@ -116,7 +119,7 @@ export async function reportProgress(code: string, ref: string): Promise<void> {
 }
 
 /** Nhận thưởng nhiệm vụ đã hoàn thành, trả về số Xu được cộng; lỗi 409 khi chưa nhận được. */
-export async function claimMission(code: string): Promise<number> {
+export async function claimMissionApi(code: string): Promise<number> {
   const data = obj(
     await apiRequest<unknown>(MISSION_API_PATHS.claim(code), {
       method: 'POST',
@@ -127,7 +130,7 @@ export async function claimMission(code: string): Promise<number> {
 }
 
 /** Số dư Xu: tổng sổ cái của người dùng; Xu chỉ để hiển thị. */
-export async function getWallet(signal?: AbortSignal): Promise<IWalletInfo> {
+export async function getWalletApi(signal?: AbortSignal): Promise<IWalletInfo> {
   const data = obj(
     await apiRequest<unknown>(MISSION_API_PATHS.wallet, {
       method: 'GET',
@@ -139,7 +142,7 @@ export async function getWallet(signal?: AbortSignal): Promise<IWalletInfo> {
 }
 
 /** Trạng thái chuỗi đăng nhập 7 ngày. */
-export async function getStreak(signal?: AbortSignal): Promise<IStreakInfo> {
+export async function getStreakApi(signal?: AbortSignal): Promise<IStreakInfo> {
   return parseStreak(
     await apiRequest<unknown>(MISSION_API_PATHS.streak, {
       method: 'GET',
@@ -149,7 +152,7 @@ export async function getStreak(signal?: AbortSignal): Promise<IStreakInfo> {
 }
 
 /** Nhận thưởng chuỗi đăng nhập hôm nay; lỗi 409 khi hôm nay đã nhận. */
-export async function claimStreak(): Promise<number> {
+export async function claimStreakApi(): Promise<number> {
   const data = obj(
     await apiRequest<unknown>(MISSION_API_PATHS.streakClaim, {
       method: 'POST',

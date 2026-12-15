@@ -24,5 +24,5 @@ flowchart LR
 - The WebView `success` page does not mean paid: after it closes the hook polls the order every
   2 s (max 30 s). Retrying after a failed checkout reuses the created order, never a second one.
 - Orders: `ShopOrdersScreen` (GET /me/orders, paged) -> `ShopOrderDetailScreen` (status, items, delivery; pay again, cancel while unpaid, "Đã nhận hàng" when DELIVERED). Paying an existing order reuses `ShopCheckoutScreen` with `orderCode`.
-- `getProduct` (GET /public/products/:id) exists in the service but no screen uses it: the list already carries every field.
+- `getProductApi` (GET /public/products/:id) exists in the service but no screen uses it: the list already carries every field.
 - Needs `react-native-webview` (native; rebuild the app after installing).
