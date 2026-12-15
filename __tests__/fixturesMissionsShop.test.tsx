@@ -41,12 +41,12 @@ const metrics = {
   insets: { top: 0, left: 0, right: 0, bottom: 0 },
 };
 
-type Tree = ReactTestRenderer.ReactTestRenderer;
+type TTree = ReactTestRenderer.ReactTestRenderer;
 
-const mounted: Tree[] = [];
+const mounted: TTree[] = [];
 
-function render(element: React.ReactElement): Tree {
-  let tree!: Tree;
+function render(element: React.ReactElement): TTree {
+  let tree!: TTree;
   act(() => {
     tree = ReactTestRenderer.create(
       <SafeAreaProvider initialMetrics={metrics}>{element}</SafeAreaProvider>,
@@ -56,16 +56,16 @@ function render(element: React.ReactElement): Tree {
   return tree;
 }
 
-function has(tree: Tree, testID: string) {
+function has(tree: TTree, testID: string) {
   return tree.root.findAllByProps({ testID }).length > 0;
 }
 
-function hasText(tree: Tree, text: string) {
+function hasText(tree: TTree, text: string) {
   return tree.root.findAllByProps({ children: text }).length > 0;
 }
 
 /** Text split over several children, e.g. `+{reward} Xu`. */
-function hasJoinedText(tree: Tree, text: string) {
+function hasJoinedText(tree: TTree, text: string) {
   return (
     tree.root.findAll(
       node =>
@@ -76,7 +76,7 @@ function hasJoinedText(tree: Tree, text: string) {
 }
 
 /** Distinct testIDs that start with `prefix`. */
-function testIds(tree: Tree, prefix: string) {
+function testIds(tree: TTree, prefix: string) {
   const ids = tree.root
     .findAll(
       node =>
@@ -87,7 +87,7 @@ function testIds(tree: Tree, prefix: string) {
   return Array.from(new Set(ids));
 }
 
-function press(tree: Tree, testID: string) {
+function press(tree: TTree, testID: string) {
   act(() => {
     tree.root.findAllByProps({ testID })[0].props.onPress();
   });

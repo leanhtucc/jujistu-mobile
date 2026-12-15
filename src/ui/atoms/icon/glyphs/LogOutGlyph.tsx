@@ -1,7 +1,7 @@
 import React from 'react';
 import Svg, { G, Path } from 'react-native-svg';
 
-import type { GlyphProps } from '../icon.types';
+import type { IGlyphProps } from '../icon.types';
 
 /**
  * Figma source:
@@ -12,7 +12,7 @@ import type { GlyphProps } from '../icon.types';
  * vectorId: I24855:13583;91:589
  * originalRole: log-out
  */
-export function LogOutGlyph({ size, color }: GlyphProps) {
+export function LogOutGlyph({ size, color }: IGlyphProps) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
       <G transform="translate(2 2)">

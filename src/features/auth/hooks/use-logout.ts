@@ -5,13 +5,13 @@ import { useCallback } from 'react';
 import { logout as logoutService } from '../services/auth-service';
 import { clearAuthCache } from './auth-query-keys';
 
-export interface UseLogoutResult {
+export interface IUseLogoutResult {
   logout: () => Promise<void>;
   isSubmitting: boolean;
 }
 
 /** Hook đăng xuất; token và cache auth luôn bị xoá ở onSettled kể cả khi server thu hồi phiên thất bại. */
-export function useLogout(): UseLogoutResult {
+export function useLogout(): IUseLogoutResult {
   const queryClient = useQueryClient();
 
   // Mutation gọi service logout; dọn phiên cục bộ ở onSettled

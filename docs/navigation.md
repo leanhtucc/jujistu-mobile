@@ -15,7 +15,7 @@ src/app/navigation/
 ├── RootNavigator.tsx        root container conditionally rendering Auth or Main
 ├── routes.ts                centralized ROOT_ROUTES, AUTH_ROUTES, MAIN_ROUTES constants
 ├── tab-icon-assets.ts       active/inactive icon mapping for bottom destinations
-└── types.ts                 typed RootStackParamList, AuthStackParamList, MainStackParamList
+└── types.ts                 typed TRootStackParamList, TAuthStackParamList, TMainStackParamList
 ```
 
 ## Navigation flow

@@ -2,13 +2,13 @@ import type { NavigatorScreenParams } from '@react-navigation/native';
 
 import { AUTH_ROUTES, MAIN_ROUTES, ROOT_ROUTES } from './routes';
 
-export type AuthStackParamList = {
+export type TAuthStackParamList = {
   [AUTH_ROUTES.WELCOME]: undefined;
   [AUTH_ROUTES.LOGIN]: undefined;
   [AUTH_ROUTES.REGISTER]: undefined;
 };
 
-export type MainStackParamList = {
+export type TMainStackParamList = {
   [MAIN_ROUTES.HOME]: undefined;
   [MAIN_ROUTES.SHOP]: undefined;
   [MAIN_ROUTES.SHOP_CHECKOUT]:
@@ -41,13 +41,15 @@ export type MainStackParamList = {
   };
 };
 
-export type RootStackParamList = {
-  [ROOT_ROUTES.AUTH]: NavigatorScreenParams<AuthStackParamList> | undefined;
-  [ROOT_ROUTES.MAIN]: NavigatorScreenParams<MainStackParamList> | undefined;
+export type TRootStackParamList = {
+  [ROOT_ROUTES.AUTH]: NavigatorScreenParams<TAuthStackParamList> | undefined;
+  [ROOT_ROUTES.MAIN]: NavigatorScreenParams<TMainStackParamList> | undefined;
 };
 
 declare global {
   namespace ReactNavigation {
-    interface RootParamList extends RootStackParamList {}
+    // Tên do React Navigation quy định để mở rộng type toàn cục, không đổi theo quy ước I/T
+    // eslint-disable-next-line @typescript-eslint/naming-convention
+    interface RootParamList extends TRootStackParamList {}
   }
 }

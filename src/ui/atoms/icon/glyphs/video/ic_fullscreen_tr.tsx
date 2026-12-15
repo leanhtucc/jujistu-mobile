@@ -1,7 +1,7 @@
 import React from 'react';
 import Svg, { G, Path } from 'react-native-svg';
-import type { GlyphProps } from '../../icon.types';
-export function FullscreenTrGlyph({ size, color }: GlyphProps) {
+import type { IGlyphProps } from '../../icon.types';
+export function FullscreenTrGlyph({ size, color }: IGlyphProps) {
   return (
     <Svg
       preserveAspectRatio="none"

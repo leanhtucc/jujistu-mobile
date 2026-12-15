@@ -8,9 +8,9 @@ import { AppBottomSheet, AppButton } from '@jujistu/ui';
 import React from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
-type PolicySection = { readonly title: string; readonly body: string };
+type TPolicySection = { readonly title: string; readonly body: string };
 
-const POLICY_SECTIONS: readonly PolicySection[] = [
+const POLICY_SECTIONS: readonly TPolicySection[] = [
   {
     title: 'Mục đích thu thập',
     body: 'Chúng tôi thu thập họ tên, email và số điện thoại (nếu bạn cung cấp) để quản lý tài khoản và tham gia giải đấu. Khi bạn làm nhiệm vụ, chúng tôi ghi nhận ngày đăng nhập, video đã xem và hồ sơ vận động viên đã mở chỉ để cộng xu thưởng; xu chỉ để hiển thị, không đổi được quà hay tiền, và dữ liệu này không dùng cho quảng cáo.',
@@ -29,7 +29,7 @@ const POLICY_SECTIONS: readonly PolicySection[] = [
   },
 ];
 
-type PrivacyPolicySheetProps = {
+type TPrivacyPolicySheetProps = {
   visible: boolean;
   onClose: () => void;
 };
@@ -38,7 +38,7 @@ type PrivacyPolicySheetProps = {
 export function PrivacyPolicySheet({
   visible,
   onClose,
-}: PrivacyPolicySheetProps) {
+}: TPrivacyPolicySheetProps) {
   return (
     <AppBottomSheet
       closeAccessibilityLabel="Đóng chính sách"

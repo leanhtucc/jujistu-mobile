@@ -1,13 +1,13 @@
 import type { PropsWithChildren } from 'react';
 import type { StyleProp, TextStyle, ViewStyle } from 'react-native';
 
-export type TooltipDirection = 'top' | 'right' | 'bottom' | 'left';
-export type TooltipStyle = 'solid' | 'soft';
+export type TTooltipDirection = 'top' | 'right' | 'bottom' | 'left';
+export type TTooltipStyle = 'solid' | 'soft';
 
-export interface TooltipProps extends PropsWithChildren {
+export interface ITooltipProps extends PropsWithChildren {
   text?: string;
-  direction?: TooltipDirection;
-  styleVariant?: TooltipStyle;
+  direction?: TTooltipDirection;
+  styleVariant?: TTooltipStyle;
   visible?: boolean;
   numberOfLines?: number;
   bubbleStyle?: StyleProp<ViewStyle>;

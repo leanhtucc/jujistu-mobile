@@ -1,8 +1,8 @@
 import React from 'react';
 import Svg, { G, Rect, Defs, Pattern, Use, Image } from 'react-native-svg';
 /* SVGR has dropped some elements not supported by react-native-svg: filter */
-import type { GlyphProps } from '../../icon.types';
-export function MissionInactiveGlyph({ size, color: _color }: GlyphProps) {
+import type { IGlyphProps } from '../../icon.types';
+export function MissionInactiveGlyph({ size, color: _color }: IGlyphProps) {
   return (
     <Svg width={size} height={size} viewBox="0 0 26 24" fill="none">
       <G filter="url(#filter0_i_25063_61923)">

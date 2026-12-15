@@ -5,19 +5,19 @@ import { Image, StyleSheet, Text, View } from 'react-native';
 
 import {
   HOME_ATHLETE_SPOTLIGHT,
-  type HomeAthleteSpotlight,
+  type IHomeAthleteSpotlight,
 } from '../data/home-content';
 
-export interface HomeAthleteSpotlightCardProps {
-  readonly spotlight?: HomeAthleteSpotlight;
-  readonly onPressJourney?: (athlete: HomeAthleteSpotlight) => void;
+export interface IHomeAthleteSpotlightCardProps {
+  readonly spotlight?: IHomeAthleteSpotlight;
+  readonly onPressJourney?: (athlete: IHomeAthleteSpotlight) => void;
 }
 
 /** Card VĐV nổi bật; `onPressJourney` mở hành trình của VĐV. */
 export function HomeAthleteSpotlightCard({
   spotlight = HOME_ATHLETE_SPOTLIGHT,
   onPressJourney,
-}: HomeAthleteSpotlightCardProps) {
+}: IHomeAthleteSpotlightCardProps) {
   return (
     <View style={styles.root}>
       <AppPressable

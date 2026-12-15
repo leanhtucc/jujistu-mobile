@@ -4,17 +4,17 @@ import {
 } from '@jujistu/shared/services/api/refresh-token';
 import {
   setTokenStorage,
-  type TokenPair,
-  type TokenStorage,
+  type ITokenPair,
+  type ITokenStorage,
 } from '@jujistu/shared/services/api/token-manager';
 
-class TestTokenStorage implements TokenStorage {
-  tokens: TokenPair | null = null;
+class TestTokenStorage implements ITokenStorage {
+  tokens: ITokenPair | null = null;
 
   async getTokens() {
     return this.tokens;
   }
-  async saveTokens(tokens: TokenPair) {
+  async saveTokens(tokens: ITokenPair) {
     this.tokens = tokens;
   }
   async clearTokens() {
@@ -82,8 +82,8 @@ describe('refreshAccessToken', () => {
       refreshToken: 'refresh',
     };
 
-    let resolveRefresh: (value: TokenPair) => void;
-    const refreshPromise = new Promise<TokenPair>(resolve => {
+    let resolveRefresh: (value: ITokenPair) => void;
+    const refreshPromise = new Promise<ITokenPair>(resolve => {
       resolveRefresh = resolve;
     });
     const refreshFn = jest.fn().mockReturnValue(refreshPromise);

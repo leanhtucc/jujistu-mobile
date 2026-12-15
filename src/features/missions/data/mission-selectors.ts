@@ -1,11 +1,11 @@
 import { MISSION_ACTION_ICONS } from './mission-content';
 import type {
-  MissionDefinition,
-  MissionProgress,
-  MissionRowModel,
-  MissionStatus,
-  RemoteMission,
-  StreakDay,
+  IMissionDefinition,
+  IMissionProgress,
+  IMissionRowModel,
+  TMissionStatus,
+  IRemoteMission,
+  IStreakDay,
 } from '../types/mission.types';
 
 /** Định dạng số kiểu Việt Nam, ngăn nghìn bằng dấu chấm (`12.500`), không dùng `Intl`. */
@@ -29,9 +29,9 @@ export function formatCountdown(totalSeconds: number): string {
 
 /** Ghép định nghĩa nhiệm vụ với tiến độ thành các dòng hiển thị; chưa có tiến độ thì coi là `todo`. */
 export function buildMissionRows(
-  definitions: readonly MissionDefinition[],
-  progress: Readonly<Record<string, MissionProgress>>,
-): readonly MissionRowModel[] {
+  definitions: readonly IMissionDefinition[],
+  progress: Readonly<Record<string, IMissionProgress>>,
+): readonly IMissionRowModel[] {
   return definitions.map(definition => {
     const state = progress[definition.id] ?? {
       progress: 0,
@@ -54,12 +54,12 @@ export function buildMissionRows(
 }
 
 /** Tách nhiệm vụ từ server thành định nghĩa và tiến độ của người hâm mộ. */
-export function fromRemoteMission(mission: RemoteMission): {
-  definition: MissionDefinition;
-  progress: MissionProgress;
+export function fromRemoteMission(mission: IRemoteMission): {
+  definition: IMissionDefinition;
+  progress: IMissionProgress;
 } {
   // Đổi status của server sang status của app; nhiệm vụ do hệ thống ghi nhận thì là `pending`
-  const status: MissionStatus =
+  const status: TMissionStatus =
     mission.status === 'CLAIMED'
       ? 'claimed'
       : mission.status === 'CLAIMABLE'
@@ -87,7 +87,7 @@ export function buildStreak(
   day: number,
   claimedToday: boolean,
   rewards: readonly number[],
-): readonly StreakDay[] {
+): readonly IStreakDay[] {
   return rewards.map((reward, index) => ({
     index,
     reward,

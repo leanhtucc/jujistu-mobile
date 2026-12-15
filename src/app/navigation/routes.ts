@@ -27,6 +27,6 @@ export const MAIN_ROUTES = {
   VIDEO_PLAYER: 'VideoPlayer',
 } as const;
 
-export type RootRouteName = (typeof ROOT_ROUTES)[keyof typeof ROOT_ROUTES];
-export type AuthRouteName = (typeof AUTH_ROUTES)[keyof typeof AUTH_ROUTES];
-export type MainRouteName = (typeof MAIN_ROUTES)[keyof typeof MAIN_ROUTES];
+export type TRootRouteName = (typeof ROOT_ROUTES)[keyof typeof ROOT_ROUTES];
+export type TAuthRouteName = (typeof AUTH_ROUTES)[keyof typeof AUTH_ROUTES];
+export type TMainRouteName = (typeof MAIN_ROUTES)[keyof typeof MAIN_ROUTES];

@@ -10,10 +10,10 @@ import React, { useEffect, useRef } from 'react';
 import { Animated, Easing, StyleSheet, Text, View } from 'react-native';
 
 import { formatCoins } from '../data/mission-selectors';
-import type { MissionRowModel } from '../types/mission.types';
+import type { IMissionRowModel } from '../types/mission.types';
 
-export interface MissionRowProps {
-  readonly mission: MissionRowModel;
+export interface IMissionRowProps {
+  readonly mission: IMissionRowModel;
   readonly onPress: (missionId: string) => void;
   readonly index?: number;
   readonly shaking?: boolean;
@@ -25,7 +25,7 @@ export function MissionRow({
   onPress,
   index = 0,
   shaking = false,
-}: MissionRowProps) {
+}: IMissionRowProps) {
   // Trạng thái hiển thị suy ra từ status của nhiệm vụ
   const claimable = mission.status === 'claimable';
   const claimed = mission.status === 'claimed';

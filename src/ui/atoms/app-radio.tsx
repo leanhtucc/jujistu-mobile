@@ -8,15 +8,15 @@ import {
   resolveSelectionControlLabelColor,
   SELECTION_CONTROL_GAP,
   selectionControlSizeRecipes,
-  type SelectionControlSize,
+  type TSelectionControlSize,
 } from './selection-control-theme';
 
-export type RadioSize = SelectionControlSize;
+export type TRadioSize = TSelectionControlSize;
 
-export interface RadioProps {
+export interface IRadioProps {
   checked: boolean;
   onPress: () => void;
-  size: RadioSize;
+  size: TRadioSize;
   disabled?: boolean;
   label?: string;
   accessibilityLabel?: string;
@@ -30,7 +30,7 @@ export function AppRadio({
   disabled = false,
   label,
   accessibilityLabel,
-}: RadioProps) {
+}: IRadioProps) {
   const recipe = selectionControlSizeRecipes[size];
 
   return (

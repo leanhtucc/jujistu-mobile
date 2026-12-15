@@ -4,21 +4,21 @@ import React from 'react';
 import { Image, StyleSheet, Text, View } from 'react-native';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
-import type { AthleteProfile, AthleteSummary } from '../types/athlete.types';
+import type { IAthleteProfile, IAthleteSummary } from '../types/athlete.types';
 
 // Chiều cao cố định của banner hồ sơ, màn hình dùng để căn các phần bên dưới
 export const ATHLETE_HERO_HEIGHT = 372;
 
-export interface AthleteProfileHeroProps {
-  readonly athlete: AthleteSummary;
-  readonly profile: AthleteProfile;
+export interface IAthleteProfileHeroProps {
+  readonly athlete: IAthleteSummary;
+  readonly profile: IAthleteProfile;
 }
 
 /** Banner đầu hồ sơ VĐV (ảnh, tên, thông tin phụ, đai), cao `ATHLETE_HERO_HEIGHT`. */
 export function AthleteProfileHero({
   athlete,
   profile,
-}: AthleteProfileHeroProps) {
+}: IAthleteProfileHeroProps) {
   return (
     <View style={styles.root} testID="athlete-hero">
       {profile.photo ? (

@@ -8,17 +8,17 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import React from 'react';
 
 import { AUTH_ROUTES } from './routes';
-import type { AuthStackParamList } from './types';
+import type { TAuthStackParamList } from './types';
 
-const Stack = createNativeStackNavigator<AuthStackParamList>();
+const Stack = createNativeStackNavigator<TAuthStackParamList>();
 
-export interface AuthNavigatorProps {
+export interface IAuthNavigatorProps {
   /** Gọi khi AuthBackground đã sẵn sàng hiển thị. */
   readonly onReady?: () => void;
 }
 
 /** Stack đăng nhập (Welcome, Login, Register) chạy trên AuthBackground dùng chung. */
-export function AuthNavigator({ onReady }: AuthNavigatorProps) {
+export function AuthNavigator({ onReady }: IAuthNavigatorProps) {
   return (
     <AuthBackground onReady={onReady}>
       <Stack.Navigator

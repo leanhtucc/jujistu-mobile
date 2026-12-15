@@ -64,7 +64,7 @@ mới đọc thân hàm là hiểu luồng xử lý mà không phải hỏi tác
 
    ```ts
    /** Hook đăng nhập email + mật khẩu; thành công thì lưu phiên và rời màn auth. */
-   export function useLogin(): UseLoginResult {
+   export function useLogin(): IUseLoginResult {
      // Mutation gọi signIn; lỗi API được đổi thành câu báo lỗi cho người dùng
      const mutation = useMutation({ … });
 
@@ -81,6 +81,30 @@ Quy tắc:
 - `TODO(owner): nội dung (issue)` và `FIXME(owner): nội dung`; không TODO vô danh.
 - Không sửa comment trong code sinh tự động (`src/ui/atoms/icon/glyphs/`).
 - Sửa comment trong cùng thay đổi làm đổi hành vi mà nó mô tả.
+
+## Đặt tên interface và type
+
+Tên `interface` bắt đầu bằng `I`, tên `type` alias bắt đầu bằng `T`, phần còn lại
+viết PascalCase, để đọc là biết ngay một cái tên là interface hay type alias.
+ESLint (`@typescript-eslint/naming-convention`) báo lỗi khi đặt sai.
+
+```ts
+// src/features/auth/types/auth.types.ts
+export interface ILoginCredentials {
+  readonly email: string;
+  readonly password: string;
+}
+export type TAuthStatus =
+  | { status: 'initializing' }
+  | { status: 'guest' }
+  | { status: 'authenticated'; user: IUserProfile };
+```
+
+- Chỉ đổi tên, không vì quy ước này mà chuyển `type` sang `interface` hay ngược lại.
+- Tham số generic (`T`, `TData`, `TResponse`) không thuộc quy ước này.
+- Ngoại lệ: tên do thư viện quy định khi mở rộng type của nó (ví dụ
+  `ReactNavigation.RootParamList` trong `src/app/navigation/types.ts`), tắt rule
+  tại dòng đó kèm comment lý do.
 
 ## Dependency changes
 

@@ -8,8 +8,8 @@ import Svg, {
   Stop,
   RadialGradient,
 } from 'react-native-svg';
-import type { GlyphProps } from '../../icon.types';
-export function GemGlyph({ size, color: _color }: GlyphProps) {
+import type { IGlyphProps } from '../../icon.types';
+export function GemGlyph({ size, color: _color }: IGlyphProps) {
   return (
     <Svg width={size} height={size} viewBox="0 0 20 20" fill="none">
       <Path

@@ -1,14 +1,14 @@
 import type { StyleProp, ViewStyle } from 'react-native';
 
-export type OtpFieldSize = 'sm' | 'md' | 'lg';
-export type OtpFieldStatus = 'neutral' | 'error';
+export type TOtpFieldSize = 'sm' | 'md' | 'lg';
+export type TOtpFieldStatus = 'neutral' | 'error';
 
-export interface OtpFieldProps {
+export interface IOtpFieldProps {
   value: string;
   onChangeText: (value: string) => void;
   digitCount?: number;
-  size?: OtpFieldSize;
-  status?: OtpFieldStatus;
+  size?: TOtpFieldSize;
+  status?: TOtpFieldStatus;
   disabled?: boolean;
   accessibilityLabel?: string;
   containerStyle?: StyleProp<ViewStyle>;

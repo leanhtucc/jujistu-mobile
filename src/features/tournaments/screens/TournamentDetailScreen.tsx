@@ -13,7 +13,7 @@ import { useTournamentDetail } from '../hooks/use-tournament-detail';
 
 const CONTENT_MAX_WIDTH = 720;
 
-export interface TournamentDetailScreenProps {
+export interface ITournamentDetailScreenProps {
   readonly tournamentId: string;
   /** Tab nhánh đấu chưa nằm trong Phase 1 nên sẽ rơi về tab lịch thi đấu. */
   readonly initialTab?: 'Lịch thi đấu' | 'Kết quả' | 'Tổng sắp' | 'Nhánh đấu';
@@ -30,7 +30,7 @@ export function TournamentDetailScreen({
   onBack,
   onPressAthlete,
   onPressWatch,
-}: TournamentDetailScreenProps) {
+}: ITournamentDetailScreenProps) {
   const insets = useSafeAreaInsets();
   const detail = useTournamentDetail({ tournamentId, initialTab });
   const { tournament, cta } = detail;

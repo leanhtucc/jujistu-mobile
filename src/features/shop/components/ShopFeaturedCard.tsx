@@ -9,15 +9,15 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { ShopProductImage } from './ShopProductImage';
 import { formatVnd } from '../data/shop-selectors';
-import type { Product } from '../types/shop.types';
+import type { IProduct } from '../types/shop.types';
 
-export interface ShopFeaturedCardProps {
-  readonly product: Product;
-  readonly onPress: (product: Product) => void;
+export interface IShopFeaturedCardProps {
+  readonly product: IProduct;
+  readonly onPress: (product: IProduct) => void;
 }
 
 /** Thẻ sản phẩm nổi bật (HOT) trên nền gi-cotton, bề mặt sáng duy nhất của app. */
-export function ShopFeaturedCard({ product, onPress }: ShopFeaturedCardProps) {
+export function ShopFeaturedCard({ product, onPress }: IShopFeaturedCardProps) {
   return (
     <Pressable
       accessibilityLabel={`Nổi bật: ${product.name}, ${formatVnd(

@@ -1,7 +1,7 @@
 export { AppIcon } from './app-icon';
 export type {
-  GlyphComponent,
-  GlyphProps,
-  IconName,
-  IconProps,
+  TGlyphComponent,
+  IGlyphProps,
+  TIconName,
+  IIconProps,
 } from './icon.types';

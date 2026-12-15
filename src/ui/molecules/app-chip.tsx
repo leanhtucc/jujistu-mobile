@@ -4,7 +4,7 @@ import { StyleSheet, Text } from 'react-native';
 
 import { dsTypography, radius, semanticColors } from '@jujistu/shared/theme';
 
-export interface ChipProps {
+export interface IChipProps {
   readonly label: string;
   readonly selected?: boolean;
   readonly onPress?: () => void;
@@ -19,7 +19,7 @@ export function AppChip({
   onPress,
   accessibilityLabel,
   testID,
-}: ChipProps) {
+}: IChipProps) {
   return (
     <AppPressable
       accessibilityLabel={accessibilityLabel ?? label}

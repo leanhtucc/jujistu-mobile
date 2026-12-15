@@ -9,12 +9,12 @@ import { Image, StyleSheet, Text, View } from 'react-native';
 
 const logo = require('../../../../assets/app/LogoApp.png');
 
-type AuthHeroProps = {
+type TAuthHeroProps = {
   compact?: boolean;
 };
 
 /** Khối logo + tagline, kích thước theo breakpoint responsive; `compact` thu nhỏ khi form dùng chung màn hình. */
-export function AuthHero({ compact = false }: AuthHeroProps) {
+export function AuthHero({ compact = false }: TAuthHeroProps) {
   const responsive = useResponsive();
   // Chọn kích thước logo, tiêu đề và mô tả theo breakpoint
   const layout = selectResponsiveValue(responsive, {

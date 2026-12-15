@@ -15,7 +15,7 @@ import { useTournamentList } from '../hooks/use-tournament-list';
 
 const CONTENT_MAX_WIDTH = 720;
 
-export interface TournamentListScreenProps {
+export interface ITournamentListScreenProps {
   readonly onSelectTournament?: (tournamentId: string) => void;
   readonly onBack?: () => void;
 }
@@ -24,7 +24,7 @@ export interface TournamentListScreenProps {
 export function TournamentListScreen({
   onSelectTournament,
   onBack,
-}: TournamentListScreenProps) {
+}: ITournamentListScreenProps) {
   const insets = useSafeAreaInsets();
   const {
     levels,

@@ -1,18 +1,18 @@
 // Kiểu và dữ liệu tĩnh cho màn Home (chưa lấy từ API).
 // Các section trong `../components` dùng các hằng này làm giá trị mặc định cho prop.
 import type { ImageSourcePropType } from 'react-native';
-import type { IconName } from '@jujistu/ui';
+import type { TIconName } from '@jujistu/ui';
 
-export type HomeMode = 'guest' | 'authenticated';
+export type THomeMode = 'guest' | 'authenticated';
 
-export interface HomeEventItem {
+export interface IHomeEventItem {
   readonly id: string;
   readonly image: ImageSourcePropType;
   readonly ticketImage: ImageSourcePropType;
   readonly title: string;
 }
 
-export interface HomeHeroSlide {
+export interface IHomeHeroSlide {
   readonly id: string;
   readonly tag: string;
   readonly tagVariant: 'accent' | 'neutral' | 'solid';
@@ -22,7 +22,7 @@ export interface HomeHeroSlide {
   readonly actionType: 'youtube' | 'athlete' | 'shop' | 'tournament';
 }
 
-export interface HomeShortcut {
+export interface IHomeShortcut {
   readonly key:
     | 'tournaments'
     | 'results'
@@ -32,27 +32,27 @@ export interface HomeShortcut {
     | 'rankings'
     | 'minigame';
   readonly label: string;
-  readonly iconName: IconName;
+  readonly iconName: TIconName;
 }
 
-export interface UpcomingCountdown {
+export interface IUpcomingCountdown {
   readonly days: string;
   readonly hours: string;
   readonly minutes: string;
   readonly seconds: string;
 }
 
-export interface HomeUpcomingTournament {
+export interface IHomeUpcomingTournament {
   readonly id: string;
   readonly overline: string;
   readonly name: string;
   readonly venue: string;
   readonly ticketNotice: string;
-  readonly countdown: UpcomingCountdown;
+  readonly countdown: IUpcomingCountdown;
   readonly banner: ImageSourcePropType;
 }
 
-export interface StandingRow {
+export interface IStandingRow {
   readonly rank: string;
   readonly team: string;
   readonly gold: number;
@@ -60,14 +60,14 @@ export interface StandingRow {
   readonly bronze: number;
 }
 
-export interface HomeRecentRecap {
+export interface IHomeRecentRecap {
   readonly id: string;
   readonly overline: string;
   readonly name: string;
-  readonly standings: ReadonlyArray<StandingRow>;
+  readonly standings: ReadonlyArray<IStandingRow>;
 }
 
-export interface TicketZone {
+export interface ITicketZone {
   readonly name: string;
   readonly left: number;
   readonly total: number;
@@ -77,7 +77,7 @@ export interface TicketZone {
   readonly isLow: boolean;
 }
 
-export interface TicketSession {
+export interface ITicketSession {
   readonly id: string;
   readonly date: string;
   readonly dayOfWeek: string;
@@ -87,10 +87,10 @@ export interface TicketSession {
   readonly openTime: string;
   readonly venue: string;
   readonly fromPrice: number;
-  readonly zones: ReadonlyArray<TicketZone>;
+  readonly zones: ReadonlyArray<ITicketZone>;
 }
 
-export interface HomeAthleteSpotlight {
+export interface IHomeAthleteSpotlight {
   readonly id: string;
   readonly overline: string;
   readonly name: string;
@@ -100,7 +100,7 @@ export interface HomeAthleteSpotlight {
   readonly image: ImageSourcePropType;
 }
 
-export interface HomeProductHighlight {
+export interface IHomeProductHighlight {
   readonly id: string;
   readonly name: string;
   /** Mô tả phụ (chất liệu, kiểu dáng). */
@@ -112,7 +112,7 @@ export interface HomeProductHighlight {
   readonly image: ImageSourcePropType;
 }
 
-export interface HomeVideoItem {
+export interface IHomeVideoItem {
   readonly id: string;
   readonly title: string;
   readonly duration?: string;
@@ -121,7 +121,7 @@ export interface HomeVideoItem {
   readonly image: ImageSourcePropType;
 }
 
-export interface HomeNewsItem {
+export interface IHomeNewsItem {
   readonly id: string;
   readonly category?: string;
   readonly title?: string;
@@ -130,7 +130,7 @@ export interface HomeNewsItem {
   readonly image: ImageSourcePropType;
 }
 
-export const HOME_SHORTCUTS: ReadonlyArray<HomeShortcut> = [
+export const HOME_SHORTCUTS: ReadonlyArray<IHomeShortcut> = [
   {
     key: 'tournaments',
     label: 'Lịch giải',
@@ -168,7 +168,7 @@ export const HOME_SHORTCUTS: ReadonlyArray<HomeShortcut> = [
   },
 ];
 
-export const HOME_UPCOMING_TOURNAMENT: HomeUpcomingTournament = {
+export const HOME_UPCOMING_TOURNAMENT: IHomeUpcomingTournament = {
   id: 'cup-hanoi-2026',
   overline: 'GIẢI TIẾP THEO · MỞ RỘNG',
   name: 'Cúp Jujitsu Hà Nội mở rộng 2026',
@@ -183,7 +183,7 @@ export const HOME_UPCOMING_TOURNAMENT: HomeUpcomingTournament = {
   banner: require('../../../../assets/image/events/cup_hanoi_arena.jpg'),
 };
 
-export const HOME_RECENT_RECAP: HomeRecentRecap = {
+export const HOME_RECENT_RECAP: IHomeRecentRecap = {
   id: 'nat26-recap',
   overline: 'VỪA KẾT THÚC · 30/09',
   name: 'Giải vô địch Jujitsu Quốc gia 2026',
@@ -194,7 +194,7 @@ export const HOME_RECENT_RECAP: HomeRecentRecap = {
   ],
 };
 
-export const HOME_HERO_SLIDES: ReadonlyArray<HomeHeroSlide> = [
+export const HOME_HERO_SLIDES: ReadonlyArray<IHomeHeroSlide> = [
   {
     id: 'hero-faceoff',
     tag: 'SẮP DIỄN RA',
@@ -224,7 +224,7 @@ export const HOME_HERO_SLIDES: ReadonlyArray<HomeHeroSlide> = [
   },
 ];
 
-export const HOME_TICKET_SESSIONS: ReadonlyArray<TicketSession> = [
+export const HOME_TICKET_SESSIONS: ReadonlyArray<ITicketSession> = [
   {
     id: 'sess-1',
     date: '24/10',
@@ -293,7 +293,7 @@ export const HOME_TICKET_SESSIONS: ReadonlyArray<TicketSession> = [
   },
 ];
 
-export const HOME_ATHLETE_SPOTLIGHT: HomeAthleteSpotlight = {
+export const HOME_ATHLETE_SPOTLIGHT: IHomeAthleteSpotlight = {
   id: 'ath-duc-anh',
   overline: 'HÀNH TRÌNH VĐV',
   name: 'Trần Đức Anh',
@@ -303,7 +303,7 @@ export const HOME_ATHLETE_SPOTLIGHT: HomeAthleteSpotlight = {
   image: require('../../../../assets/image/avatars/athlete_ducanh_action.jpg'),
 };
 
-export const HOME_FEATURED_PRODUCTS: ReadonlyArray<HomeProductHighlight> = [
+export const HOME_FEATURED_PRODUCTS: ReadonlyArray<IHomeProductHighlight> = [
   {
     id: 'gi-pro',
     name: 'Gi thi đấu Sen Vàng Pro',
@@ -331,7 +331,7 @@ export const HOME_FEATURED_PRODUCTS: ReadonlyArray<HomeProductHighlight> = [
   },
 ];
 
-export const HOME_FEATURED_VIDEOS: ReadonlyArray<HomeVideoItem> = [
+export const HOME_FEATURED_VIDEOS: ReadonlyArray<IHomeVideoItem> = [
   {
     id: 'vod-final-69',
     title: 'Chung kết NoGi 69 kg: Đức Anh vs Minh Khoa',
@@ -355,7 +355,7 @@ export const HOME_FEATURED_VIDEOS: ReadonlyArray<HomeVideoItem> = [
   },
 ];
 
-export const HOME_NEWS: ReadonlyArray<HomeNewsItem> = [
+export const HOME_NEWS: ReadonlyArray<IHomeNewsItem> = [
   {
     id: 'news-nat26',
     category: 'KẾT QUẢ',

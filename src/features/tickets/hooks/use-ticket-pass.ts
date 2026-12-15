@@ -10,18 +10,18 @@ import { useTransientMessage } from '@jujistu/shared/hooks/use-transient-message
 import { TICKET_EVENT } from '../data/ticket-content';
 import { qrCells } from '../data/ticket-selectors';
 import { usePurchasedTicket } from '../data/ticket-store';
-import type { PurchasedTicket } from '../types/ticket.types';
+import type { IPurchasedTicket } from '../types/ticket.types';
 
-export interface TicketInfoRow {
+export interface ITicketInfoRow {
   readonly label: string;
   readonly value: string;
 }
 
-export interface UseTicketPassResult {
-  readonly ticket: PurchasedTicket | null;
+export interface IUseTicketPassResult {
+  readonly ticket: IPurchasedTicket | null;
   readonly eventCaps: string;
   readonly venue: string;
-  readonly infoRows: readonly TicketInfoRow[];
+  readonly infoRows: readonly ITicketInfoRow[];
   readonly seatIndex: number;
   readonly selectSeat: (index: number) => void;
   /** Nhãn đếm vé, ví dụ `VÉ 01 / 02`. */
@@ -35,7 +35,7 @@ export interface UseTicketPassResult {
 }
 
 /** View model của thẻ vé đã mua: dòng thông tin sự kiện, ghế đang xem và ô mã QR. */
-export function useTicketPass(): UseTicketPassResult {
+export function useTicketPass(): IUseTicketPassResult {
   // Vé đã mua, ghế đang xem và thông báo tạm
   const ticket = usePurchasedTicket();
   const [seatIndex, setSeatIndex] = useState(0);

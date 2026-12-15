@@ -1,17 +1,17 @@
 import type { StyleProp, ViewStyle } from 'react-native';
 
-import type { ButtonAppearance, ButtonVariant } from './button.types';
-import type { IconName } from './icon';
+import type { TButtonAppearance, TButtonVariant } from './button.types';
+import type { TIconName } from './icon';
 
-export type IconButtonSize = 'sm' | 'md' | 'lg';
+export type TIconButtonSize = 'sm' | 'md' | 'lg';
 
-export interface IconButtonProps {
-  icon: IconName;
+export interface IIconButtonProps {
+  icon: TIconName;
   accessibilityLabel: string;
   onPress: () => void;
-  size?: IconButtonSize;
-  variant?: ButtonVariant;
-  appearance?: ButtonAppearance;
+  size?: TIconButtonSize;
+  variant?: TButtonVariant;
+  appearance?: TButtonAppearance;
   disabled?: boolean;
   loading?: boolean;
   /** `pill` bo tròn hoàn toàn nút, theo chuẩn icon button của design system. */

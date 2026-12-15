@@ -1,32 +1,32 @@
 /**
  * Service của feature tournaments: gọi `/public/events` (không cần đăng nhập).
  * Luồng: useTournaments -> service này -> apiRequest. Đổi dữ liệu snake_case của API sang
- * `Tournament`. API không có cấp giải, ngày kết thúc, nội dung thi và đơn vị tổ chức nên các trường này để trống.
+ * `ITournament`. API không có cấp giải, ngày kết thúc, nội dung thi và đơn vị tổ chức nên các trường này để trống.
  */
 import { apiRequest, TOURNAMENT_API_PATHS } from '@jujistu/shared/services/api';
 
 import type {
-  SessionStatus,
-  Tournament,
-  TournamentLevel,
-  TournamentSchedule,
-  TournamentSessionEntry,
-  TournamentStatus,
+  TSessionStatus,
+  ITournament,
+  TTournamentLevel,
+  ITournamentSchedule,
+  ITournamentSessionEntry,
+  TTournamentStatus,
 } from '../types/tournament.types';
 
-type Wire = Record<string, unknown>;
+type TWire = Record<string, unknown>;
 
 const text = (value: unknown): string =>
   typeof value === 'string' ? value : '';
 
-const STATUS: Record<string, TournamentStatus> = {
+const STATUS: Record<string, TTournamentStatus> = {
   UPCOMING: 'upcoming',
   LIVE: 'live',
   ENDED: 'done',
 };
 
 // shortcut: cấp giải được đoán từ tên sự kiện vì API chưa có trường này; bỏ khi API bổ sung.
-const LEVEL_KEYWORDS: readonly (readonly [RegExp, TournamentLevel])[] = [
+const LEVEL_KEYWORDS: readonly (readonly [RegExp, TTournamentLevel])[] = [
   [/quốc gia/i, 'Quốc gia'],
   [/quốc tế|asiad/i, 'Quốc tế'],
   [/mở rộng/i, 'Mở rộng'],
@@ -43,11 +43,11 @@ function vnDate(iso: string): string {
 }
 
 /** Đổi một phần tử của `GET /public/events` thành giải đấu (chưa có lịch và kết quả). */
-export function parseTournament(value: unknown): Tournament {
+export function parseTournament(value: unknown): ITournament {
   if (typeof value !== 'object' || value === null || Array.isArray(value)) {
     throw new Error('Malformed tournament: expected an object.');
   }
-  const data = value as Wire;
+  const data = value as TWire;
   const name = text(data.name);
   const startDate = vnDate(text(data.start_time));
   const address = text(data.location_address);
@@ -72,7 +72,7 @@ export function parseTournament(value: unknown): Tournament {
 /** Toàn bộ giải công khai, giữ nguyên thứ tự server trả về (bắt đầu muộn nhất trước). */
 export async function listTournaments(
   signal?: AbortSignal,
-): Promise<readonly Tournament[]> {
+): Promise<readonly ITournament[]> {
   const items = await apiRequest<unknown>(TOURNAMENT_API_PATHS.events, {
     method: 'GET',
     signal,
@@ -84,14 +84,14 @@ export async function listTournaments(
 // Trạng thái trận từ API đổi sang trạng thái phiên; trận chưa đấu dùng MATCH_PENDING
 const MATCH_STATUS: Record<
   string,
-  { readonly status: SessionStatus; readonly label: string }
+  { readonly status: TSessionStatus; readonly label: string }
 > = {
   FINISHED: { status: 'done', label: 'ĐÃ XONG' },
   FIGHTING: { status: 'now', label: 'ĐANG ĐẤU' },
 };
 const MATCH_PENDING = { status: 'later', label: 'CHƯA ĐẤU' } as const;
 
-const arr = (value: unknown): Wire[] =>
+const arr = (value: unknown): TWire[] =>
   Array.isArray(value)
     ? value.filter(item => typeof item === 'object' && item !== null)
     : [];
@@ -99,16 +99,16 @@ const arr = (value: unknown): Wire[] =>
 /** Tên một góc đấu, hoặc chuỗi thay thế khi chưa biết người thắng ở trận trước. */
 function sideName(side: unknown): string {
   const name =
-    typeof side === 'object' && side !== null ? text((side as Wire).name) : '';
+    typeof side === 'object' && side !== null ? text((side as TWire).name) : '';
   return name || 'Chưa xác định';
 }
 
 /** Đổi `GET /public/events/:id/schedule` (ngày -> sàn -> trận) thành các tab ngày, mỗi trận một dòng. */
-export function parseSchedule(value: unknown): TournamentSchedule {
+export function parseSchedule(value: unknown): ITournamentSchedule {
   if (typeof value !== 'object' || value === null || Array.isArray(value)) {
     throw new Error('Malformed schedule: expected an object.');
   }
-  const days = arr((value as Wire).days);
+  const days = arr((value as TWire).days);
   return {
     // Mỗi ngày là một tab; phần "focus" hiển thị số sàn đấu
     days: days.map((day, index) => {
@@ -124,7 +124,7 @@ export function parseSchedule(value: unknown): TournamentSchedule {
     entriesByDay: days.map(day =>
       arr(day.slots)
         .flatMap(slot =>
-          arr(slot.matches).map((match): TournamentSessionEntry => {
+          arr(slot.matches).map((match): ITournamentSessionEntry => {
             const state = MATCH_STATUS[text(match.status)] ?? MATCH_PENDING;
             return {
               session: {
@@ -149,7 +149,7 @@ export function parseSchedule(value: unknown): TournamentSchedule {
 export async function getTournamentSchedule(
   id: string,
   signal?: AbortSignal,
-): Promise<TournamentSchedule> {
+): Promise<ITournamentSchedule> {
   return parseSchedule(
     await apiRequest<unknown>(TOURNAMENT_API_PATHS.schedule(id), {
       method: 'GET',

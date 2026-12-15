@@ -8,22 +8,25 @@ import {
   getTournamentSchedule,
   listTournaments,
 } from '../services/tournament-service';
-import type { Tournament, TournamentSchedule } from '../types/tournament.types';
+import type {
+  ITournament,
+  ITournamentSchedule,
+} from '../types/tournament.types';
 
 // Query key của danh sách giải
 export const tournamentKeys = {
   list: ['tournaments', 'list'] as const,
 };
 
-export interface UseTournamentsResult {
-  readonly tournaments: readonly Tournament[];
+export interface IUseTournamentsResult {
+  readonly tournaments: readonly ITournament[];
   readonly isLoading: boolean;
   readonly isError: boolean;
   readonly retry: () => void;
 }
 
 /** Danh sách giải công khai; `isLoading` chỉ true trước lần phản hồi đầu tiên. */
-export function useTournaments(): UseTournamentsResult {
+export function useTournaments(): IUseTournamentsResult {
   const query = useQuery({
     queryKey: tournamentKeys.list,
     queryFn: ({ signal }) => listTournaments(signal),
@@ -42,7 +45,7 @@ export function useTournaments(): UseTournamentsResult {
 export function useTournamentSchedule(
   tournamentId: string,
   enabled: boolean,
-): TournamentSchedule | undefined {
+): ITournamentSchedule | undefined {
   return useQuery({
     queryKey: ['tournaments', 'schedule', tournamentId] as const,
     queryFn: ({ signal }) => getTournamentSchedule(tournamentId, signal),

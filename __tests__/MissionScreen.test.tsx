@@ -19,7 +19,7 @@ import {
   fromRemoteMission,
 } from '../src/features/missions/data/mission-selectors';
 import * as missionService from '../src/features/missions/services/mission-service';
-import type { RemoteMission } from '../src/features/missions/types/mission.types';
+import type { IRemoteMission } from '../src/features/missions/types/mission.types';
 
 jest.mock('../src/features/missions/services/mission-service', () => ({
   listMissions: jest.fn(),
@@ -36,7 +36,7 @@ const metrics = {
   insets: { top: 0, left: 0, right: 0, bottom: 0 },
 };
 
-const mission = (over: Partial<RemoteMission>): RemoteMission => ({
+const mission = (over: Partial<IRemoteMission>): IRemoteMission => ({
   code: 'DAILY_LOGIN',
   title: 'Đăng nhập hôm nay',
   reward: 10,

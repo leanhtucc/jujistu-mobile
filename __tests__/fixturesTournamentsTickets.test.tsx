@@ -31,12 +31,12 @@ import {
 } from '../src/features/tournaments/data/tournament-selectors';
 import {
   useTournamentDetail,
-  type UseTournamentDetailOptions,
-  type UseTournamentDetailResult,
+  type IUseTournamentDetailOptions,
+  type IUseTournamentDetailResult,
 } from '../src/features/tournaments/hooks/use-tournament-detail';
 import {
   useTournamentList,
-  type UseTournamentListResult,
+  type IUseTournamentListResult,
 } from '../src/features/tournaments/hooks/use-tournament-list';
 import { MOCK_PAYMENT_MS } from '../src/features/tickets/data/ticket-content';
 import {
@@ -55,7 +55,7 @@ import {
 } from '../src/features/tickets/data/ticket-store';
 import {
   useTicketPurchase,
-  type UseTicketPurchaseResult,
+  type IUseTicketPurchaseResult,
 } from '../src/features/tickets/hooks/use-ticket-purchase';
 
 import {
@@ -267,7 +267,7 @@ describe('tournament fixtures: session clocks', () => {
 });
 
 describe('tournament fixtures: hooks', () => {
-  const list = (today: string): UseTournamentListResult =>
+  const list = (today: string): IUseTournamentListResult =>
     renderHook(() => useTournamentList({ today })).current;
 
   it('collapses the list to one section at the far past and far future', () => {
@@ -290,7 +290,7 @@ describe('tournament fixtures: hooks', () => {
     expect(liveIds('2026-10-01')).toEqual(['asiad']);
   });
 
-  const detail = (options: UseTournamentDetailOptions) =>
+  const detail = (options: IUseTournamentDetailOptions) =>
     renderHook(() => useTournamentDetail(options));
 
   it('offers a reminder CTA before the tournament and a replay after it', () => {
@@ -313,7 +313,7 @@ describe('tournament fixtures: hooks', () => {
     const missing = detail({
       tournamentId: 'nope',
       initialTab: 'Nhánh đấu',
-    }).current as UseTournamentDetailResult;
+    }).current as IUseTournamentDetailResult;
     expect(missing.tournament).toBeNull();
     expect(missing.infoRows).toEqual([]);
     expect(missing.dateRange).toBe('');
@@ -503,7 +503,7 @@ describe('ticket fixtures: purchase hook limits', () => {
   });
 
   it('ignores a second payment tap while one is in flight', () => {
-    const hook: { current: UseTicketPurchaseResult } = renderHook(() =>
+    const hook: { current: IUseTicketPurchaseResult } = renderHook(() =>
       useTicketPurchase({ initialZone: 'c' }),
     );
     act(() => hook.current.pay());

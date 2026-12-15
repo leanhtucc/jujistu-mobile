@@ -6,28 +6,28 @@
 import { apiRequest, ATHLETE_API_PATHS } from '@jujistu/shared/services/api';
 
 import type {
-  AthleteMedalCount,
-  AthleteProfile,
-  AthleteRival,
-  AthleteSummary,
-  CareerEvent,
-  CareerMatch,
-  CareerYear,
+  IAthleteMedalCount,
+  IAthleteProfile,
+  IAthleteRival,
+  IAthleteSummary,
+  ICareerEvent,
+  ICareerMatch,
+  ICareerYear,
 } from '../types/athlete.types';
 
 const PAGE_SIZE = 100;
 const MAX_PAGES = 10;
 
-type Wire = Record<string, unknown>;
+type TWire = Record<string, unknown>;
 
 // Các helper đọc dữ liệu API không chắc kiểu: obj (object bắt buộc), arr (mảng object), text, count
-function obj(value: unknown, what: string): Wire {
+function obj(value: unknown, what: string): TWire {
   if (typeof value !== 'object' || value === null || Array.isArray(value)) {
     throw new Error(`Malformed ${what}: expected an object.`);
   }
-  return value as Wire;
+  return value as TWire;
 }
-const arr = (value: unknown): Wire[] =>
+const arr = (value: unknown): TWire[] =>
   Array.isArray(value)
     ? value.filter(item => typeof item === 'object' && item !== null)
     : [];
@@ -57,7 +57,7 @@ export function disciplineLabel(code: string): string {
 }
 
 /** Đổi một phần tử của `GET /public/athletes` thành dòng danh sách. */
-export function parseAthleteSummary(value: unknown): AthleteSummary {
+export function parseAthleteSummary(value: unknown): IAthleteSummary {
   const data = obj(value, 'athlete');
   return {
     id: String(data.id),
@@ -76,7 +76,7 @@ export function parseAthleteSummary(value: unknown): AthleteSummary {
 // Loại huy chương và phương thức thắng của API đổi sang nhãn hiển thị
 const MEDAL: Record<
   string,
-  { label: string; variant: CareerEvent['outcomeVariant'] }
+  { label: string; variant: ICareerEvent['outcomeVariant'] }
 > = {
   GOLD: { label: 'HCV', variant: 'accent' },
   SILVER: { label: 'HCB', variant: 'neutral' },
@@ -91,7 +91,7 @@ const METHOD: Record<string, string> = {
 };
 
 /** Đổi một trận trong sự nghiệp; `won` chưa có nghĩa là trận chưa đấu. */
-function parseMatch(data: Wire): CareerMatch {
+function parseMatch(data: TWire): ICareerMatch {
   return {
     round: text(data.round),
     result: data.won === true ? 'win' : data.won === false ? 'loss' : 'pending',
@@ -103,7 +103,7 @@ function parseMatch(data: Wire): CareerMatch {
 }
 
 /** Đổi một giải trong sự nghiệp, kèm huy chương, chiến tích thắng–thua và các trận. */
-function parseCareerEvent(data: Wire): CareerEvent {
+function parseCareerEvent(data: TWire): ICareerEvent {
   const medal = MEDAL[text(data.medal)];
   const isLive = data.is_live === true;
   const date = text(data.event_date); // YYYY-MM-DD
@@ -124,8 +124,8 @@ function parseCareerEvent(data: Wire): CareerEvent {
 }
 
 /** Gom các giải theo năm, mới nhất trước (API đã sắp sẵn mới nhất trước). */
-function careerByYear(entries: readonly Wire[]): readonly CareerYear[] {
-  const years: { year: string; items: CareerEvent[] }[] = [];
+function careerByYear(entries: readonly TWire[]): readonly ICareerYear[] {
+  const years: { year: string; items: ICareerEvent[] }[] = [];
   for (const entry of entries) {
     const year = text(entry.event_date).slice(0, 4) || '—';
     let bucket = years.find(item => item.year === year);
@@ -140,8 +140,8 @@ function careerByYear(entries: readonly Wire[]): readonly CareerYear[] {
 
 /** Đổi `GET /public/athletes/:id` thành thông tin tóm tắt và model cho màn hành trình. */
 export function parseAthleteProfile(value: unknown): {
-  athlete: AthleteSummary;
-  profile: AthleteProfile;
+  athlete: IAthleteSummary;
+  profile: IAthleteProfile;
 } {
   // Đọc các nhóm dữ liệu thô; thiếu nhóm nào thì coi như rỗng
   const data = obj(value, 'athlete profile');
@@ -153,12 +153,12 @@ export function parseAthleteProfile(value: unknown): {
   const age = count(data.age);
   const avatar = text(data.avatar_url);
   // Huy chương và đối thủ: tỷ số thắng–thua tính từ số lần gặp, "trailing" khi VĐV đang bị dẫn
-  const medalCounts: AthleteMedalCount[] = [
+  const medalCounts: IAthleteMedalCount[] = [
     { label: 'HCV', variant: 'accent', count: count(medals.gold) },
     { label: 'HCB', variant: 'neutral', count: count(medals.silver) },
     { label: 'HCĐ', variant: 'outline', count: count(medals.bronze) },
   ];
-  const rivals: AthleteRival[] = arr(data.rivals).map(rival => {
+  const rivals: IAthleteRival[] = arr(data.rivals).map(rival => {
     const wins = count(rival.wins);
     const losses = count(rival.matches) - wins;
     return {
@@ -170,7 +170,7 @@ export function parseAthleteProfile(value: unknown): {
     };
   });
   // Nội dung thi lấy từ giải gần nhất; danh sách nội dung thi chỉ có ở API danh sách
-  const athlete: AthleteSummary = {
+  const athlete: IAthleteSummary = {
     id: String(data.id),
     name: text(data.full_name),
     team: text(data.club_name),
@@ -214,8 +214,8 @@ export function parseAthleteProfile(value: unknown): {
 /** VĐV có đăng ký chính thức tại một giải công khai, đọc hết các trang; tìm kiếm và lọc chạy ở client. */
 export async function listAthletes(
   signal?: AbortSignal,
-): Promise<readonly AthleteSummary[]> {
-  const athletes: AthleteSummary[] = [];
+): Promise<readonly IAthleteSummary[]> {
+  const athletes: IAthleteSummary[] = [];
   // Server giới hạn 100 VĐV mỗi trang nên đọc từng trang đến khi đủ tổng số (tối đa 10 trang để tránh lặp vô hạn)
   for (let pageNumber = 1; pageNumber <= MAX_PAGES; pageNumber += 1) {
     const page = obj(

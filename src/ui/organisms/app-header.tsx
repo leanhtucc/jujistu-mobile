@@ -9,7 +9,7 @@ import {
   resolveHeaderBackgroundColor,
   resolveHeaderIconSize,
 } from './header-theme';
-import type { HeaderProps } from './header.types';
+import type { IHeaderProps } from './header.types';
 
 /**
  * Header điều hướng v1 (organism) gồm 3 cột đối xứng:
@@ -26,7 +26,7 @@ export function AppHeader({
   backAccessibilityLabel,
   background = 'solid',
   trailingAction,
-}: HeaderProps) {
+}: IHeaderProps) {
   // Màu nền header theo kiểu solid hoặc transparent
   const backgroundColor = resolveHeaderBackgroundColor(background);
 

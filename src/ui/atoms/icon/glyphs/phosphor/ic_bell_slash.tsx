@@ -1,9 +1,9 @@
 import React from 'react';
 import Svg, { G, Path } from 'react-native-svg';
 
-import type { GlyphProps } from '../../icon.types';
+import type { IGlyphProps } from '../../icon.types';
 
-export function BellSlashGlyph({ size, color = 'currentColor' }: GlyphProps) {
+export function BellSlashGlyph({ size, color = 'currentColor' }: IGlyphProps) {
   return (
     <Svg width={size} height={size} viewBox="0 0 1024 1024" fill="none">
       <G transform="translate(0, 960) scale(1, -1)">

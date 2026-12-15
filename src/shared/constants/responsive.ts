@@ -12,18 +12,18 @@ import { PixelRatio, type ScaledSize, useWindowDimensions } from 'react-native';
  * - tablet: iPad mini, iPad thường, Pixel Tablet và tablet Android cỡ vừa
  * - largeTablet: iPad Pro lớn và tablet Android cỡ lớn
  */
-export type ResponsiveSizeClass =
+export type TResponsiveSizeClass =
   | 'compactPhone'
   | 'phone'
   | 'largePhone'
   | 'tablet'
   | 'largeTablet';
 
-export type ResponsiveOrientation = 'portrait' | 'landscape';
+export type TResponsiveOrientation = 'portrait' | 'landscape';
 
-export interface ResponsiveMetrics extends ScaledSize {
-  readonly sizeClass: ResponsiveSizeClass;
-  readonly orientation: ResponsiveOrientation;
+export interface IResponsiveMetrics extends ScaledSize {
+  readonly sizeClass: TResponsiveSizeClass;
+  readonly orientation: TResponsiveOrientation;
   readonly shortestSide: number;
   readonly longestSide: number;
   readonly isPortrait: boolean;
@@ -35,7 +35,7 @@ export interface ResponsiveMetrics extends ScaledSize {
   readonly isLargeTablet: boolean;
 }
 
-export interface ResponsiveValues<T> {
+export interface IResponsiveValues<T> {
   readonly compactPhone: T;
   readonly phone?: T;
   readonly largePhone?: T;
@@ -43,7 +43,7 @@ export interface ResponsiveValues<T> {
   readonly largeTablet?: T;
 }
 
-export interface ResponsiveScaleOptions {
+export interface IResponsiveScaleOptions {
   readonly baseShortestSide?: number;
   readonly minScale?: number;
   readonly maxScale?: number;
@@ -65,12 +65,12 @@ export const responsiveBreakpoints = Object.freeze({
  */
 export function resolveResponsiveMetrics(
   window: Pick<ScaledSize, 'width' | 'height' | 'scale' | 'fontScale'>,
-): ResponsiveMetrics {
+): IResponsiveMetrics {
   // Tính cạnh ngắn/dài và hướng màn hình
   const shortestSide = Math.min(window.width, window.height);
   const longestSide = Math.max(window.width, window.height);
   const isLandscape = window.width > window.height;
-  let sizeClass: ResponsiveSizeClass;
+  let sizeClass: TResponsiveSizeClass;
 
   // Chọn size class theo breakpoint, từ nhỏ đến lớn; phone/compactPhone xét cả cạnh dài
   if (
@@ -111,7 +111,7 @@ export function resolveResponsiveMetrics(
 }
 
 /** Hook trả về metrics của cửa sổ hiện tại; tính lại khi kích thước hoặc font scale đổi. */
-export function useResponsive(): ResponsiveMetrics {
+export function useResponsive(): IResponsiveMetrics {
   const { fontScale, height, scale, width } = useWindowDimensions();
 
   return useMemo(
@@ -125,11 +125,11 @@ export function useResponsive(): ResponsiveMetrics {
  * nên chỉ bắt buộc có `compactPhone`.
  */
 export function selectResponsiveValue<T>(
-  metrics: Pick<ResponsiveMetrics, 'sizeClass'>,
-  values: ResponsiveValues<T>,
+  metrics: Pick<IResponsiveMetrics, 'sizeClass'>,
+  values: IResponsiveValues<T>,
 ): T {
   // Thứ tự class từ nhỏ đến lớn; duyệt tới class hiện tại, giá trị nào có thì ghi đè giá trị trước
-  const orderedClasses: readonly ResponsiveSizeClass[] = [
+  const orderedClasses: readonly TResponsiveSizeClass[] = [
     'compactPhone',
     'phone',
     'largePhone',
@@ -151,7 +151,7 @@ export function selectResponsiveValue<T>(
 
 /** Chọn giá trị theo hướng portrait hoặc landscape. */
 export function selectOrientationValue<T>(
-  metrics: Pick<ResponsiveMetrics, 'orientation'>,
+  metrics: Pick<IResponsiveMetrics, 'orientation'>,
   values: Readonly<{ portrait: T; landscape: T }>,
 ): T {
   return values[metrics.orientation];
@@ -163,8 +163,8 @@ export function selectOrientationValue<T>(
  */
 export function scaleResponsiveValue(
   value: number,
-  metrics: Pick<ResponsiveMetrics, 'shortestSide'>,
-  options: ResponsiveScaleOptions = {},
+  metrics: Pick<IResponsiveMetrics, 'shortestSide'>,
+  options: IResponsiveScaleOptions = {},
 ): number {
   const {
     baseShortestSide = 390,
@@ -185,7 +185,7 @@ export function scaleResponsiveValue(
  * (520 phone ... 960 largeTablet).
  */
 export function getResponsiveContentWidth(
-  metrics: Pick<ResponsiveMetrics, 'width' | 'sizeClass'>,
+  metrics: Pick<IResponsiveMetrics, 'width' | 'sizeClass'>,
   horizontalGutter = 16,
 ): number {
   // Chiều rộng khả dụng sau gutter, rồi kẹp theo trần của từng size class

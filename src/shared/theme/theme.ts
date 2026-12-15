@@ -36,4 +36,4 @@ export const theme = {
   elevation,
 } as const;
 
-export type Theme = typeof theme;
+export type TTheme = typeof theme;

@@ -1,6 +1,6 @@
 import { AppError } from '@jujistu/shared/errors/AppError';
 
-export type ApiErrorBody = {
+export type TApiErrorBody = {
   code?: string;
   details?: unknown;
   message?: string;
@@ -9,9 +9,9 @@ export type ApiErrorBody = {
 /** Lỗi API kèm `status` HTTP và `body` gốc; status 0 được coi là lỗi mạng. */
 export class ApiError extends AppError {
   readonly status: number;
-  readonly body?: ApiErrorBody | unknown;
+  readonly body?: TApiErrorBody | unknown;
 
-  constructor(message: string, status: number, body?: ApiErrorBody | unknown) {
+  constructor(message: string, status: number, body?: TApiErrorBody | unknown) {
     super(message, status === 0 ? 'NETWORK_ERROR' : 'UNKNOWN_ERROR');
     this.name = 'ApiError';
     this.status = status;
@@ -19,7 +19,7 @@ export class ApiError extends AppError {
   }
 }
 
-export type ApiRequestOptions = Omit<RequestInit, 'body' | 'headers'> & {
+export type TApiRequestOptions = Omit<RequestInit, 'body' | 'headers'> & {
   body?: unknown;
   headers?: Record<string, string>;
   /** Không gắn Bearer token vào request này. */

@@ -9,7 +9,7 @@ import {
   semanticColors,
 } from '@jujistu/shared/theme';
 
-export interface BottomSheetProps {
+export interface IBottomSheetProps {
   readonly visible: boolean;
   readonly onClose: () => void;
   readonly title?: string;
@@ -26,7 +26,7 @@ export function AppBottomSheet({
   closeAccessibilityLabel = 'Đóng',
   children,
   testID = 'app-bottom-sheet',
-}: BottomSheetProps) {
+}: IBottomSheetProps) {
   // Chừa khoảng safe area phía dưới cho padding của sheet
   const insets = useSafeAreaInsets();
 

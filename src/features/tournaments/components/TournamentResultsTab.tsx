@@ -1,18 +1,18 @@
 import { dsTypography, semanticColors } from '@jujistu/shared/theme';
 import { AppAvatar, AppCard, AppIcon, AppTag } from '@jujistu/ui';
-import type { TagVariant } from '@jujistu/ui';
+import type { TTagVariant } from '@jujistu/ui';
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import type { DivisionResult, MedalKind } from '../types/tournament.types';
+import type { IDivisionResult, TMedalKind } from '../types/tournament.types';
 
-export interface TournamentResultsTabProps {
-  readonly results: readonly DivisionResult[];
+export interface ITournamentResultsTabProps {
+  readonly results: readonly IDivisionResult[];
   readonly onPressAthlete?: (athleteId: string) => void;
 }
 
 // Kiểu tag hiển thị cho từng loại huy chương
-const MEDAL_VARIANTS: Record<MedalKind, TagVariant> = {
+const MEDAL_VARIANTS: Record<TMedalKind, TTagVariant> = {
   HCV: 'accent',
   HCB: 'neutral',
   HCĐ: 'outline',
@@ -22,7 +22,7 @@ const MEDAL_VARIANTS: Record<MedalKind, TagVariant> = {
 export function TournamentResultsTab({
   results,
   onPressAthlete,
-}: TournamentResultsTabProps) {
+}: ITournamentResultsTabProps) {
   return (
     <View style={styles.root} testID="tournament-results-tab">
       {results.map(result => (

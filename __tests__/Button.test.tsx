@@ -4,7 +4,7 @@ import ReactTestRenderer, { act } from 'react-test-renderer';
 import Svg, { LinearGradient, Stop } from 'react-native-svg';
 
 import { AppButton } from '@jujistu/ui';
-import type { ButtonProps } from '@jujistu/ui';
+import type { IButtonProps } from '@jujistu/ui';
 import {
   resolveAppButtonSizeRecipe,
   resolveAppButtonVisualRecipe,
@@ -12,7 +12,7 @@ import {
 import { componentTypography } from '../src/shared/theme/semantic/typography';
 import { opacity } from '../src/shared/theme/tokens/opacity';
 
-function renderButton(props: Partial<ButtonProps> = {}) {
+function renderButton(props: Partial<IButtonProps> = {}) {
   let tree: ReactTestRenderer.ReactTestRenderer | null = null;
 
   act(() => {
@@ -258,12 +258,12 @@ describe('AppButton', () => {
   });
 
   it('does not expose deferred or unsupported public props', () => {
-    type HasLoading = 'loading' extends keyof ButtonProps ? true : false;
-    type HasFullWidth = 'fullWidth' extends keyof ButtonProps ? true : false;
-    type HasChildren = 'children' extends keyof ButtonProps ? true : false;
-    type HasIconOnly = 'iconOnly' extends keyof ButtonProps ? true : false;
+    type THasLoading = 'loading' extends keyof IButtonProps ? true : false;
+    type THasFullWidth = 'fullWidth' extends keyof IButtonProps ? true : false;
+    type THasChildren = 'children' extends keyof IButtonProps ? true : false;
+    type THasIconOnly = 'iconOnly' extends keyof IButtonProps ? true : false;
 
-    const contract: [HasLoading, HasFullWidth, HasChildren, HasIconOnly] = [
+    const contract: [THasLoading, THasFullWidth, THasChildren, THasIconOnly] = [
       true,
       false,
       false,

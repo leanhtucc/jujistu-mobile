@@ -28,7 +28,7 @@ import { useShop } from '../hooks/use-shop';
 // Bề rộng tối đa của cột nội dung trên màn hình rộng
 const CONTENT_MAX_WIDTH = 720;
 
-export interface ShopScreenProps {
+export interface IShopScreenProps {
   readonly onBack?: () => void;
   /** Bắt đầu đặt hàng cho giỏ hiện tại (thông tin giao hàng và thanh toán). */
   readonly onCheckout?: () => void;
@@ -44,7 +44,7 @@ export function ShopScreen({
   onOpenOrders,
   onBack,
   onCheckout,
-}: ShopScreenProps) {
+}: IShopScreenProps) {
   const insets = useSafeAreaInsets();
   const shop = useShop();
 

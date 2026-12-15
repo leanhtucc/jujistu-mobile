@@ -6,13 +6,13 @@ import {
   ZONES,
 } from './ticket-content';
 import type {
-  PurchasedTicket,
-  Seat,
-  SeatRow,
-  TicketSession,
-  TicketZone,
-  ZoneAvailability,
-  ZoneId,
+  IPurchasedTicket,
+  ISeat,
+  ISeatRow,
+  ITicketSession,
+  ITicketZone,
+  IZoneAvailability,
+  TZoneId,
 } from '../types/ticket.types';
 
 /** Định dạng tiền VND, ví dụ `450.000₫`. */
@@ -49,23 +49,26 @@ export function soldIndexes(
   return new Set(order.slice(0, Math.max(0, total - left)));
 }
 
-/** Vị trí của khu trong `ZONES`; cũng là index của khu trong `TicketSession.remaining`. */
-export function zoneIndex(zoneId: ZoneId): number {
+/** Vị trí của khu trong `ZONES`; cũng là index của khu trong `ITicketSession.remaining`. */
+export function zoneIndex(zoneId: TZoneId): number {
   return ZONES.findIndex(zone => zone.id === zoneId);
 }
 
 /** Lấy thông tin khu theo id; id không có thì rơi về khu đầu tiên. */
-export function findZone(zoneId: ZoneId): TicketZone {
+export function findZone(zoneId: TZoneId): ITicketZone {
   return ZONES[Math.max(0, zoneIndex(zoneId))];
 }
 
 /** Số vé còn lại của một khu trong suất diễn. */
-export function zoneRemaining(session: TicketSession, zoneId: ZoneId): number {
+export function zoneRemaining(
+  session: ITicketSession,
+  zoneId: TZoneId,
+): number {
   return session.remaining[Math.max(0, zoneIndex(zoneId))];
 }
 
 /** Giá thấp nhất trong các khu còn vé. */
-export function priceFrom(session: TicketSession): number {
+export function priceFrom(session: ITicketSession): number {
   const open = ZONES.filter((_, index) => session.remaining[index] > 0);
   // Suất hết vé thì không có khu nào còn mở; dùng giá niêm yết thấp nhất thay vì Infinity
   const pool = open.length > 0 ? open : ZONES;
@@ -74,9 +77,9 @@ export function priceFrom(session: TicketSession): number {
 
 /** Dựng tình trạng từng khu (hết vé, đang chọn, sắp hết) và nhãn trạng thái hiển thị. */
 export function buildZoneAvailability(
-  session: TicketSession,
-  selectedZone: ZoneId,
-): readonly ZoneAvailability[] {
+  session: ITicketSession,
+  selectedZone: TZoneId,
+): readonly IZoneAvailability[] {
   return ZONES.map((zone, index) => {
     const remaining = session.remaining[index];
     const soldOut = remaining === 0;
@@ -100,10 +103,10 @@ export function buildZoneAvailability(
 /** Dựng lưới ghế theo hàng cho khu có số ghế; khu ghế tự do trả về mảng rỗng. */
 export function buildSeatRows(
   sessionIndex: number,
-  session: TicketSession,
-  zone: TicketZone,
+  session: ITicketSession,
+  zone: ITicketZone,
   selectedSeats: readonly string[],
-): readonly SeatRow[] {
+): readonly ISeatRow[] {
   if (!zone.rows) {
     return [];
   }
@@ -117,7 +120,7 @@ export function buildSeatRows(
   );
 
   return zone.rows.map((label, rowIndex) => {
-    const seat = (offset: number): Seat => {
+    const seat = (offset: number): ISeat => {
       const id = `${label}${offset + 1}`;
       return {
         id,
@@ -148,14 +151,14 @@ export function sortSeats(seats: readonly string[]): readonly string[] {
 }
 
 /** Tính tạm tính, phí dịch vụ (theo từng vé) và tổng tiền của đơn. */
-export function computePricing(zone: TicketZone, quantity: number) {
+export function computePricing(zone: ITicketZone, quantity: number) {
   const subtotal = zone.price * quantity;
   const fee = SERVICE_FEE * quantity;
   return { subtotal, fee, total: subtotal + fee };
 }
 
 /** Tạo mã vé dạng `NAT-2809-4217` từ ngày của suất và seed. */
-export function buildTicketCode(session: TicketSession, seed: number): string {
+export function buildTicketCode(session: ITicketSession, seed: number): string {
   return `${TICKET_EVENT.code}-${session.date.replace('/', '')}-${String(
     seed,
   ).padStart(4, '0')}`;
@@ -163,12 +166,12 @@ export function buildTicketCode(session: TicketSession, seed: number): string {
 
 /** Dựng vé đã mua; khu ghế tự do được đánh số "Vé 1, Vé 2…" thay cho mã ghế. */
 export function buildPurchasedTicket(
-  session: TicketSession,
-  zone: TicketZone,
+  session: ITicketSession,
+  zone: ITicketZone,
   seats: readonly string[],
   quantity: number,
   seed: number,
-): PurchasedTicket {
+): IPurchasedTicket {
   return {
     date: session.date,
     kind: session.kind,

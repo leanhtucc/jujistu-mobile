@@ -9,7 +9,7 @@ import {
   type ViewStyle,
 } from 'react-native';
 
-export interface ShopProductImageProps {
+export interface IShopProductImageProps {
   /** URL ảnh; backend chưa có upload ảnh nên giá trị này thường là null. */
   readonly uri: string | null;
   readonly iconSize?: number;
@@ -26,7 +26,7 @@ export function ShopProductImage({
   uri,
   iconSize = 32,
   style,
-}: ShopProductImageProps) {
+}: IShopProductImageProps) {
   return (
     <View style={[styles.root, style]}>
       {uri ? (

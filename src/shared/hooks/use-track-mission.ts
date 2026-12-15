@@ -13,7 +13,7 @@ import {
   tokenManager,
 } from '../services/api';
 
-export type TrackedMissionAction =
+export type TTrackedMissionAction =
   | 'WATCH_VIDEO'
   | 'VIEW_ATHLETE'
   | 'WATCH_LIVE';
@@ -22,7 +22,7 @@ const QUIET = { [SKIP_UNAUTHORIZED_HANDLER_HEADER]: 'true' };
 
 /** Gửi `ref` cho mọi nhiệm vụ client-tracked đang mở của `action`; trả true nếu có ít nhất một bước được tính. */
 export async function trackMission(
-  action: TrackedMissionAction,
+  action: TTrackedMissionAction,
   ref: string,
 ): Promise<boolean> {
   // Chưa đăng nhập thì không có nhiệm vụ để báo
@@ -63,7 +63,7 @@ export async function trackMission(
  * `ref` null (nội dung chưa tải xong) thì chờ.
  */
 export function useTrackMission(
-  action: TrackedMissionAction,
+  action: TTrackedMissionAction,
   ref: string | null,
   delayMs = 0,
 ): void {

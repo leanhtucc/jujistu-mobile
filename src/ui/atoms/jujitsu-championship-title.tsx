@@ -25,14 +25,14 @@ const gradientStops = [
   ['97.81%', '#454545'],
 ] as const;
 
-export interface JujitsuChampionshipTitleProps {
+export interface IJujitsuChampionshipTitleProps {
   readonly height?: number;
 }
 
 /** Logo chữ "Jujitsu Championship" vẽ bằng SVG, tô gradient xám kèm bóng đổ; đọc như `header`. */
 export function JujitsuChampionshipTitle({
   height = 48,
-}: JujitsuChampionshipTitleProps) {
+}: IJujitsuChampionshipTitleProps) {
   return (
     <View
       accessibilityLabel="Jujitsu Championship"

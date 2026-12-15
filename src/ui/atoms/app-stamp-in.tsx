@@ -8,7 +8,7 @@ import {
 
 import { motionDuration } from '@jujistu/shared/theme';
 
-export interface StampInProps {
+export interface IStampInProps {
   readonly children: React.ReactNode;
   /** Độ trễ trước khi con dấu đáp xuống, tính bằng mili giây. */
   readonly delay?: number;
@@ -29,7 +29,7 @@ export function AppStampIn({
   delay = 0,
   style,
   testID = 'app-stamp-in',
-}: StampInProps) {
+}: IStampInProps) {
   const progress = useRef(new Animated.Value(0)).current;
 
   // Chạy animation sau khi biết người dùng có bật reduce motion hay không;

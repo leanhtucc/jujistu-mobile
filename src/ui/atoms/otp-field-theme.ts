@@ -6,10 +6,10 @@ import {
   typography,
 } from '@jujistu/shared/theme';
 
-import type { OtpFieldSize, OtpFieldStatus } from './otp-field.types';
+import type { TOtpFieldSize, TOtpFieldStatus } from './otp-field.types';
 
 /** Kích thước ô, khoảng cách và kiểu chữ của ô OTP theo size. */
-export interface OtpFieldSizeRecipe {
+export interface IOtpFieldSizeRecipe {
   height: number;
   width: number;
   gap: number;
@@ -19,8 +19,8 @@ export interface OtpFieldSizeRecipe {
 
 /** Chọn recipe kích thước của ô OTP theo size (`sm` là mặc định). */
 export function resolveOtpFieldSizeRecipe(
-  size: OtpFieldSize,
-): OtpFieldSizeRecipe {
+  size: TOtpFieldSize,
+): IOtpFieldSizeRecipe {
   if (size === 'lg') {
     return {
       width: 52,
@@ -57,7 +57,7 @@ export function resolveOtpCellVisualRecipe({
   filled,
   disabled,
 }: {
-  status: OtpFieldStatus;
+  status: TOtpFieldStatus;
   focused: boolean;
   filled: boolean;
   disabled: boolean;

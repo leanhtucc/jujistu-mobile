@@ -15,7 +15,7 @@ import { formatDateTime, formatVnd } from '../data/shop-selectors';
 import { useShopOrder } from '../hooks/use-shop-orders';
 import { PendingCountdown } from './PendingCountdown';
 
-export interface ShopOrderDetailScreenProps {
+export interface IShopOrderDetailScreenProps {
   readonly code: string;
   readonly onBack: () => void;
   /** Mở thanh toán cho đơn chưa trả này. */
@@ -30,7 +30,7 @@ export function ShopOrderDetailScreen({
   onBack,
   onPay,
   onShop,
-}: ShopOrderDetailScreenProps) {
+}: IShopOrderDetailScreenProps) {
   const insets = useSafeAreaInsets();
   // Dữ liệu đơn và các thao tác huỷ/xác nhận do hook cung cấp
   const view = useShopOrder(code);

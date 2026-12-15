@@ -5,7 +5,7 @@ import { opacity as opacityTokens } from '@jujistu/shared/theme';
 
 import { AppIcon } from '../atoms/icon';
 import { resolveTabColors, tabFontFamily, tabSizeRecipes } from './tab-theme';
-import type { TabProps } from './tab.types';
+import type { ITabProps } from './tab.types';
 
 /** Một tab có nhãn và icon hai đầu; màu theo selected, disabled, appearance và variant. */
 export function AppTab({
@@ -22,7 +22,7 @@ export function AppTab({
   style,
   textStyle,
   testID,
-}: TabProps) {
+}: ITabProps) {
   const [isPressed, setIsPressed] = useState(false);
   // Lấy recipe kích thước và màu theo trạng thái
   const sizeRecipe = tabSizeRecipes[size];

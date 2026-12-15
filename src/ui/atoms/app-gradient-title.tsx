@@ -27,7 +27,7 @@ const gradientStops = [
   ['97.81%', '#454545'],
 ] as const;
 
-export interface AppGradientTitleProps {
+export interface IAppGradientTitleProps {
   label: string;
   accessibilityLabel?: string;
   fontSize?: number;
@@ -46,7 +46,7 @@ export function AppGradientTitle({
   lineHeight = 35,
   shadow = true,
   strokeWidth = 1,
-}: AppGradientTitleProps) {
+}: IAppGradientTitleProps) {
   // Chừa thêm chiều cao cho lớp bóng đổ lệch xuống dưới
   const height = lineHeight + (shadow ? 8 : 0);
 

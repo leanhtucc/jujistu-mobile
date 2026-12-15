@@ -3,12 +3,12 @@ import { AppEmberGlow, AppTag } from '@jujistu/ui';
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
-import type { Tournament, TournamentStatus } from '../types/tournament.types';
+import type { ITournament, TTournamentStatus } from '../types/tournament.types';
 import { TournamentStatusLabel } from './TournamentStatusLabel';
 
-export interface TournamentHeroCardProps {
-  readonly tournament: Tournament;
-  readonly status: TournamentStatus;
+export interface ITournamentHeroCardProps {
+  readonly tournament: ITournament;
+  readonly status: TTournamentStatus;
   readonly statusLabel: string;
   readonly dateRange: string;
 }
@@ -19,7 +19,7 @@ export function TournamentHeroCard({
   status,
   statusLabel,
   dateRange,
-}: TournamentHeroCardProps) {
+}: ITournamentHeroCardProps) {
   return (
     <View style={styles.root} testID="tournament-hero">
       <AppEmberGlow />

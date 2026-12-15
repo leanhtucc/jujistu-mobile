@@ -1,55 +1,55 @@
 export {
   GuestAccountHeader,
-  type GuestAccountHeaderProps,
+  type IGuestAccountHeaderProps,
 } from './components/GuestAccountHeader';
-export { HomeHeader, type HomeHeaderProps } from './components/HomeHeader';
+export { HomeHeader, type IHomeHeaderProps } from './components/HomeHeader';
 export {
   HomeHeroCarousel,
-  type HomeHeroCarouselProps,
+  type IHomeHeroCarouselProps,
 } from './components/HomeHeroCarousel';
 export {
   HomeQuickActions,
-  type HomeQuickActionsProps,
+  type IHomeQuickActionsProps,
 } from './components/HomeQuickActions';
 export {
   HomeUpcomingTournamentCard,
-  type HomeUpcomingTournamentCardProps,
+  type IHomeUpcomingTournamentCardProps,
 } from './components/HomeUpcomingTournamentCard';
 export {
   HomeRecentRecapCard,
-  type HomeRecentRecapCardProps,
+  type IHomeRecentRecapCardProps,
 } from './components/HomeRecentRecapCard';
 export {
   HomeEventTicketSection,
-  type HomeEventTicketSectionProps,
+  type IHomeEventTicketSectionProps,
 } from './components/HomeEventTicketSection';
 export {
   HomeFeaturedVideoSection,
-  type HomeFeaturedVideoSectionProps,
+  type IHomeFeaturedVideoSectionProps,
 } from './components/HomeFeaturedVideoSection';
 export {
   HomeAthleteSpotlightCard,
-  type HomeAthleteSpotlightCardProps,
+  type IHomeAthleteSpotlightCardProps,
 } from './components/HomeAthleteSpotlightCard';
 export {
   HomeProductsSection,
-  type HomeProductsSectionProps,
+  type IHomeProductsSectionProps,
 } from './components/HomeProductsSection';
 export {
   HomeNewsSection,
-  type HomeNewsSectionProps,
+  type IHomeNewsSectionProps,
 } from './components/HomeNewsSection';
-export { HomeScreen, type HomeScreenProps } from './screens/HomeScreen';
+export { HomeScreen, type IHomeScreenProps } from './screens/HomeScreen';
 
 export type {
-  HomeAthleteSpotlight,
-  HomeHeroSlide,
-  HomeMode,
-  HomeNewsItem,
-  HomeProductHighlight,
-  HomeRecentRecap,
-  HomeShortcut,
-  HomeUpcomingTournament,
-  HomeVideoItem,
-  TicketSession,
+  IHomeAthleteSpotlight,
+  IHomeHeroSlide,
+  THomeMode,
+  IHomeNewsItem,
+  IHomeProductHighlight,
+  IHomeRecentRecap,
+  IHomeShortcut,
+  IHomeUpcomingTournament,
+  IHomeVideoItem,
+  ITicketSession,
 } from './data/home-content';

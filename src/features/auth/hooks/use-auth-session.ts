@@ -2,15 +2,15 @@ import { tokenManager } from '@jujistu/shared/services/api';
 import { useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useState } from 'react';
 
-import type { AuthStatus, UserProfile } from '../types/auth.types';
+import type { TAuthStatus, IUserProfile } from '../types/auth.types';
 import { clearAuthCache } from './auth-query-keys';
 import { useCurrentUser } from './use-current-user';
 
-export interface UseAuthSessionResult {
+export interface IUseAuthSessionResult {
   isInitializing: boolean;
   isAuthenticated: boolean;
-  user: UserProfile | null;
-  authStatus: AuthStatus;
+  user: IUserProfile | null;
+  authStatus: TAuthStatus;
   clearSession: () => Promise<void>;
 }
 
@@ -18,7 +18,7 @@ export interface UseAuthSessionResult {
  * Hook public điều phối vòng đời phiên đăng nhập; giữ các tín hiệu sẵn sàng của ADR-0009
  * và cung cấp `clearSession` (xoá token + cache).
  */
-export function useAuthSession(): UseAuthSessionResult {
+export function useAuthSession(): IUseAuthSessionResult {
   const queryClient = useQueryClient();
   const [tokenChecked, setTokenChecked] = useState(false);
   const [hasToken, setHasToken] = useState(false);
@@ -49,7 +49,7 @@ export function useAuthSession(): UseAuthSessionResult {
     !tokenChecked || (hasToken && isLoading && !user && !isError);
   const isAuthenticated = Boolean(user);
 
-  const authStatus: AuthStatus = isInitializing
+  const authStatus: TAuthStatus = isInitializing
     ? { status: 'initializing' }
     : isAuthenticated && user
     ? { status: 'authenticated', user }

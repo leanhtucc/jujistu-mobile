@@ -287,9 +287,9 @@ async function generateGlyph(
     return tpl`
 import React from 'react';
 ${reactNativeImports}
-import type { GlyphProps } from '${typesImportPath}';
+import type { IGlyphProps } from '${typesImportPath}';
 
-export function ${variables.componentName}({ size, color }: GlyphProps) {
+export function ${variables.componentName}({ size, color }: IGlyphProps) {
   return (
     ${variables.jsx}
   );
@@ -316,7 +316,7 @@ export function ${variables.componentName}({ size, color }: GlyphProps) {
   const jsxBody = returnIndex !== -1 ? rawJsx.slice(returnIndex + 6) : '';
   if (!/\{\s*color\s*\}/.test(jsxBody)) {
     rawJsx = rawJsx.replace(
-      /(\{\s*size\s*,\s*)color(\s*\}\s*:\s*GlyphProps)/s,
+      /(\{\s*size\s*,\s*)color(\s*\}\s*:\s*IGlyphProps)/s,
       '$1color: _color$2',
     );
   }

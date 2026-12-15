@@ -3,15 +3,15 @@ import { AppCard } from '@jujistu/ui';
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
-import type { TournamentInfoRow } from '../hooks/use-tournament-detail';
+import type { ITournamentInfoRow } from '../hooks/use-tournament-detail';
 
-export interface TournamentInfoCardProps {
-  readonly rows: readonly TournamentInfoRow[];
+export interface ITournamentInfoCardProps {
+  readonly rows: readonly ITournamentInfoRow[];
   readonly note: string;
 }
 
 /** Thẻ thông tin cơ bản của giải (danh sách dòng nhãn/giá trị) kèm ghi chú bên dưới. */
-export function TournamentInfoCard({ rows, note }: TournamentInfoCardProps) {
+export function TournamentInfoCard({ rows, note }: ITournamentInfoCardProps) {
   return (
     <View style={styles.root} testID="tournament-info">
       <AppCard lapel={false} style={styles.card}>

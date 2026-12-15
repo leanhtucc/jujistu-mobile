@@ -22,7 +22,7 @@ import { useAthleteList } from '../hooks/use-athlete-list';
 
 const CONTENT_MAX_WIDTH = 720;
 
-export interface AthleteListScreenProps {
+export interface IAthleteListScreenProps {
   readonly onSelectAthlete?: (athleteId: string) => void;
   readonly onBack?: () => void;
 }
@@ -31,7 +31,7 @@ export interface AthleteListScreenProps {
 export function AthleteListScreen({
   onSelectAthlete,
   onBack,
-}: AthleteListScreenProps) {
+}: IAthleteListScreenProps) {
   const insets = useSafeAreaInsets();
   const list = useAthleteList();
 

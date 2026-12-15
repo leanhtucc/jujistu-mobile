@@ -17,7 +17,7 @@ import type {
 
 const log = createLogger('VideoPlayback');
 
-export interface VideoPlaybackController {
+export interface IVideoPlaybackController {
   readonly currentTime: number;
   readonly duration: number;
   readonly errorMessage: string | null;
@@ -49,7 +49,7 @@ const PLAYBACK_RATES = [1, 1.25, 1.5, 0.75] as const;
  */
 export function useVideoPlayback(
   videoRef: React.RefObject<VideoRef | null>,
-): VideoPlaybackController {
+): IVideoPlaybackController {
   // State phát: tạm dừng, tắt tiếng, buffering, đã load, thời lượng, vị trí, lỗi, tốc độ
   const [paused, setPaused] = useState(false);
   const [isMuted, setMuted] = useState(false);

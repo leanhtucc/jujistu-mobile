@@ -1,10 +1,10 @@
 import {
   TAB_ICON_ASSETS,
-  type TabIconAssetKey,
+  type TTabIconAssetKey,
 } from '@jujistu/app/navigation/tab-icon-assets';
 
 describe('Bottom Navigation Tab Icon Assets Contract', () => {
-  const expectedKeys: TabIconAssetKey[] = [
+  const expectedKeys: TTabIconAssetKey[] = [
     'home',
     'tournament',
     'shop',
@@ -14,7 +14,7 @@ describe('Bottom Navigation Tab Icon Assets Contract', () => {
   ];
 
   it('contains the verified semantic product destinations', () => {
-    const keys = Object.keys(TAB_ICON_ASSETS) as TabIconAssetKey[];
+    const keys = Object.keys(TAB_ICON_ASSETS) as TTabIconAssetKey[];
     expect(keys.sort()).toEqual(expectedKeys.sort());
     expect(keys).toHaveLength(6);
   });
@@ -83,7 +83,7 @@ describe('Bottom Navigation Tab Icon Assets Contract', () => {
   });
 
   it('active and inactive iconNames are distinct for main bottom navigation destinations', () => {
-    const mainKeys: TabIconAssetKey[] = [
+    const mainKeys: TTabIconAssetKey[] = [
       'home',
       'tournament',
       'shop',

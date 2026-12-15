@@ -1,24 +1,24 @@
-export { primitiveColors, type PrimitiveColors } from './colors';
-export { spacing, type Spacing } from './spacing';
-export { radius, type Radius } from './radius';
-export { borderWidth, type BorderWidth } from './border-width';
-export { opacity, type Opacity } from './opacity';
-export { elevation, type ElevationLevel } from './elevation';
+export { primitiveColors, type TPrimitiveColors } from './colors';
+export { spacing, type TSpacing } from './spacing';
+export { radius, type TRadius } from './radius';
+export { borderWidth, type TBorderWidth } from './border-width';
+export { opacity, type TOpacity } from './opacity';
+export { elevation, type TElevationLevel } from './elevation';
 export {
   fontFamilies,
   fontSizes,
   fontWeights,
   lineHeights,
   letterSpacings,
-  type FontFamilies,
-  type FontSizes,
-  type FontWeights,
-  type LineHeights,
-  type LetterSpacings,
+  type TFontFamilies,
+  type TFontSizes,
+  type TFontWeights,
+  type TLineHeights,
+  type TLetterSpacings,
 } from './typography';
 export {
   motionDuration,
   motionEasing,
-  type MotionDuration,
-  type MotionEasing,
+  type TMotionDuration,
+  type TMotionEasing,
 } from './motion';

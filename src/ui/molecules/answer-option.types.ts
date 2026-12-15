@@ -1,10 +1,10 @@
 import type { ImageSourcePropType, StyleProp, ViewStyle } from 'react-native';
 
-import type { IconName } from '../atoms/icon';
+import type { TIconName } from '../atoms/icon';
 
-export type AnswerOptionSize = 'medium' | 'large';
+export type TAnswerOptionSize = 'medium' | 'large';
 
-export type AnswerOptionState =
+export type TAnswerOptionState =
   | 'default'
   | 'focus'
   | 'selected'
@@ -13,14 +13,14 @@ export type AnswerOptionState =
   | 'warning'
   | 'disabled';
 
-export interface AnswerOptionProps {
+export interface IAnswerOptionProps {
   label: string;
   onPress?: () => void;
-  size?: AnswerOptionSize;
-  state?: AnswerOptionState;
+  size?: TAnswerOptionSize;
+  state?: TAnswerOptionState;
   selected?: boolean;
   disabled?: boolean;
-  icon?: IconName;
+  icon?: TIconName;
   imageSource?: ImageSourcePropType;
   imageAccessibilityLabel?: string;
   alignText?: 'left' | 'center';

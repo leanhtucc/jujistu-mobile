@@ -56,4 +56,4 @@ export const semanticColors = {
   },
 } as const;
 
-export type SemanticColors = typeof semanticColors;
+export type TSemanticColors = typeof semanticColors;

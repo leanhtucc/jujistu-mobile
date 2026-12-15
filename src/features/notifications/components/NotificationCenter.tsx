@@ -3,13 +3,13 @@ import { AppBottomSheet, AppIcon, AppPressable } from '@jujistu/ui';
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
-import type { NotificationItem } from '../types/notification.types';
+import type { INotificationItem } from '../types/notification.types';
 
-export interface NotificationCenterProps {
+export interface INotificationCenterProps {
   readonly visible: boolean;
-  readonly items: readonly NotificationItem[];
+  readonly items: readonly INotificationItem[];
   readonly onClose: () => void;
-  readonly onSelect: (item: NotificationItem) => void;
+  readonly onSelect: (item: INotificationItem) => void;
 }
 
 /** Bottom sheet liệt kê thông báo, có trạng thái rỗng. Chỉ hiển thị: việc chọn thông báo báo qua `onSelect`. */
@@ -18,7 +18,7 @@ export function NotificationCenter({
   items,
   onClose,
   onSelect,
-}: NotificationCenterProps) {
+}: INotificationCenterProps) {
   return (
     <AppBottomSheet
       onClose={onClose}

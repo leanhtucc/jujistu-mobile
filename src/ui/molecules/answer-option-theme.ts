@@ -7,12 +7,12 @@ import {
 } from '@jujistu/shared/theme';
 
 import type {
-  AnswerOptionSize,
-  AnswerOptionState,
+  TAnswerOptionSize,
+  TAnswerOptionState,
 } from './answer-option.types';
 
 /** Kích thước, font, khoảng đệm và bo góc của ô đáp án theo size. */
-export interface AnswerOptionSizeRecipe {
+export interface IAnswerOptionSizeRecipe {
   minHeight: number;
   fontSize: number;
   lineHeight: number;
@@ -27,7 +27,7 @@ export interface AnswerOptionSizeRecipe {
 }
 
 /** Màu nền, viền và nội dung của ô đáp án theo trạng thái. */
-export interface AnswerOptionColors {
+export interface IAnswerOptionColors {
   backgroundColor: string;
   borderColor: string;
   contentColor: string;
@@ -35,8 +35,8 @@ export interface AnswerOptionColors {
 
 /** Recipe kích thước của ô đáp án, `medium` và `large`. */
 export const answerOptionSizeRecipes: Record<
-  AnswerOptionSize,
-  AnswerOptionSizeRecipe
+  TAnswerOptionSize,
+  IAnswerOptionSizeRecipe
 > = {
   medium: {
     minHeight: 44,
@@ -81,8 +81,8 @@ export const answerOptionSizeRecipes: Record<
  * - 'default': dùng `surface`, `border.strong`, `text.primary`.
  */
 export function resolveAnswerOptionColors(
-  state: AnswerOptionState,
-): AnswerOptionColors {
+  state: TAnswerOptionState,
+): IAnswerOptionColors {
   switch (state) {
     case 'focus':
     case 'selected':
@@ -127,10 +127,10 @@ export function resolveAnswerOptionEffectiveState({
   selected,
   disabled,
 }: {
-  state?: AnswerOptionState;
+  state?: TAnswerOptionState;
   selected?: boolean;
   disabled?: boolean;
-}): AnswerOptionState {
+}): TAnswerOptionState {
   if (disabled || state === 'disabled') {
     return 'disabled';
   }

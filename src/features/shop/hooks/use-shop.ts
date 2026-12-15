@@ -11,10 +11,10 @@ import { MAX_LINE_QUANTITY, SHOP_TAGS } from '../data/shop-content';
 import { defaultVariantId, filterProducts } from '../data/shop-selectors';
 import { getCart, listProducts, setCartItem } from '../services/shop-service';
 import type {
-  Cart,
-  Product,
-  ProductVariant,
-  ShopTagFilter,
+  ICart,
+  IProduct,
+  IProductVariant,
+  TShopTagFilter,
 } from '../types/shop.types';
 import { toShopError } from './shop-error-message';
 
@@ -29,32 +29,32 @@ export const shopQueryKeys = {
 };
 
 /** Trạng thái sheet chọn biến thể: sản phẩm, biến thể đang chọn, số lượng và thành tiền. */
-export interface ProductSheetState {
-  readonly product: Product;
-  readonly variant: ProductVariant | null;
+export interface IProductSheetState {
+  readonly product: IProduct;
+  readonly variant: IProductVariant | null;
   readonly quantity: number;
   readonly total: number;
 }
 
-export interface UseShopResult {
+export interface IUseShopResult {
   readonly tags: typeof SHOP_TAGS;
-  readonly tag: ShopTagFilter;
-  readonly selectTag: (tag: ShopTagFilter) => void;
+  readonly tag: TShopTagFilter;
+  readonly selectTag: (tag: TShopTagFilter) => void;
   readonly query: string;
   readonly setQuery: (value: string) => void;
   readonly clearQuery: () => void;
-  readonly products: readonly Product[];
+  readonly products: readonly IProduct[];
   readonly isLoading: boolean;
   readonly isError: boolean;
   readonly reload: () => void;
-  readonly openProduct: (product: Product) => void;
-  readonly quickAdd: (product: Product) => void;
-  readonly sheet: ProductSheetState | null;
+  readonly openProduct: (product: IProduct) => void;
+  readonly quickAdd: (product: IProduct) => void;
+  readonly sheet: IProductSheetState | null;
   readonly closeSheet: () => void;
   readonly selectVariant: (variantId: number) => void;
   readonly changeQuantity: (delta: number) => void;
   readonly addFromSheet: () => void;
-  readonly cart: Cart | null;
+  readonly cart: ICart | null;
   readonly cartCount: number;
   readonly cartOpen: boolean;
   readonly openCart: () => void;
@@ -65,12 +65,12 @@ export interface UseShopResult {
 }
 
 /** State catalogue và giỏ hàng server cho màn shop; timer được xoá khi unmount. */
-export function useShop(): UseShopResult {
+export function useShop(): IUseShopResult {
   const queryClient = useQueryClient();
   // State giao diện cục bộ: tag lọc, từ khoá, sheet sản phẩm, sheet giỏ và toast
-  const [tag, setTag] = useState<ShopTagFilter>('ALL');
+  const [tag, setTag] = useState<TShopTagFilter>('ALL');
   const [query, setQuery] = useState('');
-  const [sheetProduct, setSheetProduct] = useState<Product | null>(null);
+  const [sheetProduct, setSheetProduct] = useState<IProduct | null>(null);
   const [sheetVariantId, setSheetVariantId] = useState<number | null>(null);
   const [sheetQuantity, setSheetQuantity] = useState(1);
   const [cartOpen, setCartOpen] = useState(false);
@@ -110,7 +110,7 @@ export function useShop(): UseShopResult {
 
   // Mutation đặt số lượng tuyệt đối cho một biến thể; thành công thì ghi giỏ trả về vào cache
   const cartMutation = useMutation<
-    Cart,
+    ICart,
     Error,
     { variantId: number; quantity: number; added?: boolean }
   >({
@@ -158,7 +158,7 @@ export function useShop(): UseShopResult {
   );
 
   // Mở sheet sản phẩm với biến thể mặc định và số lượng 1
-  const openProduct = useCallback((product: Product) => {
+  const openProduct = useCallback((product: IProduct) => {
     setSheetProduct(product);
     setSheetVariantId(defaultVariantId(product));
     setSheetQuantity(1);
@@ -166,7 +166,7 @@ export function useShop(): UseShopResult {
 
   // Chỉ có một biến thể mua được thì khỏi chọn, thêm thẳng; còn lại mở sheet
   const quickAdd = useCallback(
-    (product: Product) => {
+    (product: IProduct) => {
       const buyable = product.variants.filter(v => v.inStock);
       if (product.variants.length === 1 && buyable.length === 1) {
         addVariant(buyable[0].id, 1);
@@ -221,7 +221,7 @@ export function useShop(): UseShopResult {
   );
 
   // Trạng thái sheet suy ra từ sản phẩm, biến thể và số lượng đang chọn
-  const sheet = useMemo<ProductSheetState | null>(
+  const sheet = useMemo<IProductSheetState | null>(
     () =>
       sheetProduct
         ? {

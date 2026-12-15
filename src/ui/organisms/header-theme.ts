@@ -5,8 +5,8 @@ import {
   typography,
 } from '@jujistu/shared/theme';
 
-import type { IconName } from '../atoms/icon';
-import type { HeaderBackground } from './header.types';
+import type { TIconName } from '../atoms/icon';
+import type { THeaderBackground } from './header.types';
 
 /** Kích thước và khoảng đệm của header; số trong comment cuối dòng là giá trị px của token. */
 export const HEADER_THEME = {
@@ -53,7 +53,7 @@ export const HEADER_ACTION_GRADIENT = {
 } as const;
 
 /** Kích thước icon hiển thị trong header theo tên icon. */
-export const HEADER_ICON_SIZES: Partial<Record<IconName, number>> = {
+export const HEADER_ICON_SIZES: Partial<Record<TIconName, number>> = {
   chevronLeft: 24,
   logOut: 20,
   mail: 20,
@@ -63,14 +63,14 @@ export const HEADER_ICON_SIZES: Partial<Record<IconName, number>> = {
   bell: 20,
   arrowRight: 20,
   balanceAdd: 14,
-  // Icon lối tắt ở Home: Header không dùng nhưng IconName là union đầy đủ nên vẫn khai báo
+  // Icon lối tắt ở Home: Header không dùng nhưng TIconName là union đầy đủ nên vẫn khai báo
   club: 34,
   gift: 34,
   leaderboard: 42,
   live: 40,
   minigame: 34,
   mmaAcademy: 34,
-  // Icon tab điều hướng: Header không dùng nhưng IconName là union đầy đủ nên vẫn khai báo
+  // Icon tab điều hướng: Header không dùng nhưng TIconName là union đầy đủ nên vẫn khai báo
   homeActive: 24,
   homeInactive: 24,
   shopActive: 24,
@@ -94,13 +94,13 @@ export const HEADER_ICON_SIZES: Partial<Record<IconName, number>> = {
 };
 
 /** Lấy size icon của header; icon chưa khai báo dùng size của `chevronLeft` (24). */
-export function resolveHeaderIconSize(icon: IconName): number {
+export function resolveHeaderIconSize(icon: TIconName): number {
   return HEADER_ICON_SIZES[icon] ?? HEADER_ICON_SIZES.chevronLeft ?? 24;
 }
 
 /** Chọn màu nền header: trong suốt hoặc màu canvas của app. */
 export function resolveHeaderBackgroundColor(
-  background: HeaderBackground = 'solid',
+  background: THeaderBackground = 'solid',
 ): string {
   if (background === 'transparent') {
     return 'transparent';

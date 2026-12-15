@@ -3,10 +3,10 @@ import { Image, StyleSheet, Text } from 'react-native';
 import ReactTestRenderer, { act } from 'react-test-renderer';
 
 import { AppAnswerOption } from '@jujistu/ui';
-import type { AnswerOptionProps } from '@jujistu/ui';
+import type { IAnswerOptionProps } from '@jujistu/ui';
 import { semanticColors } from '../src/shared/theme/semantic/colors';
 
-function renderAnswerOption(props: Partial<AnswerOptionProps> = {}) {
+function renderAnswerOption(props: Partial<IAnswerOptionProps> = {}) {
   let tree!: ReactTestRenderer.ReactTestRenderer;
   act(() => {
     tree = ReactTestRenderer.create(

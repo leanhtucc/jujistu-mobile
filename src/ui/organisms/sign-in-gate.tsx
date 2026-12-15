@@ -10,13 +10,13 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppButton } from '../atoms/app-button';
 import { AppEmberGlow } from '../atoms/app-ember-glow';
-import { AppIcon, type IconName } from '../atoms/icon';
+import { AppIcon, type TIconName } from '../atoms/icon';
 import { AppCard } from '../molecules/app-card';
 
 import { AppHeader } from './app-header';
 
 /** Màn hình mà prompt đang thay thế; quyết định tiêu đề, icon và nội dung. */
-export type SignInGateKind =
+export type TSignInGateKind =
   | 'athletes'
   | 'mission'
   | 'orders'
@@ -26,8 +26,8 @@ export type SignInGateKind =
 
 // Nội dung hiển thị (nhãn, mô tả, icon) cho từng loại màn hình cần đăng nhập
 const COPY: Record<
-  SignInGateKind,
-  { description: string; icon: IconName; label: string }
+  TSignInGateKind,
+  { description: string; icon: TIconName; label: string }
 > = {
   athletes: {
     description:
@@ -63,15 +63,15 @@ const COPY: Record<
   },
 };
 
-export interface SignInPromptProps {
-  readonly kind: SignInGateKind;
+export interface ISignInPromptProps {
+  readonly kind: TSignInGateKind;
   readonly onBack?: () => void;
   /** Không truyền thì card không hiển thị nút đăng nhập. */
   readonly onLogin?: () => void;
 }
 
 /** Card yêu cầu đăng nhập, hiển thị thay cho màn hình cần tài khoản; có nút quay lại và đăng nhập tuỳ chọn. */
-export function SignInPrompt({ kind, onBack, onLogin }: SignInPromptProps) {
+export function SignInPrompt({ kind, onBack, onLogin }: ISignInPromptProps) {
   // Chừa safe area phía trên và lấy nội dung theo loại màn hình
   const insets = useSafeAreaInsets();
   const { description, icon, label } = COPY[kind];
@@ -118,7 +118,7 @@ export function SignInPrompt({ kind, onBack, onLogin }: SignInPromptProps) {
   );
 }
 
-export interface SignInGateProps extends SignInPromptProps {
+export interface ISignInGateProps extends ISignInPromptProps {
   readonly children: React.ReactNode;
   readonly signedIn: boolean;
 }
@@ -127,7 +127,11 @@ export interface SignInGateProps extends SignInPromptProps {
  * Chỉ hiển thị màn hình cho người dùng đã đăng nhập. Nếu chưa, render card
  * đăng nhập thay thế để các hook của màn hình không chạy và không tải dữ liệu.
  */
-export function SignInGate({ children, signedIn, ...prompt }: SignInGateProps) {
+export function SignInGate({
+  children,
+  signedIn,
+  ...prompt
+}: ISignInGateProps) {
   return signedIn ? <>{children}</> : <SignInPrompt {...prompt} />;
 }
 

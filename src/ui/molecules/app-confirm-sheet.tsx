@@ -6,7 +6,7 @@ import { fontFamilies, semanticColors } from '@jujistu/shared/theme';
 import { AppButton } from '../atoms/app-button';
 import { AppBottomSheet } from './app-bottom-sheet';
 
-export interface ConfirmSheetProps {
+export interface IConfirmSheetProps {
   readonly visible: boolean;
   readonly title: string;
   readonly message: string;
@@ -26,7 +26,7 @@ export function AppConfirmSheet({
   cancelLabel = 'Hủy',
   onConfirm,
   onCancel,
-}: ConfirmSheetProps) {
+}: IConfirmSheetProps) {
   return (
     <AppBottomSheet
       closeAccessibilityLabel={cancelLabel}

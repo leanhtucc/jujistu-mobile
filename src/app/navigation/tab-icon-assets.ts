@@ -1,13 +1,13 @@
-import type { BottomNavigationIconNameSource } from '@jujistu/ui';
+import type { IBottomNavigationIconNameSource } from '@jujistu/ui';
 
 /** Hai trạng thái hiển thị (active, inactive) của một tab, dùng slot icon SVG/AppIcon. */
-export interface ProductTabIconAsset {
-  readonly active: BottomNavigationIconNameSource;
-  readonly inactive: BottomNavigationIconNameSource;
+export interface IProductTabIconAsset {
+  readonly active: IBottomNavigationIconNameSource;
+  readonly inactive: IBottomNavigationIconNameSource;
 }
 
 /** Key asset của các tab ở thanh điều hướng dưới; đây là định danh asset, không phải tên route. */
-export type TabIconAssetKey =
+export type TTabIconAssetKey =
   | 'home'
   | 'tournament'
   | 'shop'
@@ -24,7 +24,7 @@ const INACTIVE_COLOR = '#7D7F84';
  * Bottom nav chỉ dùng AppIcon dạng SVG; asset PNG cũ đã bị xoá.
  */
 export const TAB_ICON_ASSETS: Readonly<
-  Record<TabIconAssetKey, ProductTabIconAsset>
+  Record<TTabIconAssetKey, IProductTabIconAsset>
 > = {
   home: {
     active: { iconName: 'houseFill', size: 24, color: '#FFFFFF' },

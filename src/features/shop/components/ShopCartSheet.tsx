@@ -10,11 +10,11 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { ShopProductImage } from './ShopProductImage';
 import { formatVnd } from '../data/shop-selectors';
-import type { Cart } from '../types/shop.types';
+import type { ICart } from '../types/shop.types';
 
-export interface ShopCartSheetProps {
+export interface IShopCartSheetProps {
   readonly visible: boolean;
-  readonly cart: Cart | null;
+  readonly cart: ICart | null;
   readonly itemCount: number;
   readonly busy: boolean;
   readonly onClose: () => void;
@@ -32,7 +32,7 @@ export function ShopCartSheet({
   onClose,
   onChangeLine,
   onCheckout,
-}: ShopCartSheetProps) {
+}: IShopCartSheetProps) {
   // Dòng hết hàng sẽ chặn thanh toán cho tới khi người dùng xoá khỏi giỏ
   const lines = cart?.lines ?? [];
   const blocked = lines.some(line => !line.available);

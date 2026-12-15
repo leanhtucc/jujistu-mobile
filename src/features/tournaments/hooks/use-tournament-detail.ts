@@ -18,38 +18,38 @@ import {
 } from '../data/tournament-selectors';
 import { useTournamentSchedule, useTournaments } from './use-tournaments';
 import type {
-  DivisionResult,
-  MedalTableRow,
-  Tournament,
-  TournamentDay,
-  TournamentDetailTab,
-  TournamentSessionEntry,
-  TournamentStatus,
+  IDivisionResult,
+  IMedalTableRow,
+  ITournament,
+  ITournamentDay,
+  TTournamentDetailTab,
+  ITournamentSessionEntry,
+  TTournamentStatus,
 } from '../types/tournament.types';
 
 // Các tab đầy đủ của giải tĩnh; giải từ API chỉ có tab lịch thi đấu (REMOTE_TABS)
-export const TOURNAMENT_DETAIL_TABS: readonly TournamentDetailTab[] = [
+export const TOURNAMENT_DETAIL_TABS: readonly TTournamentDetailTab[] = [
   'Lịch thi đấu',
   'Kết quả',
   'Tổng sắp',
 ];
 
-const REMOTE_TABS: readonly TournamentDetailTab[] = ['Lịch thi đấu'];
-const NO_DAY: TournamentDay = { index: 0, dateLabel: '', focus: '' };
+const REMOTE_TABS: readonly TTournamentDetailTab[] = ['Lịch thi đấu'];
+const NO_DAY: ITournamentDay = { index: 0, dateLabel: '', focus: '' };
 
-export type TournamentCtaKind = 'watch' | 'remind' | 'replay';
+export type TTournamentCtaKind = 'watch' | 'remind' | 'replay';
 
-export interface TournamentCta {
-  readonly kind: TournamentCtaKind;
+export interface ITournamentCta {
+  readonly kind: TTournamentCtaKind;
   readonly label: string;
 }
 
-export interface TournamentInfoRow {
+export interface ITournamentInfoRow {
   readonly label: string;
   readonly value: string;
 }
 
-export interface UseTournamentDetailOptions {
+export interface IUseTournamentDetailOptions {
   readonly tournamentId: string;
   readonly initialTab?: string;
   /** Ngày ISO được coi là "hôm nay"; mặc định là ngày thật theo giờ Việt Nam. */
@@ -57,27 +57,27 @@ export interface UseTournamentDetailOptions {
   readonly nowMinutes?: number;
 }
 
-export interface UseTournamentDetailResult {
-  readonly tournament: Tournament | null;
-  readonly status: TournamentStatus;
+export interface IUseTournamentDetailResult {
+  readonly tournament: ITournament | null;
+  readonly status: TTournamentStatus;
   readonly statusLabel: string;
   readonly dateRange: string;
   /** True khi có lịch để hiển thị (giải tĩnh đầy đủ, hoặc lịch đã công bố từ API). */
   readonly hasSchedule: boolean;
-  readonly tabs: readonly TournamentDetailTab[];
-  readonly activeTab: TournamentDetailTab;
-  readonly selectTab: (tab: TournamentDetailTab) => void;
-  readonly days: readonly TournamentDay[];
-  readonly activeDay: TournamentDay;
+  readonly tabs: readonly TTournamentDetailTab[];
+  readonly activeTab: TTournamentDetailTab;
+  readonly selectTab: (tab: TTournamentDetailTab) => void;
+  readonly days: readonly ITournamentDay[];
+  readonly activeDay: ITournamentDay;
   /** Vị trí của hôm nay trong `days`, hoặc `null` khi giải đã kết thúc. */
   readonly todayIndex: number | null;
   readonly selectDay: (index: number) => void;
-  readonly sessions: readonly TournamentSessionEntry[];
-  readonly results: readonly DivisionResult[];
-  readonly medalTable: readonly MedalTableRow[];
-  readonly infoRows: readonly TournamentInfoRow[];
+  readonly sessions: readonly ITournamentSessionEntry[];
+  readonly results: readonly IDivisionResult[];
+  readonly medalTable: readonly IMedalTableRow[];
+  readonly infoRows: readonly ITournamentInfoRow[];
   readonly briefNote: string;
-  readonly cta: TournamentCta;
+  readonly cta: ITournamentCta;
   readonly reminded: boolean;
   readonly toggleReminder: () => void;
 }
@@ -85,7 +85,7 @@ export interface UseTournamentDetailResult {
 /** Chọn tab ban đầu từ tham số; giá trị không hợp lệ (vd tab nhánh đấu) rơi về tab lịch thi đấu. */
 function resolveInitialTab(
   initialTab: string | undefined,
-): TournamentDetailTab {
+): TTournamentDetailTab {
   return (
     TOURNAMENT_DETAIL_TABS.find(tab => tab === initialTab) ?? 'Lịch thi đấu'
   );
@@ -93,9 +93,9 @@ function resolveInitialTab(
 
 /** Nút hành động chính theo trạng thái giải: xem trực tiếp, nhắc lịch hoặc xem phát lại. */
 function resolveCta(
-  status: TournamentStatus,
+  status: TTournamentStatus,
   reminded: boolean,
-): TournamentCta {
+): ITournamentCta {
   if (status === 'live') {
     return { kind: 'watch', label: 'Xem trực tiếp trên YouTube' };
   }
@@ -117,7 +117,7 @@ export function useTournamentDetail({
   initialTab,
   today = todayIso(),
   nowMinutes = TOURNAMENT_MOCK_NOW_MINUTES,
-}: UseTournamentDetailOptions): UseTournamentDetailResult {
+}: IUseTournamentDetailOptions): IUseTournamentDetailResult {
   // Tìm giải trong danh sách dùng chung với màn danh sách (cùng một query)
   const { tournaments } = useTournaments();
   const tournament = useMemo(
@@ -153,7 +153,7 @@ export function useTournamentDetail({
     : null;
 
   // State UI: tab, ngày được chọn tay (mặc định hôm nay, hoặc ngày đầu/cuối) và trạng thái nhắc lịch
-  const [activeTab, setActiveTab] = useState<TournamentDetailTab>(() =>
+  const [activeTab, setActiveTab] = useState<TTournamentDetailTab>(() =>
     resolveInitialTab(initialTab),
   );
   const [pickedDay, setDayIndex] = useState<number | null>(null);
@@ -176,7 +176,7 @@ export function useTournamentDetail({
   const medalTable = useMemo(() => (remote ? [] : buildMedalTable()), [remote]);
 
   // Các dòng thông tin cơ bản; bỏ dòng không có giá trị (vd giải API không có cấp giải, đơn vị tổ chức)
-  const infoRows = useMemo<readonly TournamentInfoRow[]>(
+  const infoRows = useMemo<readonly ITournamentInfoRow[]>(
     () =>
       tournament
         ? [

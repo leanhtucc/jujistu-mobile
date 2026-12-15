@@ -1,20 +1,20 @@
-import type { IconName } from '../atoms/icon';
+import type { TIconName } from '../atoms/icon';
 
-export type HeaderBackground = 'solid' | 'transparent';
+export type THeaderBackground = 'solid' | 'transparent';
 
-export interface HeaderAction {
-  icon: IconName;
+export interface IHeaderAction {
+  icon: TIconName;
   onPress: () => void;
   accessibilityLabel: string;
 }
 
-export interface HeaderProps {
+export interface IHeaderProps {
   title: string;
 
   onBackPress: () => void;
   backAccessibilityLabel: string;
 
-  background?: HeaderBackground;
+  background?: THeaderBackground;
 
-  trailingAction?: HeaderAction;
+  trailingAction?: IHeaderAction;
 }

@@ -1,8 +1,8 @@
 import type { ImageSourcePropType, StyleProp, ViewStyle } from 'react-native';
 
-import type { IconName } from '../atoms/icon';
+import type { TIconName } from '../atoms/icon';
 
-export type SelectionTileState =
+export type TSelectionTileState =
   | 'default'
   | 'focus'
   | 'selected'
@@ -11,18 +11,18 @@ export type SelectionTileState =
   | 'warning'
   | 'disabled';
 
-export type SelectionTileTitleWeight = 'medium' | 'semibold';
+export type TSelectionTileTitleWeight = 'medium' | 'semibold';
 
-export interface SelectionTileProps {
+export interface ISelectionTileProps {
   title: string;
   description?: string;
   badge?: string;
   info?: string;
   checked?: boolean;
   selected?: boolean;
-  state?: SelectionTileState;
-  titleWeight?: SelectionTileTitleWeight;
-  icon?: IconName;
+  state?: TSelectionTileState;
+  titleWeight?: TSelectionTileTitleWeight;
+  icon?: TIconName;
   image?: ImageSourcePropType;
   showTrailingIcon?: boolean;
   onPress?: () => void;

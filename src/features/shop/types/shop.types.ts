@@ -1,11 +1,11 @@
 /** Tag sản phẩm do server gắn. */
-export type ShopTag = 'HOT' | 'POPULAR' | 'NEW';
+export type TShopTag = 'HOT' | 'POPULAR' | 'NEW';
 
-export type ShopTagFilter = 'ALL' | ShopTag;
+export type TShopTagFilter = 'ALL' | TShopTag;
 
-export type ProductTagVariant = 'accent' | 'solid' | 'neutral';
+export type TProductTagVariant = 'accent' | 'solid' | 'neutral';
 
-export interface ProductVariant {
+export interface IProductVariant {
   readonly id: number;
   readonly name: string;
   readonly price: number;
@@ -13,7 +13,7 @@ export interface ProductVariant {
   readonly inStock: boolean;
 }
 
-export interface Product {
+export interface IProduct {
   readonly id: string;
   readonly name: string;
   readonly subtitle: string;
@@ -21,15 +21,15 @@ export interface Product {
   readonly price: number;
   /** Giá gạch ngang; chỉ có khi cao hơn `price`. */
   readonly oldPrice?: number;
-  readonly tag?: ShopTag;
+  readonly tag?: TShopTag;
   /** Nhãn nhóm của các biến thể, ví dụ "Size". */
   readonly optionLabel: string;
-  readonly variants: readonly ProductVariant[];
+  readonly variants: readonly IProductVariant[];
   readonly imageUrl: string | null;
 }
 
 /** Một dòng giỏ hàng như server trả về; dòng `available: false` không tính tiền. */
-export interface CartLine {
+export interface ICartLine {
   readonly variantId: number;
   readonly productName: string;
   readonly variantName: string;
@@ -41,14 +41,14 @@ export interface CartLine {
   readonly available: boolean;
 }
 
-export interface Cart {
-  readonly lines: readonly CartLine[];
+export interface ICart {
+  readonly lines: readonly ICartLine[];
   readonly itemsTotal: number;
   readonly shippingFee: number;
   readonly total: number;
 }
 
-export type OrderStatus =
+export type TOrderStatus =
   | 'PENDING_PAYMENT'
   | 'PAID'
   | 'APPROVED'
@@ -59,7 +59,7 @@ export type OrderStatus =
   | 'REFUND_PENDING'
   | 'REFUNDED';
 
-export interface OrderItem {
+export interface IOrderItem {
   readonly variantId: number;
   readonly productName: string;
   readonly variantName: string;
@@ -68,14 +68,14 @@ export interface OrderItem {
   readonly lineTotal: number;
 }
 
-export interface Order {
+export interface IOrder {
   readonly code: string;
-  readonly status: OrderStatus;
-  readonly items: readonly OrderItem[];
+  readonly status: TOrderStatus;
+  readonly items: readonly IOrderItem[];
   readonly itemsTotal: number;
   readonly shippingFee: number;
   readonly total: number;
-  readonly delivery: DeliveryInfo;
+  readonly delivery: IDeliveryInfo;
   /** Mã vận đơn khi đang SHIPPING. */
   readonly shippingNote: string | null;
   /** Thời điểm đặt đơn (ISO). */
@@ -85,7 +85,7 @@ export interface Order {
   readonly cancelReason: string | null;
 }
 
-export interface DeliveryInfo {
+export interface IDeliveryInfo {
   readonly fullName: string;
   readonly phone: string;
   readonly address: string;

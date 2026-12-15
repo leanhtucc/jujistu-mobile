@@ -1,4 +1,4 @@
-import type { Product, ShopTagFilter } from '../types/shop.types';
+import type { IProduct, TShopTagFilter } from '../types/shop.types';
 
 /** `2.450.000₫` */
 export function formatVnd(value: number): string {
@@ -19,10 +19,10 @@ function normalize(value: string): string {
 
 /** Lọc sản phẩm theo tag và từ khoá (khớp tên hoặc mô tả ngắn, không phân biệt dấu). */
 export function filterProducts(
-  products: readonly Product[],
-  tag: ShopTagFilter,
+  products: readonly IProduct[],
+  tag: TShopTagFilter,
   query: string,
-): readonly Product[] {
+): readonly IProduct[] {
   const needle = normalize(query);
 
   return products.filter(
@@ -34,7 +34,7 @@ export function filterProducts(
 }
 
 /** Biến thể đầu tiên còn mua được, để sheet không mở ra trên lựa chọn đã hết hàng. */
-export function defaultVariantId(product: Product): number | null {
+export function defaultVariantId(product: IProduct): number | null {
   return (
     (product.variants.find(v => v.inStock) ?? product.variants[0])?.id ?? null
   );

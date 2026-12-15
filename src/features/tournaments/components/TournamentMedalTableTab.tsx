@@ -2,16 +2,16 @@ import { dsTypography, semanticColors } from '@jujistu/shared/theme';
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
-import type { MedalTableRow } from '../types/tournament.types';
+import type { IMedalTableRow } from '../types/tournament.types';
 
-export interface TournamentMedalTableTabProps {
-  readonly rows: readonly MedalTableRow[];
+export interface ITournamentMedalTableTabProps {
+  readonly rows: readonly IMedalTableRow[];
 }
 
 /** Tab bảng tổng sắp huy chương theo đoàn; top 3 được tô màu nhấn. */
 export function TournamentMedalTableTab({
   rows,
-}: TournamentMedalTableTabProps) {
+}: ITournamentMedalTableTabProps) {
   return (
     <View testID="tournament-medal-table-tab">
       <View style={styles.headRow}>

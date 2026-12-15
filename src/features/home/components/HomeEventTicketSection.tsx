@@ -5,8 +5,8 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import {
   HOME_TICKET_SESSIONS,
-  type HomeEventItem,
-  type TicketSession,
+  type IHomeEventItem,
+  type ITicketSession,
 } from '../data/home-content';
 
 /** Tính độ rộng card sự kiện từ độ rộng cửa sổ (trừ 31, tối đa 715) để layout thích ứng phone và tablet (ADR-0010). Tách riêng để unit test không cần render. */
@@ -14,10 +14,10 @@ export function resolveHomeEventCardWidth(windowWidth: number): number {
   return Math.min(715, Math.max(0, windowWidth - 31));
 }
 
-export interface HomeEventTicketSectionProps {
-  readonly sessions?: ReadonlyArray<TicketSession>;
-  readonly onPressChooseSeat?: (session: TicketSession) => void;
-  readonly onPressEvent?: (event: HomeEventItem) => void;
+export interface IHomeEventTicketSectionProps {
+  readonly sessions?: ReadonlyArray<ITicketSession>;
+  readonly onPressChooseSeat?: (session: ITicketSession) => void;
+  readonly onPressEvent?: (event: IHomeEventItem) => void;
 }
 
 /** Khối vé vào sân: chọn buổi thi đấu, xem số chỗ còn theo khu và bấm "chọn chỗ" để sang mua vé. */
@@ -25,7 +25,7 @@ export function HomeEventTicketSection({
   sessions = HOME_TICKET_SESSIONS,
   onPressChooseSeat,
   onPressEvent,
-}: HomeEventTicketSectionProps) {
+}: IHomeEventTicketSectionProps) {
   // Buổi đang chọn; rơi về buổi đầu nếu index không còn hợp lệ
   const [selectedSessionIndex, setSelectedSessionIndex] = useState(0);
   const activeSession = sessions[selectedSessionIndex] ?? sessions[0];

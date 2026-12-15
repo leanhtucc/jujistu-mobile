@@ -11,10 +11,10 @@ import { StyleSheet, Text, View } from 'react-native';
 import { ShopProductImage } from './ShopProductImage';
 import { MAX_LINE_QUANTITY } from '../data/shop-content';
 import { formatVnd } from '../data/shop-selectors';
-import type { ProductSheetState } from '../hooks/use-shop';
+import type { IProductSheetState } from '../hooks/use-shop';
 
-export interface ShopProductSheetProps {
-  readonly sheet: ProductSheetState | null;
+export interface IShopProductSheetProps {
+  readonly sheet: IProductSheetState | null;
   readonly onClose: () => void;
   readonly onSelectVariant: (variantId: number) => void;
   readonly onChangeQuantity: (delta: number) => void;
@@ -28,7 +28,7 @@ export function ShopProductSheet({
   onSelectVariant,
   onChangeQuantity,
   onAdd,
-}: ShopProductSheetProps) {
+}: IShopProductSheetProps) {
   // Số lượng tối đa bị chặn bởi giới hạn dòng giỏ và tồn kho của biến thể
   const maxQuantity = Math.min(MAX_LINE_QUANTITY, sheet?.variant?.stock ?? 1);
 

@@ -3,10 +3,10 @@ import { StyleSheet, Text, View } from 'react-native';
 import ReactTestRenderer, { act } from 'react-test-renderer';
 
 import { AppToast } from '@jujistu/ui';
-import type { ToastProps } from '@jujistu/ui';
+import type { IToastProps } from '@jujistu/ui';
 import { semanticColors } from '../src/shared/theme/semantic/colors';
 
-function renderToast(props: Partial<ToastProps> = {}) {
+function renderToast(props: Partial<IToastProps> = {}) {
   let tree!: ReactTestRenderer.ReactTestRenderer;
   act(() => {
     tree = ReactTestRenderer.create(

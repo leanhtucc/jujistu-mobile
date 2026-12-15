@@ -6,7 +6,7 @@ import { primitiveColors } from '@jujistu/shared/theme';
 
 const GRADIENT_ID = 'app-ember-glow';
 
-export interface EmberGlowProps {
+export interface IEmberGlowProps {
   /** Độ đậm tổng thể của lớp phủ, trong khoảng 0..1. */
   readonly intensity?: number;
 }
@@ -15,7 +15,7 @@ export interface EmberGlowProps {
  * Lớp phủ radial cam/đỏ từ góc trên bên phải, phủ kín parent; đây là lớp nền
  * duy nhất design system cho phép ngoài weave.
  */
-export function AppEmberGlow({ intensity = 1 }: EmberGlowProps) {
+export function AppEmberGlow({ intensity = 1 }: IEmberGlowProps) {
   // Chặn intensity trong 0..1 trước khi dùng làm opacity
   const strength = Math.min(1, Math.max(0, intensity));
 

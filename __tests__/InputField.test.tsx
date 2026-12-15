@@ -4,7 +4,7 @@ import ReactTestRenderer, { act } from 'react-test-renderer';
 import Svg, { LinearGradient, Stop } from 'react-native-svg';
 
 import { AppIcon, AppInputField } from '@jujistu/ui';
-import type { InputFieldProps } from '@jujistu/ui';
+import type { IInputFieldProps } from '@jujistu/ui';
 import {
   inputFieldFocusedGradient,
   resolveInputFieldSizeRecipe,
@@ -13,7 +13,7 @@ import {
 } from '../src/ui/atoms/input-field-theme';
 import { componentTypography } from '../src/shared/theme/semantic/typography';
 
-function renderInput(props: Partial<InputFieldProps> = {}) {
+function renderInput(props: Partial<IInputFieldProps> = {}) {
   let tree: ReactTestRenderer.ReactTestRenderer | null = null;
 
   act(() => {
@@ -390,36 +390,42 @@ describe('AppInputField', () => {
   });
 
   it('does not expose unsupported or deferred public concepts', () => {
-    type HasDefaultValue = 'defaultValue' extends keyof InputFieldProps
+    type THasDefaultValue = 'defaultValue' extends keyof IInputFieldProps
       ? true
       : false;
-    type HasDisabled = 'disabled' extends keyof InputFieldProps ? true : false;
-    type HasEditable = 'editable' extends keyof InputFieldProps ? true : false;
-    type HasMultiline = 'multiline' extends keyof InputFieldProps
+    type THasDisabled = 'disabled' extends keyof IInputFieldProps
       ? true
       : false;
-    type HasIcon = 'leadingIcon' extends keyof InputFieldProps ? true : false;
-    type HasSuffix = 'suffix' extends keyof InputFieldProps ? true : false;
-    type HasButton = 'button' extends keyof InputFieldProps ? true : false;
-    type HasLabel = 'label' extends keyof InputFieldProps ? true : false;
-    type HasHelper = 'helperText' extends keyof InputFieldProps ? true : false;
-    type HasState = 'state' extends keyof InputFieldProps ? true : false;
-    type HasInputStyle = 'inputStyle' extends keyof InputFieldProps
+    type THasEditable = 'editable' extends keyof IInputFieldProps
+      ? true
+      : false;
+    type THasMultiline = 'multiline' extends keyof IInputFieldProps
+      ? true
+      : false;
+    type THasIcon = 'leadingIcon' extends keyof IInputFieldProps ? true : false;
+    type THasSuffix = 'suffix' extends keyof IInputFieldProps ? true : false;
+    type THasButton = 'button' extends keyof IInputFieldProps ? true : false;
+    type THasLabel = 'label' extends keyof IInputFieldProps ? true : false;
+    type THasHelper = 'helperText' extends keyof IInputFieldProps
+      ? true
+      : false;
+    type THasState = 'state' extends keyof IInputFieldProps ? true : false;
+    type THasInputStyle = 'inputStyle' extends keyof IInputFieldProps
       ? true
       : false;
 
     const unsupported: [
-      HasDefaultValue,
-      HasDisabled,
-      HasEditable,
-      HasMultiline,
-      HasIcon,
-      HasSuffix,
-      HasButton,
-      HasLabel,
-      HasHelper,
-      HasState,
-      HasInputStyle,
+      THasDefaultValue,
+      THasDisabled,
+      THasEditable,
+      THasMultiline,
+      THasIcon,
+      THasSuffix,
+      THasButton,
+      THasLabel,
+      THasHelper,
+      THasState,
+      THasInputStyle,
     ] = [
       false,
       true,

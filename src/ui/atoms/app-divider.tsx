@@ -8,15 +8,18 @@ import {
 
 import { borderWidth, semanticColors } from '@jujistu/shared/theme';
 
-export type DividerDirection = 'horizontal' | 'vertical';
+export type TDividerDirection = 'horizontal' | 'vertical';
 
-export interface DividerProps {
-  direction?: DividerDirection;
+export interface IDividerProps {
+  direction?: TDividerDirection;
   length?: DimensionValue;
 }
 
 /** Đường kẻ phân cách ngang hoặc dọc; không được đọc bởi screen reader. */
-export function AppDivider({ direction = 'horizontal', length }: DividerProps) {
+export function AppDivider({
+  direction = 'horizontal',
+  length,
+}: IDividerProps) {
   const isHorizontal = direction === 'horizontal';
   const resolvedLength = length ?? (isHorizontal ? 161 : 58);
   const lengthStyle: ViewStyle = isHorizontal

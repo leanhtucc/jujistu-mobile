@@ -1,24 +1,24 @@
 import type { StyleProp, ViewStyle } from 'react-native';
 
-import type { IconName } from '../atoms/icon';
-import type { TabAppearance, TabSize, TabVariant } from './tab.types';
+import type { TIconName } from '../atoms/icon';
+import type { TTabAppearance, TTabSize, TTabVariant } from './tab.types';
 
-export interface TabListItem<Key extends string = string> {
+export interface ITabListItem<Key extends string = string> {
   key: Key;
   label: string;
-  leadingIcon?: IconName;
-  trailingIcon?: IconName;
+  leadingIcon?: TIconName;
+  trailingIcon?: TIconName;
   disabled?: boolean;
   accessibilityLabel?: string;
 }
 
-export interface TabListProps<Key extends string = string> {
-  items: Array<TabListItem<Key>>;
+export interface ITabListProps<Key extends string = string> {
+  items: Array<ITabListItem<Key>>;
   activeKey: Key;
   onTabPress: (key: Key) => void;
-  size?: TabSize;
-  appearance?: TabAppearance;
-  variant?: TabVariant;
+  size?: TTabSize;
+  appearance?: TTabAppearance;
+  variant?: TTabVariant;
   scrollable?: boolean;
   gap?: number;
   style?: StyleProp<ViewStyle>;

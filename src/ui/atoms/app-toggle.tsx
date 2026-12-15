@@ -5,7 +5,7 @@ import { opacity, radius, semanticColors } from '@jujistu/shared/theme';
 
 import { PrimaryGradientFill } from '../utils/primary-gradient-fill';
 
-export interface ToggleProps {
+export interface IToggleProps {
   value: boolean;
   onValueChange: (value: boolean) => void;
   disabled?: boolean;
@@ -18,7 +18,7 @@ export function AppToggle({
   onValueChange,
   disabled = false,
   accessibilityLabel,
-}: ToggleProps) {
+}: IToggleProps) {
   return (
     <Pressable
       accessibilityLabel={accessibilityLabel}

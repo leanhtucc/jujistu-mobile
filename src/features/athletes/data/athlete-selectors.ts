@@ -1,9 +1,9 @@
 import { ALL_DISCIPLINES } from './athlete-content';
 import type {
-  AthleteDisciplineFilter,
-  AthleteSummary,
-  CareerFilter,
-  CareerYear,
+  TAthleteDisciplineFilter,
+  IAthleteSummary,
+  TCareerFilter,
+  ICareerYear,
 } from '../types/athlete.types';
 
 /** Chuyển về chữ thường và bỏ dấu tiếng Việt để "duc anh" tìm được "Đức Anh". */
@@ -18,10 +18,10 @@ export function normalizeSearchText(value: string): string {
 
 /** Lọc VĐV theo nội dung thi và từ khoá (khớp không dấu trên tên hoặc đoàn). */
 export function filterAthletes(
-  athletes: readonly AthleteSummary[],
+  athletes: readonly IAthleteSummary[],
   query: string,
-  discipline: AthleteDisciplineFilter,
-): readonly AthleteSummary[] {
+  discipline: TAthleteDisciplineFilter,
+): readonly IAthleteSummary[] {
   const needle = normalizeSearchText(query);
 
   // Loại VĐV không thi nội dung đang chọn trước, rồi mới so từ khoá
@@ -41,17 +41,17 @@ export function filterAthletes(
 
 /** 'Tất cả' theo sau là mọi nội dung thi có VĐV tham gia, xếp theo bảng chữ cái. */
 export function disciplineFilters(
-  athletes: readonly AthleteSummary[],
-): readonly AthleteDisciplineFilter[] {
+  athletes: readonly IAthleteSummary[],
+): readonly TAthleteDisciplineFilter[] {
   const labels = new Set(athletes.flatMap(athlete => athlete.disciplines));
   return [ALL_DISCIPLINES, ...Array.from(labels).sort()];
 }
 
 /** VĐV nổi bật: người có nhiều HCV nhất trong số VĐV có hồ sơ; null khi chưa ai giành vàng. */
 export function pickSpotlight(
-  athletes: readonly AthleteSummary[],
-): AthleteSummary | null {
-  return athletes.reduce<AthleteSummary | null>(
+  athletes: readonly IAthleteSummary[],
+): IAthleteSummary | null {
+  return athletes.reduce<IAthleteSummary | null>(
     (best, athlete) =>
       athlete.hasProfile &&
       athlete.goldMedals > 0 &&
@@ -64,9 +64,9 @@ export function pickSpotlight(
 
 /** Lọc dòng thời gian sự nghiệp theo bộ lọc (huy chương, có video, cột mốc); bỏ các năm không còn mục nào. */
 export function filterCareer(
-  career: readonly CareerYear[],
-  filter: CareerFilter,
-): readonly CareerYear[] {
+  career: readonly ICareerYear[],
+  filter: TCareerFilter,
+): readonly ICareerYear[] {
   if (filter === 'Tất cả') {
     return career;
   }

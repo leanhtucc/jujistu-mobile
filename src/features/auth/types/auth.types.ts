@@ -3,7 +3,7 @@
  * Theo identity service của backend (email + mật khẩu, JWT access token và refresh token xoay vòng).
  */
 
-export interface UserProfile {
+export interface IUserProfile {
   readonly id: string;
   readonly email: string;
   readonly displayName: string;
@@ -11,30 +11,30 @@ export interface UserProfile {
   readonly phone?: string | null;
 }
 
-export interface AuthSession {
-  readonly user: UserProfile;
+export interface IAuthSession {
+  readonly user: IUserProfile;
   readonly accessToken: string;
   readonly refreshToken: string;
 }
 
-export type AuthStatus =
+export type TAuthStatus =
   | { status: 'initializing' }
   | { status: 'guest' }
-  | { status: 'authenticated'; user: UserProfile };
+  | { status: 'authenticated'; user: IUserProfile };
 
-export interface LoginCredentials {
+export interface ILoginCredentials {
   readonly email: string;
   readonly password: string;
 }
 
-export interface RegisterPayload {
+export interface IRegisterPayload {
   readonly email: string;
   readonly password: string;
   readonly fullName: string;
   readonly phone?: string;
 }
 
-export interface TokenResponse {
+export interface ITokenResponse {
   readonly accessToken: string;
   readonly refreshToken: string;
 }

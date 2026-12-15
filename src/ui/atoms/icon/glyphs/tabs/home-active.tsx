@@ -1,7 +1,7 @@
 import React from 'react';
 import Svg, { Rect, Defs, Pattern, Use, Image } from 'react-native-svg';
-import type { GlyphProps } from '../../icon.types';
-export function HomeActiveGlyph({ size, color: _color }: GlyphProps) {
+import type { IGlyphProps } from '../../icon.types';
+export function HomeActiveGlyph({ size, color: _color }: IGlyphProps) {
   return (
     <Svg width={size} height={size} viewBox="0 0 27 23" fill="none">
       <Rect width={27} height={23} fill="url(#pattern0_34997_140161)" />

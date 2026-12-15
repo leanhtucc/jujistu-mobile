@@ -9,7 +9,11 @@ import ReactTestRenderer, { act } from 'react-test-renderer';
 import Svg, { LinearGradient, Rect, Stop } from 'react-native-svg';
 
 import { AppHeader } from '@jujistu/ui';
-import type { HeaderAction, HeaderBackground, HeaderProps } from '@jujistu/ui';
+import type {
+  IHeaderAction,
+  THeaderBackground,
+  IHeaderProps,
+} from '@jujistu/ui';
 import * as PublicUi from '@jujistu/ui';
 import { semanticColors } from '../src/shared/theme/semantic/colors';
 import {
@@ -23,7 +27,7 @@ import { HeaderActionComponent } from '../src/ui/organisms/header-action';
 import { AppIcon } from '../src/ui/atoms/icon';
 
 describe('AppHeader Organism (Phase 6 Header System)', () => {
-  const defaultProps: HeaderProps = {
+  const defaultProps: IHeaderProps = {
     title: 'Hồ sơ người dùng',
     onBackPress: jest.fn(),
     backAccessibilityLabel: 'Quay lại',
@@ -113,17 +117,19 @@ describe('AppHeader Organism (Phase 6 Header System)', () => {
       expect(flattenedStyle.backgroundColor).toBe('transparent');
     });
 
-    it('verifies HeaderBackground union contains only solid and transparent', () => {
-      type IsSolidAllowed = ['solid'] extends [HeaderBackground] ? true : false;
-      type IsTransparentAllowed = ['transparent'] extends [HeaderBackground]
+    it('verifies THeaderBackground union contains only solid and transparent', () => {
+      type TIsSolidAllowed = ['solid'] extends [THeaderBackground]
         ? true
         : false;
-      type IsArbitraryAllowed = ['arbitrary'] extends [HeaderBackground]
+      type TIsTransparentAllowed = ['transparent'] extends [THeaderBackground]
         ? true
         : false;
-      const isSolid: IsSolidAllowed = true;
-      const isTransparent: IsTransparentAllowed = true;
-      const isArbitrary: IsArbitraryAllowed = false;
+      type TIsArbitraryAllowed = ['arbitrary'] extends [THeaderBackground]
+        ? true
+        : false;
+      const isSolid: TIsSolidAllowed = true;
+      const isTransparent: TIsTransparentAllowed = true;
+      const isArbitrary: TIsArbitraryAllowed = false;
       expect(isSolid).toBe(true);
       expect(isTransparent).toBe(true);
       expect(isArbitrary).toBe(false);
@@ -256,7 +262,7 @@ describe('AppHeader Organism (Phase 6 Header System)', () => {
   });
 
   describe('U-X. Trailing Action Implementation', () => {
-    const trailingAction: HeaderAction = {
+    const trailingAction: IHeaderAction = {
       icon: 'logOut',
       onPress: jest.fn(),
       accessibilityLabel: 'Đăng xuất',
@@ -449,28 +455,28 @@ describe('AppHeader Organism (Phase 6 Header System)', () => {
       expect(headerSource).not.toContain('useRoute');
     });
 
-    it('AI. exposes no containerStyle or style escape-hatches in HeaderProps', () => {
-      type HasContainerStyle = 'containerStyle' extends keyof HeaderProps
+    it('AI. exposes no containerStyle or style escape-hatches in IHeaderProps', () => {
+      type THasContainerStyle = 'containerStyle' extends keyof IHeaderProps
         ? true
         : false;
-      type HasStyle = 'style' extends keyof HeaderProps ? true : false;
-      const hasContainerStyle: HasContainerStyle = false;
-      const hasStyle: HasStyle = false;
+      type THasStyle = 'style' extends keyof IHeaderProps ? true : false;
+      const hasContainerStyle: THasContainerStyle = false;
+      const hasStyle: THasStyle = false;
       expect(hasContainerStyle).toBe(false);
       expect(hasStyle).toBe(false);
     });
 
-    it('AJ. does not support multiple trailing actions in HeaderProps', () => {
-      type ActionProp = HeaderProps['trailingAction'];
-      type IsArray = ActionProp extends any[] ? true : false;
-      const isArray: IsArray = false;
+    it('AJ. does not support multiple trailing actions in IHeaderProps', () => {
+      type TActionProp = IHeaderProps['trailingAction'];
+      type TIsArray = TActionProp extends any[] ? true : false;
+      const isArray: TIsArray = false;
       expect(isArray).toBe(false);
     });
 
     it('AK. restricts title to string and prevents custom ReactNode title', () => {
-      type TitleProp = HeaderProps['title'];
-      type IsString = [TitleProp] extends [string] ? true : false;
-      const isString: IsString = true;
+      type TTitleProp = IHeaderProps['title'];
+      type TIsString = [TTitleProp] extends [string] ? true : false;
+      const isString: TIsString = true;
       expect(isString).toBe(true);
     });
 

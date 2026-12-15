@@ -5,10 +5,10 @@ import { radius, semanticColors } from '@jujistu/shared/theme';
 
 import { PrimaryGradientFill } from '../utils/primary-gradient-fill';
 
-export type PaginationDotSize = 'small' | 'medium' | 'large';
+export type TPaginationDotSize = 'small' | 'medium' | 'large';
 
-export interface PaginationDotProps {
-  size?: PaginationDotSize;
+export interface IPaginationDotProps {
+  size?: TPaginationDotSize;
   active?: boolean;
 }
 
@@ -23,7 +23,7 @@ const sizeRecipes = {
 export function AppPaginationDot({
   size = 'small',
   active = false,
-}: PaginationDotProps) {
+}: IPaginationDotProps) {
   const recipe = sizeRecipes[size];
 
   return (

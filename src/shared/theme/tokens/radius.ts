@@ -10,4 +10,4 @@ export const radius = {
   full: 999,
 } as const;
 
-export type Radius = typeof radius;
+export type TRadius = typeof radius;

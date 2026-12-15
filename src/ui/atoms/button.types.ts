@@ -1,22 +1,22 @@
 import type { StyleProp, TextStyle, ViewStyle } from 'react-native';
 
-import type { IconName } from './icon';
+import type { TIconName } from './icon';
 
-export type ButtonVariant = 'primary' | 'secondaryDark' | 'secondaryLight';
+export type TButtonVariant = 'primary' | 'secondaryDark' | 'secondaryLight';
 
-export type ButtonAppearance = 'filled' | 'outline' | 'ghost' | 'soft';
+export type TButtonAppearance = 'filled' | 'outline' | 'ghost' | 'soft';
 
-export type ButtonSize = 'lg' | 'md' | 'sm';
+export type TButtonSize = 'lg' | 'md' | 'sm';
 
-export type ButtonIconPosition = 'leading' | 'trailing';
+export type TButtonIconPosition = 'leading' | 'trailing';
 
-export interface ButtonProps {
+export interface IButtonProps {
   label: string;
-  variant?: ButtonVariant;
-  appearance?: ButtonAppearance;
-  size?: ButtonSize;
-  icon?: IconName;
-  iconPosition?: ButtonIconPosition;
+  variant?: TButtonVariant;
+  appearance?: TButtonAppearance;
+  size?: TButtonSize;
+  icon?: TIconName;
+  iconPosition?: TButtonIconPosition;
   disabled?: boolean;
   loading?: boolean;
   /**

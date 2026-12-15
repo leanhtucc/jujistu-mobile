@@ -1,15 +1,15 @@
 import type { ImageSourcePropType } from 'react-native';
 
-export type VideoCategory =
+export type TVideoCategory =
   | 'all'
   | 'news'
   | 'faceoff'
   | 'highlight'
   | 'full-fight';
 
-export interface FeaturedVideo {
+export interface IFeaturedVideo {
   readonly id: string;
-  readonly category: Exclude<VideoCategory, 'all'>;
+  readonly category: Exclude<TVideoCategory, 'all'>;
   readonly title: string;
   readonly publishedAt: string;
   /** Thời lượng đã định dạng sẵn để hiển thị, ví dụ `2:50`. */

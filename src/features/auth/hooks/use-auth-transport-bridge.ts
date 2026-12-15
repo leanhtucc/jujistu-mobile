@@ -2,18 +2,18 @@ import { tokenManager } from '@jujistu/shared/services/api';
 import { useCallback } from 'react';
 
 import { refreshSession } from '../services/auth-service';
-import type { TokenResponse } from '../types/auth.types';
+import type { ITokenResponse } from '../types/auth.types';
 
-export interface UseAuthTransportBridgeResult {
+export interface IUseAuthTransportBridgeResult {
   getAccessToken: () => Promise<string | null | undefined>;
-  refreshSession: (refreshToken: string) => Promise<TokenResponse>;
+  refreshSession: (refreshToken: string) => Promise<ITokenResponse>;
 }
 
 /**
  * Hook cầu nối cấp callback ổn định (lấy access token, refresh phiên) cho tầng HTTP transport dùng chung.
  * Callback tạo trong lúc render component để tuân thủ Rules of Hooks.
  */
-export function useAuthTransportBridge(): UseAuthTransportBridgeResult {
+export function useAuthTransportBridge(): IUseAuthTransportBridgeResult {
   const getAccessToken = useCallback(async () => {
     return tokenManager.getAccessToken();
   }, []);

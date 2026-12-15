@@ -18,7 +18,7 @@ const logo = require('../../../assets/app/LogoApp.png');
 const splashBackground = require('../../../assets/image/backgrounds/bg_splash.png');
 const log = createLogger('NavigationFallback');
 
-export interface NavigationFallbackProps {
+export interface INavigationFallbackProps {
   /** Gọi một lần khi nền, logo và layout đã sẵn sàng hiển thị. */
   readonly onReady?: () => void;
   /** Thời gian chạy thanh tiến trình, tính bằng ms. */
@@ -32,7 +32,7 @@ export interface NavigationFallbackProps {
 export function NavigationFallback({
   onReady,
   duration = 4000,
-}: NavigationFallbackProps) {
+}: INavigationFallbackProps) {
   const insets = useSafeAreaInsets();
   const responsive = useResponsive();
   const contentWidth = getResponsiveContentWidth(responsive);

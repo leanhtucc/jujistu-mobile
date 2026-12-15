@@ -4,7 +4,7 @@ import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useCallback } from 'react';
 
 import { AUTH_ROUTES, ROOT_ROUTES } from './routes';
-import type { RootStackParamList } from './types';
+import type { TRootStackParamList } from './types';
 
 /**
  * Hook chặn hành động cần đăng nhập: đã đăng nhập thì chạy action, chưa thì điều hướng sang màn Login.
@@ -12,7 +12,7 @@ import type { RootStackParamList } from './types';
 export function useRequireAuth() {
   const { isAuthenticated, user } = useAuthState();
   const navigation =
-    useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+    useNavigation<NativeStackNavigationProp<TRootStackParamList>>();
 
   // requireAuth trả true khi đã đăng nhập (và chạy action), false khi phải chuyển sang Login
   const requireAuth = useCallback(

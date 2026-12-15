@@ -3,15 +3,15 @@ import { StyleSheet, View } from 'react-native';
 
 import { borderWidth, radius, semanticColors } from '@jujistu/shared/theme';
 
-export type PasswordDotSize = 'small' | 'medium' | 'large';
-export type PasswordDotState = 'filled' | 'empty' | 'disabled';
+export type TPasswordDotSize = 'small' | 'medium' | 'large';
+export type TPasswordDotState = 'filled' | 'empty' | 'disabled';
 
-export interface PasswordDotProps {
-  size?: PasswordDotSize;
-  state?: PasswordDotState;
+export interface IPasswordDotProps {
+  size?: TPasswordDotSize;
+  state?: TPasswordDotState;
 }
 
-const dimensions: Record<PasswordDotSize, number> = {
+const dimensions: Record<TPasswordDotSize, number> = {
   small: 8,
   medium: 10,
   large: 12,
@@ -36,7 +36,7 @@ const stateStyles = StyleSheet.create({
 export function AppPasswordDot({
   size = 'small',
   state = 'filled',
-}: PasswordDotProps) {
+}: IPasswordDotProps) {
   const dimension = dimensions[size];
 
   return (

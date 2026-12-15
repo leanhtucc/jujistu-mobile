@@ -8,30 +8,32 @@ export const APP_ENVIRONMENTS = [
   'production',
 ] as const;
 
-export type AppEnvironment = (typeof APP_ENVIRONMENTS)[number];
+export type TAppEnvironment = (typeof APP_ENVIRONMENTS)[number];
 
-export type AppConfig = Readonly<{
+export type TAppConfig = Readonly<{
   apiBaseUrl: string | null;
   enableDebugLogging: boolean;
-  environment: AppEnvironment;
+  environment: TAppEnvironment;
 }>;
 
-type EnvironmentSettings = Omit<AppConfig, 'environment'>;
+type TEnvironmentSettings = Omit<TAppConfig, 'environment'>;
 
 /** Giá trị được Babel plugin inline lúc bundle từ `.env.<JUJISTU_ENV>`. */
-export type EnvironmentValues = Readonly<{
+export type TEnvironmentValues = Readonly<{
   API_BASE_URL?: string;
   API_DEBUG?: string;
 }>;
 
 declare const process: {
-  readonly env: EnvironmentValues & {
+  readonly env: TEnvironmentValues & {
     readonly JUJISTU_ENV?: string;
   };
 };
 
 /** Kiểm tra `JUJISTU_ENV`; ném lỗi nếu khác development/staging/production để gõ sai là lỗi ngay khi khởi động. */
-export function parseAppEnvironment(value: string | undefined): AppEnvironment {
+export function parseAppEnvironment(
+  value: string | undefined,
+): TAppEnvironment {
   switch (value) {
     case 'development':
     case 'staging':
@@ -47,13 +49,13 @@ export function parseAppEnvironment(value: string | undefined): AppEnvironment {
 }
 
 /**
- * Dựng `AppConfig` có kiểu cho một môi trường; API base URL được kiểm tra và bỏ dấu `/` ở cuối
+ * Dựng `TAppConfig` có kiểu cho một môi trường; API base URL được kiểm tra và bỏ dấu `/` ở cuối
  * (xem `validateApiBaseUrl`).
  */
 export function createAppConfig(
-  environment: AppEnvironment,
-  environmentSettings: EnvironmentSettings,
-): AppConfig {
+  environment: TAppEnvironment,
+  environmentSettings: TEnvironmentSettings,
+): TAppConfig {
   // Chuẩn hoá base URL trước, rồi đóng băng config để không ai sửa được lúc runtime
   const apiBaseUrl = validateApiBaseUrl(
     environment,
@@ -72,9 +74,9 @@ export function createAppConfig(
  * trừ production; giá trị khác `true`/`false` sẽ ném lỗi.
  */
 export function readEnvironmentSettings(
-  environment: AppEnvironment,
-  values: EnvironmentValues,
-): EnvironmentSettings {
+  environment: TAppEnvironment,
+  values: TEnvironmentValues,
+): TEnvironmentSettings {
   // API_DEBUG chỉ nhận chuỗi "true"/"false"; giá trị lạ là lỗi cấu hình
   const debug = values.API_DEBUG;
 
@@ -95,7 +97,7 @@ export function readEnvironmentSettings(
  * Trả về URL đã bỏ dấu `/` ở cuối, hoặc null nếu chưa cấu hình.
  */
 function validateApiBaseUrl(
-  environment: AppEnvironment,
+  environment: TAppEnvironment,
   value: string | null,
 ): string | null {
   if (value === null) {

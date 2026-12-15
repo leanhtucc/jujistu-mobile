@@ -13,14 +13,14 @@ import {
   semanticColors,
 } from '@jujistu/shared/theme';
 
-import { AppBeltBar, type BeltRank } from './app-belt-bar';
+import { AppBeltBar, type TBeltRank } from './app-belt-bar';
 
-export interface AvatarProps {
+export interface IAvatarProps {
   readonly name: string;
   readonly source?: ImageSourcePropType;
   readonly size?: number;
   /** Khi có giá trị, vẽ thêm dải đai bên dưới avatar. */
-  readonly belt?: BeltRank;
+  readonly belt?: TBeltRank;
   readonly degrees?: number;
   readonly testID?: string;
 }
@@ -44,7 +44,7 @@ export function AppAvatar({
   belt,
   degrees = 0,
   testID = 'app-avatar',
-}: AvatarProps) {
+}: IAvatarProps) {
   // Khung tròn chứa ảnh hoặc chữ cái đầu, dải đai (nếu có) nằm ngay bên dưới
   return (
     <View

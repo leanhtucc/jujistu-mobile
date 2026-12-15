@@ -5,10 +5,10 @@ import {
   spacing,
 } from '@jujistu/shared/theme';
 
-import type { TabAppearance, TabSize, TabVariant } from './tab.types';
+import type { TTabAppearance, TTabSize, TTabVariant } from './tab.types';
 
 /** Kích thước, khoảng đệm, cỡ chữ và bo góc của tab theo size. */
-export interface TabSizeRecipe {
+export interface ITabSizeRecipe {
   minHeight: number;
   minWidth: number;
   paddingHorizontal: number;
@@ -21,7 +21,7 @@ export interface TabSizeRecipe {
 }
 
 /** Màu nền, viền và nội dung của tab theo trạng thái. */
-export interface TabColors {
+export interface ITabColors {
   backgroundColor: string;
   borderColor?: string;
   borderWidth?: number;
@@ -29,7 +29,7 @@ export interface TabColors {
 }
 
 /** Recipe kích thước của tab; số trong comment cuối dòng là giá trị px của token spacing. */
-export const tabSizeRecipes: Record<TabSize, TabSizeRecipe> = {
+export const tabSizeRecipes: Record<TTabSize, ITabSizeRecipe> = {
   sm: {
     minHeight: 40,
     minWidth: 40,
@@ -74,9 +74,9 @@ export function resolveTabColors({
 }: {
   selected?: boolean;
   disabled?: boolean;
-  appearance?: TabAppearance;
-  variant?: TabVariant;
-}): TabColors {
+  appearance?: TTabAppearance;
+  variant?: TTabVariant;
+}): ITabColors {
   if (disabled) {
     return {
       backgroundColor: semanticColors.background.surface,

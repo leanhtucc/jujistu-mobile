@@ -1,7 +1,7 @@
 import React from 'react';
 import Svg, { G, Path } from 'react-native-svg';
 
-import type { GlyphProps } from '../icon.types';
+import type { IGlyphProps } from '../icon.types';
 
 /**
  * Figma source:
@@ -10,7 +10,7 @@ import type { GlyphProps } from '../icon.types';
  * vectorId: 24855:793
  * originalRole: chevron-left
  */
-export function ChevronLeftGlyph({ size, color }: GlyphProps) {
+export function ChevronLeftGlyph({ size, color }: IGlyphProps) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
       <G transform="translate(8 5.000000476837158)">

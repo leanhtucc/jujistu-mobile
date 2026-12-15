@@ -2,7 +2,7 @@
  * Stack Main: màn tab (MainNavigationContent) và các màn chi tiết đẩy lên trên.
  * Luồng: RootNavigator -> MainNavigator -> MainNavigationContent/màn feature; không chứa logic nghiệp vụ.
  */
-import { useLogout, type UserProfile } from '@jujistu/features/auth';
+import { useLogout, type IUserProfile } from '@jujistu/features/auth';
 import { HomeScreen } from '@jujistu/features/home';
 import {
   VideoLibraryScreen,
@@ -25,12 +25,12 @@ import {
 import {
   MissionScreen,
   useWallet,
-  type MissionAction,
+  type TMissionAction,
 } from '@jujistu/features/missions';
 import {
   NotificationCenter,
   useNotifications,
-  type NotificationTarget,
+  type TNotificationTarget,
 } from '@jujistu/features/notifications';
 import {
   TicketPurchaseScreen,
@@ -47,22 +47,22 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
   BOTTOM_NAVIGATION_ITEMS,
-  type BottomNavigationProductKey,
+  type TBottomNavigationProductKey,
 } from './bottom-navigation-items';
 import { AUTH_ROUTES, MAIN_ROUTES, ROOT_ROUTES } from './routes';
-import type { MainStackParamList, RootStackParamList } from './types';
+import type { TMainStackParamList, TRootStackParamList } from './types';
 
-const Stack = createNativeStackNavigator<MainStackParamList>();
+const Stack = createNativeStackNavigator<TMainStackParamList>();
 
-export interface MainNavigatorProps {
+export interface IMainNavigatorProps {
   /** Ghi đè hành động đăng nhập; mặc định mở stack Auth ở màn Login. */
   readonly onLogin?: () => void;
   /** Gọi khi màn Home đã sẵn sàng. */
   readonly onReady?: () => void;
-  readonly user?: UserProfile | null;
+  readonly user?: IUserProfile | null;
 }
 
-interface MainNavigationContentProps extends MainNavigatorProps {
+interface IMainNavigationContentProps extends IMainNavigatorProps {
   readonly coins: number;
 }
 
@@ -75,20 +75,20 @@ function MainNavigationContent({
   onLogin,
   onReady,
   user,
-}: MainNavigationContentProps) {
+}: IMainNavigationContentProps) {
   const insets = useSafeAreaInsets();
   // navigation của root (sang stack Auth) và của main (sang các màn trong stack này)
   const navigation =
-    useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+    useNavigation<NativeStackNavigationProp<TRootStackParamList>>();
   const mainNavigation =
-    useNavigation<NativeStackNavigationProp<MainStackParamList>>();
+    useNavigation<NativeStackNavigationProp<TMainStackParamList>>();
   const [activeTab, setActiveTab] =
-    useState<BottomNavigationProductKey>('home');
+    useState<TBottomNavigationProductKey>('home');
   const notifications = useNotifications();
   // Tab đã ghé thăm vẫn được giữ mounted và chỉ bị ẩn, nên state của nó (tiến độ
   // nhiệm vụ, giỏ hàng, vị trí cuộn, bộ lọc) không mất khi chuyển tab.
   const [visited, setVisited] = useState<
-    ReadonlySet<BottomNavigationProductKey>
+    ReadonlySet<TBottomNavigationProductKey>
   >(() => new Set(['home']));
 
   useEffect(() => {
@@ -98,7 +98,10 @@ function MainNavigationContent({
   }, [activeTab]);
 
   // Render pane của một tab: chưa ghé thăm thì bỏ qua, đã ghé thăm mà không active thì ẩn bằng style
-  const renderPane = (key: BottomNavigationProductKey, node: React.ReactNode) =>
+  const renderPane = (
+    key: TBottomNavigationProductKey,
+    node: React.ReactNode,
+  ) =>
     visited.has(key) || activeTab === key ? (
       <View
         key={key}
@@ -110,7 +113,7 @@ function MainNavigationContent({
 
   // Điều hướng theo đích của thông báo: giải đấu mở màn chi tiết, còn lại đổi sang tab tương ứng
   const handleNotificationTarget = useCallback(
-    (target: NotificationTarget) => {
+    (target: TNotificationTarget) => {
       if (target.type === 'tournament') {
         mainNavigation.navigate(MAIN_ROUTES.TOURNAMENT_DETAIL, {
           tournamentId: target.tournamentId,
@@ -141,7 +144,7 @@ function MainNavigationContent({
   }, [logout]);
 
   const handleBottomNavigationPress = useCallback(
-    (key: BottomNavigationProductKey) => {
+    (key: TBottomNavigationProductKey) => {
       setActiveTab(key);
     },
     [],
@@ -318,11 +321,11 @@ function MainNavigationContent({
  * Stack chính sau splash: màn tab (Home) cùng các màn chi tiết (shop, giải đấu, VĐV,
  * vé, video). Màn cần tài khoản được bọc SignInGate.
  */
-export function MainNavigator({ onLogin, onReady, user }: MainNavigatorProps) {
+export function MainNavigator({ onLogin, onReady, user }: IMainNavigatorProps) {
   // Số coin lấy một lần ở đây rồi truyền xuống màn tab (useWallet chỉ bật khi đã đăng nhập)
   const { coins } = useWallet(!!user);
   const rootNavigation =
-    useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+    useNavigation<NativeStackNavigationProp<TRootStackParamList>>();
   // Lời nhắc đăng nhập của các màn trong stack: cùng đích với handleLogin của các tab
   const handleStackLogin = useCallback(() => {
     if (onLogin) {
@@ -506,7 +509,7 @@ export function MainNavigator({ onLogin, onReady, user }: MainNavigatorProps) {
           <MissionScreen
             onBack={() => navigation.goBack()}
             onLogin={onLogin}
-            onOpenAction={(action: MissionAction) =>
+            onOpenAction={(action: TMissionAction) =>
               navigation.navigate(
                 action === 'VIEW_ATHLETE'
                   ? MAIN_ROUTES.ATHLETES

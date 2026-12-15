@@ -1,8 +1,8 @@
 import type {
-  DivisionResult,
-  Tournament,
-  TournamentLevelFilter,
-  TournamentSession,
+  IDivisionResult,
+  ITournament,
+  TTournamentLevelFilter,
+  ITournamentSession,
 } from '../types/tournament.types';
 
 /**
@@ -21,7 +21,7 @@ export const NATIONAL_TODAY_INDEX = 4;
 
 export const FEATURED_ATHLETE_ID = 'Trần Đức Anh';
 
-export const TOURNAMENT_LEVEL_FILTERS: readonly TournamentLevelFilter[] = [
+export const TOURNAMENT_LEVEL_FILTERS: readonly TTournamentLevelFilter[] = [
   'Tất cả',
   'Quốc gia',
   'Quốc tế',
@@ -30,7 +30,7 @@ export const TOURNAMENT_LEVEL_FILTERS: readonly TournamentLevelFilter[] = [
   'Trẻ',
 ];
 
-export const TOURNAMENTS: readonly Tournament[] = [
+export const TOURNAMENTS: readonly ITournament[] = [
   {
     id: 'nat26',
     level: 'Quốc gia',
@@ -140,7 +140,7 @@ export const NATIONAL_DAYS: readonly { date: string; focus: string }[] = [
 ];
 
 /** Các phiên thi đấu chi tiết của ngày thứ 5 giải vô địch quốc gia. */
-export const NATIONAL_TODAY_SESSIONS: readonly TournamentSession[] = [
+export const NATIONAL_TODAY_SESSIONS: readonly ITournamentSession[] = [
   {
     time: '08:00',
     kind: 'VÒNG LOẠI',
@@ -187,7 +187,7 @@ export const FACE_OFF_ATHLETES = {
 
 export const FACE_OFF_DONE_SUMMARY = 'HCV: Trần Đức Anh · Sub Armbar 04:05';
 
-export const RESULTS_BASE: readonly DivisionResult[] = [
+export const RESULTS_BASE: readonly IDivisionResult[] = [
   {
     division: 'NEWAZA GI · NAM 69 KG',
     finalSummary: 'Chung kết: Điểm 4 – 0',
@@ -247,7 +247,7 @@ export const RESULTS_BASE: readonly DivisionResult[] = [
 ];
 
 /** Được thêm vào kết quả khi chung kết NoGi của ngày thứ 5 đã diễn ra. */
-export const RESULT_NOGI_FINAL: DivisionResult = {
+export const RESULT_NOGI_FINAL: IDivisionResult = {
   division: 'NEWAZA NOGI · NAM 69 KG',
   finalSummary: 'Chung kết: Submission · Armbar 04:05',
   medals: [

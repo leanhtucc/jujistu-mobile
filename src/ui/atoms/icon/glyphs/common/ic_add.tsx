@@ -1,7 +1,7 @@
 import React from 'react';
 import Svg, { G, Circle, Path, Rect, Defs, ClipPath } from 'react-native-svg';
-import type { GlyphProps } from '../../icon.types';
-export function AddGlyph({ size, color: _color }: GlyphProps) {
+import type { IGlyphProps } from '../../icon.types';
+export function AddGlyph({ size, color: _color }: IGlyphProps) {
   return (
     <Svg width={size} height={size} viewBox="0 0 14 14" fill="none">
       <G clipPath="url(#clip0_25063_46098)">

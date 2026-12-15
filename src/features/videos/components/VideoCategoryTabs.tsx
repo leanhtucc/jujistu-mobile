@@ -3,18 +3,18 @@ import React from 'react';
 import { Pressable, ScrollView, StyleSheet, Text } from 'react-native';
 
 import { VIDEO_CATEGORIES } from '../data/video-content';
-import type { VideoCategory } from '../types/video.types';
+import type { TVideoCategory } from '../types/video.types';
 
-export interface VideoCategoryTabsProps {
-  readonly activeCategory: VideoCategory;
-  readonly onChange: (category: VideoCategory) => void;
+export interface IVideoCategoryTabsProps {
+  readonly activeCategory: TVideoCategory;
+  readonly onChange: (category: TVideoCategory) => void;
 }
 
 /** Tab danh mục cuộn ngang để lọc danh sách video; chọn tab gọi `onChange`. */
 export function VideoCategoryTabs({
   activeCategory,
   onChange,
-}: VideoCategoryTabsProps) {
+}: IVideoCategoryTabsProps) {
   return (
     <ScrollView
       contentContainerStyle={styles.content}

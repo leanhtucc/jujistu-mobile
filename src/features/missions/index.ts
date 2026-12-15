@@ -1,4 +1,4 @@
 export { MissionScreen } from './screens/MissionScreen';
-export type { MissionScreenProps } from './screens/MissionScreen';
+export type { IMissionScreenProps } from './screens/MissionScreen';
 export { useWallet } from './hooks/use-wallet';
-export type { MissionAction } from './types/mission.types';
+export type { TMissionAction } from './types/mission.types';

@@ -4,8 +4,8 @@ import { StyleSheet, View } from 'react-native';
 import { BottomNavigationItem } from './bottom-navigation-item';
 import { BOTTOM_NAV_THEME } from './bottom-navigation-theme';
 import type {
-  AppBottomNavigationProps,
-  BottomNavigationItemData,
+  IAppBottomNavigationProps,
+  IBottomNavigationItemData,
 } from './bottom-navigation.types';
 
 /**
@@ -25,13 +25,13 @@ export function AppBottomNavigation<Key extends string = string>({
   items,
   activeKey,
   onItemPress,
-}: AppBottomNavigationProps<Key>) {
+}: IAppBottomNavigationProps<Key>) {
   return (
     <View accessibilityRole="tablist" style={styles.container}>
       {items.map(item => (
         <BottomNavigationItem
           isActive={item.key === activeKey}
-          item={item as BottomNavigationItemData<Key>}
+          item={item as IBottomNavigationItemData<Key>}
           key={item.key}
           onPress={onItemPress}
         />

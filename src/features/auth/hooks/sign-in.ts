@@ -7,14 +7,14 @@ import { tokenManager } from '@jujistu/shared/services/api';
 import type { QueryClient } from '@tanstack/react-query';
 
 import { getCurrentUser, login } from '../services/auth-service';
-import type { AuthSession, LoginCredentials } from '../types/auth.types';
+import type { IAuthSession, ILoginCredentials } from '../types/auth.types';
 import { authQueryKeys } from './auth-query-keys';
 
 /** Đăng nhập email + mật khẩu, trả về phiên đầy đủ; lưu token và seed cache currentUser. */
 export async function signIn(
-  credentials: LoginCredentials,
+  credentials: ILoginCredentials,
   queryClient: QueryClient,
-): Promise<AuthSession> {
+): Promise<IAuthSession> {
   // Đăng nhập lấy token rồi lưu ngay để request /me có Authorization
   const tokens = await login(credentials);
   await tokenManager.saveTokens(tokens);

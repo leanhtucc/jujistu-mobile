@@ -5,11 +5,11 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { MAX_GENERAL_TICKETS } from '../data/ticket-content';
 import { formatVnd } from '../data/ticket-selectors';
-import type { Seat, SeatRow, TicketZone } from '../types/ticket.types';
+import type { ISeat, ISeatRow, ITicketZone } from '../types/ticket.types';
 
-export interface TicketZonePanelProps {
-  readonly zone: TicketZone;
-  readonly seatRows: readonly SeatRow[];
+export interface ITicketZonePanelProps {
+  readonly zone: ITicketZone;
+  readonly seatRows: readonly ISeatRow[];
   readonly quantity: number;
   readonly onToggleSeat: (seatId: string) => void;
   readonly onChangeQuantity: (delta: number) => void;
@@ -20,7 +20,7 @@ function SeatButton({
   seat,
   onPress,
 }: {
-  readonly seat: Seat;
+  readonly seat: ISeat;
   readonly onPress: (seatId: string) => void;
 }) {
   const selected = seat.state === 'selected';
@@ -51,7 +51,7 @@ export function TicketZonePanel({
   quantity,
   onToggleSeat,
   onChangeQuantity,
-}: TicketZonePanelProps) {
+}: ITicketZonePanelProps) {
   return (
     <AppCard lapel={false} style={styles.card} testID="ticket-zone-panel">
       <View style={styles.head}>

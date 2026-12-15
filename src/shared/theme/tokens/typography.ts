@@ -92,8 +92,8 @@ export const letterSpacings = {
   tight18: -0.18,
 } as const;
 
-export type FontFamilies = typeof fontFamilies;
-export type FontSizes = typeof fontSizes;
-export type FontWeights = typeof fontWeights;
-export type LineHeights = typeof lineHeights;
-export type LetterSpacings = typeof letterSpacings;
+export type TFontFamilies = typeof fontFamilies;
+export type TFontSizes = typeof fontSizes;
+export type TFontWeights = typeof fontWeights;
+export type TLineHeights = typeof lineHeights;
+export type TLetterSpacings = typeof letterSpacings;

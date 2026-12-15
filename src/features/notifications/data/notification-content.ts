@@ -1,10 +1,10 @@
-import type { NotificationItem } from '../types/notification.types';
+import type { INotificationItem } from '../types/notification.types';
 
 /**
  * Thông báo tĩnh cho prototype v4 (Phase 1). Sẽ được thay bằng hook của feature
  * dùng notification service khi có API.
  */
-export const NOTIFICATIONS: readonly NotificationItem[] = [
+export const NOTIFICATIONS: readonly INotificationItem[] = [
   {
     id: 'final-starts',
     icon: 'playCirclePhosphor',

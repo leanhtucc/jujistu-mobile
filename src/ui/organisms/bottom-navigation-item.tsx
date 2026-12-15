@@ -15,8 +15,8 @@ import {
   BOTTOM_NAV_LABEL_STYLE,
 } from './bottom-navigation-theme';
 import type {
-  BottomNavigationIconSlot,
-  BottomNavigationItemData,
+  TBottomNavigationIconSlot,
+  IBottomNavigationItemData,
 } from './bottom-navigation.types';
 
 // Chiều cao vùng SVG của nhãn lấy theo lineHeight của kiểu chữ nhãn
@@ -27,12 +27,12 @@ const DEFAULT_ICON_NAME_SIZE = 28;
 
 /** Type guard: cho biết slot có phải biến thể mới dùng SVG/AppIcon hay không. */
 function isIconNameSlot(
-  slot: BottomNavigationIconSlot,
-): slot is import('./bottom-navigation.types').BottomNavigationIconNameSource {
+  slot: TBottomNavigationIconSlot,
+): slot is import('./bottom-navigation.types').IBottomNavigationIconNameSource {
   return 'iconName' in slot;
 }
 
-interface BottomNavigationLabelProps {
+interface IBottomNavigationLabelProps {
   label: string;
   isActive: boolean;
 }
@@ -41,7 +41,7 @@ interface BottomNavigationLabelProps {
 function BottomNavigationLabel({
   label,
   isActive,
-}: BottomNavigationLabelProps) {
+}: IBottomNavigationLabelProps) {
   // Gradient chỉ được khai báo khi tab đang active
   const gradId = BOTTOM_NAV_ACTIVE_LABEL_GRADIENT.id;
 
@@ -92,7 +92,7 @@ function BottomNavigationLabel({
 function BottomNavigationIconSlotRenderer({
   slot,
 }: {
-  slot: BottomNavigationIconSlot;
+  slot: TBottomNavigationIconSlot;
 }) {
   if (isIconNameSlot(slot)) {
     return (
@@ -119,8 +119,8 @@ function BottomNavigationIconSlotRenderer({
 }
 
 /** Props của một item trong thanh Bottom Navigation. */
-export interface BottomNavigationItemProps<Key extends string = string> {
-  item: BottomNavigationItemData<Key>;
+export interface IBottomNavigationItemProps<Key extends string = string> {
+  item: IBottomNavigationItemData<Key>;
   isActive: boolean;
   onPress: (key: Key) => void;
 }
@@ -130,7 +130,7 @@ export function BottomNavigationItem<Key extends string = string>({
   item,
   isActive,
   onPress,
-}: BottomNavigationItemProps<Key>) {
+}: IBottomNavigationItemProps<Key>) {
   // Chọn icon theo trạng thái active và nhãn accessibility (mặc định là label)
   const iconSlot = isActive ? item.activeIcon : item.inactiveIcon;
   const a11yLabel = item.accessibilityLabel ?? item.label;

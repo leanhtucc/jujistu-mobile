@@ -3,7 +3,7 @@ import { ScrollView, Text } from 'react-native';
 import ReactTestRenderer, { act } from 'react-test-renderer';
 
 import { AppTab, AppTabList } from '@jujistu/ui';
-import type { TabListProps } from '@jujistu/ui';
+import type { ITabListProps } from '@jujistu/ui';
 
 const mockTabs = [
   { key: 'tab1', label: 'Tab One' },
@@ -11,7 +11,7 @@ const mockTabs = [
   { key: 'tab3', label: 'Tab Three' },
 ];
 
-function renderTabList(props: Partial<TabListProps> = {}) {
+function renderTabList(props: Partial<ITabListProps> = {}) {
   let tree!: ReactTestRenderer.ReactTestRenderer;
   act(() => {
     tree = ReactTestRenderer.create(

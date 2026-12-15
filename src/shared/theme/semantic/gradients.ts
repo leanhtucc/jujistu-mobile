@@ -26,4 +26,4 @@ export const semanticGradients = {
   },
 } as const;
 
-export type SemanticGradients = typeof semanticGradients;
+export type TSemanticGradients = typeof semanticGradients;

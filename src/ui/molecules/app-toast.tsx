@@ -3,7 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import { AppIcon } from '../atoms/icon';
 import { resolveToastColors, toastTheme } from './toast-theme';
-import type { ToastProps } from './toast.types';
+import type { IToastProps } from './toast.types';
 
 /** Thông báo ngắn dạng toast (tiêu đề tuỳ chọn + nội dung); được đọc tự động như alert với accessibility. */
 export function AppToast({
@@ -16,7 +16,7 @@ export function AppToast({
   accessibilityLabel,
   style,
   testID,
-}: ToastProps) {
+}: IToastProps) {
   // Ẩn hoàn toàn khi không visible
   if (!visible) {
     return null;

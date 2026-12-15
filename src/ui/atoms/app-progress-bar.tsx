@@ -5,7 +5,7 @@ import { primitiveColors, semanticColors } from '@jujistu/shared/theme';
 
 import { PrimaryGradientFill } from '../utils/primary-gradient-fill';
 
-export interface ProgressBarProps {
+export interface IProgressBarProps {
   /** Tỉ lệ hoàn thành, được chặn trong khoảng 0..1. */
   readonly value: number;
   readonly height?: number;
@@ -22,7 +22,7 @@ export function AppProgressBar({
   segments,
   accessibilityLabel,
   testID = 'app-progress-bar',
-}: ProgressBarProps) {
+}: IProgressBarProps) {
   // Giá trị không hợp lệ (NaN, ngoài khoảng) được đưa về 0..1
   const fraction = Math.min(1, Math.max(0, Number.isFinite(value) ? value : 0));
 

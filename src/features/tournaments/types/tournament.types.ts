@@ -1,28 +1,28 @@
-export type TournamentLevel =
+export type TTournamentLevel =
   | 'Quốc gia'
   | 'Quốc tế'
   | 'Mở rộng'
   | 'CLB'
   | 'Trẻ';
 
-export type TournamentLevelFilter = 'Tất cả' | TournamentLevel;
+export type TTournamentLevelFilter = 'Tất cả' | TTournamentLevel;
 
-export type TournamentStatus = 'live' | 'upcoming' | 'done';
+export type TTournamentStatus = 'live' | 'upcoming' | 'done';
 
 /** Các tab hiển thị ở màn chi tiết. Tab nhánh đấu nằm ngoài phạm vi Phase 1. */
-export type TournamentDetailTab = 'Lịch thi đấu' | 'Kết quả' | 'Tổng sắp';
+export type TTournamentDetailTab = 'Lịch thi đấu' | 'Kết quả' | 'Tổng sắp';
 
-export interface TournamentStat {
+export interface ITournamentStat {
   readonly value: string;
   readonly label: string;
 }
 
-export interface Tournament {
+export interface ITournament {
   readonly id: string;
   /** Không có ở giải từ API vì server chưa có trường cấp giải. */
-  readonly level?: TournamentLevel;
+  readonly level?: TTournamentLevel;
   /** Do server đặt cho giải từ API; giải tĩnh suy ra từ ngày. */
-  readonly status?: TournamentStatus;
+  readonly status?: TTournamentStatus;
   readonly name: string;
   readonly shortName: string;
   readonly place: string;
@@ -33,68 +33,68 @@ export interface Tournament {
   readonly dayRange: string;
   readonly disciplines: readonly string[];
   readonly organizer: string;
-  readonly stats?: readonly TournamentStat[];
+  readonly stats?: readonly ITournamentStat[];
   /** Giải đầy đủ có lịch thi đấu, kết quả và bảng tổng sắp. */
   readonly hasFullDetail: boolean;
 }
 
-export interface TournamentSection {
-  readonly status: TournamentStatus;
+export interface ITournamentSection {
+  readonly status: TTournamentStatus;
   readonly title: string;
   readonly countLabel: string;
-  readonly items: readonly TournamentListEntry[];
+  readonly items: readonly ITournamentListEntry[];
 }
 
-export interface TournamentListEntry {
-  readonly tournament: Tournament;
-  readonly status: TournamentStatus;
+export interface ITournamentListEntry {
+  readonly tournament: ITournament;
+  readonly status: TTournamentStatus;
   readonly statusLabel: string;
   readonly monthLabel: string;
   readonly year: string;
 }
 
-export type TournamentSessionKind =
+export type TTournamentSessionKind =
   | 'VÒNG LOẠI'
   | 'BÁN KẾT'
   | 'CHUNG KẾT'
   | 'KHAI MẠC'
   | 'BẾ MẠC';
 
-export interface TournamentSession {
+export interface ITournamentSession {
   readonly time: string;
-  /** Phiên tĩnh dùng {@link TournamentSessionKind}; trận từ API dùng nhãn vòng đấu. */
-  readonly kind: TournamentSessionKind | string;
+  /** Phiên tĩnh dùng {@link TTournamentSessionKind}; trận từ API dùng nhãn vòng đấu. */
+  readonly kind: TTournamentSessionKind | string;
   readonly title: string;
   readonly mats: string;
   /** Đánh dấu trận đối đầu nổi bật nhất trong ngày. */
   readonly isFaceOff?: boolean;
 }
 
-export type SessionStatus = 'done' | 'now' | 'soon' | 'later';
+export type TSessionStatus = 'done' | 'now' | 'soon' | 'later';
 
-export interface TournamentSessionEntry {
-  readonly session: TournamentSession;
-  readonly status: SessionStatus;
+export interface ITournamentSessionEntry {
+  readonly session: ITournamentSession;
+  readonly status: TSessionStatus;
   readonly statusLabel: string;
 }
 
-export type MedalKind = 'HCV' | 'HCB' | 'HCĐ';
+export type TMedalKind = 'HCV' | 'HCB' | 'HCĐ';
 
-export interface MedalWinner {
-  readonly medal: MedalKind;
+export interface IMedalWinner {
+  readonly medal: TMedalKind;
   readonly name: string;
   readonly team: string;
   /** Có khi VĐV có màn hồ sơ. */
   readonly athleteId?: string;
 }
 
-export interface DivisionResult {
+export interface IDivisionResult {
   readonly division: string;
   readonly finalSummary: string;
-  readonly medals: readonly MedalWinner[];
+  readonly medals: readonly IMedalWinner[];
 }
 
-export interface MedalTableRow {
+export interface IMedalTableRow {
   readonly rank: number;
   readonly team: string;
   readonly gold: number;
@@ -103,7 +103,7 @@ export interface MedalTableRow {
   readonly total: number;
 }
 
-export interface TournamentDay {
+export interface ITournamentDay {
   readonly index: number;
   readonly dateLabel: string;
   readonly focus: string;
@@ -112,7 +112,7 @@ export interface TournamentDay {
 }
 
 /** Các ngày và danh sách phiên theo ngày của một giải tải từ API. */
-export interface TournamentSchedule {
-  readonly days: readonly TournamentDay[];
-  readonly entriesByDay: readonly (readonly TournamentSessionEntry[])[];
+export interface ITournamentSchedule {
+  readonly days: readonly ITournamentDay[];
+  readonly entriesByDay: readonly (readonly ITournamentSessionEntry[])[];
 }

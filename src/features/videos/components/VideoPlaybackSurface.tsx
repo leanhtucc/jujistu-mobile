@@ -12,7 +12,7 @@ import {
 import Video, { type VideoRef } from 'react-native-video';
 
 import { useVideoPlayback } from '../hooks/use-video-playback';
-import type { FeaturedVideo } from '../types/video.types';
+import type { IFeaturedVideo } from '../types/video.types';
 import { FullscreenGlyph } from './FullscreenGlyph';
 
 /** Giới hạn `value` trong khoảng `[minimum, maximum]`. */
@@ -43,15 +43,15 @@ function ControlButton({
   );
 }
 
-export interface VideoPlaybackSurfaceProps {
-  readonly video: FeaturedVideo;
+export interface IVideoPlaybackSurfaceProps {
+  readonly video: IFeaturedVideo;
 }
 
 /**
  * Khung phát video kèm điều khiển, vòng chờ buffering và màn lỗi có nút thử lại.
  * Player dùng key theo `reloadKey` nên thử lại sẽ tạo instance mới.
  */
-export function VideoPlaybackSurface({ video }: VideoPlaybackSurfaceProps) {
+export function VideoPlaybackSurface({ video }: IVideoPlaybackSurfaceProps) {
   const videoRef = useRef<VideoRef>(null);
   const playback = useVideoPlayback(videoRef);
   // Tiến độ 0-1 cho thanh tiến trình; 0 khi chưa biết thời lượng
