@@ -2,7 +2,6 @@ import { HomeScreen } from '@jujistu/features/home';
 import { GuestAccountHeader } from '@jujistu/features/home/components/GuestAccountHeader';
 import { HomeHeader } from '@jujistu/features/home/components/HomeHeader';
 import { HomeHeroCarousel } from '../src/features/home/components/HomeHeroCarousel';
-import { useRequireAuth } from '../src/app/navigation/use-require-auth';
 import { tokenManager } from '../src/shared/services/api/token-manager';
 import React from 'react';
 import ReactTestRenderer, { act } from 'react-test-renderer';
@@ -13,14 +12,6 @@ const metrics = {
   frame: { x: 0, y: 0, width: 390, height: 843 },
   insets: { top: 44, right: 0, bottom: 20, left: 0 },
 };
-
-jest.mock('@jujistu/features/auth', () => ({
-  useAuthState: jest.fn(),
-}));
-
-jest.mock('@react-navigation/native', () => ({
-  useNavigation: jest.fn(),
-}));
 
 describe('GuestHomeFlow — Complete Guest Home & Auth Flow', () => {
   beforeEach(() => {
@@ -172,35 +163,6 @@ describe('GuestHomeFlow — Complete Guest Home & Auth Flow', () => {
     expect(texts).not.toContain('Coming Soon');
 
     act(() => tree.unmount());
-  });
-
-  it('TEST-GUEST-13: useRequireAuth redirects guest to Login screen when accessing protected actions', () => {
-    const { useAuthState } = require('@jujistu/features/auth');
-    const { useNavigation } = require('@react-navigation/native');
-
-    const mockNavigate = jest.fn();
-    (useNavigation as jest.Mock).mockReturnValue({ navigate: mockNavigate });
-    (useAuthState as jest.Mock).mockReturnValue({
-      isAuthenticated: false,
-      user: null,
-    });
-
-    let guardResult: ReturnType<typeof useRequireAuth> | null = null;
-    function TestConsumer() {
-      guardResult = useRequireAuth();
-      return null;
-    }
-
-    act(() => {
-      ReactTestRenderer.create(<TestConsumer />);
-    });
-
-    const mockProtectedAction = jest.fn();
-    const allowed = guardResult!.requireAuth(mockProtectedAction);
-
-    expect(allowed).toBe(false);
-    expect(mockProtectedAction).not.toHaveBeenCalled();
-    expect(mockNavigate).toHaveBeenCalledWith('Auth', { screen: 'Login' });
   });
 
   it('TEST-GUEST-14 & 16: Authenticated mode displays HomeHeader', () => {

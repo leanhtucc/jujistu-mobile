@@ -1,3 +1,4 @@
+import { AuthenticationError } from '@jujistu/shared/errors/AppError';
 import { useQuery } from '@tanstack/react-query';
 
 import { getCurrentUserApi } from '../services/auth-service';
@@ -21,10 +22,14 @@ export interface IUseCurrentUserResult {
 export function useCurrentUser(
   options?: IUseCurrentUserOptions,
 ): IUseCurrentUserResult {
+  // AuthenticationError (401) tới đây nghĩa là tầng HTTP đã xử lý 401 (refresh token) nhưng không khôi phục được
+  // phiên: retry vô ích nên dừng ngay để màn loading không chờ thêm; lỗi khác retry tối đa 2 lần
   const query = useQuery<IUserProfile, Error>({
     queryKey: authQueryKeys.currentUser(),
     queryFn: ({ signal }) => getCurrentUserApi({ signal }),
     enabled: options?.enabled,
+    retry: (failures, error) =>
+      !(error instanceof AuthenticationError) && failures < 2,
   });
 
   return {

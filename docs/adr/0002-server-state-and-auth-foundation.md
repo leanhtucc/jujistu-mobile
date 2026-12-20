@@ -45,7 +45,7 @@ typed network requests, authentication session management, and credential securi
 
 ### 4. Navigation Architecture
 
-- `RootNavigator` conditionally switches between `AuthNavigator` and `MainNavigator` based on reactive session state (`useAuthState`).
+- `RootNavigator` always mounts `MainNavigator` (guests can browse) and registers `AuthNavigator` only while the session is a guest, based on reactive session state (`useAuthSession`).
 - Avoid premature `BottomTabs` with a single tab; `MainNavigator` begins as a typed stack with `HomeScreen` until ≥2 confirmed business features require tabs.
 - Initial auth flows provide `LoginScreen` and `RegisterScreen` in `features/auth`.
 

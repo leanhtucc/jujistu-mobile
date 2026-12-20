@@ -1,21 +1,23 @@
 /**
- * Gốc điều hướng của app: Main luôn có, Auth chỉ mount khi chưa đăng nhập.
- * Giữ màn loading (NavigationFallback) phủ trên cùng cho tới khi startup hoàn tất.
+ * Gốc điều hướng của app: App -> AppProviders -> RootNavigator (file này) -> Main / Auth.
+ * Main luôn có (khách vẫn dùng được), Auth chỉ mount khi chưa đăng nhập.
+ * Không làm ở đây: điều kiện tắt màn loading (xem `use-startup-readiness.ts`, ADR-0009).
  */
-import { useAuthState } from '@jujistu/features/auth';
+import { useAuthSession } from '@jujistu/features/auth';
 import { DarkTheme, NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Animated, Easing, StyleSheet, View } from 'react-native';
+import React from 'react';
+import { Animated, StyleSheet, View } from 'react-native';
 
 import { AuthNavigator } from './AuthNavigator';
 import { MainNavigator } from './MainNavigator';
 import { NavigationFallback } from './NavigationFallback';
 import { ROOT_ROUTES } from './routes';
 import type { TRootStackParamList } from './types';
-
-// Thời gian tối thiểu màn loading hiển thị trước khi mờ dần
-export const MIN_LOADING_VISIBLE_MS = 4000;
+import {
+  MIN_LOADING_VISIBLE_MS,
+  useStartupReadiness,
+} from './use-startup-readiness';
 
 const Stack = createNativeStackNavigator<TRootStackParamList>();
 // Theme tối, nền đen đồng bộ với màn loading để không nháy màu khi chuyển cảnh
@@ -29,83 +31,14 @@ const navigationTheme = {
 };
 
 /**
- * Navigator gốc: dựng NavigationContainer (Main + Auth) và phủ màn loading lên trên
- * cho tới khi mọi điều kiện khởi động đều sẵn sàng, rồi mờ dần màn loading.
+ * Navigator gốc: đọc phiên đăng nhập, dựng NavigationContainer (Main + Auth nếu là khách)
+ * và phủ màn loading lên trên cho tới khi useStartupReadiness báo xong.
  */
 export function RootNavigator() {
-  const { isInitializing, isAuthenticated, user } = useAuthState();
-  // Các cờ sẵn sàng của quá trình khởi động; màn loading chỉ tắt khi tất cả đều true
-  const [loadingReady, setLoadingReady] = useState(false);
-  const [minimumVisibleElapsed, setMinimumVisibleElapsed] = useState(false);
-  const [navigationReady, setNavigationReady] = useState(false);
-  const [destinationReady, setDestinationReady] = useState(false);
-  const [startupComplete, setStartupComplete] = useState(false);
-  const loadingOpacity = useRef(new Animated.Value(1)).current;
-  const transitionStartedRef = useRef(false);
-
-  const handleLoadingReady = useCallback(() => setLoadingReady(true), []);
-  const handleNavigationReady = useCallback(() => setNavigationReady(true), []);
-  const handleDestinationReady = useCallback(
-    () => setDestinationReady(true),
-    [],
-  );
-
-  // Bắt đầu đếm thời gian hiển thị tối thiểu khi màn loading đã sẵn sàng
-  useEffect(() => {
-    if (!loadingReady) {
-      return;
-    }
-
-    const timer = setTimeout(() => {
-      setMinimumVisibleElapsed(true);
-    }, MIN_LOADING_VISIBLE_MS);
-
-    return () => clearTimeout(timer);
-  }, [loadingReady]);
-
-  // Khi auth, loading, navigation, màn đích và thời gian tối thiểu đều xong thì mờ dần màn loading
-  useEffect(() => {
-    const canTransition =
-      !startupComplete &&
-      !isInitializing &&
-      loadingReady &&
-      minimumVisibleElapsed &&
-      navigationReady &&
-      destinationReady;
-
-    if (!canTransition || transitionStartedRef.current) {
-      return;
-    }
-
-    // Đánh dấu đã bắt đầu để effect chạy lại không tạo animation thứ hai
-    transitionStartedRef.current = true;
-
-    const transition = Animated.timing(loadingOpacity, {
-      duration: 240,
-      easing: Easing.out(Easing.cubic),
-      toValue: 0,
-      useNativeDriver: true,
-    });
-
-    transition.start(({ finished }) => {
-      // Animation bị dừng giữa chừng thì mở khoá để effect có thể chạy lại
-      if (finished) {
-        setStartupComplete(true);
-      } else {
-        transitionStartedRef.current = false;
-      }
-    });
-
-    return () => transition.stop();
-  }, [
-    destinationReady,
-    isInitializing,
-    loadingOpacity,
-    loadingReady,
-    minimumVisibleElapsed,
-    navigationReady,
-    startupComplete,
-  ]);
+  // Phiên đăng nhập: đang khởi tạo / đã đăng nhập / khách
+  const { isInitializing, isAuthenticated, user } = useAuthSession();
+  // Tín hiệu auth là một trong 5 điều kiện tắt màn loading
+  const startup = useStartupReadiness(!isInitializing);
 
   return (
     <View style={styles.root}>
@@ -113,7 +46,7 @@ export function RootNavigator() {
       {!isInitializing ? (
         <NavigationContainer
           fallback={<View style={styles.root} />}
-          onReady={handleNavigationReady}
+          onReady={startup.onNavigationReady}
           theme={navigationTheme}
         >
           <Stack.Navigator
@@ -126,7 +59,7 @@ export function RootNavigator() {
             <Stack.Screen name={ROOT_ROUTES.MAIN}>
               {() => (
                 <MainNavigator
-                  onReady={handleDestinationReady}
+                  onReady={startup.onDestinationReady}
                   user={isAuthenticated && user ? user : null}
                 />
               )}
@@ -145,13 +78,13 @@ export function RootNavigator() {
       ) : null}
 
       {/* Màn loading phủ toàn màn hình cho tới khi startup hoàn tất */}
-      {!startupComplete ? (
+      {!startup.isComplete ? (
         <Animated.View
-          style={[styles.loadingOverlay, { opacity: loadingOpacity }]}
+          style={[styles.loadingOverlay, { opacity: startup.overlayOpacity }]}
         >
           <NavigationFallback
             duration={MIN_LOADING_VISIBLE_MS}
-            onReady={handleLoadingReady}
+            onReady={startup.onLoadingReady}
           />
         </Animated.View>
       ) : null}
