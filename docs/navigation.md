@@ -10,27 +10,30 @@ introduced without a dedicated upgrade review.
 src/app/navigation/
 ├── AuthNavigator.tsx        stack navigator for unauthenticated email OTP flows
 ├── bottom-navigation-items.ts application-wide authenticated destinations
-├── MainNavigator.tsx        stack navigator for authenticated flows (Home)
+├── MainNavigator.tsx        stack navigator for Home and feature screens (guests included)
 ├── NavigationFallback.tsx   accessible loading state during session resolution
-├── RootNavigator.tsx        root container conditionally rendering Auth or Main
+├── RootNavigator.tsx        root container: Main always, Auth only while guest, loading overlay
 ├── routes.ts                centralized ROOT_ROUTES, AUTH_ROUTES, MAIN_ROUTES constants
 ├── tab-icon-assets.ts       active/inactive icon mapping for bottom destinations
-└── types.ts                 typed TRootStackParamList, TAuthStackParamList, TMainStackParamList
+├── types.ts                 typed TRootStackParamList, TAuthStackParamList, TMainStackParamList
+└── use-startup-readiness.ts ADR-0009 readiness signals and loading-overlay fade
 ```
 
 ## Navigation flow
 
-The application root determines navigation branch reactively based on authentication
-state (`useAuthState`):
+The application root reads authentication state reactively (`useAuthSession`).
+`MainNavigator` is always mounted and is the initial route, so guests land on Home;
+`AuthNavigator` is registered only while the user is a guest and is opened on demand
+(for example by `SignInGate`). Signing in removes it and returns the user to Main.
 
 ```text
 RootNavigator (NavigationContainer)
-├── [unauthenticated] AuthNavigator (Stack)
+├── [guest only, opened on demand] AuthNavigator (Stack)
 │   ├── Welcome
 │   ├── Login
 │   └── Otp (transparent modal)
 │
-└── [authenticated] MainNavigator (Stack)
+└── [always, initial route] MainNavigator (Stack)
     ├── Home (bottom-tab shell: Home, Shop, Tournament, Athletes, Mission
     │         + NotificationCenter sheet; owns the wallet balance)
     ├── Shop, Tournaments, Athletes, Missions      (stack copies with a back button)

@@ -1,5 +1,5 @@
 export * from './types/auth.types';
-export { useAuthSession, useAuthState } from './hooks/use-auth-session';
+export { useAuthSession } from './hooks/use-auth-session';
 export { useAuthTransportBridge } from './hooks/use-auth-transport-bridge';
 export { useCurrentUser } from './hooks/use-current-user';
 export { useLogout } from './hooks/use-logout';

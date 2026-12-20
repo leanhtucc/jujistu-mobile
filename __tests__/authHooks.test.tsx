@@ -8,11 +8,19 @@ import ReactTestRenderer, { act } from 'react-test-renderer';
 
 import { authQueryKeys } from '../src/features/auth/hooks/auth-query-keys';
 import { useAuthSession } from '../src/features/auth/hooks/use-auth-session';
-import { useCurrentUser } from '../src/features/auth/hooks/use-current-user';
+import {
+  type IUseCurrentUserResult,
+  useCurrentUser,
+} from '../src/features/auth/hooks/use-current-user';
 import { useLogout } from '../src/features/auth/hooks/use-logout';
 import { useLogin } from '../src/features/auth/hooks/use-login';
 import * as authService from '../src/features/auth/services/auth-service';
 import { tokenManager } from '@jujistu/shared/services/api';
+import { createQueryClient } from '@jujistu/shared/services/api/query-client';
+import {
+  AuthenticationError,
+  NetworkError,
+} from '@jujistu/shared/errors/AppError';
 
 beforeAll(() => {
   notifyManager.setScheduler(fn => fn());
@@ -202,7 +210,7 @@ describe('Auth Feature Hooks', () => {
       });
 
       const { Wrapper } = createTestWrapper();
-      let hookResult!: ReturnType<typeof useCurrentUser>;
+      let hookResult!: IUseCurrentUserResult;
 
       function TestComponent() {
         hookResult = useCurrentUser();
@@ -294,6 +302,61 @@ describe('Auth Feature Hooks', () => {
       expect(hookResult.isInitializing).toBe(false);
       expect(hookResult.isAuthenticated).toBe(true);
       expect(hookResult.user?.email).toBe('persisted@jujistu.app');
+    });
+  });
+
+  describe('useCurrentUser retry policy', () => {
+    // Dùng QueryClient thật của app (retry mặc định 2), chỉ bỏ thời gian chờ giữa các lần retry
+    async function renderUntilSettled() {
+      const queryClient = createQueryClient();
+      queryClient.setDefaultOptions({
+        ...queryClient.getDefaultOptions(),
+        queries: { ...queryClient.getDefaultOptions().queries, retryDelay: 0 },
+      });
+      let hookResult!: IUseCurrentUserResult;
+      function TestComponent() {
+        hookResult = useCurrentUser({ enabled: true });
+        return null;
+      }
+
+      await act(async () => {
+        ReactTestRenderer.create(
+          <QueryClientProvider client={queryClient}>
+            <TestComponent />
+          </QueryClientProvider>,
+        );
+      });
+      for (let tick = 0; tick < 20 && !hookResult.isError; tick += 1) {
+        await act(async () => {
+          const { promise, resolve } = Promise.withResolvers<void>();
+          setTimeout(resolve, 0);
+          await promise;
+        });
+      }
+      return hookResult;
+    }
+
+    it('does not retry /me when the session is rejected (401)', async () => {
+      (authService.getCurrentUserApi as jest.Mock).mockRejectedValue(
+        new AuthenticationError('Unauthorized'),
+      );
+
+      const result = await renderUntilSettled();
+
+      expect(result.isError).toBe(true);
+      expect(result.isLoading).toBe(false);
+      expect(authService.getCurrentUserApi).toHaveBeenCalledTimes(1);
+    });
+
+    it('still retries /me twice on network errors', async () => {
+      (authService.getCurrentUserApi as jest.Mock).mockRejectedValue(
+        new NetworkError('offline'),
+      );
+
+      const result = await renderUntilSettled();
+
+      expect(result.isError).toBe(true);
+      expect(authService.getCurrentUserApi).toHaveBeenCalledTimes(3);
     });
   });
 });

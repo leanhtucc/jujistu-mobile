@@ -1,4 +1,4 @@
-import { useAuthState } from '@jujistu/features/auth';
+import { useAuthSession } from '@jujistu/features/auth';
 import { tokenManager } from '@jujistu/shared/services/api';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import React from 'react';
@@ -26,16 +26,16 @@ jest.mock('../src/features/auth/services/auth-service', () => ({
 function TestConsumer({
   onStateChange,
 }: {
-  onStateChange: (state: ReturnType<typeof useAuthState>) => void;
+  onStateChange: (state: ReturnType<typeof useAuthSession>) => void;
 }) {
-  const state = useAuthState();
+  const state = useAuthSession();
   React.useEffect(() => {
     onStateChange(state);
   }, [state, onStateChange]);
   return null;
 }
 
-describe('AuthFlowIntegration & useAuthState', () => {
+describe('AuthFlowIntegration & useAuthSession', () => {
   beforeEach(() => {
     jest.clearAllMocks();
   });
@@ -49,7 +49,7 @@ describe('AuthFlowIntegration & useAuthState', () => {
       },
     });
 
-    let latestState: ReturnType<typeof useAuthState> | undefined;
+    let latestState: ReturnType<typeof useAuthSession> | undefined;
     let tree!: ReactTestRenderer.ReactTestRenderer;
 
     act(() => {
@@ -100,7 +100,7 @@ describe('AuthFlowIntegration & useAuthState', () => {
     // Pre-seed query cache with user data (as saved during login/verify)
     queryClient.setQueryData(authQueryKeys.currentUser(), mockUser);
 
-    let latestState: ReturnType<typeof useAuthState> | undefined;
+    let latestState: ReturnType<typeof useAuthSession> | undefined;
     let tree!: ReactTestRenderer.ReactTestRenderer;
 
     act(() => {

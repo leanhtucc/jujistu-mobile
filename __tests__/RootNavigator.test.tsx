@@ -1,21 +1,19 @@
-import { useAuthState } from '@jujistu/features/auth';
+import { useAuthSession } from '@jujistu/features/auth';
 import React from 'react';
 import { Animated } from 'react-native';
 import ReactTestRenderer, { act } from 'react-test-renderer';
 
 import { MainNavigator } from '../src/app/navigation/MainNavigator';
 import { NavigationFallback } from '../src/app/navigation/NavigationFallback';
-import {
-  MIN_LOADING_VISIBLE_MS,
-  RootNavigator,
-} from '../src/app/navigation/RootNavigator';
+import { RootNavigator } from '../src/app/navigation/RootNavigator';
+import { MIN_LOADING_VISIBLE_MS } from '../src/app/navigation/use-startup-readiness';
 
 let mockLoadingReadyCallback: (() => void) | null = null;
 let mockNavigationReadyCallback: (() => void) | null = null;
 let mockDestinationReadyCallback: (() => void) | null = null;
 
 jest.mock('@jujistu/features/auth', () => ({
-  useAuthState: jest.fn(),
+  useAuthSession: jest.fn(),
 }));
 
 jest.mock('../src/app/navigation/NavigationFallback', () => {
@@ -102,14 +100,14 @@ jest.mock('@react-navigation/native-stack', () => {
 });
 
 describe('RootNavigator — Minimum Visible Duration & Startup Coordination', () => {
-  const mockedUseAuthState = useAuthState as jest.Mock;
+  const mockedUseAuthSession = useAuthSession as jest.Mock;
 
   beforeEach(() => {
     jest.useFakeTimers();
     mockLoadingReadyCallback = null;
     mockNavigationReadyCallback = null;
     mockDestinationReadyCallback = null;
-    mockedUseAuthState.mockReturnValue({
+    mockedUseAuthSession.mockReturnValue({
       isAuthenticated: false,
       isInitializing: false,
       user: null,
@@ -126,7 +124,7 @@ describe('RootNavigator — Minimum Visible Duration & Startup Coordination', ()
   });
 
   it('1. Loading ready, auth ready ngay lập tức → vẫn phải chờ 4000ms', () => {
-    mockedUseAuthState.mockReturnValue({
+    mockedUseAuthSession.mockReturnValue({
       isAuthenticated: false,
       isInitializing: false,
       user: null,
@@ -157,7 +155,7 @@ describe('RootNavigator — Minimum Visible Duration & Startup Coordination', ()
   });
 
   it('2. Sau 3999ms → chưa được chuyển màn', () => {
-    mockedUseAuthState.mockReturnValue({
+    mockedUseAuthSession.mockReturnValue({
       isAuthenticated: false,
       isInitializing: false,
       user: null,
@@ -188,7 +186,7 @@ describe('RootNavigator — Minimum Visible Duration & Startup Coordination', ()
   it('3. Sau 4000ms, mọi điều kiện ready → bắt đầu fade-out và unmount khi hoàn tất', () => {
     const timingSpy = jest.spyOn(Animated, 'timing');
 
-    mockedUseAuthState.mockReturnValue({
+    mockedUseAuthSession.mockReturnValue({
       isAuthenticated: false,
       isInitializing: false,
       user: null,
@@ -240,7 +238,7 @@ describe('RootNavigator — Minimum Visible Duration & Startup Coordination', ()
 
   it('4. Auth chậm hơn 4000ms → tiếp tục giữ Loading', () => {
     // Auth starts as initializing
-    mockedUseAuthState.mockReturnValue({
+    mockedUseAuthSession.mockReturnValue({
       isAuthenticated: false,
       isInitializing: true,
       user: null,
@@ -265,7 +263,7 @@ describe('RootNavigator — Minimum Visible Duration & Startup Coordination', ()
     expect(fallback.length).toBe(1);
 
     // Auth completes at 5000ms
-    mockedUseAuthState.mockReturnValue({
+    mockedUseAuthSession.mockReturnValue({
       isAuthenticated: false,
       isInitializing: false,
       user: null,
@@ -292,7 +290,7 @@ describe('RootNavigator — Minimum Visible Duration & Startup Coordination', ()
   });
 
   it('5. Destination chưa ready → tiếp tục giữ Loading', () => {
-    mockedUseAuthState.mockReturnValue({
+    mockedUseAuthSession.mockReturnValue({
       isAuthenticated: false,
       isInitializing: false,
       user: null,
@@ -334,7 +332,7 @@ describe('RootNavigator — Minimum Visible Duration & Startup Coordination', ()
   });
 
   it('6. Component rerender → timer không bị reset', () => {
-    mockedUseAuthState.mockReturnValue({
+    mockedUseAuthSession.mockReturnValue({
       isAuthenticated: false,
       isInitializing: false,
       user: null,
@@ -382,7 +380,7 @@ describe('RootNavigator — Minimum Visible Duration & Startup Coordination', ()
   it('7. Component unmount → timer được cleanup', () => {
     const clearTimeoutSpy = jest.spyOn(globalThis, 'clearTimeout');
 
-    mockedUseAuthState.mockReturnValue({
+    mockedUseAuthSession.mockReturnValue({
       isAuthenticated: false,
       isInitializing: false,
       user: null,
@@ -422,7 +420,7 @@ describe('RootNavigator — Minimum Visible Duration & Startup Coordination', ()
 
     jest.spyOn(Animated, 'timing').mockReturnValue(compositeAnimation);
 
-    mockedUseAuthState.mockReturnValue({
+    mockedUseAuthSession.mockReturnValue({
       isAuthenticated: false,
       isInitializing: false,
       user: null,
@@ -465,7 +463,7 @@ describe('RootNavigator — Minimum Visible Duration & Startup Coordination', ()
       id: 'usr-champion-1',
     };
 
-    mockedUseAuthState.mockReturnValue({
+    mockedUseAuthSession.mockReturnValue({
       isAuthenticated: true,
       isInitializing: false,
       user: testUser,
@@ -502,7 +500,7 @@ describe('RootNavigator — Minimum Visible Duration & Startup Coordination', ()
   });
 
   it('10. Unauthenticated user → Loading đủ thời gian rồi vào Guest Home', () => {
-    mockedUseAuthState.mockReturnValue({
+    mockedUseAuthSession.mockReturnValue({
       isAuthenticated: false,
       isInitializing: false,
       user: null,

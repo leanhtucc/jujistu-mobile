@@ -10,8 +10,8 @@ architecture.
 src/
 ├── app/                   application-wide composition
 │   ├── App.tsx            root: bootstrap, providers, RootNavigator
-│   ├── bootstrap/         one-time startup and session restore from Keychain
-│   ├── navigation/        Root/Auth/Main navigators, routes, bottom tabs, useRequireAuth
+│   ├── bootstrap/         one-time startup (validated config, startup log)
+│   ├── navigation/        Root/Auth/Main navigators, routes, bottom tabs, useStartupReadiness
 │   └── providers/         AppProviders and ApiAccessTokenBridge (token + 401 refresh wiring)
 ├── features/              user-facing capabilities, one folder per feature
 │   ├── auth/              email/password sign-in and registration, session hooks
