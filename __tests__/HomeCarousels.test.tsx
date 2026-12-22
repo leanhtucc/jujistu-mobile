@@ -1,5 +1,5 @@
 import React from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { Animated, ScrollView, Text, View } from 'react-native';
 import ReactTestRenderer, { act } from 'react-test-renderer';
 
 import { HomeHeroCarousel } from '../src/features/home/components/HomeHeroCarousel';
@@ -47,6 +47,27 @@ describe('Home carousel behavior', () => {
     });
 
     expect(getCarousel().props.accessibilityValue.now).toBe(3);
+
+    act(() => tree.unmount());
+  });
+
+  it('stays still and hides the progress bar with a single banner', () => {
+    const scrollTo = jest.fn();
+    let tree!: ReactTestRenderer.ReactTestRenderer;
+    act(() => {
+      tree = ReactTestRenderer.create(
+        <HomeHeroCarousel slides={SLIDES.slice(0, 1)} />,
+      );
+    });
+    tree.root.findByType(ScrollView).instance.scrollTo = scrollTo;
+
+    act(() => {
+      jest.advanceTimersByTime(9_000);
+    });
+
+    expect(scrollTo).not.toHaveBeenCalled();
+    expect(jest.getTimerCount()).toBe(0);
+    expect(tree.root.findAllByType(Animated.View)).toHaveLength(0);
 
     act(() => tree.unmount());
   });
