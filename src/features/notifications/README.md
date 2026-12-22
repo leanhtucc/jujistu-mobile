@@ -14,4 +14,7 @@ MainNavigator -> useNotifications -> notification-service -> GET /public/events
   the list and marks everything shown as read.
 - `select(item, onNavigate)` closes the sheet and reports `item.target`; the app shell
   maps the target to a route (`handleNotificationTarget` in `MainNavigator.tsx`).
+- `push` is the push switch (ADR-0024): `usePushNotifications` -> `push-subscriptions` (topics
+  `event_<id>` stored on the device) -> `push-messaging` (Firebase on Android, stub on iOS).
+  Permission is requested only when the user turns the switch on.
 - `NotificationCenter` is a pure view with loading, error and empty states.

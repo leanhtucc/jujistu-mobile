@@ -31,4 +31,5 @@ must stay off after a restart once the user has read the news.
 - One request is made per relevant event. A combined endpoint should replace this if the
   number of open events grows.
 - The library contains native code: Android and iOS need a rebuild (`pod install` on iOS).
-- News only arrives while the app is open. Push notifications are a separate change.
+- News only arrives while the app is open. Push notifications are
+  covered by ADR 0024.
