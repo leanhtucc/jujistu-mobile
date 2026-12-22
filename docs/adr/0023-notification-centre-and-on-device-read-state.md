@@ -21,13 +21,15 @@ must stay off after a restart once the user has read the news.
 - Read ids are stored on the device with `@react-native-async-storage/async-storage`
   2.2.0 (at most 500 ids of public announcements). `react-native-keychain` stays reserved
   for credentials.
+- Users can remove one item or all of them, with an undo. The news is public and shared, so
+  removing only hides its id on the device, stored like the read ids; the API is not called.
 - Version 2.2.0 is pinned instead of 3.x because 3.x needs an extra Maven repository in
   the Android build.
 - Guests have no bell, so the hook makes no request for them.
 
 ## Consequences
 
-- Read state is per device and is lost when the app is uninstalled.
+- Read and removed state is per device and is lost when the app is uninstalled.
 - One request is made per relevant event. A combined endpoint should replace this if the
   number of open events grows.
 - The library contains native code: Android and iOS need a rebuild (`pod install` on iOS).
