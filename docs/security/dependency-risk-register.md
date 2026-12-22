@@ -45,6 +45,18 @@ Decision:
 - pin 2.2.0; moving to 3.x changes the Android repositories and needs its own review; and
 - validate Android and iOS native builds after dependency changes.
 
+### React Native Firebase 26
+
+`@react-native-firebase/app` and `messaging` 26.4.2 deliver push notifications on Android
+(ADR 0024).
+
+Decision:
+
+- keep both packages on the same version; 27.x needs Node 24;
+- do not add other Firebase modules, such as Analytics, without a privacy review;
+- never commit a service-account key; and
+- treat push payloads as untrusted: only the ids are read, to open a known screen.
+
 ## Review process
 
 Run `npm audit --omit=dev` for dependency pull requests. Audit output is evidence,
