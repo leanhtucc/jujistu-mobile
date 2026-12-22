@@ -1,30 +1,13 @@
 /**
- * Lựa chọn nhận thông báo đẩy và danh sách giải đã đăng ký topic, lưu trên máy (ADR-0024).
+ * Giải người dùng theo dõi và giải đã đăng ký topic, lưu trên máy (ADR-0024).
  * FCM không cho app hỏi lại đã đăng ký topic nào nên phải tự nhớ để còn huỷ.
  */
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { subscribeToEvent, unsubscribeFromEvent } from './push-messaging';
 
-const ENABLED_KEY = 'notifications.pushEnabled';
 const EVENTS_KEY = 'notifications.pushEventIds';
-const SELECTED_KEY = 'notifications.pushSelectedEventIds';
-
-/** Người dùng đã bật nhận thông báo đẩy chưa; mặc định là chưa. */
-export async function loadPushEnabled(): Promise<boolean> {
-  try {
-    return (await AsyncStorage.getItem(ENABLED_KEY)) === 'true';
-  } catch {
-    return false;
-  }
-}
-
-/** Lưu lựa chọn nhận thông báo đẩy; lỗi ghi bị bỏ qua, lần mở sau người dùng chọn lại. */
-export async function savePushEnabled(enabled: boolean): Promise<void> {
-  await AsyncStorage.setItem(ENABLED_KEY, String(enabled)).catch(
-    () => undefined,
-  );
-}
+const FOLLOWED_KEY = 'notifications.pushSelectedEventIds';
 
 async function loadIds(key: string): Promise<readonly string[]> {
   try {
@@ -40,12 +23,12 @@ async function loadIds(key: string): Promise<readonly string[]> {
 const saveIds = (key: string, ids: readonly string[]) =>
   AsyncStorage.setItem(key, JSON.stringify(ids)).catch(() => undefined);
 
-/** Các giải người dùng chọn riêng để nhận tin; rỗng nghĩa là nhận tin của tất cả giải. */
-export const loadSelectedEventIds = () => loadIds(SELECTED_KEY);
+/** Các giải người dùng theo dõi; mặc định là không có giải nào. */
+export const loadFollowedEventIds = () => loadIds(FOLLOWED_KEY);
 
-/** Lưu các giải người dùng chọn riêng. */
-export const saveSelectedEventIds = (ids: readonly string[]) =>
-  saveIds(SELECTED_KEY, ids);
+/** Lưu các giải người dùng theo dõi; lỗi ghi bị bỏ qua, lần mở sau người dùng chọn lại. */
+export const saveFollowedEventIds = (ids: readonly string[]) =>
+  saveIds(FOLLOWED_KEY, ids);
 
 /** Chạy `action` cho từng id, trả về các id bị lỗi. */
 async function collectFailures(

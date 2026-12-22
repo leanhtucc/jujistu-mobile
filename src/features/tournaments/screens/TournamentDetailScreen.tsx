@@ -20,20 +20,13 @@ import { useTournamentDetail } from '../hooks/use-tournament-detail';
 
 const CONTENT_MAX_WIDTH = 720;
 
-/** Nút nhận thông báo đẩy của giải; trạng thái và việc đăng ký do app shell nối vào. */
-export interface ITournamentReminder {
-  /** `all`: đang nhận chung mọi giải; `on`: giải này được chọn riêng; `off`: không nhận. */
-  readonly state: 'all' | 'on' | 'off';
-  /** Vừa bấm bật nhưng hệ điều hành chặn thông báo. */
+/** Nút theo dõi giải để nhận thông báo đẩy; trạng thái và việc đăng ký do app shell nối vào. */
+export interface ITournamentFollow {
+  readonly isFollowing: boolean;
+  /** Hệ điều hành đang chặn thông báo của ứng dụng. */
   readonly isBlocked: boolean;
   readonly onToggle: () => void;
 }
-
-const REMINDER_LABELS: Record<ITournamentReminder['state'], string> = {
-  all: 'Chỉ nhận tin giải này',
-  on: 'Đang nhận tin giải này',
-  off: 'Nhận tin giải này',
-};
 
 export interface ITournamentDetailScreenProps {
   readonly tournamentId: string;
@@ -43,8 +36,8 @@ export interface ITournamentDetailScreenProps {
   readonly onPressAthlete?: (athleteId: string) => void;
   /** Mở luồng xem trực tiếp hoặc video phát lại. */
   readonly onPressWatch?: () => void;
-  /** Không truyền khi máy không nhận được thông báo đẩy, lúc đó ẩn nút nhận tin. */
-  readonly reminder?: ITournamentReminder;
+  /** Không truyền khi máy không nhận được thông báo đẩy, lúc đó ẩn nút theo dõi. */
+  readonly follow?: ITournamentFollow;
 }
 
 /** Màn chi tiết một giải đấu: hero, thông tin và các tab (lịch thi đấu, kết quả, tổng sắp); có nút hành động chính ở chân màn. */
@@ -54,14 +47,17 @@ export function TournamentDetailScreen({
   onBack,
   onPressAthlete,
   onPressWatch,
-  reminder,
+  follow,
 }: ITournamentDetailScreenProps) {
   const insets = useSafeAreaInsets();
   const detail = useTournamentDetail({ tournamentId, initialTab });
   const { tournament, watchLabel } = detail;
-  // Giải đã xong hầu như không còn tin mới nên chỉ giữ nút để bỏ chọn
-  const shownReminder =
-    detail.status !== 'done' || reminder?.state === 'on' ? reminder : undefined;
+  // Giải đã xong hầu như không còn tin mới nên chỉ giữ nút để bỏ theo dõi
+  const shownFollow =
+    detail.status !== 'done' || follow?.isFollowing ? follow : undefined;
+  const followLabel = shownFollow?.isFollowing
+    ? 'Đang theo dõi'
+    : 'Theo dõi giải';
 
   return (
     <View style={[styles.root, { paddingTop: insets.top }]}>
@@ -161,12 +157,12 @@ export function TournamentDetailScreen({
             </View>
           </ScrollView>
 
-          {shownReminder || watchLabel ? (
+          {shownFollow || watchLabel ? (
             <View
               style={[styles.footer, { paddingBottom: insets.bottom + 16 }]}
               testID="tournament-cta"
             >
-              {shownReminder?.isBlocked ? (
+              {shownFollow?.isBlocked ? (
                 <AppPressable
                   accessibilityRole="button"
                   onPress={() => {
@@ -176,24 +172,22 @@ export function TournamentDetailScreen({
                 >
                   <Text style={styles.blocked}>
                     Máy đang chặn thông báo của ứng dụng. Bấm để mở Cài đặt và
-                    cho phép, rồi bật lại.
+                    cho phép.
                   </Text>
                 </AppPressable>
               ) : null}
-              {shownReminder ? (
+              {shownFollow ? (
                 <AppButton
-                  accessibilityLabel={REMINDER_LABELS[shownReminder.state]}
+                  accessibilityLabel={followLabel}
                   beltTip={!watchLabel}
                   icon={
-                    shownReminder.state === 'on'
-                      ? 'bellRinging'
-                      : 'bellPhosphor'
+                    shownFollow.isFollowing ? 'bellRinging' : 'bellPhosphor'
                   }
                   iconPosition="trailing"
-                  label={REMINDER_LABELS[shownReminder.state]}
-                  onPress={shownReminder.onToggle}
+                  label={followLabel}
+                  onPress={shownFollow.onToggle}
                   size="lg"
-                  // Có nút xem video thì nút nhận tin là phụ
+                  // Có nút xem video thì nút theo dõi là phụ
                   variant={watchLabel ? 'secondaryDark' : 'primary'}
                 />
               ) : null}

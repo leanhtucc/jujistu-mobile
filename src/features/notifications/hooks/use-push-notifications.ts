@@ -1,9 +1,10 @@
 /**
- * Hook thông báo đẩy: công tắc chung, chọn riêng từng giải, đồng bộ topic và xử lý khi bấm thông báo.
+ * Hook thông báo đẩy: theo dõi từng giải, đồng bộ topic và xử lý khi bấm thông báo.
  * Luồng: useNotifications -> usePushNotifications (file này) -> push-messaging và push-subscriptions.
- * Chưa chọn riêng giải nào thì nhận tin của tất cả giải; chỉ xin quyền khi người dùng tự bật.
+ * Chỉ nhận tin của giải đang theo dõi; chỉ xin quyền khi người dùng bấm theo dõi.
  */
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { AppState } from 'react-native';
 
 import { parsePushTarget } from '../services/notification-service';
 import {
@@ -13,43 +14,35 @@ import {
   requestPushPermission,
 } from '../services/push-messaging';
 import {
-  loadPushEnabled,
-  loadSelectedEventIds,
-  savePushEnabled,
-  saveSelectedEventIds,
+  loadFollowedEventIds,
+  saveFollowedEventIds,
   syncEventSubscriptions,
 } from '../services/push-subscriptions';
 import type { TNotificationTarget } from '../types/notification.types';
 
 export interface IUsePushNotificationsOptions {
-  /** Khách không có chỗ tắt thông báo nên đăng xuất thì huỷ đăng ký, đăng nhập lại thì đăng ký lại. */
+  /** Khách không có nút bỏ theo dõi nên đăng xuất thì huỷ đăng ký, đăng nhập lại thì đăng ký lại. */
   readonly signedIn: boolean;
-  /** Giải cần nhận tin; `undefined` khi danh sách giải chưa tải xong. */
+  /** Các giải còn có thể có tin; `undefined` khi danh sách giải chưa tải xong. */
   readonly eventIds: readonly string[] | undefined;
   readonly onReceived: () => void;
   readonly onOpen?: (target: TNotificationTarget) => void;
 }
 
-/** Một giải: `all` là nhận chung cùng mọi giải, `on` là được chọn riêng, `off` là không nhận. */
-export type TEventPushState = 'all' | 'on' | 'off';
-
 export interface IPushNotifications {
-  /** Máy không hỗ trợ thì ẩn công tắc. */
+  /** Máy không hỗ trợ thì ẩn mọi nút theo dõi. */
   readonly isSupported: boolean;
-  readonly isEnabled: boolean;
-  /** Người dùng vừa bật nhưng hệ điều hành từ chối quyền; phải mở Cài đặt để cấp lại. */
+  /** Hệ điều hành đang chặn: vừa từ chối quyền, hoặc đang theo dõi giải mà quyền bị thu hồi. */
   readonly isBlocked: boolean;
-  readonly setEnabled: (enabled: boolean) => void;
-  /** Số giải chọn riêng còn trong danh sách; null khi đang nhận tin của tất cả giải. */
-  readonly selectedCount: number | null;
-  readonly getEventState: (eventId: string) => TEventPushState;
-  /** Chọn riêng hoặc bỏ chọn một giải; bỏ giải cuối cùng thì tắt hẳn thông báo đẩy. */
-  readonly toggleEvent: (eventId: string) => void;
-  /** Bỏ các lựa chọn riêng, quay về nhận tin của tất cả giải. */
-  readonly selectAllEvents: () => void;
+  /** Số giải đang theo dõi còn có thể có tin. */
+  readonly followedCount: number;
+  readonly isFollowing: (eventId: string) => boolean;
+  /** Theo dõi (xin quyền nếu chưa có) hoặc bỏ theo dõi một giải. */
+  readonly toggleFollow: (eventId: string) => void;
+  readonly unfollowAll: () => void;
 }
 
-/** Trạng thái và công tắc thông báo đẩy của ban tổ chức. */
+/** Theo dõi giải và nhận thông báo đẩy của ban tổ chức. */
 export function usePushNotifications({
   signedIn,
   eventIds,
@@ -57,57 +50,53 @@ export function usePushNotifications({
   onOpen,
 }: IUsePushNotificationsOptions): IPushNotifications {
   const isSupported = isPushSupported();
-  // null khi chưa đọc xong lựa chọn đã lưu: chưa được đăng ký hay huỷ gì
-  const [isEnabled, setIsEnabled] = useState<boolean | null>(null);
-  const [selectedIds, setSelectedIds] = useState<readonly string[] | null>(
+  // null khi chưa đọc xong từ máy: chưa được đăng ký hay huỷ gì
+  const [followedIds, setFollowedIds] = useState<readonly string[] | null>(
     null,
   );
-  const [isBlocked, setIsBlocked] = useState(false);
+  const [isGranted, setIsGranted] = useState<boolean | null>(null);
+  const [isDenied, setIsDenied] = useState(false);
 
-  // Quyền có thể đã bị thu hồi trong Cài đặt từ lần mở trước, khi đó công tắc hiện là tắt
+  // Đọc giải đang theo dõi một lần; quyền thì đọc lại mỗi khi quay về app vì có thể vừa đổi trong Cài đặt
   useEffect(() => {
     if (!isSupported) {
       return undefined;
     }
     let mounted = true;
-    Promise.all([
-      loadPushEnabled(),
-      hasPushPermission(),
-      loadSelectedEventIds(),
-    ])
-      .then(([saved, granted, selected]) => {
-        if (!mounted) return;
-        setSelectedIds(selected);
-        // Người dùng đã kịp bấm công tắc thì giữ lựa chọn mới
-        setIsEnabled(current => current ?? (saved && granted));
-      })
-      .catch(() => undefined);
+    const checkPermission = () =>
+      hasPushPermission()
+        .then(granted => {
+          if (mounted) setIsGranted(granted);
+        })
+        .catch(() => undefined);
+    loadFollowedEventIds().then(ids => {
+      if (mounted) setFollowedIds(ids);
+    });
+    checkPermission();
+    const subscription = AppState.addEventListener('change', state => {
+      if (state === 'active') checkPermission();
+    });
     return () => {
       mounted = false;
+      subscription.remove();
     };
   }, [isSupported]);
 
   // Đồng bộ topic; khoá chuỗi để mảng mới cùng nội dung không chạy lại
-  const activeSelected = eventIds
-    ? selectedIds?.filter(id => eventIds.includes(id))
-    : selectedIds;
-  const eventKey =
-    eventIds &&
-    selectedIds &&
-    (selectedIds.length
-      ? eventIds.filter(id => selectedIds.includes(id))
-      : eventIds
-    ).join(',');
+  const activeFollowed = eventIds
+    ? followedIds?.filter(id => eventIds.includes(id))
+    : followedIds;
+  const topicKey = eventIds && activeFollowed?.join(',');
   useEffect(() => {
-    if (isEnabled === null) {
+    if (isGranted === null) {
       return;
     }
-    if (!isEnabled || !signedIn) {
+    if (!isGranted || !signedIn) {
       syncEventSubscriptions([]);
-    } else if (typeof eventKey === 'string') {
-      syncEventSubscriptions(eventKey ? eventKey.split(',') : []);
+    } else if (topicKey !== undefined) {
+      syncEventSubscriptions(topicKey ? topicKey.split(',') : []);
     }
-  }, [eventKey, isEnabled, signedIn]);
+  }, [isGranted, signedIn, topicKey]);
 
   // Listener gắn một lần, đọc callback mới nhất qua ref để không bỏ lỡ thông báo khi render lại
   const callbacks = useRef({ onReceived, onOpen });
@@ -126,58 +115,39 @@ export function usePushNotifications({
     [],
   );
 
-  const setEnabled = useCallback(async (enabled: boolean) => {
-    const granted =
-      enabled && (await requestPushPermission().catch(() => false));
-    setIsBlocked(enabled && !granted);
-    setIsEnabled(granted);
-    await savePushEnabled(granted);
-  }, []);
-
-  const getEventState = (eventId: string): TEventPushState => {
-    if (!isEnabled || !selectedIds) return 'off';
-    if (!selectedIds.length) return 'all';
-    return selectedIds.includes(eventId) ? 'on' : 'off';
+  const saveFollowed = (ids: readonly string[]) => {
+    setFollowedIds(ids);
+    saveFollowedEventIds(ids);
   };
 
-  const toggleEvent = async (eventId: string) => {
-    // Chưa đọc xong lựa chọn đã lưu thì chưa được ghi đè
-    if (!selectedIds) return;
+  const isFollowing = (eventId: string) =>
+    followedIds?.includes(eventId) ?? false;
+
+  const toggleFollow = async (eventId: string) => {
+    // Chưa đọc xong giải đang theo dõi thì chưa được ghi đè
+    if (!followedIds) return;
     // Bỏ luôn các giải cũ không còn trong danh sách
-    const others = (activeSelected ?? []).filter(id => id !== eventId);
-    if (getEventState(eventId) === 'on') {
-      setSelectedIds(others);
-      if (!others.length) setIsEnabled(false);
-      await saveSelectedEventIds(others);
-      if (!others.length) await savePushEnabled(false);
+    const others = (activeFollowed ?? []).filter(id => id !== eventId);
+    if (isFollowing(eventId)) {
+      saveFollowed(others);
       return;
     }
-    const granted =
-      isEnabled || (await requestPushPermission().catch(() => false));
-    setIsBlocked(!granted);
+    const granted = await requestPushPermission().catch(() => false);
+    setIsGranted(granted);
+    setIsDenied(!granted);
     if (!granted) return;
-    const next = [...others, eventId];
-    setSelectedIds(next);
-    setIsEnabled(true);
+    saveFollowed([...others, eventId]);
     // Giải vừa tạo chưa có trong danh sách thì tải lại, nếu không sẽ chưa đăng ký được topic
     if (eventIds && !eventIds.includes(eventId)) callbacks.current.onReceived();
-    await saveSelectedEventIds(next);
-    await savePushEnabled(true);
   };
 
-  const selectAllEvents = () => {
-    setSelectedIds([]);
-    saveSelectedEventIds([]);
-  };
-
+  const followedCount = activeFollowed?.length ?? 0;
   return {
     isSupported,
-    isEnabled: isEnabled === true,
-    isBlocked,
-    setEnabled,
-    selectedCount: selectedIds?.length ? activeSelected?.length ?? 0 : null,
-    getEventState,
-    toggleEvent,
-    selectAllEvents,
+    isBlocked: isGranted === false && (isDenied || followedCount > 0),
+    followedCount,
+    isFollowing,
+    toggleFollow,
+    unfollowAll: () => saveFollowed([]),
   };
 }

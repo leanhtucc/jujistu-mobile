@@ -1,11 +1,5 @@
 import { dsTypography, semanticColors } from '@jujistu/shared/theme';
-import {
-  AppBottomSheet,
-  AppButton,
-  AppIcon,
-  AppPressable,
-  AppToggle,
-} from '@jujistu/ui';
+import { AppBottomSheet, AppButton, AppIcon, AppPressable } from '@jujistu/ui';
 import React from 'react';
 import {
   ActivityIndicator,
@@ -27,23 +21,10 @@ export interface INotificationCenterProps {
   readonly isLoading?: boolean;
   readonly isError?: boolean;
   readonly onRetry?: () => void;
-  /** Không truyền hoặc máy không hỗ trợ thì ẩn công tắc thông báo đẩy. */
+  /** Không truyền hoặc máy không hỗ trợ thì ẩn phần theo dõi giải. */
   readonly push?: IPushNotifications;
   readonly onClose: () => void;
   readonly onSelect: (item: INotificationItem) => void;
-}
-
-/** Câu mô tả dưới công tắc: đang nhận tin của những giải nào. */
-function describePush({ isEnabled, selectedCount }: IPushNotifications) {
-  if (!isEnabled) {
-    return 'Báo về máy khi ban tổ chức đăng lịch, kết quả hoặc tin mới.';
-  }
-  if (selectedCount === null) {
-    return 'Đang nhận tin của tất cả giải. Muốn chọn riêng, hãy mở một giải và bấm "Chỉ nhận tin giải này".';
-  }
-  return selectedCount
-    ? `Chỉ nhận tin của ${selectedCount} giải bạn đã chọn.`
-    : 'Các giải bạn chọn đã kết thúc nên không còn tin mới.';
 }
 
 /** Bottom sheet liệt kê thông báo, có trạng thái đang tải, lỗi và rỗng. Chỉ hiển thị: việc chọn thông báo báo qua `onSelect`. */
@@ -144,24 +125,20 @@ export function NotificationCenter({
     >
       {push?.isSupported ? (
         <View style={styles.push}>
-          <View style={styles.pushRow}>
-            <View style={styles.text}>
-              <Text style={styles.title}>Nhận thông báo đẩy</Text>
-              <Text style={styles.body}>{describePush(push)}</Text>
-            </View>
-            <AppToggle
-              accessibilityLabel="Nhận thông báo đẩy"
-              onValueChange={push.setEnabled}
-              value={push.isEnabled}
-            />
-          </View>
-          {push.isEnabled && push.selectedCount !== null ? (
+          <Text style={styles.body}>
+            {push.followedCount
+              ? `Đang theo dõi ${push.followedCount} giải.${
+                  push.isBlocked ? '' : ' Có tin mới, máy sẽ báo cho bạn.'
+                }`
+              : 'Mở một giải và bấm "Theo dõi giải" để nhận tin về máy.'}
+          </Text>
+          {push.followedCount ? (
             <AppPressable
               accessibilityRole="button"
-              onPress={push.selectAllEvents}
-              testID="notification-select-all"
+              onPress={push.unfollowAll}
+              testID="notification-unfollow-all"
             >
-              <Text style={styles.link}>Nhận tin tất cả giải</Text>
+              <Text style={styles.link}>Bỏ theo dõi tất cả</Text>
             </AppPressable>
           ) : null}
           {push.isBlocked ? (
@@ -174,7 +151,7 @@ export function NotificationCenter({
             >
               <Text style={styles.link}>
                 Máy đang chặn thông báo của ứng dụng. Bấm để mở Cài đặt và cho
-                phép, rồi bật lại công tắc.
+                phép.
               </Text>
             </AppPressable>
           ) : null}
@@ -200,7 +177,6 @@ const styles = StyleSheet.create({
     gap: 8,
     paddingBottom: 12,
   },
-  pushRow: { alignItems: 'center', flexDirection: 'row', gap: 12 },
   link: { ...dsTypography.body, color: semanticColors.text.accent },
   pressed: { opacity: 0.8 },
   iconBox: {

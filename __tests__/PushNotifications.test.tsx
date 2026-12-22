@@ -1,11 +1,10 @@
-/** Thông báo đẩy: hook, công tắc và việc đồng bộ topic thật; chỉ giả lớp nói chuyện với Firebase. */
+/** Thông báo đẩy: theo dõi giải và việc đồng bộ topic thật; chỉ giả lớp nói chuyện với Firebase. */
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import React from 'react';
-import { Linking } from 'react-native';
+import { AppState, Linking } from 'react-native';
 import ReactTestRenderer, { act } from 'react-test-renderer';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { NotificationCenter } from '@jujistu/features/notifications';
-import { AppToggle } from '@jujistu/ui';
 
 import {
   usePushNotifications,
@@ -62,19 +61,13 @@ async function mount(overrides: Partial<IUsePushNotificationsOptions> = {}) {
     act(() => tree.update(<Probe {...props} />));
     await flush();
   };
-  const toggle = async (enabled: boolean) => {
+  const toggleFollow = async (id: string) => {
     act(() => {
-      result.current.setEnabled(enabled);
+      result.current.toggleFollow(id);
     });
     await flush();
   };
-  const toggleEvent = async (id: string) => {
-    act(() => {
-      result.current.toggleEvent(id);
-    });
-    await flush();
-  };
-  return { props, result, toggle, toggleEvent, update };
+  return { props, result, toggleFollow, update };
 }
 
 beforeEach(async () => {
@@ -93,130 +86,85 @@ afterEach(() => {
   act(() => mounted.splice(0).forEach(tree => tree.unmount()));
 });
 
-describe('push switch', () => {
-  it('is off by default and never asks for permission by itself', async () => {
+describe('following events', () => {
+  it('follows nothing by default and never asks for permission by itself', async () => {
     const { result } = await mount();
-    expect(result.current.isEnabled).toBe(false);
+    expect(result.current).toMatchObject({
+      followedCount: 0,
+      isBlocked: false,
+    });
     expect(mocked.requestPushPermission).not.toHaveBeenCalled();
     expect(mocked.subscribeToEvent).not.toHaveBeenCalled();
   });
 
-  it('subscribes when turned on and unsubscribes when turned off', async () => {
-    const { result, toggle } = await mount();
-    await toggle(true);
-    expect(result.current.isEnabled).toBe(true);
-    expect(subscribed()).toEqual(['9', '41']);
+  it('receives only the followed events', async () => {
+    const { result, toggleFollow } = await mount();
+    await toggleFollow('41');
+    expect(mocked.requestPushPermission).toHaveBeenCalledTimes(1);
+    expect(subscribed()).toEqual(['41']);
+    expect(result.current.isFollowing('41')).toBe(true);
+    expect(result.current.isFollowing('9')).toBe(false);
 
-    await toggle(false);
-    expect(result.current.isEnabled).toBe(false);
-    expect(unsubscribed()).toEqual(['9', '41']);
+    await toggleFollow('9');
+    expect(subscribed()).toEqual(['41', '9']);
+    expect(result.current.followedCount).toBe(2);
+
+    await toggleFollow('41');
+    expect(unsubscribed()).toEqual(['41']);
+    expect(result.current.isFollowing('41')).toBe(false);
   });
 
-  it('stays off and reports the block when permission is denied', async () => {
+  it('follows nothing and reports the block when permission is denied', async () => {
+    mocked.hasPushPermission.mockResolvedValue(false);
     mocked.requestPushPermission.mockResolvedValue(false);
-    const { result, toggle } = await mount();
-    await toggle(true);
-    expect(result.current).toMatchObject({ isEnabled: false, isBlocked: true });
+    const { result, toggleFollow } = await mount();
+    expect(result.current.isBlocked).toBe(false);
+    await toggleFollow('41');
+    expect(result.current).toMatchObject({ followedCount: 0, isBlocked: true });
     expect(mocked.subscribeToEvent).not.toHaveBeenCalled();
   });
 
-  it('is still on after a restart without subscribing twice', async () => {
-    await (await mount()).toggle(true);
+  it('is kept after a restart without subscribing twice', async () => {
+    await (await mount()).toggleFollow('41');
     mocked.subscribeToEvent.mockClear();
     const { result } = await mount();
-    expect(result.current.isEnabled).toBe(true);
+    expect(result.current.isFollowing('41')).toBe(true);
     expect(mocked.subscribeToEvent).not.toHaveBeenCalled();
   });
 
-  it('turns off when the permission was revoked in the system settings', async () => {
-    await (await mount()).toggle(true);
+  it('reports a permission revoked in the settings and resumes once granted again', async () => {
+    await (await mount()).toggleFollow('41');
+    mocked.subscribeToEvent.mockClear();
     mocked.hasPushPermission.mockResolvedValue(false);
     const { result } = await mount();
-    expect(result.current.isEnabled).toBe(false);
-    expect(unsubscribed()).toEqual(['9', '41']);
-  });
-});
-
-describe('single event selection', () => {
-  it('receives only the selected events', async () => {
-    const { result, toggle, toggleEvent } = await mount();
-    await toggle(true);
-    expect(result.current.getEventState('41')).toBe('all');
-
-    await toggleEvent('41');
-    expect(unsubscribed()).toEqual(['9']);
-    expect(result.current.selectedCount).toBe(1);
-    expect(result.current.getEventState('41')).toBe('on');
-    expect(result.current.getEventState('9')).toBe('off');
-
-    mocked.subscribeToEvent.mockClear();
-    await toggleEvent('9');
-    expect(subscribed()).toEqual(['9']);
-  });
-
-  it('turns push on for that event alone when the switch was off', async () => {
-    const { result, toggleEvent } = await mount();
-    await toggleEvent('41');
-    expect(mocked.requestPushPermission).toHaveBeenCalledTimes(1);
-    expect(result.current.isEnabled).toBe(true);
-    expect(subscribed()).toEqual(['41']);
-  });
-
-  it('selects nothing when permission is denied', async () => {
-    mocked.requestPushPermission.mockResolvedValue(false);
-    const { result, toggleEvent } = await mount();
-    await toggleEvent('41');
-    expect(result.current).toMatchObject({
-      isBlocked: true,
-      isEnabled: false,
-      selectedCount: null,
-    });
-    expect(mocked.subscribeToEvent).not.toHaveBeenCalled();
-  });
-
-  it('turns push off when the last event is dropped instead of receiving all', async () => {
-    const { result, toggleEvent } = await mount();
-    await toggleEvent('41');
-    await toggleEvent('41');
-    expect(result.current.isEnabled).toBe(false);
+    expect(result.current).toMatchObject({ followedCount: 1, isBlocked: true });
     expect(unsubscribed()).toEqual(['41']);
-    expect(subscribed()).toEqual(['41']);
-    expect((await mount()).result.current.isEnabled).toBe(false);
-  });
 
-  it('keeps the selection after a restart and through the main switch', async () => {
-    await (await mount()).toggleEvent('41');
-    mocked.subscribeToEvent.mockClear();
-    const { result, toggle } = await mount();
-    expect(result.current.getEventState('41')).toBe('on');
-    expect(mocked.subscribeToEvent).not.toHaveBeenCalled();
-
-    await toggle(false);
-    expect(result.current.getEventState('41')).toBe('off');
-    await toggle(true);
-    expect(subscribed()).toEqual(['41']);
-  });
-
-  it('goes back to every event on request', async () => {
-    const { result, toggleEvent } = await mount();
-    await toggleEvent('41');
-    act(() => result.current.selectAllEvents());
+    mocked.hasPushPermission.mockResolvedValue(true);
+    // Quay lại app từ Cài đặt; preset của React Native đã thay AppState bằng mock
+    const [, onChange] = jest
+      .mocked(AppState.addEventListener)
+      .mock.calls.at(-1)!;
+    act(() => onChange('active'));
     await flush();
-    expect(subscribed()).toEqual(['41', '9']);
-    expect(result.current.selectedCount).toBeNull();
+    expect(result.current.isBlocked).toBe(false);
+    expect(subscribed()).toEqual(['41']);
   });
 
-  it('does not fall back to every event when the selected one is gone', async () => {
-    const { result, toggleEvent, update } = await mount();
-    await toggleEvent('41');
-    await update({ eventIds: ['9'] });
-    expect(subscribed()).toEqual(['41']);
-    expect(result.current.selectedCount).toBe(0);
+  it('drops every event at once', async () => {
+    const { result, toggleFollow } = await mount();
+    await toggleFollow('41');
+    await toggleFollow('9');
+    act(() => result.current.unfollowAll());
+    await flush();
+    expect(unsubscribed()).toEqual(['41', '9']);
+    expect(result.current.followedCount).toBe(0);
+    expect((await mount()).result.current.followedCount).toBe(0);
   });
 
   it('reloads the event list for an event that is not in it yet', async () => {
-    const { props, toggleEvent, update } = await mount();
-    await toggleEvent('50');
+    const { props, toggleFollow, update } = await mount();
+    await toggleFollow('50');
     expect(props.onReceived).toHaveBeenCalledTimes(1);
     await update({ eventIds: ['9', '41', '50'] });
     expect(subscribed()).toEqual(['50']);
@@ -224,26 +172,28 @@ describe('single event selection', () => {
 });
 
 describe('topic sync', () => {
-  it('follows the event list and waits while it is loading', async () => {
-    await (await mount()).toggle(true);
-    mocked.subscribeToEvent.mockClear();
+  it('drops an event that left the list and waits while the list is loading', async () => {
+    const first = await mount();
+    await first.toggleFollow('9');
+    await first.toggleFollow('41');
 
-    const { update } = await mount({ eventIds: undefined });
+    const { result, update } = await mount({ eventIds: undefined });
     expect(mocked.unsubscribeFromEvent).not.toHaveBeenCalled();
     await update({ eventIds: ['41', '50'] });
-    expect(subscribed()).toEqual(['50']);
     expect(unsubscribed()).toEqual(['9']);
+    expect(subscribed()).toEqual(['9', '41']);
+    expect(result.current.followedCount).toBe(1);
   });
 
   it('drops the topics on sign-out and restores them on sign-in', async () => {
-    const { toggle, update } = await mount();
-    await toggle(true);
+    const { toggleFollow, update } = await mount();
+    await toggleFollow('41');
     await update({ signedIn: false, eventIds: undefined });
-    expect(unsubscribed()).toEqual(['9', '41']);
+    expect(unsubscribed()).toEqual(['41']);
 
     mocked.subscribeToEvent.mockClear();
     await update({ signedIn: true, eventIds: ['9', '41'] });
-    expect(subscribed()).toEqual(['9', '41']);
+    expect(subscribed()).toEqual(['41']);
   });
 
   it('retries only the topics that failed', async () => {
@@ -296,7 +246,7 @@ describe('push messages', () => {
   });
 });
 
-describe('push row in the notification centre', () => {
+describe('followed events in the notification centre', () => {
   const render = (push?: IPushNotifications) => {
     let tree!: ReactTestRenderer.ReactTestRenderer;
     act(() => {
@@ -322,42 +272,37 @@ describe('push row in the notification centre', () => {
   };
   const push: IPushNotifications = {
     isSupported: true,
-    isEnabled: false,
     isBlocked: false,
-    setEnabled: jest.fn(),
-    selectedCount: null,
-    getEventState: () => 'off',
-    toggleEvent: jest.fn(),
-    selectAllEvents: jest.fn(),
+    followedCount: 0,
+    isFollowing: () => false,
+    toggleFollow: jest.fn(),
+    unfollowAll: jest.fn(),
   };
+  const textOf = (tree: ReactTestRenderer.ReactTestRenderer) =>
+    JSON.stringify(tree.toJSON());
 
   it('is hidden on a device without push support', () => {
-    expect(render().root.findAllByType(AppToggle)).toHaveLength(0);
-    expect(
-      render({ ...push, isSupported: false }).root.findAllByType(AppToggle),
-    ).toHaveLength(0);
+    expect(textOf(render())).not.toContain('Theo dõi giải');
+    expect(textOf(render({ ...push, isSupported: false }))).not.toContain(
+      'Theo dõi giải',
+    );
   });
 
-  it('says which events are received and offers all of them', () => {
-    const textOf = (tree: ReactTestRenderer.ReactTestRenderer) =>
-      JSON.stringify(tree.toJSON());
-    const all = render({ ...push, isEnabled: true });
-    expect(textOf(all)).toContain('Đang nhận tin của tất cả giải');
+  it('explains how to follow, then offers to drop every event', () => {
+    const none = render(push);
+    expect(textOf(none)).toContain('Theo dõi giải');
     expect(
-      all.root.findAllByProps({ testID: 'notification-select-all' }),
+      none.root.findAllByProps({ testID: 'notification-unfollow-all' }),
     ).toHaveLength(0);
 
-    const some = render({ ...push, isEnabled: true, selectedCount: 2 });
-    expect(textOf(some)).toContain('Chỉ nhận tin của 2 giải bạn đã chọn.');
+    const some = render({ ...push, followedCount: 3 });
+    expect(textOf(some)).toContain('Đang theo dõi 3 giải.');
     act(() =>
       some.root
-        .findAllByProps({ testID: 'notification-select-all' })[0]
+        .findAllByProps({ testID: 'notification-unfollow-all' })[0]
         .props.onPress(),
     );
-    expect(push.selectAllEvents).toHaveBeenCalled();
-    expect(
-      textOf(render({ ...push, isEnabled: true, selectedCount: 0 })),
-    ).toContain('đã kết thúc');
+    expect(push.unfollowAll).toHaveBeenCalled();
   });
 
   it('links to the system settings when notifications are blocked', () => {

@@ -4,7 +4,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import {
   TournamentDetailScreen,
   TournamentListScreen,
-  type ITournamentReminder,
+  type ITournamentFollow,
 } from '@jujistu/features/tournaments';
 import { AppButton } from '@jujistu/ui';
 import { Linking } from 'react-native';
@@ -196,70 +196,50 @@ describe('TournamentDetailScreen', () => {
   });
 
   // 'hn' chưa diễn ra, 'nat26' đang diễn ra, 'clb' đã kết thúc (theo ngày giả của file test)
-  const renderReminder = (
-    tournamentId: string,
-    reminder?: ITournamentReminder,
-  ) =>
+  const renderFollow = (tournamentId: string, follow?: ITournamentFollow) =>
     render(
       <TournamentDetailScreen
+        follow={follow}
         onBack={jest.fn()}
-        reminder={reminder}
         tournamentId={tournamentId}
       />,
     ).root;
   const button = (root: ReactTestRenderer.ReactTestInstance, label: string) =>
     root.findAllByType(AppButton).find(node => node.props.label === label);
+  const follow = { isFollowing: false, isBlocked: false, onToggle: jest.fn() };
 
-  it('toggles the news of a tournament that is not over', () => {
-    const onToggle = jest.fn();
-    const labels = {
-      all: 'Chỉ nhận tin giải này',
-      on: 'Đang nhận tin giải này',
-      off: 'Nhận tin giải này',
-    };
-    (['all', 'on', 'off'] as const).forEach(state => {
-      const root = renderReminder('hn', { state, isBlocked: false, onToggle });
-      act(() => button(root, labels[state])!.props.onPress());
-    });
-    expect(onToggle).toHaveBeenCalledTimes(3);
+  it('follows and unfollows a tournament that is not over', () => {
+    const off = renderFollow('hn', follow);
+    act(() => button(off, 'Theo dõi giải')!.props.onPress());
+    const on = renderFollow('hn', { ...follow, isFollowing: true });
+    act(() => button(on, 'Đang theo dõi')!.props.onPress());
+    expect(follow.onToggle).toHaveBeenCalledTimes(2);
 
-    const live = renderReminder('nat26', {
-      state: 'off',
-      isBlocked: false,
-      onToggle,
-    });
-    expect(button(live, labels.off)).toBeDefined();
+    const live = renderFollow('nat26', follow);
+    expect(button(live, 'Theo dõi giải')).toBeDefined();
     expect(button(live, 'Xem trực tiếp trên YouTube')).toBeDefined();
   });
 
-  it('keeps the button of a finished tournament only to drop it', () => {
-    const reminder = { isBlocked: false, onToggle: jest.fn() };
+  it('keeps the button of a finished tournament only to unfollow it', () => {
     expect(
-      button(
-        renderReminder('clb', { ...reminder, state: 'off' }),
-        'Nhận tin giải này',
-      ),
+      button(renderFollow('clb', follow), 'Theo dõi giải'),
     ).toBeUndefined();
     expect(
       button(
-        renderReminder('clb', { ...reminder, state: 'on' }),
-        'Đang nhận tin giải này',
+        renderFollow('clb', { ...follow, isFollowing: true }),
+        'Đang theo dõi',
       ),
     ).toBeDefined();
   });
 
   it('hides the button without push support and explains a blocked permission', () => {
     expect(
-      renderReminder('hn').findAllByProps({ testID: 'tournament-cta' }),
+      renderFollow('hn').findAllByProps({ testID: 'tournament-cta' }),
     ).toHaveLength(0);
     const openSettings = jest
       .spyOn(Linking, 'openSettings')
       .mockResolvedValue(undefined);
-    const root = renderReminder('hn', {
-      state: 'off',
-      isBlocked: true,
-      onToggle: jest.fn(),
-    });
+    const root = renderFollow('hn', { ...follow, isBlocked: true });
     act(() =>
       root
         .findAllByProps({ testID: 'tournament-open-settings' })[0]
