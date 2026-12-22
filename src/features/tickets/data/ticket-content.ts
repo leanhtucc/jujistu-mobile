@@ -1,3 +1,5 @@
+import { upcomingSessionDay } from '@jujistu/shared/utils/upcoming-session-day';
+
 import type {
   TPaymentMethod,
   ITicketEvent,
@@ -17,8 +19,8 @@ export const TICKET_EVENT: ITicketEvent = {
   code: 'NAT',
   sessions: [
     {
-      date: '28/09',
-      label: 'TỐI NAY',
+      date: upcomingSessionDay(0).date,
+      label: upcomingSessionDay(0).dayOfWeek,
       kind: 'Chung kết Newaza NoGi',
       kindShort: 'Chung kết NoGi',
       startTime: '19:30',
@@ -26,8 +28,8 @@ export const TICKET_EVENT: ITicketEvent = {
       remaining: [3, 14, 0, 46],
     },
     {
-      date: '29/09',
-      label: 'THỨ BA',
+      date: upcomingSessionDay(1).date,
+      label: upcomingSessionDay(1).dayOfWeek,
       kind: 'Contact · vòng loại đến chung kết',
       kindShort: 'Contact',
       startTime: '08:00',
@@ -35,8 +37,8 @@ export const TICKET_EVENT: ITicketEvent = {
       remaining: [11, 26, 120, 138],
     },
     {
-      date: '30/09',
-      label: 'THỨ TƯ',
+      date: upcomingSessionDay(2).date,
+      label: upcomingSessionDay(2).dayOfWeek,
       kind: 'Duo Classic · Lễ bế mạc',
       kindShort: 'Duo · Bế mạc',
       startTime: '18:30',
