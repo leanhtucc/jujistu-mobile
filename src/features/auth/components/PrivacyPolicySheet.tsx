@@ -16,6 +16,10 @@ const POLICY_SECTIONS: readonly TPolicySection[] = [
     body: 'Chúng tôi thu thập họ tên, email và số điện thoại (nếu bạn cung cấp) để quản lý tài khoản và tham gia giải đấu. Khi bạn làm nhiệm vụ, chúng tôi ghi nhận ngày đăng nhập, video đã xem và hồ sơ vận động viên đã mở chỉ để cộng xu thưởng; xu chỉ để hiển thị, không đổi được quà hay tiền, và dữ liệu này không dùng cho quảng cáo.',
   },
   {
+    title: 'Video từ YouTube',
+    body: 'Video trong ứng dụng phát bằng trình phát của YouTube (Google). Khi bạn mở một video, YouTube nhận địa chỉ IP và thông tin thiết bị của bạn theo chính sách riêng của Google; chúng tôi không gửi họ tên, email hay số điện thoại của bạn cho YouTube.',
+  },
+  {
     title: 'Quyền của bạn',
     body: 'Bạn có quyền yêu cầu xem, chỉnh sửa hoặc xóa tài khoản và dữ liệu bất kỳ lúc nào.',
   },

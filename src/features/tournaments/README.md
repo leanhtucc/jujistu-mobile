@@ -14,4 +14,6 @@ TournamentDetailScreen -> useTournamentDetail -> Hero / Info / tabs
 - Pure derivations (sections, status, days) live in `data/tournament-selectors.ts`.
 - Navigation to other features goes out through `on*` callbacks wired in
   `src/app/navigation/MainNavigator.tsx`.
-- **Mock seam (ADR-0019):** data is static.
+- **Server data:** the list, schedule, results and medal table come from
+  `/public/events`. The detail screen shows only the tabs the server has data for.
+  Static tournaments in `data/` remain for tests.

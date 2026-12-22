@@ -1,14 +1,14 @@
 # videos
 
-Video library and the player (ADR-0015).
+Video library and the YouTube player (ADR-0015, ADR-0021).
 
 ```text
 VideoLibraryScreen: VideoSearchHeader + VideoCategoryTabs + VideoListItem
-        | open video
-VideoPlayerScreen -> VideoPlaybackSurface -> useVideoPlayback -> react-native-video
+        | open video            | useVideos -> video-service -> GET /public/videos
+VideoPlayerScreen -> YouTubePlayer -> react-native-webview (YouTube embed)
 ```
 
-- `useVideoPlayback` owns paused, muted, rate, buffering, progress and error state.
+- Both screens share one query, so the player finds its video by id without a second call.
+- Category tabs come from the categories present in the data.
+- Opening a video adds one view (`POST /public/videos/:id/view`); failures are ignored.
 - Playback pauses whenever the app leaves the foreground (`AppState`).
-- Retry bumps `reloadKey`; the player is keyed by it, so it is remounted cleanly.
-- Native behaviour changes need a debug Android build (see CONTRIBUTING).

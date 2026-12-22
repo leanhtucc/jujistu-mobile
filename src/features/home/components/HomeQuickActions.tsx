@@ -42,7 +42,7 @@ export interface IHomeQuickActionsProps {
   readonly onPressAction?: (shortcut: IHomeShortcut) => void;
 }
 
-/** Hàng lối tắt (vé, nhiệm vụ, shop...). `mode` là `guest` hoặc `authenticated` (chưa dùng). */
+/** Hàng lối tắt (lịch giải, kết quả, vé, video). `mode` là `guest` hoặc `authenticated` (chưa dùng). */
 export function HomeQuickActions({
   shortcuts = HOME_SHORTCUTS,
   onPressAction,

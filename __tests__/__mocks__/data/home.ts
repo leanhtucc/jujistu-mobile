@@ -8,8 +8,11 @@
  * Not here: the real seed content (see `home-content.ts`).
  */
 import type { IHomeHeaderProps } from '@jujistu/features/home/components/HomeHeader';
+import { QueryClient } from '@tanstack/react-query';
+import { homeKeys } from '@jujistu/features/home/hooks/use-home';
 import type {
   IHomeAthleteSpotlight,
+  IHomeFeed,
   IHomeNewsItem,
   IHomeProductHighlight,
   IHomeRecentRecap,
@@ -69,19 +72,17 @@ export const HOME_RECAP_EMPTY: IHomeRecentRecap = {
   standings: [],
 };
 
-/** Featured videos: VOD, live, and one with every optional field missing. */
+/** Featured videos: with and without the meta line. */
 export const HOME_VIDEOS_POPULATED: readonly IHomeVideoItem[] = [
   {
     id: 'hv-vod',
     title: 'Trận chung kết thử nghiệm',
-    duration: '07:15',
     meta: '1 N lượt xem · hôm qua',
     image: IMAGE,
   },
   {
     id: 'hv-live',
     title: 'Trực tiếp: vòng loại thử nghiệm',
-    isLive: true,
     meta: 'Đang phát',
     image: IMAGE,
   },
@@ -97,37 +98,31 @@ export const HOME_SPOTLIGHT: IHomeAthleteSpotlight = {
   overline: 'VĐV NỔI BẬT',
   name: 'Vận Động Viên Thử',
   career: '3 năm · 10 trận · 1 HCV',
-  belt: 'blue',
-  degrees: 2,
   image: IMAGE,
 };
 
-/** Spotlight edge case: very long name and career, black belt with no degrees. */
+/** Spotlight edge case: very long name and career, no photo. */
 export const HOME_SPOTLIGHT_LONG: IHomeAthleteSpotlight = {
   ...HOME_SPOTLIGHT,
   id: 'spot-long',
   name: 'Nguyễn Hoàng Thiên Bảo Trần Đức Anh Minh Khoa Thử Nghiệm',
   career: HOME_LONG_TITLE,
-  belt: 'black',
-  degrees: 0,
+  image: undefined,
 };
 
-/** Products: discounted with tag, plain (no tag, no old price) and long name. */
+/** Products: discounted with tag, plain (no tag) and long name. */
 export const HOME_PRODUCTS_POPULATED: readonly IHomeProductHighlight[] = [
   {
     id: 'p-sale',
     name: 'Gi thử nghiệm',
-    sub: 'Pearl weave · Trắng',
     price: 2450000,
-    oldPrice: 2890000,
     tag: '-15%',
     image: IMAGE,
   },
-  { id: 'p-plain', name: 'Đai trắng', sub: 'Cotton', price: 0, image: IMAGE },
+  { id: 'p-plain', name: 'Đai trắng', price: 0, image: IMAGE },
   {
     id: 'p-long',
     name: HOME_LONG_TITLE,
-    sub: HOME_LONG_TITLE,
     price: 999999999,
     tag: 'MỚI',
     image: IMAGE,
@@ -137,31 +132,56 @@ export const HOME_PRODUCTS_POPULATED: readonly IHomeProductHighlight[] = [
 /** Products section with nothing to show. */
 export const HOME_PRODUCTS_EMPTY: readonly IHomeProductHighlight[] = [];
 
-/** News: full item, item without category/title (falls back to description), long text. */
+/** News: a result linked to a tournament and a long title linked to an athlete. */
 export const HOME_NEWS_POPULATED: readonly IHomeNewsItem[] = [
   {
     id: 'n-full',
     category: 'KẾT QUẢ',
     title: 'Tin thử nghiệm đầy đủ',
-    description: 'Mô tả tin thử nghiệm',
     date: '01/01/2026',
     image: IMAGE,
-  },
-  {
-    id: 'n-bare',
-    description: 'Chỉ có mô tả, không có tiêu đề hay chuyên mục',
-    date: '02/01/2026',
-    image: IMAGE,
+    tournamentId: '41',
+    isResult: true,
   },
   {
     id: 'n-long',
     category: 'GIẢI ĐẤU',
     title: HOME_LONG_TITLE,
-    description: HOME_LONG_TITLE,
     date: '31/12/2026',
     image: IMAGE,
+    athleteId: '240',
+    isResult: false,
   },
 ];
 
 /** News section with nothing to show. */
 export const HOME_NEWS_EMPTY: readonly IHomeNewsItem[] = [];
+
+/** A complete Home feed. */
+export const HOME_FEED: IHomeFeed = {
+  upcoming: {
+    id: '50',
+    overline: 'GIẢI TIẾP THEO',
+    name: 'Giải Sắp Tới 2027',
+    venue: 'Nhà thi đấu Thử Nghiệm',
+    startsAt: Date.parse('2030-01-01T00:00:00Z'),
+    banner: IMAGE,
+  },
+  recap: HOME_RECAP_POPULATED,
+  spotlight: HOME_SPOTLIGHT,
+  videos: HOME_VIDEOS_POPULATED,
+  news: HOME_NEWS_POPULATED,
+};
+
+/** Query client that already holds the Home data, so no request is made. */
+export function createHomeQueryClient(feed: IHomeFeed = HOME_FEED) {
+  const client = new QueryClient({
+    defaultOptions: {
+      queries: { retry: false, staleTime: Infinity, gcTime: Infinity },
+    },
+  });
+  client.setQueryData(homeKeys.feed, feed);
+  client.setQueryData(homeKeys.banners, []);
+  client.setQueryData(homeKeys.products, HOME_PRODUCTS_POPULATED);
+  return client;
+}

@@ -225,7 +225,9 @@ describe('TicketPurchaseScreen', () => {
     expect(saved?.count).toBe(2);
     expect(saved?.zoneName).toBe('VIP sát thảm');
     expect(saved?.seats).toEqual(sortSeats(seats));
-    expect(saved?.code).toMatch(/^NAT-2809-\d{4}$/);
+    expect(saved?.code).toMatch(
+      new RegExp(`^NAT-${FIRST_SESSION.date.replace('/', '')}-\\d{4}$`),
+    );
 
     pressText(tree, 'Về trang chủ');
     expect(onGoHome).toHaveBeenCalledTimes(1);

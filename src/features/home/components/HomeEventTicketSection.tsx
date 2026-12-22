@@ -47,7 +47,7 @@ export function HomeEventTicketSection({
     <View style={styles.root}>
       <View style={styles.header}>
         <Text style={styles.headerTitle}>Vé vào sân</Text>
-        <Text style={styles.headerSubtitle}>TRỊNH HOÀI ĐỨC · HÀ NỘI</Text>
+        <Text style={styles.headerSubtitle}>TIÊN SƠN · ĐÀ NẴNG</Text>
       </View>
 
       {/* Chọn buổi theo ngày (cuộn ngang) */}

@@ -16,8 +16,7 @@ import { HomeNewsSection } from '../src/features/home/components/HomeNewsSection
 import { HomeProductsSection } from '../src/features/home/components/HomeProductsSection';
 import { HomeRecentRecapCard } from '../src/features/home/components/HomeRecentRecapCard';
 import { VideoListItem } from '../src/features/videos/components/VideoListItem';
-import { filterFeaturedVideos } from '../src/features/videos/data/video-content';
-import { useVideoPlayback } from '../src/features/videos/hooks/use-video-playback';
+import { filterVideos } from '../src/features/videos/data/video-selectors';
 import { AthleteCareerTimeline } from '../src/features/athletes/components/AthleteCareerTimeline';
 import { AthleteListRow } from '../src/features/athletes/components/AthleteListRow';
 import { AthleteProfileHero } from '../src/features/athletes/components/AthleteProfileHero';
@@ -29,7 +28,6 @@ import {
 } from '../src/features/athletes/data/athlete-selectors';
 import { useAthleteList } from '../src/features/athletes/hooks/use-athlete-list';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import type { IVideoPlaybackController } from '../src/features/videos/hooks/use-video-playback';
 import {
   HOME_HEADER_SIGNED_IN,
   HOME_HEADER_SIGNED_IN_EMPTY,
@@ -47,13 +45,9 @@ import {
   HOME_VIDEOS_POPULATED,
 } from './__mocks__/data/home';
 import {
-  PLAYBACK_DURATIONS,
-  PLAYBACK_POSITIONS,
-  VIDEO_BROKEN_SOURCE,
   VIDEO_LIST,
   VIDEO_LIST_EMPTY,
   VIDEO_LIST_SINGLE,
-  VIDEO_LIVE,
   VIDEO_LONG_TITLE,
   VIDEO_SEARCH_QUERIES,
   VIDEO_VOD,
@@ -167,19 +161,17 @@ describe('home fixtures', () => {
     expect(onLogin).toHaveBeenCalledTimes(1);
   });
 
-  it('renders news with and without category, title and any items', () => {
+  it('renders news items, forwards presses, and an empty list', () => {
     const onPressItem = jest.fn();
     const tree = render(
       <HomeNewsSection news={HOME_NEWS_POPULATED} onPressItem={onPressItem} />,
     );
-    // Items without a title fall back to the description in the label.
-    const bare = tree.root.findByProps({
-      accessibilityLabel:
-        'Tin tức: Chỉ có mô tả, không có tiêu đề hay chuyên mục',
+    const full = tree.root.findByProps({
+      accessibilityLabel: 'KẾT QUẢ: Tin thử nghiệm đầy đủ',
     });
-    act(() => bare.props.onPress());
+    act(() => full.props.onPress());
     expect(onPressItem).toHaveBeenCalledWith(
-      expect.objectContaining({ id: 'n-bare' }),
+      expect.objectContaining({ id: 'n-full' }),
     );
     expect(texts(tree)).toContain(HOME_LONG_TITLE);
 
@@ -187,23 +179,23 @@ describe('home fixtures', () => {
     expect(texts(empty).filter(t => /\d{2}\/\d{2}\/\d{4}/.test(t))).toEqual([]);
   });
 
-  it('renders featured videos incl. live and bare items, and an empty row', () => {
+  it('renders featured videos with and without meta, and an empty row', () => {
     const tree = render(
       <HomeFeaturedVideoSection items={HOME_VIDEOS_POPULATED} />,
     );
     const all = texts(tree);
     expect(all).toEqual(
-      expect.arrayContaining(['07:15', 'Trận chung kết thử nghiệm']),
+      expect.arrayContaining(['Đang phát', 'Trận chung kết thử nghiệm']),
     );
     expect(all).toContain(HOME_LONG_TITLE);
 
     const empty = render(
       <HomeFeaturedVideoSection items={HOME_VIDEOS_EMPTY} />,
     );
-    expect(texts(empty)).not.toContain('07:15');
+    expect(texts(empty)).not.toContain('Đang phát');
   });
 
-  it('renders products with optional old price and tag, and an empty list', () => {
+  it('renders products with an optional tag, and an empty list', () => {
     const tree = render(
       <HomeProductsSection products={HOME_PRODUCTS_POPULATED} />,
     );
@@ -262,7 +254,7 @@ describe('home fixtures', () => {
 });
 
 describe('video fixtures', () => {
-  it('renders list items for vod, live and long titles, and forwards presses', () => {
+  it('renders list items for short and long titles, and forwards presses', () => {
     const onPress = jest.fn();
     VIDEO_LIST.forEach(item => {
       const tree = render(<VideoListItem item={item} onPress={onPress} />);
@@ -274,7 +266,6 @@ describe('video fixtures', () => {
     expect(onPress.mock.calls.map(([id]) => id)).toEqual(
       VIDEO_LIST.map(item => item.id),
     );
-    expect(VIDEO_LIVE.durationLabel).toBe('LIVE');
     expect(
       texts(
         render(
@@ -291,79 +282,10 @@ describe('video fixtures', () => {
   });
 
   it('searches the catalogue with padded upper-case, miss and blank queries', () => {
-    expect(
-      filterFeaturedVideos('all', VIDEO_SEARCH_QUERIES.paddedUpperCase),
-    ).toHaveLength(1);
-    expect(filterFeaturedVideos('all', VIDEO_SEARCH_QUERIES.noHit)).toEqual([]);
-    expect(filterFeaturedVideos('all', VIDEO_SEARCH_QUERIES.blank).length).toBe(
-      filterFeaturedVideos('all', '').length,
-    );
-  });
-
-  describe('playback with edge values', () => {
-    let controller: () => IVideoPlaybackController;
-
-    beforeEach(() => {
-      controller = renderHook(() =>
-        useVideoPlayback({ current: null }),
-      ).current;
-    });
-
-    it('stores a finite vod duration and zero for live or unknown duration', () => {
-      act(() =>
-        controller().handleLoad({
-          duration: PLAYBACK_DURATIONS.vod,
-        } as Parameters<IVideoPlaybackController['handleLoad']>[0]),
-      );
-      expect(controller().duration).toBe(PLAYBACK_DURATIONS.vod);
-
-      [PLAYBACK_DURATIONS.live, PLAYBACK_DURATIONS.unknown].forEach(
-        duration => {
-          act(() =>
-            controller().handleLoad({
-              duration,
-            } as Parameters<IVideoPlaybackController['handleLoad']>[0]),
-          );
-          expect(controller().duration).toBe(0);
-          expect(controller().isLoaded).toBe(true);
-        },
-      );
-    });
-
-    it('ignores invalid progress and keeps valid positions as given', () => {
-      const progress = (currentTime: number) =>
-        act(() =>
-          controller().handleProgress({
-            currentTime,
-          } as Parameters<IVideoPlaybackController['handleProgress']>[0]),
-        );
-
-      progress(PLAYBACK_POSITIONS.middle);
-      progress(PLAYBACK_POSITIONS.invalid);
-      expect(controller().currentTime).toBe(PLAYBACK_POSITIONS.middle);
-
-      progress(PLAYBACK_POSITIONS.pastEnd);
-      expect(controller().currentTime).toBe(PLAYBACK_POSITIONS.pastEnd);
-      progress(PLAYBACK_POSITIONS.start);
-      expect(controller().currentTime).toBe(PLAYBACK_POSITIONS.start);
-    });
-
-    it('recovers from an unplayable source through retry', () => {
-      expect(VIDEO_BROKEN_SOURCE.mediaUri).toBe('');
-      act(() =>
-        controller().handleError({
-          error: { errorString: 'source error' },
-        } as Parameters<IVideoPlaybackController['handleError']>[0]),
-      );
-      expect(controller().errorMessage).not.toBeNull();
-      act(() => controller().togglePaused());
-      expect(controller().paused).toBe(true);
-
-      act(() => controller().retry());
-      expect(controller().errorMessage).toBeNull();
-      expect(controller().reloadKey).toBe(1);
-      expect(controller().currentTime).toBe(0);
-    });
+    const search = (query: string) => filterVideos(VIDEO_LIST, 'Tất cả', query);
+    expect(search(VIDEO_SEARCH_QUERIES.paddedUpperCase)).toEqual([VIDEO_VOD]);
+    expect(search(VIDEO_SEARCH_QUERIES.noHit)).toEqual([]);
+    expect(search(VIDEO_SEARCH_QUERIES.blank)).toEqual(VIDEO_LIST);
   });
 });
 

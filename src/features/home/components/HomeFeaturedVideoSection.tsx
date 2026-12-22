@@ -3,10 +3,7 @@ import { AppIcon, AppPressable } from '@jujistu/ui';
 import React from 'react';
 import { Image, ScrollView, StyleSheet, Text, View } from 'react-native';
 
-import {
-  HOME_FEATURED_VIDEOS,
-  type IHomeVideoItem,
-} from '../data/home-content';
+import type { IHomeVideoItem } from '../data/home-content';
 
 const FIGMA_SECTION_WIDTH = 364;
 const VIDEO_WIDTH = 166;
@@ -32,14 +29,14 @@ export function resolveHomeFeaturedVideoGeometry(windowWidth: number) {
 }
 
 export interface IHomeFeaturedVideoSectionProps {
-  readonly items?: ReadonlyArray<IHomeVideoItem>;
+  readonly items: ReadonlyArray<IHomeVideoItem>;
   readonly onPressAll?: () => void;
   readonly onPressItem?: (item: IHomeVideoItem) => void;
 }
 
 /** Hàng video nổi bật, có link "xem tất cả"; bấm card gọi `onPressItem`. */
 export function HomeFeaturedVideoSection({
-  items = HOME_FEATURED_VIDEOS,
+  items,
   onPressAll,
   onPressItem,
 }: IHomeFeaturedVideoSectionProps) {
@@ -91,13 +88,6 @@ export function HomeFeaturedVideoSection({
                   size={18}
                 />
               </View>
-
-              {/* Badge thời lượng ở góc dưới phải, chỉ hiện khi có duration */}
-              {item.duration && (
-                <View style={styles.durationBadge}>
-                  <Text style={styles.durationText}>{item.duration}</Text>
-                </View>
-              )}
             </View>
 
             <View style={styles.infoCol}>
@@ -191,21 +181,6 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(255, 255, 255, 0.4)',
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  durationBadge: {
-    position: 'absolute',
-    right: 8,
-    bottom: 8,
-    paddingHorizontal: 6,
-    paddingVertical: 3,
-    borderRadius: 4,
-    backgroundColor: 'rgba(0, 0, 0, 0.8)',
-  },
-  durationText: {
-    color: primitiveColors.neutral[0],
-    fontSize: 11,
-    fontWeight: '700',
-    fontVariant: ['tabular-nums'],
   },
   infoCol: {
     gap: 4,

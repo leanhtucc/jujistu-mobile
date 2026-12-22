@@ -15,14 +15,14 @@ src/
 │   └── providers/         AppProviders and ApiAccessTokenBridge (token + 401 refresh wiring)
 ├── features/              user-facing capabilities, one folder per feature
 │   ├── auth/              email/password sign-in and registration, session hooks
-│   ├── home/              Home v4 screen and sections (static content)
+│   ├── home/              Home v4 screen and sections
 │   ├── athletes/          athlete list and career journey
 │   ├── tournaments/       tournament list and detail: schedule, results, medal table
 │   ├── shop/              catalogue, cart, checkout, orders
 │   ├── missions/          missions, streak, coin and gem wallet
 │   ├── tickets/           session, zone and seat selection; purchased ticket (static content)
-│   ├── notifications/     notification center (static content)
-│   └── videos/            video library, search, playback (static content)
+│   ├── notifications/     notification center: event announcements, on-device read state
+│   └── videos/            video library, search, YouTube playback
 ├── ui/                    product design system, consumed through `@jujistu/ui`
 │   ├── atoms/             smallest primitives, including AppIcon and generated glyphs
 │   ├── molecules/         compositions of atoms (sheets, tabs, toast, tooltip…)
@@ -35,13 +35,14 @@ src/
     ├── errors/            structured AppError hierarchy
     ├── hooks/             cross-feature hooks (mission tracking, transient message)
     ├── logger/            tagged logger with automatic PII/credential redaction
+    ├── utils/             small pure helpers (date formatting)
     ├── services/api/      http-client, query-client, token-manager, refresh lock, paths, mock API
     └── theme/             primitive and semantic design tokens
 ```
 
-Features currently backed by the API through a `services/` folder: auth, athletes,
-tournaments, shop, and missions. Home, videos, tickets, and notifications render
-static content from their `data/` folder.
+Features currently backed by the API through a `services/` folder: auth, home, athletes,
+tournaments, shop, missions, videos, and notifications. Tickets and the ticket section of
+Home render static content from their `data/` folder.
 
 ## Dependency direction and data flow
 
@@ -103,6 +104,8 @@ Navigation conventions and the current route contract are documented in
 - **Credential Storage**: Access and refresh tokens are stored in `react-native-keychain`
   behind the `tokenManager` abstraction. Credentials must never be stored in Redux
   or TanStack Query cache.
+- **On-device preferences**: Non-sensitive state that must survive a restart (read
+  notification ids) uses AsyncStorage inside the owning feature's `services/` (ADR 0023).
 
 ## Import aliases
 

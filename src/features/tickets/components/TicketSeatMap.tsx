@@ -4,8 +4,9 @@ import {
   radius,
   semanticColors,
 } from '@jujistu/shared/theme';
+import { AppPressable } from '@jujistu/ui';
 import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
 import type { IZoneAvailability, TZoneId } from '../types/ticket.types';
 
@@ -60,7 +61,7 @@ function ZoneButton({
   const colors = zoneColors(item);
 
   return (
-    <Pressable
+    <AppPressable
       accessibilityLabel={`${item.zone.name}, ${item.stateLabel}`}
       accessibilityRole="button"
       accessibilityState={{ selected: item.selected, disabled: item.soldOut }}
@@ -78,7 +79,7 @@ function ZoneButton({
       testID={`ticket-zone-${item.zone.id}`}
     >
       {children}
-    </Pressable>
+    </AppPressable>
   );
 }
 

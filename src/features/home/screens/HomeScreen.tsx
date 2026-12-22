@@ -1,13 +1,22 @@
 // Màn Home: ghép các section (header, hero, lối tắt, giải đấu, vé, video, VĐV, shop, tin tức).
 // Luồng: MainNavigator -> HomeScreen (file này) -> các section trong `../components`.
-// Không giữ remote state và không tự điều hướng: mọi lần chạm báo lên qua `onPress*`.
+// Dữ liệu lấy qua `useHome`; không tự điều hướng: mọi lần chạm báo lên qua `onPress*`.
 import {
   selectResponsiveValue,
   useResponsive,
 } from '@jujistu/shared/constants/responsive';
 import { primitiveColors } from '@jujistu/shared/theme';
+import { AppButton } from '@jujistu/ui';
+import { formatDate } from '@jujistu/shared/utils/format-date';
 import React, { useCallback, useEffect, useState } from 'react';
-import { Image, ScrollView, StyleSheet, View } from 'react-native';
+import {
+  ActivityIndicator,
+  Image,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type {
@@ -16,6 +25,7 @@ import type {
   THomeMode,
   IHomeNewsItem,
   IHomeProductHighlight,
+  IHomeRecentRecap,
   IHomeShortcut,
   IHomeUpcomingTournament,
   IHomeVideoItem,
@@ -36,6 +46,26 @@ import { HomeProductsSection } from '../components/HomeProductsSection';
 import { HomeQuickActions } from '../components/HomeQuickActions';
 import { HomeRecentRecapCard } from '../components/HomeRecentRecapCard';
 import { HomeUpcomingTournamentCard } from '../components/HomeUpcomingTournamentCard';
+import { useHome } from '../hooks/use-home';
+
+const WEEKDAYS = [
+  'CHỦ NHẬT',
+  'THỨ HAI',
+  'THỨ BA',
+  'THỨ TƯ',
+  'THỨ NĂM',
+  'THỨ SÁU',
+  'THỨ BẢY',
+];
+
+/** Dòng ngày ở header, ví dụ `THỨ TƯ · 07/10`. */
+function todayLabel(): string {
+  const now = new Date();
+  return `${WEEKDAYS[now.getDay()]} · ${formatDate(now.toISOString()).slice(
+    0,
+    5,
+  )}`;
+}
 
 export interface IHomeScreenProps {
   readonly coinBalance?: number;
@@ -45,24 +75,20 @@ export interface IHomeScreenProps {
   readonly onLogout?: () => void;
   readonly onPressAllNews?: () => void;
   readonly onPressAllVideos?: () => void;
-  readonly onPressAthlete?: (name: string) => void;
-  readonly onPressAthleteJourney?: (athlete: IHomeAthleteSpotlight) => void;
+  readonly onPressAthlete?: (athlete: IHomeAthleteSpotlight) => void;
   readonly onPressChooseSeat?: (session: ITicketSession) => void;
   readonly onPressCoins?: () => void;
   readonly onPressHeroSlide?: (slide: IHomeHeroSlide) => void;
-  readonly onPressLive?: () => void;
   readonly onPressNews?: (item: IHomeNewsItem) => void;
   readonly onPressNotifications?: () => void;
   readonly onPressProduct?: (product: IHomeProductHighlight) => void;
-  readonly onPressResults?: () => void;
+  readonly onPressResults?: (recap: IHomeRecentRecap) => void;
   readonly onPressSchedule?: () => void;
   readonly onPressShop?: () => void;
-  readonly onPressShortcut?: (shortcut: IHomeShortcut) => void;
   readonly onPressTickets?: () => void;
   readonly onPressTournament?: (tournament: IHomeUpcomingTournament) => void;
   readonly onPressVideo?: (item: IHomeVideoItem) => void;
   readonly onReady?: () => void;
-  readonly onToggleRemind?: (reminded: boolean) => void;
   readonly user?: {
     readonly avatarUrl?: string | null;
     readonly displayName: string;
@@ -82,27 +108,26 @@ export function HomeScreen({
   onPressAllNews,
   onPressAllVideos,
   onPressAthlete,
-  onPressAthleteJourney,
   onPressChooseSeat,
   onPressCoins,
   onPressHeroSlide,
-  onPressLive: _onPressLive,
   onPressNews,
   onPressNotifications,
   onPressProduct,
   onPressResults,
   onPressSchedule,
   onPressShop,
-  onPressShortcut,
   onPressTickets,
   onPressTournament,
   onPressVideo,
   onReady,
-  onToggleRemind,
   user,
 }: IHomeScreenProps) {
   const insets = useSafeAreaInsets();
   const responsive = useResponsive();
+  const home = useHome();
+  const { feed } = home;
+  const recap = feed?.recap;
   // `user === null` nghĩa là khách chưa đăng nhập; `undefined` vẫn coi là đã đăng nhập
   const isGuest = user === null;
   // Tablet hoặc landscape dùng ảnh nền riêng, hiển thị dạng contain
@@ -143,27 +168,15 @@ export function HomeScreen({
     }
   }, [backgroundSettled, criticalContentSettled, hasLayout, onReady]);
 
-  // Chuyển lối tắt thành callback cụ thể (lịch giải, kết quả, vé, video) khi không có handler chung
+  // Chuyển lối tắt thành callback cụ thể; chưa có giải nào kết thúc thì "Kết quả" mở danh sách giải
   const handleShortcutPress = useCallback(
     (shortcut: IHomeShortcut) => {
-      // Đã có handler chung thì handler đó lo điều hướng; gọi thêm handler riêng
-      // sẽ đẩy cùng một màn hai lần
-      if (onPressShortcut) {
-        onPressShortcut(shortcut);
-        return;
-      }
-      if (shortcut.key === 'tournaments') onPressSchedule?.();
-      else if (shortcut.key === 'results') onPressResults?.();
+      if (shortcut.key === 'results' && recap) onPressResults?.(recap);
       else if (shortcut.key === 'tickets') onPressTickets?.();
       else if (shortcut.key === 'videos') onPressAllVideos?.();
+      else onPressSchedule?.();
     },
-    [
-      onPressAllVideos,
-      onPressResults,
-      onPressSchedule,
-      onPressShortcut,
-      onPressTickets,
-    ],
+    [onPressAllVideos, onPressResults, onPressSchedule, onPressTickets, recap],
   );
 
   return (
@@ -194,6 +207,7 @@ export function HomeScreen({
         ) : (
           <HomeHeader
             coinBalance={coinBalance}
+            dateText={todayLabel()}
             hasUnreadNotifications={hasUnreadNotifications}
             onOpenCoins={onPressCoins}
             onLogout={onLogout}
@@ -207,24 +221,49 @@ export function HomeScreen({
           <HomeQuickActions onPressAction={handleShortcutPress} />
         </View>
 
-        {/* 2. Giải đấu sắp tới (đếm ngược) */}
-        <View style={{ marginTop: sectionSpacing.card }}>
-          <HomeUpcomingTournamentCard
-            onPressTournament={onPressTournament ?? onPressSchedule}
-            onToggleRemind={onToggleRemind}
+        {home.isLoading ? (
+          <ActivityIndicator
+            accessibilityLabel="Đang tải trang chủ"
+            color={primitiveColors.orange[500]}
+            style={{ marginTop: sectionSpacing.card }}
           />
-        </View>
+        ) : null}
+        {home.isError ? (
+          <View style={[styles.error, { marginTop: sectionSpacing.card }]}>
+            <Text accessibilityRole="alert" style={styles.errorText}>
+              Không tải được nội dung trang chủ.
+            </Text>
+            <AppButton label="Thử lại" onPress={home.retry} size="md" />
+          </View>
+        ) : null}
+
+        {/* 2. Giải đấu sắp tới (đếm ngược) */}
+        {feed?.upcoming ? (
+          <View style={{ marginTop: sectionSpacing.card }}>
+            <HomeUpcomingTournamentCard
+              onPressTournament={onPressTournament}
+              tournament={feed.upcoming}
+            />
+          </View>
+        ) : null}
 
         {/* 3. Tổng kết giải vừa kết thúc */}
-        <View style={{ marginTop: sectionSpacing.card }}>
-          <HomeRecentRecapCard onPressResults={onPressResults} />
-        </View>
+        {recap ? (
+          <View style={{ marginTop: sectionSpacing.card }}>
+            <HomeRecentRecapCard
+              onPressResults={onPressResults}
+              recap={recap}
+            />
+          </View>
+        ) : null}
 
-        {/* 4. Carousel hero; ảnh đầu tải xong là điều kiện sẵn sàng của màn */}
+        {/* 4. Carousel hero; đổi key khi banner từ server thay slide dự phòng để về lại slide đầu */}
         <View style={{ marginTop: sectionSpacing.card }}>
           <HomeHeroCarousel
+            key={home.slides[0].id}
             onInitialImageSettled={() => setCriticalContentSettled(true)}
             onPressSlide={onPressHeroSlide}
+            slides={home.slides}
           />
         </View>
 
@@ -239,38 +278,47 @@ export function HomeScreen({
         </View>
 
         {/* 6. Video phát lại và highlight */}
-        <View style={{ marginTop: sectionSpacing.section }}>
-          <HomeFeaturedVideoSection
-            onPressAll={onPressAllVideos}
-            onPressItem={onPressVideo}
-          />
-        </View>
+        {feed?.videos.length ? (
+          <View style={{ marginTop: sectionSpacing.section }}>
+            <HomeFeaturedVideoSection
+              items={feed.videos}
+              onPressAll={onPressAllVideos}
+              onPressItem={onPressVideo}
+            />
+          </View>
+        ) : null}
 
-        {/* 7. VĐV nổi bật; báo cả hành trình lẫn tên VĐV */}
-        <View style={{ marginTop: sectionSpacing.section }}>
-          <HomeAthleteSpotlightCard
-            onPressJourney={ath => {
-              onPressAthleteJourney?.(ath);
-              onPressAthlete?.(ath.name);
-            }}
-          />
-        </View>
+        {/* 7. VĐV nổi bật */}
+        {feed?.spotlight ? (
+          <View style={{ marginTop: sectionSpacing.section }}>
+            <HomeAthleteSpotlightCard
+              onPressJourney={onPressAthlete}
+              spotlight={feed.spotlight}
+            />
+          </View>
+        ) : null}
 
         {/* 8. Sản phẩm từ shop */}
-        <View style={{ marginTop: sectionSpacing.section }}>
-          <HomeProductsSection
-            onOpenShop={onPressShop}
-            onSelectProduct={onPressProduct}
-          />
-        </View>
+        {home.products.length ? (
+          <View style={{ marginTop: sectionSpacing.section }}>
+            <HomeProductsSection
+              onOpenShop={onPressShop}
+              onSelectProduct={onPressProduct}
+              products={home.products}
+            />
+          </View>
+        ) : null}
 
         {/* 9. Tin tức */}
-        <View style={{ marginTop: sectionSpacing.section }}>
-          <HomeNewsSection
-            onPressAll={onPressAllNews}
-            onPressItem={onPressNews}
-          />
-        </View>
+        {feed?.news.length ? (
+          <View style={{ marginTop: sectionSpacing.section }}>
+            <HomeNewsSection
+              news={feed.news}
+              onPressAll={onPressAllNews}
+              onPressItem={onPressNews}
+            />
+          </View>
+        ) : null}
       </ScrollView>
     </View>
   );
@@ -289,6 +337,15 @@ const styles = StyleSheet.create({
   },
   content: {
     paddingBottom: 48,
+  },
+  error: {
+    alignItems: 'center',
+    gap: 12,
+    paddingHorizontal: 16,
+  },
+  errorText: {
+    color: primitiveColors.neutral[300],
+    fontSize: 14,
   },
   hiddenBackground: {
     position: 'absolute',

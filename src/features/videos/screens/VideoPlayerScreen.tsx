@@ -10,8 +10,9 @@ import React from 'react';
 import { Image, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { VideoPlaybackSurface } from '../components/VideoPlaybackSurface';
-import { getFeaturedVideo } from '../data/video-content';
+import { VideoListState } from '../components/VideoListState';
+import { YouTubePlayer } from '../components/YouTubePlayer';
+import { useCountVideoView, useVideos } from '../hooks/use-videos';
 
 const currentAppLogo = require('../../../../assets/app/LogoApp.png');
 
@@ -20,7 +21,7 @@ export interface IVideoPlayerScreenProps {
   readonly videoId: string;
 }
 
-/** Màn phát video theo `videoId` trong VideoPlaybackSurface; báo "Video không tồn tại" nếu không tìm thấy. */
+/** Màn phát video theo `videoId` bằng trình phát YouTube; báo "Video không tồn tại" nếu không tìm thấy. */
 export function VideoPlayerScreen({
   onBack,
   videoId,
@@ -33,7 +34,9 @@ export function VideoPlayerScreen({
     maxScale: 1.35,
     roundToPixel: false,
   });
-  const video = getFeaturedVideo(videoId);
+  const library = useVideos();
+  const video = library.videos.find(item => item.id === videoId);
+  useCountVideoView(video?.id);
   // Video được tính cho nhiệm vụ xem video sau khi mở đủ 30 giây
   useTrackMission('WATCH_VIDEO', video ? `video:${videoId}` : null, 30_000);
 
@@ -47,7 +50,7 @@ export function VideoPlayerScreen({
       />
       {video ? (
         <View style={[styles.content, { width: contentWidth }]}>
-          <VideoPlaybackSurface video={video} />
+          <YouTubePlayer title={video.title} youtubeId={video.youtubeId} />
           <View style={styles.metadata}>
             <Text
               accessibilityRole="header"
@@ -84,15 +87,18 @@ export function VideoPlayerScreen({
                   },
                 ]}
               >
-                {video.channelName}
+                {video.publishedAt}
               </Text>
             </View>
           </View>
         </View>
       ) : (
-        <View accessibilityRole="alert" style={styles.notFound}>
-          <Text style={styles.notFoundText}>Video không tồn tại.</Text>
-        </View>
+        <VideoListState
+          emptyText="Video không tồn tại."
+          isError={library.isError}
+          isLoading={library.isLoading}
+          onRetry={library.retry}
+        />
       )}
     </View>
   );
@@ -124,15 +130,6 @@ const styles = StyleSheet.create({
     height: 28,
   },
   channel: {
-    ...typography.body.md,
-    color: semanticColors.text.secondary,
-  },
-  notFound: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  notFoundText: {
     ...typography.body.md,
     color: semanticColors.text.secondary,
   },

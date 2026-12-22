@@ -42,7 +42,7 @@ import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import React, { useCallback, useEffect, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Linking, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
@@ -84,7 +84,8 @@ function MainNavigationContent({
     useNavigation<NativeStackNavigationProp<TMainStackParamList>>();
   const [activeTab, setActiveTab] =
     useState<TBottomNavigationProductKey>('home');
-  const notifications = useNotifications();
+  // Chuông chỉ có ở header của người đã đăng nhập nên khách không cần tải thông báo
+  const notifications = useNotifications(!!user);
   // Tab đã ghé thăm vẫn được giữ mounted và chỉ bị ẩn, nên state của nó (tiến độ
   // nhiệm vụ, giỏ hàng, vị trí cuộn, bộ lọc) không mất khi chuyển tab.
   const [visited, setVisited] = useState<
@@ -111,7 +112,18 @@ function MainNavigationContent({
       </View>
     ) : null;
 
-  // Điều hướng theo đích của thông báo: giải đấu mở màn chi tiết, còn lại đổi sang tab tương ứng
+  const openTournament = (
+    tournamentId: string,
+    initialTab?: 'Lịch thi đấu' | 'Kết quả',
+  ) =>
+    mainNavigation.navigate(MAIN_ROUTES.TOURNAMENT_DETAIL, {
+      tournamentId,
+      initialTab,
+    });
+  const openAthlete = (athleteId: string) =>
+    mainNavigation.navigate(MAIN_ROUTES.ATHLETE_JOURNEY, { athleteId });
+
+  // Điều hướng theo đích của thông báo: hồ sơ VĐV hoặc màn chi tiết giải ở tab tương ứng
   const handleNotificationTarget = useCallback(
     (target: TNotificationTarget) => {
       if (target.type === 'tournament') {
@@ -120,7 +132,9 @@ function MainNavigationContent({
           initialTab: target.tab,
         });
       } else {
-        setActiveTab(target.type === 'missions' ? 'mission' : 'shop');
+        mainNavigation.navigate(MAIN_ROUTES.ATHLETE_JOURNEY, {
+          athleteId: target.athleteId,
+        });
       }
     },
     [mainNavigation],
@@ -160,72 +174,36 @@ function MainNavigationContent({
             hasUnreadNotifications={notifications.hasUnread}
             onLogin={handleLogin}
             onLogout={() => setLogoutConfirmVisible(true)}
-            // Bài tin tức: tin về VĐV mở hành trình VĐV, các tin còn lại mở chi tiết giải đấu
+            // Bài tin tức: tin về VĐV mở hành trình VĐV, các tin còn lại mở giải đấu của tin
             onPressNews={item => {
-              if (item.id === 'news-ath-da') {
-                mainNavigation.navigate(MAIN_ROUTES.ATHLETE_JOURNEY, {
-                  athleteId: 'Trần Đức Anh',
-                });
-              } else {
-                mainNavigation.navigate(MAIN_ROUTES.TOURNAMENT_DETAIL, {
-                  tournamentId: item.id === 'news-hn26' ? 'hn' : 'nat26',
-                  initialTab: item.id === 'news-hn26' ? undefined : 'Tổng sắp',
-                });
+              if (item.athleteId) {
+                openAthlete(item.athleteId);
+              } else if (item.tournamentId) {
+                openTournament(
+                  item.tournamentId,
+                  item.isResult ? 'Kết quả' : undefined,
+                );
               }
             }}
             onPressNotifications={notifications.open}
             onPressProduct={() => setActiveTab('shop')}
-            onPressResults={() =>
-              mainNavigation.navigate(MAIN_ROUTES.TOURNAMENT_DETAIL, {
-                tournamentId: 'nat26',
-                initialTab: 'Kết quả',
-              })
-            }
-            onPressTournament={() =>
-              mainNavigation.navigate(MAIN_ROUTES.TOURNAMENT_DETAIL, {
-                tournamentId: 'hn',
-              })
-            }
+            onPressResults={recap => openTournament(recap.id, 'Kết quả')}
+            onPressTournament={tournament => openTournament(tournament.id)}
             onPressAllVideos={() => mainNavigation.navigate(MAIN_ROUTES.VIDEOS)}
-            onPressAthlete={() =>
-              mainNavigation.navigate(MAIN_ROUTES.ATHLETE_JOURNEY, {
-                athleteId: 'Trần Đức Anh',
-              })
-            }
+            onPressAthlete={athlete => openAthlete(athlete.id)}
             onPressCoins={() => setActiveTab('mission')}
-            // Slide hero: điều hướng theo actionType (shop, VĐV, video)
-            onPressHeroSlide={slide => {
-              if (slide.actionType === 'shop') setActiveTab('shop');
-              else if (slide.actionType === 'athlete')
-                mainNavigation.navigate(MAIN_ROUTES.ATHLETE_JOURNEY, {
-                  athleteId: 'Trần Đức Anh',
-                });
-              else if (slide.actionType === 'youtube')
+            // Slide hero: điều hướng theo link ban tổ chức gắn cho banner
+            onPressHeroSlide={({ link }) => {
+              if (link?.type === 'shop') setActiveTab('shop');
+              else if (link?.type === 'videos')
                 mainNavigation.navigate(MAIN_ROUTES.VIDEOS);
+              else if (link?.type === 'athlete') openAthlete(link.id);
+              else if (link?.type === 'tournament') openTournament(link.id);
+              else if (link?.type === 'url')
+                Linking.openURL(link.url).catch(() => undefined);
             }}
-            onPressLive={() => mainNavigation.navigate(MAIN_ROUTES.VIDEOS)}
-            onPressSchedule={() =>
-              mainNavigation.navigate(MAIN_ROUTES.TOURNAMENT_DETAIL, {
-                tournamentId: 'nat26',
-                initialTab: 'Lịch thi đấu',
-              })
-            }
+            onPressSchedule={() => setActiveTab('tournament')}
             onPressShop={() => setActiveTab('shop')}
-            // Lối tắt: đổi tab giải đấu hoặc mở màn kết quả, vé, video
-            onPressShortcut={shortcut => {
-              if (shortcut.key === 'tournaments') setActiveTab('tournament');
-              else if (shortcut.key === 'results')
-                mainNavigation.navigate(MAIN_ROUTES.TOURNAMENT_DETAIL, {
-                  tournamentId: 'nat26',
-                  initialTab: 'Kết quả',
-                });
-              else if (shortcut.key === 'tickets')
-                mainNavigation.navigate(MAIN_ROUTES.TICKETS, {
-                  tournamentId: 'nat26',
-                });
-              else if (shortcut.key === 'videos')
-                mainNavigation.navigate(MAIN_ROUTES.VIDEOS);
-            }}
             onPressTickets={() =>
               mainNavigation.navigate(MAIN_ROUTES.TICKETS, {
                 tournamentId: 'nat26',
@@ -247,6 +225,9 @@ function MainNavigationContent({
             <ShopScreen
               onCheckout={() =>
                 mainNavigation.navigate(MAIN_ROUTES.SHOP_CHECKOUT)
+              }
+              onOpenOrders={() =>
+                mainNavigation.navigate(MAIN_ROUTES.SHOP_ORDERS)
               }
             />
           </SignInGate>,
@@ -300,8 +281,11 @@ function MainNavigationContent({
       />
       <View style={[styles.bottomInset, { height: insets.bottom }]} />
       <NotificationCenter
+        isError={notifications.isError}
+        isLoading={notifications.isLoading}
         items={notifications.items}
         onClose={notifications.close}
+        onRetry={notifications.retry}
         onSelect={item => notifications.select(item, handleNotificationTarget)}
         visible={notifications.isOpen}
       />
@@ -365,6 +349,7 @@ export function MainNavigator({ onLogin, onReady, user }: IMainNavigatorProps) {
             <ShopScreen
               onBack={() => navigation.goBack()}
               onCheckout={() => navigation.navigate(MAIN_ROUTES.SHOP_CHECKOUT)}
+              onOpenOrders={() => navigation.navigate(MAIN_ROUTES.SHOP_ORDERS)}
             />
           </SignInGate>
         )}

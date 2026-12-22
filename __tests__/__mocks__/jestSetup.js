@@ -5,31 +5,10 @@ jest.mock('react-native-reanimated', () => {
   return reanimatedMock;
 });
 
-jest.mock('react-native-video', () => {
-  const React = require('react');
-  const { View } = require('react-native');
-
-  const MockVideo = React.forwardRef((props, ref) => {
-    React.useImperativeHandle(ref, () => ({
-      dismissFullscreenPlayer: jest.fn(),
-      pause: jest.fn(),
-      presentFullscreenPlayer: jest.fn(),
-      resume: jest.fn(),
-      seek: jest.fn(),
-      setFullScreen: jest.fn(),
-      setSource: jest.fn(),
-      setVolume: jest.fn(),
-    }));
-
-    return React.createElement(View, { ...props, testID: 'native-video' });
-  });
-
-  return {
-    __esModule: true,
-    default: MockVideo,
-    Video: MockVideo,
-  };
-});
-
 // The WebView native module does not exist under Jest.
 jest.mock('react-native-webview', () => ({ WebView: 'WebView' }));
+
+// Module native lưu trữ không có trong Jest; dùng bản lưu trong bộ nhớ của thư viện.
+jest.mock('@react-native-async-storage/async-storage', () =>
+  require('@react-native-async-storage/async-storage/jest/async-storage-mock'),
+);

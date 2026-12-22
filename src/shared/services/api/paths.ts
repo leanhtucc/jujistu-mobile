@@ -38,6 +38,21 @@ export const TOURNAMENT_API_PATHS = {
   events: '/api/competition/public/events',
   schedule: (id: string) =>
     `/api/competition/public/events/${encodeURIComponent(id)}/schedule`,
+  results: (id: string) =>
+    `/api/competition/public/events/${encodeURIComponent(id)}/results`,
+  announcements: (id: string) =>
+    `/api/competition/public/events/${encodeURIComponent(id)}/announcements`,
+} as const;
+
+export const HOME_API_PATHS = {
+  feed: '/api/competition/public/home',
+  banners: '/api/competition/public/banners',
+} as const;
+
+export const VIDEO_API_PATHS = {
+  videos: '/api/competition/public/videos',
+  view: (id: string) =>
+    `/api/competition/public/videos/${encodeURIComponent(id)}/view`,
 } as const;
 
 export const ATHLETE_API_PATHS = {

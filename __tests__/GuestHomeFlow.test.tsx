@@ -3,10 +3,13 @@ import { GuestAccountHeader } from '@jujistu/features/home/components/GuestAccou
 import { HomeHeader } from '@jujistu/features/home/components/HomeHeader';
 import { HomeHeroCarousel } from '../src/features/home/components/HomeHeroCarousel';
 import { tokenManager } from '../src/shared/services/api/token-manager';
+import { QueryClientProvider } from '@tanstack/react-query';
 import React from 'react';
 import ReactTestRenderer, { act } from 'react-test-renderer';
 import { Text } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+
+import { createHomeQueryClient } from './__mocks__/data/home';
 
 const metrics = {
   frame: { x: 0, y: 0, width: 390, height: 843 },
@@ -26,9 +29,11 @@ describe('GuestHomeFlow — Complete Guest Home & Auth Flow', () => {
     let tree!: ReactTestRenderer.ReactTestRenderer;
     act(() => {
       tree = ReactTestRenderer.create(
-        <SafeAreaProvider initialMetrics={metrics}>
-          <HomeScreen user={null} />
-        </SafeAreaProvider>,
+        <QueryClientProvider client={createHomeQueryClient()}>
+          <SafeAreaProvider initialMetrics={metrics}>
+            <HomeScreen user={null} />
+          </SafeAreaProvider>
+        </QueryClientProvider>,
       );
     });
 
@@ -45,9 +50,11 @@ describe('GuestHomeFlow — Complete Guest Home & Auth Flow', () => {
     let tree!: ReactTestRenderer.ReactTestRenderer;
     act(() => {
       tree = ReactTestRenderer.create(
-        <SafeAreaProvider initialMetrics={metrics}>
-          <HomeScreen user={null} />
-        </SafeAreaProvider>,
+        <QueryClientProvider client={createHomeQueryClient()}>
+          <SafeAreaProvider initialMetrics={metrics}>
+            <HomeScreen user={null} />
+          </SafeAreaProvider>
+        </QueryClientProvider>,
       );
     });
 
@@ -67,9 +74,11 @@ describe('GuestHomeFlow — Complete Guest Home & Auth Flow', () => {
     let tree!: ReactTestRenderer.ReactTestRenderer;
     act(() => {
       tree = ReactTestRenderer.create(
-        <SafeAreaProvider initialMetrics={metrics}>
-          <HomeScreen onLogin={handleLogin} user={null} />
-        </SafeAreaProvider>,
+        <QueryClientProvider client={createHomeQueryClient()}>
+          <SafeAreaProvider initialMetrics={metrics}>
+            <HomeScreen onLogin={handleLogin} user={null} />
+          </SafeAreaProvider>
+        </QueryClientProvider>,
       );
     });
 
@@ -86,9 +95,11 @@ describe('GuestHomeFlow — Complete Guest Home & Auth Flow', () => {
     let tree!: ReactTestRenderer.ReactTestRenderer;
     act(() => {
       tree = ReactTestRenderer.create(
-        <SafeAreaProvider initialMetrics={metrics}>
-          <HomeScreen user={null} />
-        </SafeAreaProvider>,
+        <QueryClientProvider client={createHomeQueryClient()}>
+          <SafeAreaProvider initialMetrics={metrics}>
+            <HomeScreen user={null} />
+          </SafeAreaProvider>
+        </QueryClientProvider>,
       );
     });
 
@@ -102,9 +113,11 @@ describe('GuestHomeFlow — Complete Guest Home & Auth Flow', () => {
     let tree!: ReactTestRenderer.ReactTestRenderer;
     act(() => {
       tree = ReactTestRenderer.create(
-        <SafeAreaProvider initialMetrics={metrics}>
-          <HomeScreen user={null} />
-        </SafeAreaProvider>,
+        <QueryClientProvider client={createHomeQueryClient()}>
+          <SafeAreaProvider initialMetrics={metrics}>
+            <HomeScreen user={null} />
+          </SafeAreaProvider>
+        </QueryClientProvider>,
       );
     });
 
@@ -114,9 +127,7 @@ describe('GuestHomeFlow — Complete Guest Home & Auth Flow', () => {
       .filter(v => typeof v === 'string');
 
     expect(texts).toContain('Tin tức');
-    expect(texts).toContain(
-      'Thái Nguyên nhất toàn đoàn Giải vô địch Quốc gia 2026',
-    );
+    expect(texts).toContain('Tin thử nghiệm đầy đủ');
 
     act(() => tree.unmount());
   });
@@ -125,9 +136,11 @@ describe('GuestHomeFlow — Complete Guest Home & Auth Flow', () => {
     let tree!: ReactTestRenderer.ReactTestRenderer;
     act(() => {
       tree = ReactTestRenderer.create(
-        <SafeAreaProvider initialMetrics={metrics}>
-          <HomeScreen user={null} />
-        </SafeAreaProvider>,
+        <QueryClientProvider client={createHomeQueryClient()}>
+          <SafeAreaProvider initialMetrics={metrics}>
+            <HomeScreen user={null} />
+          </SafeAreaProvider>
+        </QueryClientProvider>,
       );
     });
 
@@ -146,11 +159,13 @@ describe('GuestHomeFlow — Complete Guest Home & Auth Flow', () => {
     let tree!: ReactTestRenderer.ReactTestRenderer;
     act(() => {
       tree = ReactTestRenderer.create(
-        <SafeAreaProvider initialMetrics={metrics}>
-          <HomeScreen
-            user={{ displayName: 'Võ sĩ Jujitsu', avatarUrl: null }}
-          />
-        </SafeAreaProvider>,
+        <QueryClientProvider client={createHomeQueryClient()}>
+          <SafeAreaProvider initialMetrics={metrics}>
+            <HomeScreen
+              user={{ displayName: 'Võ sĩ Jujitsu', avatarUrl: null }}
+            />
+          </SafeAreaProvider>
+        </QueryClientProvider>,
       );
     });
 
@@ -169,14 +184,16 @@ describe('GuestHomeFlow — Complete Guest Home & Auth Flow', () => {
     let tree!: ReactTestRenderer.ReactTestRenderer;
     act(() => {
       tree = ReactTestRenderer.create(
-        <SafeAreaProvider initialMetrics={metrics}>
-          <HomeScreen
-            user={{
-              displayName: 'Nguyễn Văn A',
-              avatarUrl: 'https://example.test/avatar.png',
-            }}
-          />
-        </SafeAreaProvider>,
+        <QueryClientProvider client={createHomeQueryClient()}>
+          <SafeAreaProvider initialMetrics={metrics}>
+            <HomeScreen
+              user={{
+                displayName: 'Nguyễn Văn A',
+                avatarUrl: 'https://example.test/avatar.png',
+              }}
+            />
+          </SafeAreaProvider>
+        </QueryClientProvider>,
       );
     });
 
@@ -193,14 +210,16 @@ describe('GuestHomeFlow — Complete Guest Home & Auth Flow', () => {
     let tree!: ReactTestRenderer.ReactTestRenderer;
     act(() => {
       tree = ReactTestRenderer.create(
-        <SafeAreaProvider initialMetrics={metrics}>
-          <HomeScreen
-            user={{
-              displayName: 'Nguyễn Văn A',
-              avatarUrl: null,
-            }}
-          />
-        </SafeAreaProvider>,
+        <QueryClientProvider client={createHomeQueryClient()}>
+          <SafeAreaProvider initialMetrics={metrics}>
+            <HomeScreen
+              user={{
+                displayName: 'Nguyễn Văn A',
+                avatarUrl: null,
+              }}
+            />
+          </SafeAreaProvider>
+        </QueryClientProvider>,
       );
     });
 
@@ -210,9 +229,11 @@ describe('GuestHomeFlow — Complete Guest Home & Auth Flow', () => {
     // Simulate logout (user -> null)
     act(() => {
       tree.update(
-        <SafeAreaProvider initialMetrics={metrics}>
-          <HomeScreen user={null} />
-        </SafeAreaProvider>,
+        <QueryClientProvider client={createHomeQueryClient()}>
+          <SafeAreaProvider initialMetrics={metrics}>
+            <HomeScreen user={null} />
+          </SafeAreaProvider>
+        </QueryClientProvider>,
       );
     });
 
@@ -229,9 +250,11 @@ describe('GuestHomeFlow — Complete Guest Home & Auth Flow', () => {
     let tree!: ReactTestRenderer.ReactTestRenderer;
     act(() => {
       tree = ReactTestRenderer.create(
-        <SafeAreaProvider initialMetrics={metrics}>
-          <HomeScreen user={null} />
-        </SafeAreaProvider>,
+        <QueryClientProvider client={createHomeQueryClient()}>
+          <SafeAreaProvider initialMetrics={metrics}>
+            <HomeScreen user={null} />
+          </SafeAreaProvider>
+        </QueryClientProvider>,
       );
     });
 

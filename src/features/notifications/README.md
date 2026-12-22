@@ -1,9 +1,17 @@
 # notifications
 
-Notification centre bottom sheet, opened from the Home bell.
+Notification centre bottom sheet, opened from the Home bell (ADR-0023).
 
-- `useNotifications` holds `isOpen` and `hasUnread` (cleared when the centre opens).
+```text
+MainNavigator -> useNotifications -> notification-service -> GET /public/events
+                        |                                    GET /public/events/:id/announcements
+                        -> read-id-storage -> AsyncStorage (ids already read)
+```
+
+- `useNotifications(enabled)` merges the announcements of live, upcoming and recently ended
+  events, newest first, up to 50. Guests have no bell, so the shell passes `false`.
+- `hasUnread` is true while an item's id is not stored as read. Opening the centre reloads
+  the list and marks everything shown as read.
 - `select(item, onNavigate)` closes the sheet and reports `item.target`; the app shell
   maps the target to a route (`handleNotificationTarget` in `MainNavigator.tsx`).
-- `NotificationCenter` is a pure view with an empty state.
-- **Mock seam (ADR-0019):** items come from `data/notification-content.ts`.
+- `NotificationCenter` is a pure view with loading, error and empty states.

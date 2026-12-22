@@ -1,8 +1,11 @@
 import { HomeScreen } from '@jujistu/features/home';
+import { QueryClientProvider } from '@tanstack/react-query';
 import React from 'react';
 import ReactTestRenderer, { act } from 'react-test-renderer';
 import { Image, Text, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+
+import { createHomeQueryClient } from './__mocks__/data/home';
 
 const metrics = {
   frame: { x: 0, y: 0, width: 390, height: 843 },
@@ -23,14 +26,16 @@ describe('HomeScreen composition', () => {
 
     act(() => {
       tree = ReactTestRenderer.create(
-        <SafeAreaProvider initialMetrics={metrics}>
-          <HomeScreen
-            user={{
-              displayName: 'Mardust Vuong',
-              avatarUrl: null,
-            }}
-          />
-        </SafeAreaProvider>,
+        <QueryClientProvider client={createHomeQueryClient()}>
+          <SafeAreaProvider initialMetrics={metrics}>
+            <HomeScreen
+              user={{
+                displayName: 'Mardust Vuong',
+                avatarUrl: null,
+              }}
+            />
+          </SafeAreaProvider>
+        </QueryClientProvider>,
       );
     });
 
@@ -41,7 +46,7 @@ describe('HomeScreen composition', () => {
 
     expect(text).toEqual(
       expect.arrayContaining([
-        'THỨ TƯ · 07/10',
+        expect.stringMatching(/^(THỨ|CHỦ) .* · \d{2}\/\d{2}$/),
         '12.500',
         'Lịch giải',
         'Phát lại & highlight',
@@ -60,12 +65,14 @@ describe('HomeScreen composition', () => {
 
     act(() => {
       tree = ReactTestRenderer.create(
-        <SafeAreaProvider initialMetrics={metrics}>
-          <HomeScreen
-            onReady={onReady}
-            user={{ displayName: 'Mardust Vuong', avatarUrl: null }}
-          />
-        </SafeAreaProvider>,
+        <QueryClientProvider client={createHomeQueryClient()}>
+          <SafeAreaProvider initialMetrics={metrics}>
+            <HomeScreen
+              onReady={onReady}
+              user={{ displayName: 'Mardust Vuong', avatarUrl: null }}
+            />
+          </SafeAreaProvider>
+        </QueryClientProvider>,
       );
     });
 
@@ -114,16 +121,18 @@ describe('HomeScreen composition', () => {
 
     act(() => {
       tree = ReactTestRenderer.create(
-        <SafeAreaProvider
-          initialMetrics={{
-            frame: { x: 0, y: 0, width: 1280, height: 800 },
-            insets: { top: 24, right: 0, bottom: 20, left: 0 },
-          }}
-        >
-          <HomeScreen
-            user={{ displayName: 'Mardust Vuong', avatarUrl: null }}
-          />
-        </SafeAreaProvider>,
+        <QueryClientProvider client={createHomeQueryClient()}>
+          <SafeAreaProvider
+            initialMetrics={{
+              frame: { x: 0, y: 0, width: 1280, height: 800 },
+              insets: { top: 24, right: 0, bottom: 20, left: 0 },
+            }}
+          >
+            <HomeScreen
+              user={{ displayName: 'Mardust Vuong', avatarUrl: null }}
+            />
+          </SafeAreaProvider>
+        </QueryClientProvider>,
       );
     });
 

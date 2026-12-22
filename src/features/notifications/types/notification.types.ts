@@ -8,16 +8,28 @@ export type TNotificationTarget =
   | {
       readonly type: 'tournament';
       readonly tournamentId: string;
-      readonly tab: 'Lịch thi đấu' | 'Kết quả' | 'Tổng sắp';
+      /** Không có thì màn giải mở tab mặc định. */
+      readonly tab?: 'Lịch thi đấu' | 'Kết quả';
     }
-  | { readonly type: 'missions' }
-  | { readonly type: 'shop' };
+  | { readonly type: 'athlete'; readonly athleteId: string };
 
 export interface INotificationItem {
   readonly id: string;
   readonly icon: TIconName;
   readonly title: string;
-  /** Thời gian tương đối, ví dụ `Vừa xong` hoặc `2 giờ trước`. */
-  readonly timeLabel: string;
+  readonly body: string;
+  /** Tên giải ra thông báo, để phân biệt các tiêu đề giống nhau như "Kết quả ngày 1". */
+  readonly eventName: string;
+  /** Thời điểm đăng (epoch ms). */
+  readonly createdAt: number;
   readonly target: TNotificationTarget;
+}
+
+/** Giải đấu dưới góc nhìn của thông báo: đủ để chọn giải cần tải tin. */
+export interface INotificationEvent {
+  readonly id: string;
+  readonly name: string;
+  readonly isEnded: boolean;
+  /** Thời điểm bắt đầu (epoch ms); 0 khi server trả sai định dạng. */
+  readonly startsAt: number;
 }

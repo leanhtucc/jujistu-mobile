@@ -6,4 +6,4 @@ export {
   VideoPlayerScreen,
   type IVideoPlayerScreenProps,
 } from './screens/VideoPlayerScreen';
-export type { IFeaturedVideo, TVideoCategory } from './types/video.types';
+export type { IFeaturedVideo } from './types/video.types';

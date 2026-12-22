@@ -1,4 +1,5 @@
 import {
+  parseResults,
   parseSchedule,
   parseTournament,
 } from '../src/features/tournaments/services/tournament-service';
@@ -74,5 +75,32 @@ describe('parseSchedule', () => {
 
   it('returns no days when nothing is published', () => {
     expect(parseSchedule({ days: [] }).days).toEqual([]);
+  });
+});
+
+describe('parseResults', () => {
+  it('orders medals, skips divisions without any and ranks the tally', () => {
+    const medal = (name: string) => ({ name, unit: `Đoàn ${name}` });
+    const { results, medalTable } = parseResults({
+      podiums: [
+        {
+          name: 'Gi Nam 62kg',
+          gold: medal('A'),
+          silver: null,
+          bronze: [medal('C'), medal('D')],
+        },
+        { name: 'Gi Nữ 57kg', gold: null, silver: null, bronze: [] },
+      ],
+      tally: [{ name: 'Đoàn A', gold: 1, silver: 0, bronze: 0, total: 1 }],
+    });
+    expect(results).toHaveLength(1);
+    expect(results[0].medals.map(m => `${m.medal} ${m.name}`)).toEqual([
+      'HCV A',
+      'HCĐ C',
+      'HCĐ D',
+    ]);
+    expect(medalTable).toEqual([
+      { rank: 1, team: 'Đoàn A', gold: 1, silver: 0, bronze: 0, total: 1 },
+    ]);
   });
 });
