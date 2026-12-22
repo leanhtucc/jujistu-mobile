@@ -9,6 +9,7 @@ import { HomeNewsSection } from '../src/features/home/components/HomeNewsSection
 import { HomeQuickActions } from '../src/features/home/components/HomeQuickActions';
 import {
   HOME_NEWS_POPULATED,
+  HOME_TICKET_SESSION,
   HOME_VIDEOS_POPULATED,
 } from './__mocks__/data/home';
 
@@ -42,13 +43,16 @@ describe('Home feed sections', () => {
     act(() => tree.unmount());
   });
 
-  it('renders the event artwork and forwards the event press', () => {
-    const onPressEvent = jest.fn();
+  it('shows the sessions on sale and forwards the chosen one', () => {
+    const onPressChooseSeat = jest.fn();
     let tree!: ReactTestRenderer.ReactTestRenderer;
 
     act(() => {
       tree = ReactTestRenderer.create(
-        <HomeEventTicketSection onPressEvent={onPressEvent} />,
+        <HomeEventTicketSection
+          onPressChooseSeat={onPressChooseSeat}
+          sessions={[HOME_TICKET_SESSION]}
+        />,
       );
     });
 
@@ -56,9 +60,7 @@ describe('Home feed sections', () => {
       accessibilityLabel: 'Chọn chỗ cho Chung kết Newaza NoGi',
     });
     act(() => card.props.onPress());
-    expect(onPressEvent).toHaveBeenCalledWith(
-      expect.objectContaining({ id: 'sess-1' }),
-    );
+    expect(onPressChooseSeat).toHaveBeenCalledWith(HOME_TICKET_SESSION);
 
     act(() => tree.unmount());
   });

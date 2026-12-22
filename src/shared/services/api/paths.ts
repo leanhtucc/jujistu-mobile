@@ -21,6 +21,13 @@ export const COMMERCE_API_PATHS = {
   orderCheckout: (code: string) => `/api/commerce/me/orders/${code}/checkout`,
   orderCancel: (code: string) => `/api/commerce/me/orders/${code}/cancel`,
   orderComplete: (code: string) => `/api/commerce/me/orders/${code}/complete`,
+  ticketSessions: '/api/commerce/public/ticket-sessions',
+  ticketOrders: '/api/commerce/me/ticket-orders',
+  ticketOrder: (code: string) => `/api/commerce/me/ticket-orders/${code}`,
+  ticketOrderCheckout: (code: string) =>
+    `/api/commerce/me/ticket-orders/${code}/checkout`,
+  ticketOrderCancel: (code: string) =>
+    `/api/commerce/me/ticket-orders/${code}/cancel`,
 } as const;
 
 export const MISSION_API_PATHS = {

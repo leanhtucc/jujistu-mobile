@@ -1,17 +1,9 @@
-// Kiểu dữ liệu của màn Home và phần nội dung cố định: lối tắt, slide dự phòng, buổi thi có vé (mô phỏng).
+// Kiểu dữ liệu của màn Home và phần nội dung cố định: lối tắt, slide dự phòng.
 // Dữ liệu còn lại lấy từ API qua `../services/home-service.ts`.
 import type { ImageSourcePropType } from 'react-native';
 import type { TIconName } from '@jujistu/ui';
-import { upcomingSessionDay } from '@jujistu/shared/utils/upcoming-session-day';
 
 export type THomeMode = 'guest' | 'authenticated';
-
-export interface IHomeEventItem {
-  readonly id: string;
-  readonly image: ImageSourcePropType;
-  readonly ticketImage: ImageSourcePropType;
-  readonly title: string;
-}
 
 export type THomeSlideLink =
   | { readonly type: 'tournament' | 'athlete'; readonly id: string }
@@ -165,72 +157,5 @@ export const HOME_FALLBACK_SLIDES: readonly IHomeHeroSlide[] = [
     title: 'Xem lại các trận đấu và highlight',
     image: require('../../../../assets/image/banners/hero_faceoff.jpg'),
     link: { type: 'videos' },
-  },
-];
-
-/** Vé mô phỏng; giữ khớp với `TICKET_EVENT` của feature tickets để bấm sang màn mua vé không lệch. */
-export const HOME_TICKET_SESSIONS: ReadonlyArray<ITicketSession> = [
-  {
-    id: 'sess-1',
-    ...upcomingSessionDay(0),
-    title: 'Chung kết Newaza NoGi',
-    shortKind: 'Chung kết NoGi',
-    time: '19:30',
-    openTime: '18:45',
-    venue: 'Cung thể thao Tiên Sơn · Đà Nẵng',
-    fromPrice: 150000,
-    zones: [
-      { name: 'VIP sát thảm', left: 3, total: 16, percent: 19, isLow: true },
-      { name: 'Khán đài A', left: 14, total: 32, percent: 44, isLow: false },
-      {
-        name: 'Khán đài B · C',
-        left: 46,
-        total: 390,
-        percent: 12,
-        isLow: false,
-      },
-    ],
-  },
-  {
-    id: 'sess-2',
-    ...upcomingSessionDay(1),
-    title: 'Contact · vòng loại đến chung kết',
-    shortKind: 'Contact',
-    time: '08:00',
-    openTime: '07:30',
-    venue: 'Cung thể thao Tiên Sơn · Đà Nẵng',
-    fromPrice: 150000,
-    zones: [
-      { name: 'VIP sát thảm', left: 11, total: 16, percent: 69, isLow: false },
-      { name: 'Khán đài A', left: 26, total: 32, percent: 81, isLow: false },
-      {
-        name: 'Khán đài B · C',
-        left: 258,
-        total: 390,
-        percent: 66,
-        isLow: false,
-      },
-    ],
-  },
-  {
-    id: 'sess-3',
-    ...upcomingSessionDay(2),
-    title: 'Duo Classic · Lễ bế mạc',
-    shortKind: 'Duo · Bế mạc',
-    time: '18:30',
-    openTime: '17:45',
-    venue: 'Cung thể thao Tiên Sơn · Đà Nẵng',
-    fromPrice: 150000,
-    zones: [
-      { name: 'VIP sát thảm', left: 6, total: 16, percent: 38, isLow: false },
-      { name: 'Khán đài A', left: 19, total: 32, percent: 59, isLow: false },
-      {
-        name: 'Khán đài B · C',
-        left: 64,
-        total: 390,
-        percent: 16,
-        isLow: false,
-      },
-    ],
   },
 ];

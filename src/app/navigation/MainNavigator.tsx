@@ -35,6 +35,7 @@ import {
 import {
   TicketPurchaseScreen,
   MyTicketsScreen,
+  useTicketHighlights,
 } from '@jujistu/features/tickets';
 import { primitiveColors } from '@jujistu/shared/theme';
 import { AppBottomNavigation, AppConfirmSheet, SignInGate } from '@jujistu/ui';
@@ -86,6 +87,7 @@ function MainNavigationContent({
     useState<TBottomNavigationProductKey>('home');
   // Chuông chỉ có ở header của người đã đăng nhập nên khách không cần tải thông báo
   const notifications = useNotifications(!!user);
+  const ticketSessions = useTicketHighlights();
   // Tab đã ghé thăm vẫn được giữ mounted và chỉ bị ẩn, nên state của nó (tiến độ
   // nhiệm vụ, giỏ hàng, vị trí cuộn, bộ lọc) không mất khi chuyển tab.
   const [visited, setVisited] = useState<
@@ -204,10 +206,13 @@ function MainNavigationContent({
             }}
             onPressSchedule={() => setActiveTab('tournament')}
             onPressShop={() => setActiveTab('shop')}
-            onPressTickets={() =>
+            onPressChooseSeat={session =>
               mainNavigation.navigate(MAIN_ROUTES.TICKETS, {
-                tournamentId: 'nat26',
+                sessionId: Number(session.id),
               })
+            }
+            onPressTickets={() =>
+              mainNavigation.navigate(MAIN_ROUTES.TICKETS, {})
             }
             onPressVideo={video =>
               mainNavigation.navigate(MAIN_ROUTES.VIDEO_PLAYER, {
@@ -215,6 +220,7 @@ function MainNavigationContent({
               })
             }
             onReady={onReady}
+            ticketSessions={ticketSessions}
             user={user}
           />,
         )}
@@ -516,13 +522,12 @@ export function MainNavigator({ onLogin, onReady, user }: IMainNavigatorProps) {
             signedIn={!!user}
           >
             <TicketPurchaseScreen
-              initialZone={route.params?.zone}
+              initialSessionId={route.params?.sessionId}
               onBack={() => navigation.goBack()}
               onGoHome={() => navigation.navigate(MAIN_ROUTES.HOME)}
               onOpenMyTickets={() =>
                 navigation.navigate(MAIN_ROUTES.MY_TICKETS)
               }
-              tournamentId={route.params?.tournamentId}
             />
           </SignInGate>
         )}
@@ -537,11 +542,7 @@ export function MainNavigator({ onLogin, onReady, user }: IMainNavigatorProps) {
           >
             <MyTicketsScreen
               onBack={() => navigation.goBack()}
-              onBuyTicket={() =>
-                navigation.navigate(MAIN_ROUTES.TICKETS, {
-                  tournamentId: 'nat26',
-                })
-              }
+              onBuyTicket={() => navigation.navigate(MAIN_ROUTES.TICKETS, {})}
             />
           </SignInGate>
         )}

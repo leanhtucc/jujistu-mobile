@@ -39,7 +39,7 @@ RootNavigator (NavigationContainer)
     ├── Shop, Tournaments, Athletes, Missions      (stack copies with a back button)
     ├── TournamentDetail  { tournamentId, initialTab? }
     ├── AthleteJourney    { athleteId? }
-    ├── Tickets           { tournamentId?, zone? }
+    ├── Tickets           { sessionId? }
     ├── MyTickets
     ├── Videos
     └── VideoPlayer       { videoId }
