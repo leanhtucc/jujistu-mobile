@@ -20,6 +20,10 @@ const POLICY_SECTIONS: readonly TPolicySection[] = [
     body: 'Video trong ứng dụng phát bằng trình phát của YouTube (Google). Khi bạn mở một video, YouTube nhận địa chỉ IP và thông tin thiết bị của bạn theo chính sách riêng của Google; chúng tôi không gửi họ tên, email hay số điện thoại của bạn cho YouTube.',
   },
   {
+    title: 'Mua vé và thanh toán',
+    body: 'Khi bạn mua vé, chúng tôi lưu buổi thi đấu, chỗ ngồi, số tiền và trạng thái thanh toán để phát hành vé, soát vé và hoàn tiền. Bạn thanh toán trên trang của SePay: SePay nhận mã đơn, số tiền và mã tài khoản của bạn trong ứng dụng, không nhận họ tên, email hay số điện thoại từ chúng tôi. SePay báo lại kết quả giao dịch và chúng tôi lưu kết quả này để đối soát.',
+  },
+  {
     title: 'Quyền của bạn',
     body: 'Bạn có quyền yêu cầu xem, chỉnh sửa hoặc xóa tài khoản và dữ liệu bất kỳ lúc nào.',
   },

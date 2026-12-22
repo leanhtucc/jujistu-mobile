@@ -20,7 +20,7 @@ src/
 │   ├── tournaments/       tournament list and detail: schedule, results, medal table
 │   ├── shop/              catalogue, cart, checkout, orders
 │   ├── missions/          missions, streak, coin and gem wallet
-│   ├── tickets/           session, zone and seat selection; purchased ticket (static content)
+│   ├── tickets/           session, zone and seat selection; SePay payment; QR passes
 │   ├── notifications/     notification center (static content)
 │   └── videos/            video library, search, YouTube playback
 ├── ui/                    product design system, consumed through `@jujistu/ui`
@@ -41,8 +41,9 @@ src/
 ```
 
 Features currently backed by the API through a `services/` folder: auth, home, athletes,
-tournaments, shop, missions, and videos. Tickets, notifications, and the ticket section
-of Home render static content from their `data/` folder.
+tournaments, shop, missions, videos, and tickets. Notifications render static content from
+their `data/` folder. The ticket section of Home gets its sessions from the tickets feature
+through `src/app`.
 
 ## Dependency direction and data flow
 

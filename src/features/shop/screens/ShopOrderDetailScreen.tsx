@@ -1,5 +1,5 @@
 import { dsTypography, semanticColors, spacing } from '@jujistu/shared/theme';
-import { AppButton, AppHeader } from '@jujistu/ui';
+import { AppButton, AppHeader, AppPaymentCountdown } from '@jujistu/ui';
 import React from 'react';
 import {
   ActivityIndicator,
@@ -13,7 +13,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ORDER_STATUS_LABELS } from '../data/shop-content';
 import { formatDateTime, formatVnd } from '../data/shop-selectors';
 import { useShopOrder } from '../hooks/use-shop-orders';
-import { PendingCountdown } from './PendingCountdown';
 
 export interface IShopOrderDetailScreenProps {
   readonly code: string;
@@ -71,7 +70,7 @@ export function ShopOrderDetailScreen({
             </Text>
             <Text style={styles.status}>{ORDER_STATUS_LABELS[status]}</Text>
             {status === 'PENDING_PAYMENT' ? (
-              <PendingCountdown align="left" expiresAt={order.expiresAt} />
+              <AppPaymentCountdown align="left" expiresAt={order.expiresAt} />
             ) : null}
             {status === 'SHIPPING' && order.shippingNote ? (
               <Text style={styles.note}>Mã vận đơn: {order.shippingNote}</Text>

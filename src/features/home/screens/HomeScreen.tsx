@@ -89,6 +89,8 @@ export interface IHomeScreenProps {
   readonly onPressTournament?: (tournament: IHomeUpcomingTournament) => void;
   readonly onPressVideo?: (item: IHomeVideoItem) => void;
   readonly onReady?: () => void;
+  /** Buổi đang bán vé do shell truyền vào; rỗng thì ẩn khối vé. */
+  readonly ticketSessions?: ReadonlyArray<ITicketSession>;
   readonly user?: {
     readonly avatarUrl?: string | null;
     readonly displayName: string;
@@ -121,6 +123,7 @@ export function HomeScreen({
   onPressTournament,
   onPressVideo,
   onReady,
+  ticketSessions = [],
   user,
 }: IHomeScreenProps) {
   const insets = useSafeAreaInsets();
@@ -267,15 +270,15 @@ export function HomeScreen({
           />
         </View>
 
-        {/* 5. Vé vào sân; không có handler chọn chỗ riêng thì mở màn vé */}
-        <View style={{ marginTop: sectionSpacing.section }}>
-          <HomeEventTicketSection
-            onPressChooseSeat={
-              onPressChooseSeat ?? (_sess => onPressTickets?.())
-            }
-            onPressEvent={_ev => onPressTickets?.()}
-          />
-        </View>
+        {/* 5. Vé vào sân */}
+        {ticketSessions.length ? (
+          <View style={{ marginTop: sectionSpacing.section }}>
+            <HomeEventTicketSection
+              onPressChooseSeat={onPressChooseSeat}
+              sessions={ticketSessions}
+            />
+          </View>
+        ) : null}
 
         {/* 6. Video phát lại và highlight */}
         {feed?.videos.length ? (

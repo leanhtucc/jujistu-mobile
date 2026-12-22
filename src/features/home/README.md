@@ -13,6 +13,8 @@ is missing is hidden.
   but not used yet.
 - `resolveHome*Geometry` functions are pure layout maths per window width (ADR-0010).
 - `onReady` / `onInitialImageSettled` feed the startup readiness signal (ADR-0009).
-- `data/home-content.ts` holds the types and the fixed content: quick actions, the ticket
-  section (simulated) and the hero slides shown until the server returns banners. Those
+- `data/home-content.ts` holds the types and the fixed content: quick actions and the
+  hero slides shown until the server returns banners. Those
   slides use local images so startup never waits for the network.
+- The ticket section shows the sessions passed in `ticketSessions` and is hidden when there
+  are none.

@@ -1,22 +1,27 @@
 # tickets
 
-Buy tickets for an event and show the purchased pass.
+Pick a session and seats, hold them on the server, pay through SePay, show the QR passes.
 
 ```mermaid
 flowchart LR
-  A[Home / Shop: open ticket] --> B[TicketPurchaseScreen]
-  B --> C[useTicketPurchase]
-  C --> D[Pick session, zone, seats or quantity]
-  D --> E[TicketConfirmSheet]
-  E -->|pay| F[stage = done, ticket saved in ticket-store]
-  F --> G[MyTicketsScreen -> useTicketPass]
+  A[Home: ticket section] --> B[TicketPurchaseScreen]
+  B --> C[useTicketPurchase: session, zone, seats]
+  C -->|Idempotency-Key| D[Server holds the seats for 15 minutes]
+  D --> E[TicketPaymentPanel: SePay WebView]
+  E -->|poll the order| F[PAID: TicketPass with QR]
+  G[MyTicketsScreen] -->|unpaid order| E
+  G --> F
 ```
 
-- Entry: `TicketPurchaseScreen` (optionally with `initialZone`) and `MyTicketsScreen`.
-- `useTicketPurchase` owns the stage (`pick`, confirm, `done`), selection and payment method.
-- `data/ticket-store.ts` is an in-memory store for the ticket bought in this session, so
-  the purchase and "my ticket" screens share one source.
-- **Mock seam (ADR-0019):** `pay` is a timer, there is no real transaction. When a
-  payment provider is added, put the call in a feature service and keep the screens.
-- E-commerce rules (Luật 122/2025): show price, order summary and cancellation
-  information before payment.
+- Entry: `TicketPurchaseScreen` (optional `initialSessionId`, `initialZone`),
+  `MyTicketsScreen`, and `useTicketHighlights`, which `src/app` passes to Home.
+- API: commerce, `/public/ticket-sessions` and `/me/ticket-orders`. The server owns prices,
+  seat availability and the ticket codes; the app only shows an estimate before ordering.
+- The SePay "success" page is not proof of payment. `useTicketPayment` asks the server until
+  the order leaves `PENDING_PAYMENT` (30 seconds), as the shop checkout does.
+- A fan can hold one unpaid order. A second one answers `TICKET_ORDER_PENDING` and the
+  confirm sheet sends the fan to My Tickets to pay or cancel it.
+- The QR holds the ticket code (`VJ-…`), sent by the server only for paid orders. Staff scan
+  it with `POST /admin/tickets/check-in`; there is no scanning screen in this app.
+- Dates are always shown in Vietnam time, where the events take place.
+- See ADR 0022.

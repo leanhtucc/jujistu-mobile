@@ -4,6 +4,7 @@ import {
   AppHeader,
   AppIcon,
   AppInputField,
+  AppPaymentCountdown,
   AppStampIn,
 } from '@jujistu/ui';
 import React, { useState } from 'react';
@@ -23,7 +24,6 @@ import { WebView } from 'react-native-webview';
 import { formatVnd } from '../data/shop-selectors';
 import { useShopCheckout } from '../hooks/use-shop-checkout';
 import type { IOrder } from '../types/shop.types';
-import { PendingCountdown } from './PendingCountdown';
 
 // Số điện thoại Việt Nam: bắt đầu bằng 0 hoặc +84, theo sau 9-10 chữ số
 const PHONE_PATTERN = /^(0|\+84)\d{9,10}$/;
@@ -103,7 +103,7 @@ function StatusLayout({
           {title}
         </Text>
         <Text style={styles.statusNote}>{note}</Text>
-        {expiresAt ? <PendingCountdown expiresAt={expiresAt} /> : null}
+        {expiresAt ? <AppPaymentCountdown expiresAt={expiresAt} /> : null}
       </View>
       {children ? <View style={styles.actions}>{children}</View> : null}
     </View>

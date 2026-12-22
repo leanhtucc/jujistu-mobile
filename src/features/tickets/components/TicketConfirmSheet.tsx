@@ -1,40 +1,32 @@
 import { dsTypography, semanticColors } from '@jujistu/shared/theme';
-import { AppBottomSheet, AppButton, AppChip } from '@jujistu/ui';
+import { AppBottomSheet, AppButton } from '@jujistu/ui';
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { MOCK_CONTACT_EMAIL } from '../data/ticket-content';
 import type { ISummaryRow } from '../hooks/use-ticket-purchase';
-import type { TPaymentMethod } from '../types/ticket.types';
 
 export interface ITicketConfirmSheetProps {
   readonly visible: boolean;
   readonly rows: readonly ISummaryRow[];
   readonly total: string;
-  readonly methods: readonly TPaymentMethod[];
-  readonly method: TPaymentMethod;
-  readonly paying: boolean;
-  readonly payLabel: string;
+  readonly placing: boolean;
+  readonly error: string | null;
   readonly onClose: () => void;
-  readonly onSelectMethod: (method: TPaymentMethod) => void;
-  readonly onPay: () => void;
+  readonly onPlaceOrder: () => void;
+  /** Có khi lỗi là do còn đơn cũ chờ thanh toán. */
+  readonly onOpenMyTickets?: () => void;
 }
 
-/**
- * Bottom sheet tóm tắt đơn (các dòng, tổng tiền), cho chọn phương thức thanh toán và xác
- * nhận; hiện trạng thái đang thanh toán khi `paying` là true.
- */
+/** Bottom sheet tóm tắt đơn (các dòng, tổng tiền), điều kiện giữ chỗ, và nút đặt vé. */
 export function TicketConfirmSheet({
   visible,
   rows,
   total,
-  methods,
-  method,
-  paying,
-  payLabel,
+  placing,
+  error,
   onClose,
-  onSelectMethod,
-  onPay,
+  onPlaceOrder,
+  onOpenMyTickets,
 }: ITicketConfirmSheetProps) {
   return (
     <AppBottomSheet
@@ -59,33 +51,37 @@ export function TicketConfirmSheet({
           </View>
         </View>
 
-        <View style={styles.methods}>
-          <Text style={styles.methodsLabel}>THANH TOÁN QUA</Text>
-          <View style={styles.methodChips}>
-            {methods.map(item => (
-              <AppChip
-                key={item}
-                label={item}
-                onPress={() => onSelectMethod(item)}
-                selected={item === method}
-                testID={`ticket-pay-${item}`}
-              />
-            ))}
-          </View>
-        </View>
-
         <Text style={styles.terms}>
-          Vé điện tử được gửi về ứng dụng và email {MOCK_CONTACT_EMAIL}. Vé
-          không đổi trả sau khi thanh toán.
+          Thanh toán qua cổng SePay. Chỗ được giữ 15 phút; đơn chưa thanh toán
+          hủy được bất cứ lúc nào. Vé đã thanh toán muốn hủy cần liên hệ ban tổ
+          chức.
         </Text>
 
-        <AppButton
-          beltTip
-          disabled={paying}
-          label={payLabel}
-          onPress={onPay}
-          size="lg"
-        />
+        {error ? (
+          <Text
+            accessibilityLiveRegion="polite"
+            style={styles.error}
+            testID="ticket-place-error"
+          >
+            {error}
+          </Text>
+        ) : null}
+
+        {onOpenMyTickets ? (
+          <AppButton
+            label="Mở vé của tôi"
+            onPress={onOpenMyTickets}
+            size="lg"
+          />
+        ) : (
+          <AppButton
+            beltTip
+            label={`Giữ chỗ và thanh toán · ${total}`}
+            loading={placing}
+            onPress={onPlaceOrder}
+            size="lg"
+          />
+        )}
       </View>
     </AppBottomSheet>
   );
@@ -130,12 +126,7 @@ const styles = StyleSheet.create({
     fontSize: 20,
     lineHeight: 22,
   },
-  methods: { gap: 8 },
-  methodsLabel: {
-    ...dsTypography.overline,
-    color: semanticColors.text.tertiary,
-  },
-  methodChips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  error: { ...dsTypography.body, color: semanticColors.status.error },
   terms: {
     ...dsTypography.body,
     color: semanticColors.text.tertiary,

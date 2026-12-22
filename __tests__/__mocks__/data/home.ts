@@ -185,3 +185,19 @@ export function createHomeQueryClient(feed: IHomeFeed = HOME_FEED) {
   client.setQueryData(homeKeys.products, HOME_PRODUCTS_POPULATED);
   return client;
 }
+
+/** One ticket session on sale, as the shell passes it to Home. */
+export const HOME_TICKET_SESSION = {
+  id: '7',
+  date: '26/12',
+  dayOfWeek: 'THỨ BẢY',
+  title: 'Chung kết Newaza NoGi',
+  shortKind: 'Chung kết NoGi',
+  time: '19:30',
+  openTime: '18:45',
+  venue: 'Cung thể thao Tiên Sơn · Đà Nẵng',
+  fromPrice: 150000,
+  zones: [
+    { name: 'VIP sát thảm', left: 3, total: 16, percent: 19, isLow: true },
+  ],
+};

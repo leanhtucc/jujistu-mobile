@@ -2,35 +2,36 @@ import { dsTypography, semanticColors } from '@jujistu/shared/theme';
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { SESSION_URGENT_BELOW } from '../data/ticket-selectors';
+import { findZone, URGENT_BELOW } from '../data/ticket-selectors';
 import type { ITicketSession } from '../types/ticket.types';
 
 export interface ITicketSessionPickerProps {
   readonly sessions: readonly ITicketSession[];
-  readonly activeIndex: number;
-  readonly onSelect: (index: number) => void;
+  readonly activeId: number;
+  readonly onSelect: (id: number) => void;
 }
 
-/** Bộ chọn suất diễn (theo ngày) xếp ngang; `onSelect` nhận index của suất được chọn. */
+/** Bộ chọn suất diễn (theo ngày) xếp ngang; `onSelect` nhận id của suất được chọn. */
 export function TicketSessionPicker({
   sessions,
-  activeIndex,
+  activeId,
   onSelect,
 }: ITicketSessionPickerProps) {
   return (
     <View style={styles.root} testID="ticket-sessions">
       {sessions.map((session, index) => {
         // Chấm "hot" báo khu VIP của suất sắp hết vé
-        const selected = index === activeIndex;
-        const hot = session.remaining[0] <= SESSION_URGENT_BELOW;
+        const selected = session.id === activeId;
+        const vip = findZone(session, 'vip');
+        const hot = vip.capacity > 0 && vip.remaining <= URGENT_BELOW;
 
         return (
           <Pressable
             accessibilityLabel={`${session.date}, ${session.kind}, ${session.startTime}`}
             accessibilityRole="button"
             accessibilityState={{ selected }}
-            key={session.date}
-            onPress={() => onSelect(index)}
+            key={session.id}
+            onPress={() => onSelect(session.id)}
             style={[styles.card, selected ? styles.cardSelected : null]}
             testID={`ticket-session-${index}`}
           >
@@ -46,7 +47,7 @@ export function TicketSessionPicker({
             >
               {session.date}
             </Text>
-            <Text style={styles.label}>{session.label}</Text>
+            <Text style={styles.label}>{session.dayOfWeek}</Text>
             <Text style={styles.time}>{session.startTime}</Text>
             <Text
               style={[
@@ -69,7 +70,7 @@ export function TicketSessionPicker({
 }
 
 const styles = StyleSheet.create({
-  root: { flexDirection: 'row', gap: 8 },
+  root: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   card: {
     backgroundColor: semanticColors.background.surface,
     borderColor: semanticColors.border.subtle,
@@ -77,7 +78,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     flex: 1,
     gap: 5,
-    minWidth: 0,
+    minWidth: '28%',
     padding: 10,
   },
   cardSelected: {

@@ -15,6 +15,11 @@ export interface ITicketSeatMapProps {
   readonly onSelectZone: (zoneId: TZoneId) => void;
 }
 
+/** Giá làm tròn theo nghìn; khu không mở bán thì để trống. */
+function priceLabel({ zone }: IZoneAvailability): string {
+  return zone.capacity > 0 ? `${Math.round(zone.price / 1000)}K` : '';
+}
+
 /** Lấy khu theo id; sơ đồ luôn có đủ bốn khu a, b, c, vip nên không kiểm tra thiếu. */
 function find(zones: readonly IZoneAvailability[], id: TZoneId) {
   return zones.find(item => item.zone.id === id) as IZoneAvailability;
@@ -101,7 +106,7 @@ function SideZone({
     <ZoneButton item={item} onPress={onPress} style={[styles.side, style]}>
       <Text style={[styles.sideLetter, { color: colors.color }]}>{letter}</Text>
       <Text style={[styles.sidePrice, { color: colors.color }]}>
-        {Math.round(item.zone.price / 1000)}K
+        {priceLabel(item)}
       </Text>
       <Text style={[styles.sideState, { color: colors.stateColor }]}>
         {item.stateLabel}
@@ -130,7 +135,7 @@ export function TicketSeatMap({ zones, onSelectZone }: ITicketSeatMapProps) {
         </View>
         <View style={styles.topRight}>
           <Text style={[styles.topPrice, { color: aColors.color }]}>
-            {Math.round(a.zone.price / 1000)}K
+            {priceLabel(a)}
           </Text>
           <Text style={[styles.sideState, { color: aColors.stateColor }]}>
             {a.stateLabel}
@@ -162,7 +167,7 @@ export function TicketSeatMap({ zones, onSelectZone }: ITicketSeatMapProps) {
             </View>
           </View>
           <Text style={[styles.vipPrice, { color: vipColors.color }]}>
-            {Math.round(vip.zone.price / 1000)}K
+            {priceLabel(vip)}
           </Text>
         </ZoneButton>
         <SideZone

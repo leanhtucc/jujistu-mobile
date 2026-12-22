@@ -3,7 +3,6 @@ import { AppCard, AppQuantityStepper } from '@jujistu/ui';
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { MAX_GENERAL_TICKETS } from '../data/ticket-content';
 import { formatVnd } from '../data/ticket-selectors';
 import type { ISeat, ISeatRow, ITicketZone } from '../types/ticket.types';
 
@@ -11,6 +10,8 @@ export interface ITicketZonePanelProps {
   readonly zone: ITicketZone;
   readonly seatRows: readonly ISeatRow[];
   readonly quantity: number;
+  /** Số vé tự do tối đa mua được lúc này. */
+  readonly maxQuantity: number;
   readonly onToggleSeat: (seatId: string) => void;
   readonly onChangeQuantity: (delta: number) => void;
 }
@@ -49,6 +50,7 @@ export function TicketZonePanel({
   zone,
   seatRows,
   quantity,
+  maxQuantity,
   onToggleSeat,
   onChangeQuantity,
 }: ITicketZonePanelProps) {
@@ -72,7 +74,7 @@ export function TicketZonePanel({
           <AppQuantityStepper
             decrementDisabled={quantity <= 1}
             decrementLabel="Bớt vé"
-            incrementDisabled={quantity >= MAX_GENERAL_TICKETS}
+            incrementDisabled={quantity >= maxQuantity}
             incrementLabel="Thêm vé"
             onDecrement={() => onChangeQuantity(-1)}
             onIncrement={() => onChangeQuantity(1)}
