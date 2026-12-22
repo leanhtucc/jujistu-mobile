@@ -177,7 +177,11 @@ function renderCenter(
         <NotificationCenter
           items={items}
           onClose={jest.fn()}
+          onRemove={jest.fn()}
+          onRemoveAll={jest.fn()}
           onSelect={onSelect}
+          onUndoRemove={jest.fn()}
+          undoCount={0}
           visible
         />
       </SafeAreaProvider>,

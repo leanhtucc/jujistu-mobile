@@ -260,6 +260,10 @@ describe('followed events in the notification centre', () => {
           <NotificationCenter
             items={[]}
             onClose={jest.fn()}
+            onRemove={jest.fn()}
+            onRemoveAll={jest.fn()}
+            onUndoRemove={jest.fn()}
+            undoCount={0}
             onSelect={jest.fn()}
             push={push}
             visible

@@ -271,9 +271,13 @@ function MainNavigationContent({
         isLoading={notifications.isLoading}
         items={notifications.items}
         onClose={notifications.close}
+        onRemove={notifications.remove}
+        onRemoveAll={notifications.removeAll}
         onRetry={notifications.retry}
         push={notifications.push}
         onSelect={item => notifications.select(item, onNotificationTarget)}
+        onUndoRemove={notifications.undoRemove}
+        undoCount={notifications.undoCount}
         visible={notifications.isOpen}
       />
       <AppConfirmSheet
