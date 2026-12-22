@@ -50,6 +50,7 @@ yarn-error.log
 *.p12
 *.mobileprovision
 android/key.properties
+android/app/google-services.json
 
 # Local task files
 .tmp/

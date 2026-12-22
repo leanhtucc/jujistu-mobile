@@ -78,7 +78,11 @@ async function mount(enabled = true, onNavigate = jest.fn()) {
         items={notifications.items}
         onClose={notifications.close}
         onRetry={notifications.retry}
+        onRemove={notifications.remove}
+        onRemoveAll={notifications.removeAll}
         onSelect={item => notifications.select(item, onNavigate)}
+        onUndoRemove={notifications.undoRemove}
+        undoCount={notifications.undoCount}
         visible={notifications.isOpen}
       />
     );
@@ -97,7 +101,13 @@ async function mount(enabled = true, onNavigate = jest.fn()) {
   await flush();
   const has = (testID: string) =>
     tree.root.findAllByProps({ testID }).length > 0;
-  return { has, onNavigate, result, tree };
+  const press = (label: string) =>
+    act(() =>
+      tree.root
+        .findAllByProps({ accessibilityLabel: label })[0]
+        .props.onPress(),
+    );
+  return { has, onNavigate, press, result, tree };
 }
 
 beforeAll(() => notifyManager.setScheduler(fn => fn()));
@@ -204,6 +214,74 @@ describe('notification centre', () => {
       tab: 'Kết quả',
     });
     expect(has('notification-old')).toBe(false);
+  });
+
+  describe('removing', () => {
+    const ids = (result: { current: IUseNotificationsResult }) =>
+      result.current.items.map(item => item.id);
+    const open = async () => {
+      const view = await mount();
+      act(() => view.result.current.open());
+      await flush();
+      return view;
+    };
+    beforeEach(() =>
+      serve({
+        [TOURNAMENT_API_PATHS.events]: [EVENTS[0]],
+        [TOURNAMENT_API_PATHS.announcements('41')]: [
+          { ...NEW, title: 'Tin mới' },
+          { ...OLD, title: 'Tin cũ' },
+        ],
+      }),
+    );
+
+    it('removes one item for good without opening it', async () => {
+      const { onNavigate, press, result } = await open();
+      press('Xóa thông báo Tin mới');
+      expect(ids(result)).toEqual(['old']);
+      expect(onNavigate).not.toHaveBeenCalled();
+      await flush();
+      expect(ids((await mount()).result)).toEqual(['old']);
+    });
+
+    it('brings back only the last removal', async () => {
+      const { press, result } = await open();
+      press('Xóa thông báo Tin mới');
+      press('Xóa tất cả');
+      press('Xóa');
+      expect(ids(result)).toEqual([]);
+      expect(result.current.undoCount).toBe(1);
+      press('Hoàn tác');
+      expect(ids(result)).toEqual(['old']);
+      await flush();
+      expect(ids((await mount()).result)).toEqual(['old']);
+    });
+
+    it('asks before removing everything', async () => {
+      const { has, press, result } = await open();
+      press('Xóa tất cả');
+      expect(ids(result)).toHaveLength(2);
+      press('Hủy');
+      expect(ids(result)).toHaveLength(2);
+      press('Xóa tất cả');
+      press('Xóa');
+      expect(has('notification-empty')).toBe(true);
+    });
+
+    it('forgets the question and the undo once closed', async () => {
+      const { press, result, tree } = await open();
+      const shown = (label: string) =>
+        tree.root.findAllByProps({ accessibilityLabel: label }).length > 0;
+      press('Xóa thông báo Tin mới');
+      expect(shown('Hoàn tác')).toBe(true);
+      press('Xóa tất cả');
+      act(() => result.current.close());
+      act(() => result.current.open());
+      await flush();
+      expect(shown('Hoàn tác')).toBe(false);
+      expect(shown('Hủy')).toBe(false);
+      expect(shown('Xóa tất cả')).toBe(true);
+    });
   });
 
   it('does not call the API for a guest', async () => {
