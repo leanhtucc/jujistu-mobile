@@ -4,11 +4,6 @@ import { Text } from 'react-native';
 import ReactTestRenderer, { act } from 'react-test-renderer';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { HomeScreen } from '@jujistu/features/home';
-import {
-  NotificationCenter,
-  useNotifications,
-  type TNotificationTarget,
-} from '@jujistu/features/notifications';
 import { AppButton, AppStampIn } from '@jujistu/ui';
 
 import { createHomeQueryClient } from './__mocks__/data/home';
@@ -46,88 +41,6 @@ afterEach(() => {
     mounted.splice(0).forEach(tree => tree.unmount());
   });
   jest.useRealTimers();
-});
-
-function NotificationHarness({
-  onNavigate,
-}: {
-  readonly onNavigate: (target: TNotificationTarget) => void;
-}) {
-  const notifications = useNotifications();
-
-  return (
-    <>
-      <Text testID="unread">{String(notifications.hasUnread)}</Text>
-      <Text onPress={notifications.open} testID="open">
-        open
-      </Text>
-      <NotificationCenter
-        items={notifications.items}
-        onClose={notifications.close}
-        onSelect={item => notifications.select(item, onNavigate)}
-        visible={notifications.isOpen}
-      />
-    </>
-  );
-}
-
-describe('notification centre', () => {
-  it('marks notifications read when opened', () => {
-    const tree = render(<NotificationHarness onNavigate={jest.fn()} />);
-    const unread = () =>
-      tree.root.findByProps({ testID: 'unread' }).props.children;
-
-    expect(unread()).toBe('true');
-    expect(has(tree, 'notification-final-starts')).toBe(false);
-
-    act(() => {
-      tree.root.findByProps({ testID: 'open' }).props.onPress();
-    });
-    expect(unread()).toBe('false');
-    expect(has(tree, 'notification-final-starts')).toBe(true);
-  });
-
-  it('closes and reports where a notification leads', () => {
-    const onNavigate = jest.fn();
-    const tree = render(<NotificationHarness onNavigate={onNavigate} />);
-    act(() => {
-      tree.root.findByProps({ testID: 'open' }).props.onPress();
-    });
-
-    act(() => {
-      tree.root
-        .findAllByProps({ testID: 'notification-final-starts' })[0]
-        .props.onPress();
-    });
-    expect(onNavigate).toHaveBeenCalledWith({
-      type: 'tournament',
-      tournamentId: 'nat26',
-      tab: 'Lịch thi đấu',
-    });
-    expect(has(tree, 'notification-final-starts')).toBe(false);
-
-    act(() => {
-      tree.root.findByProps({ testID: 'open' }).props.onPress();
-    });
-    act(() => {
-      tree.root
-        .findAllByProps({ testID: 'notification-login-coins' })[0]
-        .props.onPress();
-    });
-    expect(onNavigate).toHaveBeenLastCalledWith({ type: 'missions' });
-  });
-
-  it('shows an empty state without notifications', () => {
-    const tree = render(
-      <NotificationCenter
-        items={[]}
-        onClose={jest.fn()}
-        onSelect={jest.fn()}
-        visible
-      />,
-    );
-    expect(has(tree, 'notification-empty')).toBe(true);
-  });
 });
 
 describe('Home unread badge', () => {

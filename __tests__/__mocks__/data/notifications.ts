@@ -1,22 +1,47 @@
 /**
  * Notification test fixtures (test-only, never imported from src).
- * Flow covered: notification list -> open centre (marks read) -> select item -> app navigates
- * to the item's target (tournament, missions, shop).
- * The feature has no per-item read flag; read state is the hook's `hasUnread`,
- * so the read/unread mix is expressed through `UNREAD_IDS`.
+ * Wire data mirrors `GET /public/events` and `GET /public/events/:id/announcements`;
+ * the items are what NotificationCenter receives after parsing.
  */
 import type {
   INotificationItem,
   TNotificationTarget,
 } from '../../../src/features/notifications/types/notification.types';
 
+/** Time the tests treat as "now". */
+export const NOTIFICATIONS_NOW = Date.parse('2026-12-22T10:00:00.000Z');
+
+/** Builds one event as the server sends it. */
+export const makeEventDto = (overrides: Record<string, unknown> = {}) => ({
+  id: 41,
+  name: 'Đại hội',
+  status: 'ENDED',
+  start_time: '2026-12-05T01:00:00.000Z',
+  ...overrides,
+});
+
+/** Builds one announcement as the server sends it. */
+export const makeAnnouncementDto = (
+  overrides: Record<string, unknown> = {},
+) => ({
+  id: 'ann-1',
+  event_id: 41,
+  type: 'GENERAL',
+  title: 'Lễ khai mạc',
+  body: 'Bắt đầu lúc 07:30.',
+  image_url: null,
+  athlete_id: null,
+  match_id: null,
+  created_at: '2026-12-22T08:00:00.000Z',
+  ...overrides,
+});
+
 /** One target of every TNotificationTarget variant, plus every tournament tab. */
 export const TARGETS: readonly TNotificationTarget[] = [
-  { type: 'tournament', tournamentId: 'nat26', tab: 'Lịch thi đấu' },
-  { type: 'tournament', tournamentId: 'nat26', tab: 'Kết quả' },
-  { type: 'tournament', tournamentId: 'nat26', tab: 'Tổng sắp' },
-  { type: 'missions' },
-  { type: 'shop' },
+  { type: 'tournament', tournamentId: '41', tab: 'Lịch thi đấu' },
+  { type: 'tournament', tournamentId: '41', tab: 'Kết quả' },
+  { type: 'tournament', tournamentId: '41' },
+  { type: 'athlete', athleteId: '240' },
 ];
 
 /** Builds a notification, overriding any field. */
@@ -25,46 +50,16 @@ export function makeNotification(
 ): INotificationItem {
   return {
     id: 'notif-fixture-1',
-    icon: 'storefront',
-    title: 'Đơn #JJ-2026-0001 đang được giao',
-    timeLabel: 'Vừa xong',
-    target: { type: 'shop' },
+    icon: 'bellPhosphor',
+    title: 'Họp chuyên môn trưởng đoàn',
+    body: 'Họp lúc 15:00 tại phòng họp tầng 2.',
+    eventName: 'Đại hội',
+    createdAt: NOTIFICATIONS_NOW,
+    target: TARGETS[2],
     ...overrides,
   };
 }
 
-/** Tournament-schedule notification. */
-export const NOTIFICATION_TOURNAMENT = makeNotification({
-  id: 'notif-tournament',
-  icon: 'playCirclePhosphor',
-  title: 'Chung kết NoGi 69 kg bắt đầu lúc 20:00 · Thảm 1',
-  target: TARGETS[0],
-});
-/** Missions notification. */
-export const NOTIFICATION_MISSIONS = makeNotification({
-  id: 'notif-missions',
-  icon: 'coinsPhosphor',
-  title: 'Bạn còn Xu đăng nhập hôm nay chưa nhận',
-  timeLabel: '2 giờ trước',
-  target: { type: 'missions' },
-});
-/** Shop notification. */
-export const NOTIFICATION_SHOP = makeNotification({
-  id: 'notif-shop',
-  timeLabel: 'Hôm qua',
-});
-
-/** Notifications covering every target type. */
-export const NOTIFICATIONS_ALL_TARGETS: readonly INotificationItem[] = [
-  NOTIFICATION_TOURNAMENT,
-  NOTIFICATION_MISSIONS,
-  NOTIFICATION_SHOP,
-];
-/** Ids treated as unread in the read/unread mix. */
-export const UNREAD_IDS: readonly string[] = [
-  NOTIFICATION_TOURNAMENT.id,
-  NOTIFICATION_MISSIONS.id,
-];
 /** Empty list. */
 export const NOTIFICATIONS_EMPTY: readonly INotificationItem[] = [];
 /** Edge case: very long title that must not break layout. */
@@ -79,7 +74,6 @@ export const NOTIFICATIONS_LONG: readonly INotificationItem[] = Array.from(
     makeNotification({
       id: `notif-long-${index}`,
       title: `Thông báo số ${index + 1}`,
-      timeLabel: `${index + 1} giờ trước`,
       target: TARGETS[index % TARGETS.length],
     }),
 );

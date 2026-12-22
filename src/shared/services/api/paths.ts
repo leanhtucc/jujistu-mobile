@@ -40,6 +40,8 @@ export const TOURNAMENT_API_PATHS = {
     `/api/competition/public/events/${encodeURIComponent(id)}/schedule`,
   results: (id: string) =>
     `/api/competition/public/events/${encodeURIComponent(id)}/results`,
+  announcements: (id: string) =>
+    `/api/competition/public/events/${encodeURIComponent(id)}/announcements`,
 } as const;
 
 export const HOME_API_PATHS = {
