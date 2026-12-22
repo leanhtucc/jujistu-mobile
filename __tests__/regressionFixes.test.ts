@@ -5,7 +5,7 @@
  */
 import { filterVideos } from '../src/features/videos/data/video-selectors';
 import { priceFrom } from '../src/features/tickets/data/ticket-selectors';
-import { SESSION_SOLD_OUT } from './__mocks__/data/tickets';
+import { ticketSession } from './__mocks__/data/tickets';
 import { VIDEO_LIST, VIDEO_VOD } from './__mocks__/data/videos';
 
 describe('regression fixes', () => {
@@ -16,6 +16,8 @@ describe('regression fixes', () => {
   });
 
   it('gives a finite price label for a sold-out session', () => {
-    expect(Number.isFinite(priceFrom(SESSION_SOLD_OUT))).toBe(true);
+    expect(Number.isFinite(priceFrom(ticketSession({ available: 0 })))).toBe(
+      true,
+    );
   });
 });

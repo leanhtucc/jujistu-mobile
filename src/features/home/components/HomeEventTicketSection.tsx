@@ -3,11 +3,7 @@ import { AppIcon, AppPressable } from '@jujistu/ui';
 import React, { useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
-import {
-  HOME_TICKET_SESSIONS,
-  type IHomeEventItem,
-  type ITicketSession,
-} from '../data/home-content';
+import type { ITicketSession } from '../data/home-content';
 
 /** Tính độ rộng card sự kiện từ độ rộng cửa sổ (trừ 31, tối đa 715) để layout thích ứng phone và tablet (ADR-0010). Tách riêng để unit test không cần render. */
 export function resolveHomeEventCardWidth(windowWidth: number): number {
@@ -15,39 +11,23 @@ export function resolveHomeEventCardWidth(windowWidth: number): number {
 }
 
 export interface IHomeEventTicketSectionProps {
-  readonly sessions?: ReadonlyArray<ITicketSession>;
+  readonly sessions: ReadonlyArray<ITicketSession>;
   readonly onPressChooseSeat?: (session: ITicketSession) => void;
-  readonly onPressEvent?: (event: IHomeEventItem) => void;
 }
 
 /** Khối vé vào sân: chọn buổi thi đấu, xem số chỗ còn theo khu và bấm "chọn chỗ" để sang mua vé. */
 export function HomeEventTicketSection({
-  sessions = HOME_TICKET_SESSIONS,
+  sessions,
   onPressChooseSeat,
-  onPressEvent,
 }: IHomeEventTicketSectionProps) {
   // Buổi đang chọn; rơi về buổi đầu nếu index không còn hợp lệ
   const [selectedSessionIndex, setSelectedSessionIndex] = useState(0);
   const activeSession = sessions[selectedSessionIndex] ?? sessions[0];
 
-  // Báo buổi đã chọn và dựng sự kiện từ buổi đó để màn cha điều hướng sang mua vé
-  const handleSelectSeat = () => {
-    if (activeSession) {
-      onPressChooseSeat?.(activeSession);
-      onPressEvent?.({
-        id: activeSession.id,
-        image: require('../../../../assets/image/events/cup_hanoi_arena.jpg'),
-        ticketImage: require('../../../../assets/image/events/event-ticket.png'),
-        title: activeSession.title,
-      });
-    }
-  };
-
   return (
     <View style={styles.root}>
       <View style={styles.header}>
         <Text style={styles.headerTitle}>Vé vào sân</Text>
-        <Text style={styles.headerSubtitle}>TIÊN SƠN · ĐÀ NẴNG</Text>
       </View>
 
       {/* Chọn buổi theo ngày (cuộn ngang) */}
@@ -93,7 +73,7 @@ export function HomeEventTicketSection({
           <AppPressable
             accessibilityLabel={`Chọn chỗ cho ${activeSession.title}`}
             accessibilityRole="button"
-            onPress={handleSelectSeat}
+            onPress={() => onPressChooseSeat?.(activeSession)}
             style={({ pressed }) => [
               pressed && { opacity: 0.9, transform: [{ scale: 0.98 }] },
             ]}
@@ -192,12 +172,6 @@ const styles = StyleSheet.create({
     fontSize: 18,
     fontWeight: '800',
     letterSpacing: -0.3,
-  },
-  headerSubtitle: {
-    color: primitiveColors.neutral[300],
-    fontSize: 10,
-    fontWeight: '700',
-    letterSpacing: 1.2,
   },
   sessionsScroll: {
     flexGrow: 0,

@@ -30,9 +30,8 @@ export type TMainStackParamList = {
   };
   [MAIN_ROUTES.MISSIONS]: undefined;
   [MAIN_ROUTES.TICKETS]: {
-    tournamentId?: string;
-    /** Khán đài chọn sẵn khi mở từ sản phẩm vé trong shop. */
-    zone?: 'vip' | 'a';
+    /** Buổi chọn sẵn khi mở từ thẻ vé ở Trang chủ. */
+    sessionId?: number;
   };
   [MAIN_ROUTES.MY_TICKETS]: undefined;
   [MAIN_ROUTES.VIDEOS]: undefined;

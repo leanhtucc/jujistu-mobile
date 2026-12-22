@@ -1,15 +1,15 @@
 /**
  * Màn hình mua vé (điểm vào của route).
  * Luồng: TicketPurchaseScreen -> useTicketPurchase -> TicketSessionPicker / TicketSeatMap /
- * TicketZonePanel / TicketConfirmSheet; mua xong thì hiện TicketPass.
+ * TicketZonePanel / TicketConfirmSheet -> TicketPaymentPanel -> TicketPass.
  * Chỉ lo layout; state mua vé nằm ở hook, điều hướng đi ra qua các callback `on*`.
  */
 import { dsTypography, semanticColors, spacing } from '@jujistu/shared/theme';
 import { AppButton, AppHeader, AppToast } from '@jujistu/ui';
-import React, { useEffect, useRef } from 'react';
+import React, { useState } from 'react';
 import {
+  ActivityIndicator,
   ScrollView,
-  type ScrollViewInstance,
   StyleSheet,
   Text,
   View,
@@ -17,20 +17,20 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { TicketConfirmSheet } from '../components/TicketConfirmSheet';
-import { TicketPass, TicketPassActions } from '../components/TicketPass';
+import { TicketPass } from '../components/TicketPass';
+import { TicketPaymentPanel } from '../components/TicketPaymentPanel';
 import { TicketSeatMap } from '../components/TicketSeatMap';
 import { TicketSessionPicker } from '../components/TicketSessionPicker';
 import { TicketZonePanel } from '../components/TicketZonePanel';
-import { usePurchasedTicket } from '../data/ticket-store';
-import { useTicketPass } from '../hooks/use-ticket-pass';
 import { useTicketPurchase } from '../hooks/use-ticket-purchase';
-import type { TZoneId } from '../types/ticket.types';
+import type { ITicketOrder, TZoneId } from '../types/ticket.types';
 
 const CONTENT_MAX_WIDTH = 720;
 
 export interface ITicketPurchaseScreenProps {
-  readonly tournamentId?: string;
-  /** Khán đài chọn sẵn khi mở từ sản phẩm vé trong shop. */
+  /** Buổi chọn sẵn khi mở từ thẻ vé ở Trang chủ. */
+  readonly initialSessionId?: number;
+  /** Khán đài chọn sẵn khi mở luồng. */
   readonly initialZone?: TZoneId;
   readonly onBack: () => void;
   readonly onOpenMyTickets?: () => void;
@@ -38,38 +38,167 @@ export interface ITicketPurchaseScreenProps {
   readonly onGoHome?: () => void;
 }
 
-/** Màn hình mua vé: ghép bộ chọn suất, sơ đồ khán đài, panel khu và confirm sheet từ useTicketPurchase. */
+/** Màn hình mua vé: chọn chỗ, giữ chỗ, thanh toán SePay, rồi hiện vé. */
 export function TicketPurchaseScreen({
-  tournamentId: _tournamentId,
+  initialSessionId,
   initialZone,
   onBack,
   onOpenMyTickets,
   onGoHome,
 }: ITicketPurchaseScreenProps) {
-  // State mua vé, thẻ vé sau khi mua và thông báo tạm (ưu tiên thông báo của luồng mua)
   const insets = useSafeAreaInsets();
-  const purchase = useTicketPurchase({ initialZone });
-  const pass = useTicketPass();
-  const hasTicket = usePurchasedTicket() !== null;
-  const done = purchase.stage === 'done';
-  const notice = purchase.notice ?? pass.notice;
-  const scrollRef = useRef<ScrollViewInstance>(null);
+  const purchase = useTicketPurchase({ initialSessionId, initialZone });
+  const [paidOrder, setPaidOrder] = useState<ITicketOrder | null>(null);
+  const { picker, order } = purchase;
+  const footerPad = { paddingBottom: insets.bottom + 16 };
 
-  // Thẻ vé ngắn hơn sơ đồ khán đài nên khi mua xong cuộn về đầu trang
-  useEffect(() => {
-    if (done) {
-      scrollRef.current?.scrollTo({ animated: false, y: 0 });
+  let title = 'Mua vé';
+  let body: React.ReactNode;
+  if (paidOrder) {
+    title = 'Vé của bạn';
+    body = (
+      <>
+        <ScrollView
+          contentContainerStyle={styles.content}
+          showsVerticalScrollIndicator={false}
+        >
+          <View style={[styles.column, styles.gutter]}>
+            <TicketPass order={paidOrder} />
+          </View>
+        </ScrollView>
+        <View style={[styles.footer, footerPad]}>
+          <AppButton
+            icon="house"
+            iconPosition="trailing"
+            label="Về trang chủ"
+            onPress={() => onGoHome?.()}
+            size="lg"
+          />
+        </View>
+      </>
+    );
+  } else if (order) {
+    title = 'Thanh toán vé';
+    body = (
+      <TicketPaymentPanel
+        onClose={purchase.clearOrder}
+        onPaid={setPaidOrder}
+        order={order}
+      />
+    );
+  } else if (!picker) {
+    let message = 'Hiện chưa có buổi nào mở bán vé.';
+    if (purchase.isError) {
+      message = 'Không tải được thông tin vé.';
     }
-  }, [done]);
+    body = (
+      <View style={styles.center} testID="ticket-empty">
+        {purchase.isLoading ? (
+          <ActivityIndicator
+            accessibilityLabel="Đang tải thông tin vé"
+            color={semanticColors.action.primary}
+          />
+        ) : (
+          <>
+            <Text style={styles.message}>{message}</Text>
+            <AppButton label="Tải lại" onPress={purchase.reload} size="md" />
+          </>
+        )}
+      </View>
+    );
+  } else {
+    body = (
+      <>
+        <ScrollView
+          contentContainerStyle={styles.content}
+          showsVerticalScrollIndicator={false}
+          testID="ticket-scroll"
+        >
+          <View style={styles.column}>
+            <View style={styles.gutter}>
+              <Text style={styles.overline}>
+                {picker.session.venue.toUpperCase()}
+              </Text>
+              <Text accessibilityRole="header" style={styles.title}>
+                {picker.session.eventName}
+              </Text>
+              <Text style={styles.from}>Từ {picker.priceFromLabel} / vé</Text>
+            </View>
+
+            <View style={styles.gutter}>
+              <TicketSessionPicker
+                activeId={picker.session.id}
+                onSelect={purchase.selectSession}
+                sessions={picker.sessions}
+              />
+            </View>
+
+            <View style={[styles.gutter, styles.section]}>
+              <Text style={styles.sectionTitle}>Sơ đồ khán đài</Text>
+              <TicketSeatMap
+                onSelectZone={purchase.selectZone}
+                zones={picker.zones}
+              />
+            </View>
+
+            <View style={styles.gutter}>
+              <TicketZonePanel
+                maxQuantity={picker.maxQuantity}
+                onChangeQuantity={purchase.changeGeneralQuantity}
+                onToggleSeat={purchase.toggleSeat}
+                quantity={picker.quantity}
+                seatRows={picker.seatRows}
+                zone={picker.zone}
+              />
+            </View>
+          </View>
+        </ScrollView>
+
+        <View style={[styles.footer, footerPad]} testID="ticket-footer">
+          <View style={styles.summary}>
+            <Text numberOfLines={1} style={styles.summaryLeft}>
+              {picker.summaryLeft}
+            </Text>
+            <Text style={styles.summaryRight}>{picker.summaryRight}</Text>
+          </View>
+          <AppButton
+            beltTip
+            disabled={!picker.canContinue}
+            label={picker.continueLabel}
+            onPress={purchase.openConfirm}
+            size="lg"
+          />
+        </View>
+
+        <TicketConfirmSheet
+          error={purchase.placeError}
+          onClose={purchase.closeConfirm}
+          onOpenMyTickets={
+            purchase.hasPendingOrder && onOpenMyTickets
+              ? () => {
+                  purchase.closeConfirm();
+                  onOpenMyTickets();
+                }
+              : undefined
+          }
+          onPlaceOrder={purchase.placeOrder}
+          placing={purchase.placing}
+          rows={picker.summaryRows}
+          total={picker.totalLabel}
+          visible={purchase.confirmOpen}
+        />
+      </>
+    );
+  }
 
   return (
     <View style={[styles.root, { paddingTop: insets.top }]}>
       <AppHeader
         backAccessibilityLabel="Quay lại"
         onBackPress={onBack}
-        title={done ? 'Vé của bạn' : 'Mua vé'}
+        title={title}
         trailingAction={
-          !done && hasTicket && onOpenMyTickets
+          !order && onOpenMyTickets
             ? {
                 icon: 'ticket',
                 onPress: onOpenMyTickets,
@@ -78,111 +207,11 @@ export function TicketPurchaseScreen({
             : undefined
         }
       />
-
-      <ScrollView
-        contentContainerStyle={styles.content}
-        ref={scrollRef}
-        showsVerticalScrollIndicator={false}
-        testID="ticket-scroll"
-      >
-        <View style={styles.column}>
-          {done ? (
-            <View style={styles.gutter}>
-              <TicketPass pass={pass} />
-              <View style={styles.actions}>
-                <TicketPassActions pass={pass} />
-              </View>
-            </View>
-          ) : (
-            <>
-              <View style={styles.gutter}>
-                <Text style={styles.overline}>{purchase.event.venueShort}</Text>
-                <Text accessibilityRole="header" style={styles.title}>
-                  {purchase.event.name}
-                </Text>
-                <Text style={styles.from}>
-                  Từ {purchase.priceFromLabel} / vé
-                </Text>
-              </View>
-
-              <View style={styles.gutter}>
-                <TicketSessionPicker
-                  activeIndex={purchase.sessionIndex}
-                  onSelect={purchase.selectSession}
-                  sessions={purchase.sessions}
-                />
-              </View>
-
-              <View style={[styles.gutter, styles.section]}>
-                <Text style={styles.sectionTitle}>Sơ đồ khán đài</Text>
-                <TicketSeatMap
-                  onSelectZone={purchase.selectZone}
-                  zones={purchase.zones}
-                />
-              </View>
-
-              <View style={styles.gutter}>
-                <TicketZonePanel
-                  onChangeQuantity={purchase.changeGeneralQuantity}
-                  onToggleSeat={purchase.toggleSeat}
-                  quantity={purchase.quantity}
-                  seatRows={purchase.seatRows}
-                  zone={purchase.zone}
-                />
-              </View>
-            </>
-          )}
-        </View>
-      </ScrollView>
-
-      <View
-        style={[styles.footer, { paddingBottom: insets.bottom + 16 }]}
-        testID="ticket-footer"
-      >
-        {done ? (
-          <AppButton
-            icon="house"
-            iconPosition="trailing"
-            label="Về trang chủ"
-            onPress={() => onGoHome?.()}
-            size="lg"
-          />
-        ) : (
-          <>
-            <View style={styles.summary}>
-              <Text numberOfLines={1} style={styles.summaryLeft}>
-                {purchase.summaryLeft}
-              </Text>
-              <Text style={styles.summaryRight}>{purchase.summaryRight}</Text>
-            </View>
-            <AppButton
-              beltTip
-              disabled={!purchase.canContinue}
-              label={purchase.continueLabel}
-              onPress={purchase.openConfirm}
-              size="lg"
-            />
-          </>
-        )}
-      </View>
-
-      <TicketConfirmSheet
-        method={purchase.paymentMethod}
-        methods={purchase.paymentMethods}
-        onClose={purchase.closeConfirm}
-        onPay={purchase.pay}
-        onSelectMethod={purchase.selectPaymentMethod}
-        payLabel={purchase.payLabel}
-        paying={purchase.paying}
-        rows={purchase.summaryRows}
-        total={purchase.totalLabel}
-        visible={purchase.confirmOpen}
-      />
-
-      {notice ? (
+      {body}
+      {purchase.notice ? (
         <View pointerEvents="none" style={styles.toast} testID="ticket-notice">
           <AppToast
-            message={notice}
+            message={purchase.notice}
             status="neutral"
             styleVariant="style2"
             visible
@@ -195,6 +224,18 @@ export function TicketPurchaseScreen({
 
 const styles = StyleSheet.create({
   root: { backgroundColor: semanticColors.background.canvas, flex: 1 },
+  center: {
+    alignItems: 'center',
+    flex: 1,
+    gap: 16,
+    justifyContent: 'center',
+    padding: 24,
+  },
+  message: {
+    ...dsTypography.body,
+    color: semanticColors.text.secondary,
+    textAlign: 'center',
+  },
   content: { alignItems: 'center', paddingBottom: 24, paddingTop: 6 },
   column: { gap: 24, maxWidth: CONTENT_MAX_WIDTH, width: '100%' },
   gutter: { paddingHorizontal: spacing.gutter },
@@ -216,7 +257,6 @@ const styles = StyleSheet.create({
     ...dsTypography.bodyStrong,
     color: semanticColors.text.primary,
   },
-  actions: { marginTop: 16 },
   footer: {
     backgroundColor: semanticColors.background.canvas,
     gap: 10,

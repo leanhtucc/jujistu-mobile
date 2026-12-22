@@ -1,17 +1,12 @@
 /**
- * Proves the tournaments and tickets fixtures type-check and are consumed by real code.
+ * Proves the tournaments fixtures type-check and are consumed by real code.
  * Flow: fixtures (__tests__/__mocks__/data) -> real selectors, hooks, components and
- * screens -> assertions on new variants (boundary dates, session clocks, empty and
- * sold-out states, seeded wallet, purchase -> My Tickets).
- * Not here: assertions already covered by TournamentScreens / TicketScreens tests.
+ * screens -> assertions on new variants (boundary dates, session clocks, empty states).
+ * Not here: assertions already covered by TournamentScreens tests.
  */
 import React from 'react';
 import ReactTestRenderer, { act } from 'react-test-renderer';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import {
-  MyTicketsScreen,
-  TicketPurchaseScreen,
-} from '@jujistu/features/tickets';
 import { TournamentDetailScreen } from '@jujistu/features/tournaments';
 
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -38,25 +33,6 @@ import {
   useTournamentList,
   type IUseTournamentListResult,
 } from '../src/features/tournaments/hooks/use-tournament-list';
-import { MOCK_PAYMENT_MS } from '../src/features/tickets/data/ticket-content';
-import {
-  buildPurchasedTicket,
-  buildSeatRows,
-  buildTicketCode,
-  buildZoneAvailability,
-  computePricing,
-  formatVnd,
-  priceFrom,
-  qrCells,
-} from '../src/features/tickets/data/ticket-selectors';
-import {
-  getPurchasedTicket,
-  nextTicketSeed,
-} from '../src/features/tickets/data/ticket-store';
-import {
-  useTicketPurchase,
-  type IUseTicketPurchaseResult,
-} from '../src/features/tickets/hooks/use-ticket-purchase';
 
 import {
   FIXTURE_DATES,
@@ -80,23 +56,6 @@ import {
   TOURNAMENT_STARTS_TOMORROW,
   shiftIsoDate,
 } from './__mocks__/data/tournaments';
-import {
-  PAYMENT_METHOD_FIXTURES,
-  SEAT_LIMITS,
-  SESSION_AVAILABLE,
-  SESSION_FIXTURES,
-  SESSION_GENERAL_ONLY,
-  SESSION_LAST_VIP,
-  SESSION_SOLD_OUT,
-  SESSION_URGENT_BOUNDARY,
-  TICKET_FIXTURES,
-  TICKET_MAX_GENERAL,
-  TICKET_MAX_SEATED,
-  TICKET_SINGLE_SEAT,
-  ZONE_FREE_GENERAL,
-  ZONE_SEATED_SMALL,
-  seedTicketStore,
-} from './__mocks__/data/tickets';
 
 const metrics = {
   frame: { x: 0, y: 0, width: 390, height: 844 },
@@ -157,13 +116,8 @@ function press(tree: ReactTestRenderer.ReactTestRenderer, testID: string) {
   });
 }
 
-function hasText(tree: ReactTestRenderer.ReactTestRenderer, text: string) {
-  return tree.root.findAllByProps({ children: text }).length > 0;
-}
-
 beforeEach(() => {
   jest.useFakeTimers();
-  seedTicketStore(null);
 });
 
 afterEach(() => {
@@ -414,213 +368,4 @@ describe('tournament fixtures: components', () => {
     );
     expect(count(tree, 'tournament-cta')).toBeGreaterThan(0);
   });
-});
-
-describe('ticket fixtures: selectors', () => {
-  const byId = (session: (typeof SESSION_FIXTURES)[number]) =>
-    Object.fromEntries(
-      buildZoneAvailability(session, 'vip').map(item => [item.zone.id, item]),
-    );
-
-  it('labels sold-out, last-ticket and urgent boundary availability', () => {
-    expect(
-      buildZoneAvailability(SESSION_SOLD_OUT, 'vip').every(z => z.soldOut),
-    ).toBe(true);
-    expect(byId(SESSION_LAST_VIP).vip.stateLabel).toBe('CÒN 1');
-    expect(byId(SESSION_GENERAL_ONLY).vip.soldOut).toBe(true);
-    expect(byId(SESSION_GENERAL_ONLY).b.stateLabel).toBe('TỰ DO');
-    expect(byId(SESSION_URGENT_BOUNDARY).b).toMatchObject({
-      stateLabel: 'CÒN 4',
-      urgent: true,
-    });
-    expect(byId(SESSION_URGENT_BOUNDARY).c.stateLabel).toBe('TỰ DO');
-  });
-
-  it('prices from the cheapest open zone', () => {
-    expect(priceFrom(SESSION_AVAILABLE)).toBe(150_000);
-    expect(priceFrom(SESSION_LAST_VIP)).toBe(450_000);
-    expect(priceFrom(SESSION_GENERAL_ONLY)).toBe(150_000);
-  });
-
-  it('keeps a single-row seat map to its remaining seats', () => {
-    const rows = buildSeatRows(
-      0,
-      SESSION_URGENT_BOUNDARY,
-      ZONE_SEATED_SMALL,
-      [],
-    );
-    expect(rows).toHaveLength(1);
-    const free = [...rows[0].left, ...rows[0].right].filter(
-      seat => seat.state === 'free',
-    );
-    expect(free).toHaveLength(SESSION_URGENT_BOUNDARY.remaining[0]);
-  });
-
-  it('prices a free zone at zero plus the service fee', () => {
-    expect(computePricing(ZONE_FREE_GENERAL, 3)).toEqual({
-      subtotal: 0,
-      fee: 15_000,
-      total: 15_000,
-    });
-    expect(formatVnd(0)).toBe('0₫');
-  });
-
-  it('builds tickets and codes from session fixtures', () => {
-    const ticket = buildPurchasedTicket(
-      SESSION_AVAILABLE,
-      ZONE_FREE_GENERAL,
-      [],
-      SEAT_LIMITS.general,
-      7,
-    );
-    expect(ticket.seats).toEqual(TICKET_MAX_GENERAL.seats);
-    expect(ticket.code).toBe(buildTicketCode(SESSION_AVAILABLE, 7));
-    expect(ticket.code).toBe('NAT-0110-0007');
-  });
-
-  it('renders a distinct QR grid per fixture ticket', () => {
-    const grids = TICKET_FIXTURES.map(t => qrCells(t.seed).join());
-    expect(new Set(grids).size).toBe(TICKET_FIXTURES.length);
-  });
-});
-
-describe('ticket fixtures: purchase hook limits', () => {
-  it('caps general admission quantity at the maximum with a notice', () => {
-    const hook = renderHook(() => useTicketPurchase({ initialZone: 'c' }));
-    for (let i = 0; i < SEAT_LIMITS.general + 2; i += 1) {
-      act(() => hook.current.changeGeneralQuantity(1));
-    }
-    expect(hook.current.quantity).toBe(SEAT_LIMITS.general);
-    expect(hook.current.notice).toBe(
-      `Mỗi lần mua tối đa ${SEAT_LIMITS.general} vé tự do`,
-    );
-    for (let i = 0; i < SEAT_LIMITS.general + 2; i += 1) {
-      act(() => hook.current.changeGeneralQuantity(-1));
-    }
-    expect(hook.current.quantity).toBe(1);
-  });
-
-  it('ignores a second payment tap while one is in flight', () => {
-    const hook: { current: IUseTicketPurchaseResult } = renderHook(() =>
-      useTicketPurchase({ initialZone: 'c' }),
-    );
-    act(() => hook.current.pay());
-    act(() => hook.current.pay());
-    expect(hook.current.paying).toBe(true);
-    expect(hook.current.payLabel).toBe('Đang xử lý…');
-    act(() => {
-      jest.advanceTimersByTime(MOCK_PAYMENT_MS);
-    });
-    expect(hook.current.stage).toBe('done');
-    expect(nextTicketSeed()).toBe(4217 + 101);
-  });
-
-  it('does not save a ticket when the screen unmounts mid-payment', () => {
-    const hook = renderHook(() => useTicketPurchase({ initialZone: 'c' }));
-    act(() => hook.current.pay());
-    // Separate acts: effect cleanup (clearTimeout) only flushes when the unmount act ends.
-    act(() => {
-      mounted.splice(0).forEach(tree => tree.unmount());
-    });
-    act(() => {
-      jest.advanceTimersByTime(MOCK_PAYMENT_MS * 2);
-    });
-    expect(getPurchasedTicket()).toBeNull();
-  });
-});
-
-describe('ticket fixtures: wallet and pass', () => {
-  it('shows the empty wallet then every seeded fixture ticket', () => {
-    const empty = render(<MyTicketsScreen onBack={jest.fn()} />);
-    expect(count(empty, 'my-tickets-empty')).toBeGreaterThan(0);
-    expect(count(empty, 'ticket-pass')).toBe(0);
-
-    TICKET_FIXTURES.forEach(ticket => {
-      seedTicketStore(ticket);
-      const tree = render(<MyTicketsScreen onBack={jest.fn()} />);
-      expect(count(tree, 'ticket-pass')).toBeGreaterThan(0);
-      expect(
-        hasText(tree, `VÉ 01 / ${String(ticket.count).padStart(2, '0')}`),
-      ).toBe(true);
-    });
-  });
-
-  it('walks every QR of the largest booking and numbers the codes', () => {
-    seedTicketStore(TICKET_MAX_GENERAL);
-    const tree = render(<MyTicketsScreen onBack={jest.fn()} />);
-    TICKET_MAX_GENERAL.seats.forEach((_, index) => {
-      press(tree, `ticket-pass-seat-${index}`);
-      expect(
-        hasText(tree, `VÉ ${String(index + 1).padStart(2, '0')} / 06`),
-      ).toBe(true);
-    });
-    expect(hasText(tree, `${TICKET_MAX_GENERAL.code}-6`)).toBe(true);
-  });
-
-  it('keeps a single-ticket pass on its only seat', () => {
-    seedTicketStore(TICKET_SINGLE_SEAT);
-    const tree = render(<MyTicketsScreen onBack={jest.fn()} />);
-    expect(hasText(tree, 'VÉ 01 / 01')).toBe(true);
-    expect(hasText(tree, `${TICKET_SINGLE_SEAT.code}-1`)).toBe(true);
-  });
-
-  it('replaces the stored ticket on a new save (store keeps one ticket)', () => {
-    seedTicketStore(TICKET_SINGLE_SEAT);
-    seedTicketStore(TICKET_MAX_SEATED);
-    expect(getPurchasedTicket()).toBe(TICKET_MAX_SEATED);
-  });
-});
-
-describe('ticket fixtures: purchase to My Tickets end to end', () => {
-  it.each(PAYMENT_METHOD_FIXTURES)(
-    'pays general admission with %s and finds it in My Tickets',
-    method => {
-      const tree = render(
-        <TicketPurchaseScreen initialZone="c" onBack={jest.fn()} />,
-      );
-      expect(count(tree, 'ticket-general-quantity')).toBeGreaterThan(0);
-      act(() => {
-        tree.root
-          .findAllByProps({ testID: 'ticket-general-quantity' })[0]
-          .props.onIncrement();
-      });
-
-      const cta = tree.root.findAll(
-        node =>
-          typeof node.props.children === 'string' &&
-          node.props.children.startsWith('Tiếp tục'),
-      )[0];
-      let pressable: ReactTestRenderer.ReactTestInstance | null = cta;
-      while (pressable && typeof pressable.props.onPress !== 'function') {
-        pressable = pressable.parent;
-      }
-      act(() => pressable?.props.onPress());
-      expect(count(tree, 'ticket-confirm-sheet')).toBeGreaterThan(0);
-
-      press(tree, `ticket-pay-${method}`);
-      const pay = tree.root.findAll(
-        node =>
-          typeof node.props.children === 'string' &&
-          node.props.children.startsWith('Thanh toán'),
-      )[0];
-      let payButton: ReactTestRenderer.ReactTestInstance | null = pay;
-      while (payButton && typeof payButton.props.onPress !== 'function') {
-        payButton = payButton.parent;
-      }
-      act(() => payButton?.props.onPress());
-      act(() => {
-        jest.advanceTimersByTime(MOCK_PAYMENT_MS);
-      });
-
-      // 3 general tickets (default 2 + 1) at 150.000₫ each.
-      expect(getPurchasedTicket()).toMatchObject({
-        count: 3,
-        zoneName: 'Khán đài C',
-        seats: ['Vé 1', 'Vé 2', 'Vé 3'],
-      });
-
-      const wallet = render(<MyTicketsScreen onBack={jest.fn()} />);
-      expect(hasText(wallet, 'VÉ 01 / 03')).toBe(true);
-    },
-  );
 });

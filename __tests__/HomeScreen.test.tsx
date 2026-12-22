@@ -6,6 +6,7 @@ import { Image, Text } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { createHomeQueryClient } from './__mocks__/data/home';
+import { HOME_TICKET_SESSION } from './__mocks__/data/home';
 
 const metrics = {
   frame: { x: 0, y: 0, width: 390, height: 843 },
@@ -29,6 +30,7 @@ describe('HomeScreen', () => {
         <QueryClientProvider client={createHomeQueryClient()}>
           <SafeAreaProvider initialMetrics={metrics}>
             <HomeScreen
+              ticketSessions={[HOME_TICKET_SESSION]}
               user={{ displayName: 'Mardust Vuong', avatarUrl: null }}
             />
           </SafeAreaProvider>

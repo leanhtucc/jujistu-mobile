@@ -19,7 +19,7 @@ function useSecondsLeft(expiresAt: string): number {
 }
 
 /** Dòng đếm ngược "thời gian còn lại để thanh toán" cho đơn chưa trả. */
-export function PendingCountdown({
+export function AppPaymentCountdown({
   expiresAt,
   align = 'center',
 }: {
@@ -38,7 +38,7 @@ export function PendingCountdown({
           : 'Đơn đã hết hạn thanh toán'
       }
       style={[styles.note, { textAlign: align }]}
-      testID="shop-countdown"
+      testID="payment-countdown"
     >
       {left > 0 ? `Còn ${mm}:${ss} để thanh toán` : 'Đơn đã hết hạn thanh toán'}
     </Text>
