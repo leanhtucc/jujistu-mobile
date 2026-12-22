@@ -293,16 +293,14 @@ describe('tournament fixtures: hooks', () => {
   const detail = (options: IUseTournamentDetailOptions) =>
     renderHook(() => useTournamentDetail(options));
 
-  it('offers a reminder CTA before the tournament and a replay after it', () => {
+  it('has no video before the tournament and a replay after it', () => {
     const before = detail({ tournamentId: 'nat26', today: '2026-09-23' });
     expect(before.current.status).toBe('upcoming');
     expect(before.current.todayIndex).toBeNull();
-    expect(before.current.cta.kind).toBe('remind');
-    act(() => before.current.toggleReminder());
-    expect(before.current.cta.label).toBe('Đã bật nhắc lịch giải');
+    expect(before.current.watchLabel).toBeNull();
 
     const after = detail({ tournamentId: 'nat26', today: '2026-10-05' });
-    expect(after.current.cta.kind).toBe('replay');
+    expect(after.current.watchLabel).toBe('Xem video phát lại');
     expect(after.current.results.length).toBeGreaterThan(
       detail({ tournamentId: 'nat26', today: '2026-09-28' }).current.results
         .length,
