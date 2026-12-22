@@ -20,6 +20,10 @@ const POLICY_SECTIONS: readonly TPolicySection[] = [
     body: 'Video trong ứng dụng phát bằng trình phát của YouTube (Google). Khi bạn mở một video, YouTube nhận địa chỉ IP và thông tin thiết bị của bạn theo chính sách riêng của Google; chúng tôi không gửi họ tên, email hay số điện thoại của bạn cho YouTube.',
   },
   {
+    title: 'Thông báo đẩy',
+    body: 'Thông báo đẩy mặc định tắt và chỉ hoạt động khi bạn tự bật trong mục Thông báo. Khi bật, Firebase Cloud Messaging (Google) nhận mã định danh cài đặt của ứng dụng và danh sách giải đấu cần báo tin; chúng tôi không gửi họ tên, email hay số điện thoại của bạn cho Google. Bạn có thể tắt bất kỳ lúc nào tại cùng chỗ đó.',
+  },
+  {
     title: 'Quyền của bạn',
     body: 'Bạn có quyền yêu cầu xem, chỉnh sửa hoặc xóa tài khoản và dữ liệu bất kỳ lúc nào.',
   },
