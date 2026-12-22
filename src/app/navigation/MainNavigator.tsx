@@ -84,8 +84,6 @@ function MainNavigationContent({
     useNavigation<NativeStackNavigationProp<TMainStackParamList>>();
   const [activeTab, setActiveTab] =
     useState<TBottomNavigationProductKey>('home');
-  // Chuông chỉ có ở header của người đã đăng nhập nên khách không cần tải thông báo
-  const notifications = useNotifications(!!user);
   // Tab đã ghé thăm vẫn được giữ mounted và chỉ bị ẩn, nên state của nó (tiến độ
   // nhiệm vụ, giỏ hàng, vị trí cuộn, bộ lọc) không mất khi chuyển tab.
   const [visited, setVisited] = useState<
@@ -139,6 +137,10 @@ function MainNavigationContent({
     },
     [mainNavigation],
   );
+
+  // Chuông chỉ có ở header của người đã đăng nhập nên khách không cần tải thông báo;
+  // bấm thông báo đẩy đi cùng đường điều hướng với bấm trong trung tâm thông báo
+  const notifications = useNotifications(!!user, handleNotificationTarget);
 
   // Đăng nhập: ưu tiên onLogin từ ngoài, không có thì mở stack Auth ở màn Login
   const handleLogin = useCallback(() => {
@@ -286,6 +288,7 @@ function MainNavigationContent({
         items={notifications.items}
         onClose={notifications.close}
         onRetry={notifications.retry}
+        push={notifications.push}
         onSelect={item => notifications.select(item, handleNotificationTarget)}
         visible={notifications.isOpen}
       />

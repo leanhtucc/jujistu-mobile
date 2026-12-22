@@ -1,8 +1,15 @@
 import { dsTypography, semanticColors } from '@jujistu/shared/theme';
-import { AppBottomSheet, AppButton, AppIcon, AppPressable } from '@jujistu/ui';
+import {
+  AppBottomSheet,
+  AppButton,
+  AppIcon,
+  AppPressable,
+  AppToggle,
+} from '@jujistu/ui';
 import React from 'react';
 import {
   ActivityIndicator,
+  Linking,
   ScrollView,
   StyleSheet,
   Text,
@@ -11,6 +18,7 @@ import {
 } from 'react-native';
 
 import { formatTimeLabel } from '../data/notification-selectors';
+import type { IPushNotifications } from '../hooks/use-push-notifications';
 import type { INotificationItem } from '../types/notification.types';
 
 export interface INotificationCenterProps {
@@ -19,6 +27,8 @@ export interface INotificationCenterProps {
   readonly isLoading?: boolean;
   readonly isError?: boolean;
   readonly onRetry?: () => void;
+  /** Không truyền hoặc máy không hỗ trợ thì ẩn công tắc thông báo đẩy. */
+  readonly push?: IPushNotifications;
   readonly onClose: () => void;
   readonly onSelect: (item: INotificationItem) => void;
 }
@@ -30,6 +40,7 @@ export function NotificationCenter({
   isLoading = false,
   isError = false,
   onRetry,
+  push,
   onClose,
   onSelect,
 }: INotificationCenterProps) {
@@ -118,6 +129,37 @@ export function NotificationCenter({
       title="Thông báo"
       visible={visible}
     >
+      {push?.isSupported ? (
+        <View style={styles.push}>
+          <View style={styles.pushRow}>
+            <View style={styles.text}>
+              <Text style={styles.title}>Nhận thông báo đẩy</Text>
+              <Text style={styles.body}>
+                Báo về máy khi ban tổ chức đăng lịch, kết quả hoặc tin mới.
+              </Text>
+            </View>
+            <AppToggle
+              accessibilityLabel="Nhận thông báo đẩy"
+              onValueChange={push.setEnabled}
+              value={push.isEnabled}
+            />
+          </View>
+          {push.isBlocked ? (
+            <AppPressable
+              accessibilityRole="button"
+              onPress={() => {
+                Linking.openSettings().catch(() => undefined);
+              }}
+              testID="notification-open-settings"
+            >
+              <Text style={styles.blocked}>
+                Máy đang chặn thông báo của ứng dụng. Bấm để mở Cài đặt và cho
+                phép, rồi bật lại công tắc.
+              </Text>
+            </AppPressable>
+          ) : null}
+        </View>
+      ) : null}
       {renderContent()}
     </AppBottomSheet>
   );
@@ -132,6 +174,14 @@ const styles = StyleSheet.create({
     gap: 12,
     paddingVertical: 12,
   },
+  push: {
+    borderBottomColor: semanticColors.stitch.color,
+    borderBottomWidth: 1,
+    gap: 8,
+    paddingBottom: 12,
+  },
+  pushRow: { alignItems: 'center', flexDirection: 'row', gap: 12 },
+  blocked: { ...dsTypography.body, color: semanticColors.text.accent },
   pressed: { opacity: 0.8 },
   iconBox: {
     alignItems: 'center',

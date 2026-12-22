@@ -16,6 +16,10 @@ import {
   listNotificationEventsApi,
 } from '../services/notification-service';
 import { loadReadIds, saveReadIds } from '../services/read-id-storage';
+import {
+  usePushNotifications,
+  type IPushNotifications,
+} from './use-push-notifications';
 import type {
   INotificationEvent,
   INotificationItem,
@@ -40,6 +44,8 @@ export interface IUseNotificationsResult {
   readonly isError: boolean;
   readonly retry: () => void;
   readonly hasUnread: boolean;
+  /** Công tắc nhận thông báo đẩy. */
+  readonly push: IPushNotifications;
   readonly isOpen: boolean;
   /** Mở trung tâm thông báo, tải lại danh sách và đánh dấu mọi mục đang hiện là đã đọc. */
   readonly open: () => void;
@@ -51,8 +57,14 @@ export interface IUseNotificationsResult {
   ) => void;
 }
 
-/** Thông báo của ban tổ chức cho người dùng đã đăng nhập; `enabled` false thì không gọi API. */
-export function useNotifications(enabled: boolean): IUseNotificationsResult {
+/**
+ * Thông báo của ban tổ chức cho người dùng đã đăng nhập; `enabled` false thì không gọi API.
+ * `onOpenPush` nhận đích đến khi người dùng bấm một thông báo đẩy.
+ */
+export function useNotifications(
+  enabled: boolean,
+  onOpenPush?: (target: TNotificationTarget) => void,
+): IUseNotificationsResult {
   const queryClient = useQueryClient();
   const [isOpen, setIsOpen] = useState(false);
   // null khi chưa đọc xong bộ nhớ máy: chưa biết đã đọc gì nên chưa hiện chấm đỏ
@@ -110,6 +122,13 @@ export function useNotifications(enabled: boolean): IUseNotificationsResult {
   const refresh = useCallback(() => {
     queryClient.invalidateQueries({ queryKey: notificationKeys.all });
   }, [queryClient]);
+  // Tin đẩy tới lúc app đang mở thì tải lại danh sách để chấm đỏ hiện ngay
+  const push = usePushNotifications({
+    signedIn: enabled,
+    eventIds: events.data && activeEvents.map(event => event.id),
+    onReceived: refresh,
+    onOpen: onOpenPush,
+  });
   const open = useCallback(() => {
     setIsOpen(true);
     refresh();
@@ -134,6 +153,7 @@ export function useNotifications(enabled: boolean): IUseNotificationsResult {
     isError: isEmpty && (events.isError || feed.isError),
     retry: refresh,
     hasUnread,
+    push,
     isOpen,
     open,
     close,
