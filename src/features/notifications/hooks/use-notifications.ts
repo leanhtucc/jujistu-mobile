@@ -1,16 +1,47 @@
-import { useCallback, useState } from 'react';
+/**
+ * Hook của trung tâm thông báo: danh sách từ server, trạng thái đã đọc trên máy và việc mở/đóng.
+ * Luồng: MainNavigator -> useNotifications (file này) -> notification-service và read-id-storage.
+ * Không điều hướng ở đây: `select` chỉ báo đích đến cho app shell.
+ */
+import { useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 
-import { NOTIFICATIONS } from '../data/notification-content';
+import {
+  addReadIds,
+  mergeNotifications,
+  selectNotificationEvents,
+} from '../data/notification-selectors';
+import {
+  listAnnouncementsApi,
+  listNotificationEventsApi,
+} from '../services/notification-service';
+import { loadReadIds, saveReadIds } from '../services/read-id-storage';
 import type {
+  INotificationEvent,
   INotificationItem,
   TNotificationTarget,
 } from '../types/notification.types';
 
+// Query key của thông báo; `all` dùng để làm mới cả danh sách giải lẫn tin từng giải
+const notificationKeys = {
+  all: ['notifications'] as const,
+  events: ['notifications', 'events'] as const,
+  announcements: (eventId: string) =>
+    ['notifications', 'announcements', eventId] as const,
+};
+
+const NO_EVENTS: readonly INotificationEvent[] = [];
+
 export interface IUseNotificationsResult {
   readonly items: readonly INotificationItem[];
+  /** Đang tải và chưa có mục nào để hiện. */
+  readonly isLoading: boolean;
+  /** Không tải được gì; một vài giải lỗi thì vẫn hiện tin của các giải khác. */
+  readonly isError: boolean;
+  readonly retry: () => void;
   readonly hasUnread: boolean;
   readonly isOpen: boolean;
-  /** Mở trung tâm thông báo và đánh dấu tất cả đã đọc. */
+  /** Mở trung tâm thông báo, tải lại danh sách và đánh dấu mọi mục đang hiện là đã đọc. */
   readonly open: () => void;
   readonly close: () => void;
   /** Đóng trung tâm thông báo và báo thông báo dẫn tới đâu. */
@@ -20,20 +51,69 @@ export interface IUseNotificationsResult {
   ) => void;
 }
 
-/**
- * Hook trạng thái mở/đóng của trung tâm thông báo. `hasUnread` bắt đầu là true và được xoá khi `open`;
- * `select` đóng trung tâm và báo đích đến để app shell điều hướng.
- */
-export function useNotifications(): IUseNotificationsResult {
-  // Trạng thái mở và cờ chưa đọc; danh sách lấy từ dữ liệu tĩnh (chưa có API)
+/** Thông báo của ban tổ chức cho người dùng đã đăng nhập; `enabled` false thì không gọi API. */
+export function useNotifications(enabled: boolean): IUseNotificationsResult {
+  const queryClient = useQueryClient();
   const [isOpen, setIsOpen] = useState(false);
-  const [hasUnread, setHasUnread] = useState(true);
+  // null khi chưa đọc xong bộ nhớ máy: chưa biết đã đọc gì nên chưa hiện chấm đỏ
+  const [readIds, setReadIds] = useState<readonly string[] | null>(null);
 
-  // Mở trung tâm và xoá chấm chưa đọc
+  // Tải danh sách giải, rồi tải tin của từng giải còn liên quan
+  const events = useQuery({
+    queryKey: notificationKeys.events,
+    queryFn: ({ signal }) => listNotificationEventsApi(signal),
+    enabled,
+  });
+  const activeEvents = useMemo(
+    () => selectNotificationEvents(events.data ?? NO_EVENTS, Date.now()),
+    [events.data],
+  );
+  const feed = useQueries({
+    queries: activeEvents.map(event => ({
+      queryKey: notificationKeys.announcements(event.id),
+      queryFn: ({ signal }: { signal: AbortSignal }) =>
+        listAnnouncementsApi(event, signal),
+      enabled,
+    })),
+    combine: combineAnnouncements,
+  });
+  const { items } = feed;
+
+  // Đọc id đã đọc một lần khi hook mount
+  useEffect(() => {
+    let mounted = true;
+    loadReadIds().then(ids => {
+      if (mounted) setReadIds(ids);
+    });
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  // Trung tâm đang mở thì mọi mục đang hiện, kể cả mục vừa tải thêm, đều thành đã đọc
+  useEffect(() => {
+    if (!isOpen || !readIds) {
+      return;
+    }
+    const next = addReadIds(readIds, items);
+    if (next !== readIds) {
+      setReadIds(next);
+      saveReadIds(next);
+    }
+  }, [isOpen, items, readIds]);
+
+  const hasUnread = useMemo(() => {
+    const known = new Set(readIds);
+    return readIds !== null && items.some(item => !known.has(item.id));
+  }, [items, readIds]);
+
+  const refresh = useCallback(() => {
+    queryClient.invalidateQueries({ queryKey: notificationKeys.all });
+  }, [queryClient]);
   const open = useCallback(() => {
     setIsOpen(true);
-    setHasUnread(false);
-  }, []);
+    refresh();
+  }, [refresh]);
   const close = useCallback(() => setIsOpen(false), []);
   // Chọn thông báo: đóng trung tâm rồi để app shell điều hướng theo `item.target`
   const select = useCallback(
@@ -47,5 +127,31 @@ export function useNotifications(): IUseNotificationsResult {
     [],
   );
 
-  return { items: NOTIFICATIONS, hasUnread, isOpen, open, close, select };
+  const isEmpty = items.length === 0;
+  return {
+    items,
+    isLoading: isEmpty && (events.isFetching || feed.isFetching),
+    isError: isEmpty && (events.isError || feed.isError),
+    retry: refresh,
+    hasUnread,
+    isOpen,
+    open,
+    close,
+    select,
+  };
+}
+
+interface IAnnouncementQuery {
+  readonly data?: readonly INotificationItem[];
+  readonly isFetching: boolean;
+  readonly isError: boolean;
+}
+
+/** Gộp kết quả các query theo giải; để ngoài hook cho tham chiếu ổn định, `combine` không chạy lại mỗi render. */
+function combineAnnouncements(queries: readonly IAnnouncementQuery[]) {
+  return {
+    items: mergeNotifications(queries.map(query => query.data)),
+    isFetching: queries.some(query => query.isFetching),
+    isError: queries.some(query => query.isError),
+  };
 }

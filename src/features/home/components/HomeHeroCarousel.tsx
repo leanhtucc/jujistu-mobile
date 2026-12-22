@@ -123,6 +123,10 @@ export function HomeHeroCarousel({
 
   // Tự chuyển slide theo chu kỳ; dựng lại khi độ rộng container đổi, dọn timer và animation khi unmount
   useEffect(() => {
+    // Một banner thì đứng yên: không có slide kế tiếp để chuyển
+    if (slides.length < 2) {
+      return undefined;
+    }
     startProgressAnimation();
 
     const timer = setInterval(() => {
@@ -230,31 +234,33 @@ export function HomeHeroCarousel({
         })}
       </ScrollView>
 
-      {/* Thanh tiến độ từng slide ở phía trên: slide đã qua đầy, slide đang hiện chạy theo animation */}
-      <View style={styles.indicatorsContainer}>
-        {slides.map((slide, index) => {
-          const isActive = index === activeIndex;
-          const isPast = index < activeIndex;
-          return (
-            <View key={`indicator-${slide.id}`} style={styles.indicatorTrack}>
-              {isActive ? (
-                <Animated.View
-                  style={[styles.indicatorBar, { width: progressWidth }]}
-                />
-              ) : (
-                <View
-                  style={[
-                    styles.indicatorBar,
-                    isPast
-                      ? styles.indicatorBarFilled
-                      : styles.indicatorBarEmpty,
-                  ]}
-                />
-              )}
-            </View>
-          );
-        })}
-      </View>
+      {/* Thanh tiến độ từng slide ở phía trên: slide đã qua đầy, slide đang hiện chạy theo animation; một slide thì ẩn */}
+      {slides.length > 1 ? (
+        <View style={styles.indicatorsContainer}>
+          {slides.map((slide, index) => {
+            const isActive = index === activeIndex;
+            const isPast = index < activeIndex;
+            return (
+              <View key={`indicator-${slide.id}`} style={styles.indicatorTrack}>
+                {isActive ? (
+                  <Animated.View
+                    style={[styles.indicatorBar, { width: progressWidth }]}
+                  />
+                ) : (
+                  <View
+                    style={[
+                      styles.indicatorBar,
+                      isPast
+                        ? styles.indicatorBarFilled
+                        : styles.indicatorBarEmpty,
+                    ]}
+                  />
+                )}
+              </View>
+            );
+          })}
+        </View>
+      ) : null}
     </View>
   );
 }

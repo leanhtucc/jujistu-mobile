@@ -1,0 +1,214 @@
+/** Trung tâm thông báo: hook thật và component thật, chỉ giả `apiRequest`. */
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import {
+  notifyManager,
+  QueryClient,
+  QueryClientProvider,
+} from '@tanstack/react-query';
+import React from 'react';
+import ReactTestRenderer, { act } from 'react-test-renderer';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import {
+  NotificationCenter,
+  useNotifications,
+  type IUseNotificationsResult,
+} from '@jujistu/features/notifications';
+import { apiRequest, TOURNAMENT_API_PATHS } from '@jujistu/shared/services/api';
+import { AppButton } from '@jujistu/ui';
+
+import {
+  makeAnnouncementDto,
+  makeEventDto,
+} from './__mocks__/data/notifications';
+
+jest.mock('@jujistu/shared/services/api', () => ({
+  ...jest.requireActual('@jujistu/shared/services/api'),
+  apiRequest: jest.fn(),
+}));
+
+const mockApi = apiRequest as jest.Mock;
+const metrics = {
+  frame: { x: 0, y: 0, width: 390, height: 844 },
+  insets: { top: 0, left: 0, right: 0, bottom: 0 },
+};
+
+/** Trả lời theo path; giá trị là Error thì request thất bại. */
+function serve(routes: Record<string, unknown>) {
+  mockApi.mockImplementation(async (path: string) => {
+    const body = routes[path];
+    if (body === undefined || body instanceof Error) {
+      throw body ?? new Error(`Unexpected request: ${path}`);
+    }
+    return body;
+  });
+}
+
+const EVENTS = [
+  makeEventDto({ id: 41, status: 'LIVE' }),
+  makeEventDto({ id: 9, status: 'UPCOMING', name: 'Giải B' }),
+];
+const OLD = makeAnnouncementDto({
+  id: 'old',
+  type: 'RESULT',
+  created_at: '2026-12-01T00:00:00.000Z',
+});
+const NEW = makeAnnouncementDto({ id: 'new' });
+
+const flush = () =>
+  act(async () => {
+    await new Promise<void>(resolve => setTimeout(resolve, 0));
+    await new Promise<void>(resolve => setTimeout(resolve, 0));
+  });
+
+const mounted: ReactTestRenderer.ReactTestRenderer[] = [];
+
+/** Dựng hook cùng NotificationCenter như MainNavigator. */
+async function mount(enabled = true, onNavigate = jest.fn()) {
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false, gcTime: Infinity } },
+  });
+  const result = {} as { current: IUseNotificationsResult };
+  function Harness() {
+    const notifications = useNotifications(enabled);
+    result.current = notifications;
+    return (
+      <NotificationCenter
+        isError={notifications.isError}
+        isLoading={notifications.isLoading}
+        items={notifications.items}
+        onClose={notifications.close}
+        onRetry={notifications.retry}
+        onSelect={item => notifications.select(item, onNavigate)}
+        visible={notifications.isOpen}
+      />
+    );
+  }
+  let tree!: ReactTestRenderer.ReactTestRenderer;
+  act(() => {
+    tree = ReactTestRenderer.create(
+      <QueryClientProvider client={client}>
+        <SafeAreaProvider initialMetrics={metrics}>
+          <Harness />
+        </SafeAreaProvider>
+      </QueryClientProvider>,
+    );
+  });
+  mounted.push(tree);
+  await flush();
+  const has = (testID: string) =>
+    tree.root.findAllByProps({ testID }).length > 0;
+  return { has, onNavigate, result, tree };
+}
+
+beforeAll(() => notifyManager.setScheduler(fn => fn()));
+beforeEach(() => AsyncStorage.clear());
+afterEach(() => {
+  act(() => mounted.splice(0).forEach(tree => tree.unmount()));
+  mockApi.mockReset();
+});
+
+describe('notification centre', () => {
+  it('merges the announcements of every event, newest first', async () => {
+    serve({
+      [TOURNAMENT_API_PATHS.events]: EVENTS,
+      [TOURNAMENT_API_PATHS.announcements('41')]: [OLD],
+      [TOURNAMENT_API_PATHS.announcements('9')]: [NEW],
+    });
+    const { result } = await mount();
+    expect(result.current.items.map(item => item.id)).toEqual(['new', 'old']);
+  });
+
+  it('keeps the other events when one of them fails', async () => {
+    serve({
+      [TOURNAMENT_API_PATHS.events]: EVENTS,
+      [TOURNAMENT_API_PATHS.announcements('41')]: new Error('500'),
+      [TOURNAMENT_API_PATHS.announcements('9')]: [NEW],
+    });
+    const { result } = await mount();
+    expect(result.current.items.map(item => item.id)).toEqual(['new']);
+    expect(result.current.isError).toBe(false);
+  });
+
+  it('shows an error with a working retry when nothing loads', async () => {
+    serve({ [TOURNAMENT_API_PATHS.events]: new Error('offline') });
+    const { has, tree, result } = await mount();
+    act(() => result.current.open());
+    await flush();
+    expect(has('notification-error')).toBe(true);
+
+    serve({
+      [TOURNAMENT_API_PATHS.events]: [EVENTS[0]],
+      [TOURNAMENT_API_PATHS.announcements('41')]: [NEW],
+    });
+    act(() => tree.root.findByType(AppButton).props.onPress());
+    await flush();
+    expect(has('notification-new')).toBe(true);
+  });
+
+  it('clears the unread dot on open and remembers it after a restart', async () => {
+    serve({
+      [TOURNAMENT_API_PATHS.events]: [EVENTS[0]],
+      [TOURNAMENT_API_PATHS.announcements('41')]: [OLD],
+    });
+    const first = await mount();
+    expect(first.result.current.hasUnread).toBe(true);
+    act(() => first.result.current.open());
+    await flush();
+    expect(first.result.current.hasUnread).toBe(false);
+
+    // Lần mở app sau: tin cũ vẫn là đã đọc, có tin mới thì chấm đỏ hiện lại
+    const second = await mount();
+    expect(second.result.current.items).toHaveLength(1);
+    expect(second.result.current.hasUnread).toBe(false);
+
+    serve({
+      [TOURNAMENT_API_PATHS.events]: [EVENTS[0]],
+      [TOURNAMENT_API_PATHS.announcements('41')]: [NEW, OLD],
+    });
+    const third = await mount();
+    expect(third.result.current.hasUnread).toBe(true);
+  });
+
+  it('reloads when opened and marks the arriving news as read', async () => {
+    serve({
+      [TOURNAMENT_API_PATHS.events]: [EVENTS[0]],
+      [TOURNAMENT_API_PATHS.announcements('41')]: [],
+    });
+    const { result } = await mount();
+    serve({
+      [TOURNAMENT_API_PATHS.events]: [EVENTS[0]],
+      [TOURNAMENT_API_PATHS.announcements('41')]: [NEW],
+    });
+    act(() => result.current.open());
+    await flush();
+    expect(result.current.items).toHaveLength(1);
+    expect(result.current.hasUnread).toBe(false);
+  });
+
+  it('closes and reports where a notification leads', async () => {
+    serve({
+      [TOURNAMENT_API_PATHS.events]: [EVENTS[0]],
+      [TOURNAMENT_API_PATHS.announcements('41')]: [OLD],
+    });
+    const { has, onNavigate, result, tree } = await mount();
+    act(() => result.current.open());
+    await flush();
+    act(() =>
+      tree.root
+        .findAllByProps({ testID: 'notification-old' })[0]
+        .props.onPress(),
+    );
+    expect(onNavigate).toHaveBeenCalledWith({
+      type: 'tournament',
+      tournamentId: '41',
+      tab: 'Kết quả',
+    });
+    expect(has('notification-old')).toBe(false);
+  });
+
+  it('does not call the API for a guest', async () => {
+    const { result } = await mount(false);
+    expect(mockApi).not.toHaveBeenCalled();
+    expect(result.current.hasUnread).toBe(false);
+  });
+});

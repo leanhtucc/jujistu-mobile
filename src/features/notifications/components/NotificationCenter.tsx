@@ -1,24 +1,116 @@
 import { dsTypography, semanticColors } from '@jujistu/shared/theme';
-import { AppBottomSheet, AppIcon, AppPressable } from '@jujistu/ui';
+import { AppBottomSheet, AppButton, AppIcon, AppPressable } from '@jujistu/ui';
 import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import {
+  ActivityIndicator,
+  ScrollView,
+  StyleSheet,
+  Text,
+  useWindowDimensions,
+  View,
+} from 'react-native';
 
+import { formatTimeLabel } from '../data/notification-selectors';
 import type { INotificationItem } from '../types/notification.types';
 
 export interface INotificationCenterProps {
   readonly visible: boolean;
   readonly items: readonly INotificationItem[];
+  readonly isLoading?: boolean;
+  readonly isError?: boolean;
+  readonly onRetry?: () => void;
   readonly onClose: () => void;
   readonly onSelect: (item: INotificationItem) => void;
 }
 
-/** Bottom sheet liệt kê thông báo, có trạng thái rỗng. Chỉ hiển thị: việc chọn thông báo báo qua `onSelect`. */
+/** Bottom sheet liệt kê thông báo, có trạng thái đang tải, lỗi và rỗng. Chỉ hiển thị: việc chọn thông báo báo qua `onSelect`. */
 export function NotificationCenter({
   visible,
   items,
+  isLoading = false,
+  isError = false,
+  onRetry,
   onClose,
   onSelect,
 }: INotificationCenterProps) {
+  // Danh sách dài cuộn bên trong sheet, chừa lại phần trên màn hình để chạm đóng
+  const { height } = useWindowDimensions();
+  const now = Date.now();
+
+  const renderContent = () => {
+    if (items.length > 0) {
+      return (
+        <ScrollView
+          showsVerticalScrollIndicator={false}
+          style={{ maxHeight: height * 0.65 }}
+        >
+          {items.map(item => {
+            const meta = [item.eventName, formatTimeLabel(item.createdAt, now)]
+              .filter(Boolean)
+              .join(' · ');
+            return (
+              <AppPressable
+                accessibilityLabel={[item.title, item.body, meta]
+                  .filter(Boolean)
+                  .join(', ')}
+                accessibilityRole="button"
+                key={item.id}
+                onPress={() => onSelect(item)}
+                style={({ pressed }) => [
+                  styles.row,
+                  pressed ? styles.pressed : null,
+                ]}
+                testID={`notification-${item.id}`}
+              >
+                <View style={styles.iconBox}>
+                  <AppIcon
+                    accessible={false}
+                    color={semanticColors.text.accent}
+                    name={item.icon}
+                    size={18}
+                  />
+                </View>
+                <View style={styles.text}>
+                  <Text style={styles.title}>{item.title}</Text>
+                  {/* App chưa có màn đọc thông báo nên nội dung hiện đầy đủ tại đây */}
+                  {item.body ? (
+                    <Text style={styles.body}>{item.body}</Text>
+                  ) : null}
+                  <Text style={styles.time}>{meta}</Text>
+                </View>
+              </AppPressable>
+            );
+          })}
+        </ScrollView>
+      );
+    }
+    if (isLoading) {
+      return (
+        <View style={styles.empty} testID="notification-loading">
+          <ActivityIndicator
+            accessibilityLabel="Đang tải thông báo"
+            color={semanticColors.text.accent}
+          />
+        </View>
+      );
+    }
+    if (isError) {
+      return (
+        <View style={styles.empty} testID="notification-error">
+          <Text accessibilityRole="alert" style={styles.emptyText}>
+            Không tải được thông báo.
+          </Text>
+          <AppButton label="Thử lại" onPress={() => onRetry?.()} size="md" />
+        </View>
+      );
+    }
+    return (
+      <View style={styles.empty} testID="notification-empty">
+        <Text style={styles.emptyText}>Bạn chưa có thông báo nào</Text>
+      </View>
+    );
+  };
+
   return (
     <AppBottomSheet
       onClose={onClose}
@@ -26,47 +118,14 @@ export function NotificationCenter({
       title="Thông báo"
       visible={visible}
     >
-      {items.length === 0 ? (
-        <View style={styles.empty} testID="notification-empty">
-          <Text style={styles.emptyText}>Bạn chưa có thông báo nào</Text>
-        </View>
-      ) : (
-        <View>
-          {items.map(item => (
-            <AppPressable
-              accessibilityLabel={`${item.title}, ${item.timeLabel}`}
-              accessibilityRole="button"
-              key={item.id}
-              onPress={() => onSelect(item)}
-              style={({ pressed }) => [
-                styles.row,
-                pressed ? styles.pressed : null,
-              ]}
-              testID={`notification-${item.id}`}
-            >
-              <View style={styles.iconBox}>
-                <AppIcon
-                  accessible={false}
-                  color={semanticColors.text.accent}
-                  name={item.icon}
-                  size={18}
-                />
-              </View>
-              <View style={styles.text}>
-                <Text style={styles.title}>{item.title}</Text>
-                <Text style={styles.time}>{item.timeLabel}</Text>
-              </View>
-            </AppPressable>
-          ))}
-        </View>
-      )}
+      {renderContent()}
     </AppBottomSheet>
   );
 }
 
 const styles = StyleSheet.create({
   row: {
-    alignItems: 'center',
+    alignItems: 'flex-start',
     borderBottomColor: semanticColors.stitch.color,
     borderBottomWidth: 1,
     flexDirection: 'row',
@@ -84,7 +143,8 @@ const styles = StyleSheet.create({
   },
   text: { flex: 1, gap: 2, minWidth: 0 },
   title: { ...dsTypography.bodyStrong, color: semanticColors.text.primary },
+  body: { ...dsTypography.body, color: semanticColors.text.secondary },
   time: { ...dsTypography.counter, color: semanticColors.text.tertiary },
-  empty: { alignItems: 'center', paddingVertical: 28 },
+  empty: { alignItems: 'center', gap: 12, paddingVertical: 28 },
   emptyText: { ...dsTypography.body, color: semanticColors.text.secondary },
 });

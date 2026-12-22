@@ -26,4 +26,4 @@ stream breaks YouTube's terms.
 
 - YouTube receives the viewer's IP address and player data when a video is opened, so
   the privacy policy must name it.
-- `react-native-video` has no importer left. Removing it is a separate native change.
+- `react-native-video` had no importer left and has been removed.

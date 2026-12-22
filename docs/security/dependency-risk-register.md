@@ -33,28 +33,17 @@ Decision:
 - review this entry whenever React Navigation is upgraded; and
 - treat any external URL-navigation feature as security-sensitive.
 
-### React Native Video 6
+### AsyncStorage 2
 
-No source file imports this package since ADR 0021 (2026-12-22); it can be removed in a
-separate native change. The notes below describe its earlier use.
-
-`react-native-video` 6.19.2 provides the Android Media3 and iOS AVPlayer bridge used
-by the video feature. Version 6 is the current stable line and supports React Native
-0.68.2 or newer, including the New Architecture. Version 7 remains beta and is not
-used in the production dependency set. The 2026-09-28 production audit reported no
-advisory whose direct or transitive cause was `react-native-video`.
-
-Media URLs are treated as content, never credentials. Playback failures are logged
-without the URL or raw native error payload. The player disables background and
-inactive playback, pauses when audio focus is lost, and uses HTTPS sources.
+`@react-native-async-storage/async-storage` 2.2.0 stores the ids of notifications already
+read (ADR 0023). Its storage is not encrypted.
 
 Decision:
 
-- pin 6.19.2 until a focused native upgrade validates a newer stable release;
-- do not enable DRM, Picture in Picture, background audio, downloaded media, or
-  arbitrary user-provided URLs without a separate product and security review;
-- validate Android and iOS native builds after dependency changes; and
-- review upstream releases and audit output whenever the package is upgraded.
+- never store tokens, credentials or personal data in it; tokens stay in
+  `react-native-keychain` behind `tokenManager`;
+- pin 2.2.0; moving to 3.x changes the Android repositories and needs its own review; and
+- validate Android and iOS native builds after dependency changes.
 
 ## Review process
 

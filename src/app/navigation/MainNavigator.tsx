@@ -85,7 +85,8 @@ function MainNavigationContent({
     useNavigation<NativeStackNavigationProp<TMainStackParamList>>();
   const [activeTab, setActiveTab] =
     useState<TBottomNavigationProductKey>('home');
-  const notifications = useNotifications();
+  // Chuông chỉ có ở header của người đã đăng nhập nên khách không cần tải thông báo
+  const notifications = useNotifications(!!user);
   const ticketSessions = useTicketHighlights();
   // Tab đã ghé thăm vẫn được giữ mounted và chỉ bị ẩn, nên state của nó (tiến độ
   // nhiệm vụ, giỏ hàng, vị trí cuộn, bộ lọc) không mất khi chuyển tab.
@@ -124,7 +125,7 @@ function MainNavigationContent({
   const openAthlete = (athleteId: string) =>
     mainNavigation.navigate(MAIN_ROUTES.ATHLETE_JOURNEY, { athleteId });
 
-  // Điều hướng theo đích của thông báo: giải đấu mở màn chi tiết, còn lại đổi sang tab tương ứng
+  // Điều hướng theo đích của thông báo: hồ sơ VĐV hoặc màn chi tiết giải ở tab tương ứng
   const handleNotificationTarget = useCallback(
     (target: TNotificationTarget) => {
       if (target.type === 'tournament') {
@@ -133,7 +134,9 @@ function MainNavigationContent({
           initialTab: target.tab,
         });
       } else {
-        setActiveTab(target.type === 'missions' ? 'mission' : 'shop');
+        mainNavigation.navigate(MAIN_ROUTES.ATHLETE_JOURNEY, {
+          athleteId: target.athleteId,
+        });
       }
     },
     [mainNavigation],
@@ -284,8 +287,11 @@ function MainNavigationContent({
       />
       <View style={[styles.bottomInset, { height: insets.bottom }]} />
       <NotificationCenter
+        isError={notifications.isError}
+        isLoading={notifications.isLoading}
         items={notifications.items}
         onClose={notifications.close}
+        onRetry={notifications.retry}
         onSelect={item => notifications.select(item, handleNotificationTarget)}
         visible={notifications.isOpen}
       />

@@ -1,7 +1,7 @@
 /**
  * Proves the auth and notifications fixtures type-check and drive the real code.
  * Auth: real service + real hooks, only apiRequest and tokenManager are mocked.
- * Notifications: real useNotifications and NotificationCenter fed with fixture lists.
+ * Notifications: real NotificationCenter fed with fixture lists (hook: NotificationCenter.test.tsx).
  * Not here: assertions already in authService.test.ts / authHooks.test.tsx (happy-path basics).
  */
 import {
@@ -12,10 +12,7 @@ import {
 import React from 'react';
 import ReactTestRenderer, { act } from 'react-test-renderer';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import {
-  NotificationCenter,
-  useNotifications,
-} from '@jujistu/features/notifications';
+import { NotificationCenter } from '@jujistu/features/notifications';
 import {
   apiRequest,
   AUTH_API_PATHS,
@@ -193,22 +190,6 @@ describe('notification fixtures', () => {
   beforeEach(() => jest.useFakeTimers());
   afterEach(() => jest.useRealTimers());
 
-  it('covers every TNotificationTarget type and tournament tab', () => {
-    const types = new Set(N.TARGETS.map(target => target.type));
-    expect(types).toEqual(new Set(['tournament', 'missions', 'shop']));
-    expect(
-      N.TARGETS.flatMap(t => (t.type === 'tournament' ? [t.tab] : [])),
-    ).toEqual(['Lịch thi đấu', 'Kết quả', 'Tổng sắp']);
-    expect(N.NOTIFICATIONS_ALL_TARGETS.map(n => n.target.type)).toEqual([
-      'tournament',
-      'missions',
-      'shop',
-    ]);
-    expect(N.UNREAD_IDS.length).toBeLessThan(
-      N.NOTIFICATIONS_ALL_TARGETS.length,
-    );
-  });
-
   it('renders the empty state for an empty list', () => {
     const { tree } = renderCenter(N.NOTIFICATIONS_EMPTY);
     expect(
@@ -234,31 +215,5 @@ describe('notification fixtures', () => {
       tree.root.findAllByProps({ testID: 'notification-notif-long-title' })
         .length,
     ).toBeGreaterThan(0);
-  });
-
-  it('useNotifications select reports every fixture target and closes the centre', () => {
-    const result = {} as { current: ReturnType<typeof useNotifications> };
-    function Probe() {
-      result.current = useNotifications();
-      return null;
-    }
-    act(() => {
-      ReactTestRenderer.create(<Probe />);
-    });
-    expect(result.current.hasUnread).toBe(true);
-    act(() => result.current.open());
-    expect(result.current.isOpen).toBe(true);
-    expect(result.current.hasUnread).toBe(false);
-
-    for (const item of N.NOTIFICATIONS_ALL_TARGETS) {
-      const onNavigate = jest.fn();
-      act(() => result.current.select(item, onNavigate));
-      expect(onNavigate).toHaveBeenCalledWith(item.target);
-      expect(result.current.isOpen).toBe(false);
-    }
-    // select without a navigate callback must not throw
-    expect(() =>
-      act(() => result.current.select(N.NOTIFICATION_SHOP)),
-    ).not.toThrow();
   });
 });
