@@ -1,6 +1,9 @@
 package com.jujistu.app
 
 import android.app.Application
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.os.Build
 import com.facebook.react.PackageList
 import com.facebook.react.ReactApplication
 import com.facebook.react.ReactHost
@@ -23,5 +26,19 @@ class MainApplication : Application(), ReactApplication {
   override fun onCreate() {
     super.onCreate()
     loadReactNative(this)
+    createEventNewsChannel()
+  }
+
+  /** Kênh của thông báo đẩy; id phải trùng `messaging_android_notification_channel_id` trong firebase.json. */
+  private fun createEventNewsChannel() {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
+    val channel =
+      NotificationChannel(
+        "event_news",
+        getString(R.string.event_news_channel_name),
+        NotificationManager.IMPORTANCE_HIGH,
+      )
+    channel.description = getString(R.string.event_news_channel_description)
+    getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
   }
 }
