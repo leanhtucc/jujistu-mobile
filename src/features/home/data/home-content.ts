@@ -1,7 +1,8 @@
-// Kiểu và dữ liệu tĩnh cho màn Home (chưa lấy từ API).
-// Các section trong `../components` dùng các hằng này làm giá trị mặc định cho prop.
+// Kiểu dữ liệu của màn Home và phần nội dung cố định: lối tắt, slide dự phòng, buổi thi có vé (mô phỏng).
+// Dữ liệu còn lại lấy từ API qua `../services/home-service.ts`.
 import type { ImageSourcePropType } from 'react-native';
 import type { TIconName } from '@jujistu/ui';
+import { upcomingSessionDay } from '@jujistu/shared/utils/upcoming-session-day';
 
 export type THomeMode = 'guest' | 'authenticated';
 
@@ -12,34 +13,24 @@ export interface IHomeEventItem {
   readonly title: string;
 }
 
+export type THomeSlideLink =
+  | { readonly type: 'tournament' | 'athlete'; readonly id: string }
+  | { readonly type: 'shop' | 'videos' }
+  | { readonly type: 'url'; readonly url: string };
+
 export interface IHomeHeroSlide {
   readonly id: string;
-  readonly tag: string;
-  readonly tagVariant: 'accent' | 'neutral' | 'solid';
+  readonly tag?: string;
   readonly title: string;
-  readonly meta: string;
   readonly image: ImageSourcePropType;
-  readonly actionType: 'youtube' | 'athlete' | 'shop' | 'tournament';
+  /** Đích khi bấm; không có thì slide chỉ để xem. */
+  readonly link?: THomeSlideLink;
 }
 
 export interface IHomeShortcut {
-  readonly key:
-    | 'tournaments'
-    | 'results'
-    | 'tickets'
-    | 'videos'
-    | 'clubs'
-    | 'rankings'
-    | 'minigame';
+  readonly key: 'tournaments' | 'results' | 'tickets' | 'videos';
   readonly label: string;
   readonly iconName: TIconName;
-}
-
-export interface IUpcomingCountdown {
-  readonly days: string;
-  readonly hours: string;
-  readonly minutes: string;
-  readonly seconds: string;
 }
 
 export interface IHomeUpcomingTournament {
@@ -47,8 +38,8 @@ export interface IHomeUpcomingTournament {
   readonly overline: string;
   readonly name: string;
   readonly venue: string;
-  readonly ticketNotice: string;
-  readonly countdown: IUpcomingCountdown;
+  /** Thời điểm bắt đầu (epoch ms), dùng cho đồng hồ đếm ngược. */
+  readonly startsAt: number;
   readonly banner: ImageSourcePropType;
 }
 
@@ -61,6 +52,7 @@ export interface IStandingRow {
 }
 
 export interface IHomeRecentRecap {
+  /** Id của giải vừa kết thúc. */
   readonly id: string;
   readonly overline: string;
   readonly name: string;
@@ -95,19 +87,14 @@ export interface IHomeAthleteSpotlight {
   readonly overline: string;
   readonly name: string;
   readonly career: string;
-  readonly belt: 'white' | 'blue' | 'purple' | 'brown' | 'black';
-  readonly degrees: number;
-  readonly image: ImageSourcePropType;
+  /** Không có ảnh thì card hiện chữ cái đầu của tên. */
+  readonly image?: ImageSourcePropType;
 }
 
 export interface IHomeProductHighlight {
   readonly id: string;
   readonly name: string;
-  /** Mô tả phụ (chất liệu, kiểu dáng). */
-  readonly sub: string;
   readonly price: number;
-  /** Giá gốc trước khi giảm. */
-  readonly oldPrice?: number;
   readonly tag?: string;
   readonly image: ImageSourcePropType;
 }
@@ -115,19 +102,29 @@ export interface IHomeProductHighlight {
 export interface IHomeVideoItem {
   readonly id: string;
   readonly title: string;
-  readonly duration?: string;
   readonly meta?: string;
-  readonly isLive?: boolean;
   readonly image: ImageSourcePropType;
 }
 
 export interface IHomeNewsItem {
   readonly id: string;
-  readonly category?: string;
-  readonly title?: string;
-  readonly description: string;
+  readonly category: string;
+  readonly title: string;
   readonly date: string;
   readonly image: ImageSourcePropType;
+  /** Tin về một VĐV thì mở hồ sơ VĐV đó. */
+  readonly athleteId?: string;
+  readonly tournamentId?: string;
+  readonly isResult: boolean;
+}
+
+/** Nội dung động của Home; phần nào server chưa có thì null hoặc rỗng. */
+export interface IHomeFeed {
+  readonly upcoming: IHomeUpcomingTournament | null;
+  readonly recap: IHomeRecentRecap | null;
+  readonly spotlight: IHomeAthleteSpotlight | null;
+  readonly videos: readonly IHomeVideoItem[];
+  readonly news: readonly IHomeNewsItem[];
 }
 
 export const HOME_SHORTCUTS: ReadonlyArray<IHomeShortcut> = [
@@ -151,233 +148,89 @@ export const HOME_SHORTCUTS: ReadonlyArray<IHomeShortcut> = [
     label: 'Video',
     iconName: 'youtubeLogo',
   },
-  {
-    key: 'clubs',
-    label: 'CLB',
-    iconName: 'usersThree',
-  },
-  {
-    key: 'rankings',
-    label: 'BXH',
-    iconName: 'ranking',
-  },
-  {
-    key: 'minigame',
-    label: 'Mini game',
-    iconName: 'gameController',
-  },
 ];
 
-export const HOME_UPCOMING_TOURNAMENT: IHomeUpcomingTournament = {
-  id: 'cup-hanoi-2026',
-  overline: 'GIẢI TIẾP THEO · MỞ RỘNG',
-  name: 'Cúp Jujitsu Hà Nội mở rộng 2026',
-  venue: 'Nhà thi đấu Trịnh Hoài Đức · Hà Nội · 24–26/10',
-  ticketNotice: 'Vé đã mở bán · từ 150.000₫',
-  countdown: {
-    days: '16',
-    hours: '12',
-    minutes: '13',
-    seconds: '08',
-  },
-  banner: require('../../../../assets/image/events/cup_hanoi_arena.jpg'),
-};
-
-export const HOME_RECENT_RECAP: IHomeRecentRecap = {
-  id: 'nat26-recap',
-  overline: 'VỪA KẾT THÚC · 30/09',
-  name: 'Giải vô địch Jujitsu Quốc gia 2026',
-  standings: [
-    { rank: '1', team: 'Thái Nguyên', gold: 11, silver: 8, bronze: 7 },
-    { rank: '2', team: 'TP.HCM', gold: 7, silver: 10, bronze: 15 },
-    { rank: '3', team: 'Hà Nội', gold: 6, silver: 4, bronze: 5 },
-  ],
-};
-
-export const HOME_HERO_SLIDES: ReadonlyArray<IHomeHeroSlide> = [
+/** Slide hiện khi chưa có banner từ server; ảnh cục bộ nên khởi động không phải chờ mạng (ADR-0009). */
+export const HOME_FALLBACK_SLIDES: readonly IHomeHeroSlide[] = [
   {
-    id: 'hero-faceoff',
-    tag: 'SẮP DIỄN RA',
-    tagVariant: 'accent',
-    title: 'Cúp Hà Nội mở rộng 24–26/10',
-    meta: 'Vé đã mở bán · từ 150.000đ',
-    image: require('../../../../assets/image/banners/hero_faceoff.jpg'),
-    actionType: 'tournament',
-  },
-  {
-    id: 'hero-live-finals',
-    tag: 'TRỰC TIẾP',
-    tagVariant: 'accent',
-    title: 'Chung kết Newaza NoGi tối nay',
-    meta: 'YouTube · Jujitsu Việt Nam TV',
-    image: require('../../../../assets/image/banners/hero_live_finals.jpg'),
-    actionType: 'youtube',
-  },
-  {
-    id: 'hero-shop-gi',
+    id: 'fallback-shop',
     tag: 'SHOP',
-    tagVariant: 'solid',
-    title: 'Gi Sen Vàng Pro đã lên kệ',
-    meta: 'Giảm 15% trong tháng 10',
+    title: 'Võ phục và phụ kiện Jujitsu',
     image: require('../../../../assets/image/banners/hero_shop_gi.jpg'),
-    actionType: 'shop',
+    link: { type: 'shop' },
+  },
+  {
+    id: 'fallback-videos',
+    tag: 'VIDEO',
+    title: 'Xem lại các trận đấu và highlight',
+    image: require('../../../../assets/image/banners/hero_faceoff.jpg'),
+    link: { type: 'videos' },
   },
 ];
 
+/** Vé mô phỏng; giữ khớp với `TICKET_EVENT` của feature tickets để bấm sang màn mua vé không lệch. */
 export const HOME_TICKET_SESSIONS: ReadonlyArray<ITicketSession> = [
   {
     id: 'sess-1',
-    date: '24/10',
-    dayOfWeek: 'THỨ BẢY',
-    title: 'Ngày 1 · Newaza Gi',
-    shortKind: 'Newaza Gi',
-    time: '08:00',
-    openTime: '07:30',
-    venue: 'Nhà thi đấu Trịnh Hoài Đức · Hà Nội',
+    ...upcomingSessionDay(0),
+    title: 'Chung kết Newaza NoGi',
+    shortKind: 'Chung kết NoGi',
+    time: '19:30',
+    openTime: '18:45',
+    venue: 'Cung thể thao Tiên Sơn · Đà Nẵng',
     fromPrice: 150000,
     zones: [
-      { name: 'VIP sát thảm', left: 12, total: 50, percent: 24, isLow: false },
-      { name: 'Khán đài A', left: 28, total: 67, percent: 42, isLow: false },
+      { name: 'VIP sát thảm', left: 3, total: 16, percent: 19, isLow: true },
+      { name: 'Khán đài A', left: 14, total: 32, percent: 44, isLow: false },
       {
         name: 'Khán đài B · C',
-        left: 312,
+        left: 46,
         total: 390,
-        percent: 80,
+        percent: 12,
         isLow: false,
       },
     ],
   },
   {
     id: 'sess-2',
-    date: '25/10',
-    dayOfWeek: 'CHỦ NHẬT',
-    title: 'Ngày 2 · Newaza NoGi',
-    shortKind: 'Newaza NoGi',
+    ...upcomingSessionDay(1),
+    title: 'Contact · vòng loại đến chung kết',
+    shortKind: 'Contact',
     time: '08:00',
     openTime: '07:30',
-    venue: 'Nhà thi đấu Trịnh Hoài Đức · Hà Nội',
+    venue: 'Cung thể thao Tiên Sơn · Đà Nẵng',
     fromPrice: 150000,
     zones: [
-      { name: 'VIP sát thảm', left: 10, total: 50, percent: 20, isLow: false },
-      { name: 'Khán đài A', left: 24, total: 67, percent: 36, isLow: false },
+      { name: 'VIP sát thảm', left: 11, total: 16, percent: 69, isLow: false },
+      { name: 'Khán đài A', left: 26, total: 32, percent: 81, isLow: false },
       {
         name: 'Khán đài B · C',
-        left: 271,
+        left: 258,
         total: 390,
-        percent: 70,
+        percent: 66,
         isLow: false,
       },
     ],
   },
   {
     id: 'sess-3',
-    date: '26/10',
-    dayOfWeek: 'THỨ HAI',
-    title: 'Đêm chung kết · Duo',
-    shortKind: 'Chung kết',
+    ...upcomingSessionDay(2),
+    title: 'Duo Classic · Lễ bế mạc',
+    shortKind: 'Duo · Bế mạc',
     time: '18:30',
     openTime: '17:45',
-    venue: 'Nhà thi đấu Trịnh Hoài Đức · Hà Nội',
-    fromPrice: 200000,
+    venue: 'Cung thể thao Tiên Sơn · Đà Nẵng',
+    fromPrice: 150000,
     zones: [
-      { name: 'VIP sát thảm', left: 4, total: 50, percent: 8, isLow: true },
-      { name: 'Khán đài A', left: 15, total: 67, percent: 22, isLow: false },
+      { name: 'VIP sát thảm', left: 6, total: 16, percent: 38, isLow: false },
+      { name: 'Khán đài A', left: 19, total: 32, percent: 59, isLow: false },
       {
         name: 'Khán đài B · C',
-        left: 38,
+        left: 64,
         total: 390,
-        percent: 10,
+        percent: 16,
         isLow: false,
       },
     ],
-  },
-];
-
-export const HOME_ATHLETE_SPOTLIGHT: IHomeAthleteSpotlight = {
-  id: 'ath-duc-anh',
-  overline: 'HÀNH TRÌNH VĐV',
-  name: 'Trần Đức Anh',
-  career: '10 năm · 65 trận · 10 HCV',
-  belt: 'brown',
-  degrees: 2,
-  image: require('../../../../assets/image/avatars/athlete_ducanh_action.jpg'),
-};
-
-export const HOME_FEATURED_PRODUCTS: ReadonlyArray<IHomeProductHighlight> = [
-  {
-    id: 'gi-pro',
-    name: 'Gi thi đấu Sen Vàng Pro',
-    sub: 'Pearl weave 450 gsm · Trắng',
-    price: 2450000,
-    oldPrice: 2890000,
-    tag: '-15%',
-    image: require('../../../../assets/image/banners/hero_shop_gi.jpg'),
-  },
-  {
-    id: 'rash',
-    name: 'Rashguard Giải Quốc gia 2026',
-    sub: 'Dài tay · In thăng hoa',
-    price: 690000,
-    tag: 'MỚI',
-    image: require('../../../../assets/image/banners/hero_faceoff.jpg'),
-  },
-  {
-    id: 'short',
-    name: 'Quần grappling NoGi',
-    sub: 'Co giãn 4 chiều',
-    price: 550000,
-    tag: 'CÒN 3',
-    image: require('../../../../assets/image/banners/hero_live_finals.jpg'),
-  },
-];
-
-export const HOME_FEATURED_VIDEOS: ReadonlyArray<IHomeVideoItem> = [
-  {
-    id: 'vod-final-69',
-    title: 'Chung kết NoGi 69 kg: Đức Anh vs Minh Khoa',
-    duration: '07:15',
-    meta: '21 N lượt xem · 7 ngày trước',
-    image: require('../../../../assets/image/banners/hero_faceoff.jpg'),
-  },
-  {
-    id: 'vod-nat-recap',
-    title: 'Toàn cảnh Giải vô địch Quốc gia 2026',
-    duration: '12:40',
-    meta: '15 N lượt xem · 6 ngày trước',
-    image: require('../../../../assets/image/events/national_arena_bg.jpg'),
-  },
-  {
-    id: 'vod-rules',
-    title: 'Newaza, Fighting, Contact khác nhau thế nào?',
-    duration: '06:02',
-    meta: '8,4 N lượt xem · 2 tuần trước',
-    image: require('../../../../assets/image/events/cup_hanoi_arena.jpg'),
-  },
-];
-
-export const HOME_NEWS: ReadonlyArray<IHomeNewsItem> = [
-  {
-    id: 'news-nat26',
-    category: 'KẾT QUẢ',
-    title: 'Thái Nguyên nhất toàn đoàn Giải vô địch Quốc gia 2026',
-    description: 'Thái Nguyên nhất toàn đoàn Giải vô địch Quốc gia 2026',
-    date: '30/09/2026',
-    image: require('../../../../assets/image/events/national_arena_bg.jpg'),
-  },
-  {
-    id: 'news-hn26',
-    category: 'GIẢI ĐẤU',
-    title: 'Cúp Hà Nội mở rộng 2026 mở đăng ký từ 10/10',
-    description: 'Cúp Hà Nội mở rộng 2026 mở đăng ký từ 10/10',
-    date: '06/10/2026',
-    image: require('../../../../assets/image/events/cup_hanoi_arena.jpg'),
-  },
-  {
-    id: 'news-ath-da',
-    category: 'HỒ SƠ',
-    title: 'Trần Đức Anh: 10 năm từ CLB phường đến ngôi vô địch',
-    description: 'Trần Đức Anh: 10 năm từ CLB phường đến ngôi vô địch',
-    date: '02/10/2026',
-    image: require('../../../../assets/image/avatars/athlete_ducanh_action.jpg'),
   },
 ];

@@ -33,7 +33,9 @@ export function TournamentResultsTab({
           testID={`tournament-result-${result.division}`}
         >
           <Text style={styles.division}>{result.division}</Text>
-          <Text style={styles.summary}>{result.finalSummary}</Text>
+          {result.finalSummary ? (
+            <Text style={styles.summary}>{result.finalSummary}</Text>
+          ) : null}
           {result.medals.map(winner => {
             // Chỉ VĐV có athleteId (có màn hồ sơ) mới bấm được
             const interactive = Boolean(winner.athleteId);

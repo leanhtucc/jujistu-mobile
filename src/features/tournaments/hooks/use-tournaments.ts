@@ -5,11 +5,13 @@
 import { useQuery } from '@tanstack/react-query';
 
 import {
+  getTournamentResultsApi,
   getTournamentScheduleApi,
   listTournamentsApi,
 } from '../services/tournament-service';
 import type {
   ITournament,
+  ITournamentResults,
   ITournamentSchedule,
 } from '../types/tournament.types';
 
@@ -49,6 +51,18 @@ export function useTournamentSchedule(
   return useQuery({
     queryKey: ['tournaments', 'schedule', tournamentId] as const,
     queryFn: ({ signal }) => getTournamentScheduleApi(tournamentId, signal),
+    enabled,
+  }).data;
+}
+
+/** Kết quả và tổng sắp của một giải từ API; giải tĩnh thì bỏ qua (không gọi request). */
+export function useTournamentResults(
+  tournamentId: string,
+  enabled: boolean,
+): ITournamentResults | undefined {
+  return useQuery({
+    queryKey: ['tournaments', 'results', tournamentId] as const,
+    queryFn: ({ signal }) => getTournamentResultsApi(tournamentId, signal),
     enabled,
   }).data;
 }

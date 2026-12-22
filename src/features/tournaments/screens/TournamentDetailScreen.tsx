@@ -1,7 +1,13 @@
 import { dsTypography, semanticColors, spacing } from '@jujistu/shared/theme';
 import { AppButton, AppChip, AppHeader } from '@jujistu/ui';
 import React from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import {
+  ActivityIndicator,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { TournamentHeroCard } from '../components/TournamentHeroCard';
@@ -53,7 +59,19 @@ export function TournamentDetailScreen({
       />
 
       {/* Không có giải thì hiện trạng thái rỗng; ngược lại hiện nội dung và nút hành động */}
-      {tournament === null ? (
+      {tournament === null && detail.isLoading ? (
+        <View style={styles.empty} testID="tournament-loading">
+          <ActivityIndicator
+            accessibilityLabel="Đang tải giải đấu"
+            color={semanticColors.text.accent}
+          />
+        </View>
+      ) : tournament === null && detail.isError ? (
+        <View style={styles.empty} testID="tournament-error">
+          <Text style={styles.emptyTitle}>Không tải được giải đấu</Text>
+          <AppButton label="Thử lại" onPress={detail.retry} size="md" />
+        </View>
+      ) : tournament === null ? (
         <View style={styles.empty} testID="tournament-not-found">
           <Text style={styles.emptyTitle}>Không tìm thấy giải đấu</Text>
           <Text style={styles.emptyBody}>
@@ -76,8 +94,8 @@ export function TournamentDetailScreen({
                 />
               </View>
 
-              {/* Có lịch thì hiện chip tab; giải chưa có lịch chỉ hiện thẻ thông tin và ghi chú */}
-              {detail.hasSchedule ? (
+              {/* Có lịch hoặc kết quả thì hiện chip tab; chưa có gì thì chỉ hiện thẻ thông tin và ghi chú */}
+              {detail.hasTabs ? (
                 <>
                   <ScrollView
                     contentContainerStyle={styles.chips}
@@ -171,6 +189,7 @@ const styles = StyleSheet.create({
   empty: {
     alignItems: 'center',
     flex: 1,
+    gap: 8,
     justifyContent: 'center',
     padding: 24,
   },
@@ -178,7 +197,6 @@ const styles = StyleSheet.create({
   emptyBody: {
     ...dsTypography.body,
     color: semanticColors.text.tertiary,
-    marginTop: 8,
     textAlign: 'center',
   },
 });

@@ -16,7 +16,11 @@ import {
   parseIsoDate,
   todayIso,
 } from '../data/tournament-selectors';
-import { useTournamentSchedule, useTournaments } from './use-tournaments';
+import {
+  useTournamentResults,
+  useTournamentSchedule,
+  useTournaments,
+} from './use-tournaments';
 import type {
   IDivisionResult,
   IMedalTableRow,
@@ -27,14 +31,14 @@ import type {
   TTournamentStatus,
 } from '../types/tournament.types';
 
-// Các tab đầy đủ của giải tĩnh; giải từ API chỉ có tab lịch thi đấu (REMOTE_TABS)
+// Các tab đầy đủ; giải từ API chỉ hiện tab nào server đã có dữ liệu
 export const TOURNAMENT_DETAIL_TABS: readonly TTournamentDetailTab[] = [
   'Lịch thi đấu',
   'Kết quả',
   'Tổng sắp',
 ];
 
-const REMOTE_TABS: readonly TTournamentDetailTab[] = ['Lịch thi đấu'];
+const NO_ITEMS: readonly never[] = [];
 const NO_DAY: ITournamentDay = { index: 0, dateLabel: '', focus: '' };
 
 export type TTournamentCtaKind = 'watch' | 'remind' | 'replay';
@@ -59,11 +63,15 @@ export interface IUseTournamentDetailOptions {
 
 export interface IUseTournamentDetailResult {
   readonly tournament: ITournament | null;
+  /** Danh sách giải đang tải lần đầu nên chưa kết luận được là không có giải. */
+  readonly isLoading: boolean;
+  readonly isError: boolean;
+  readonly retry: () => void;
   readonly status: TTournamentStatus;
   readonly statusLabel: string;
   readonly dateRange: string;
-  /** True khi có lịch để hiển thị (giải tĩnh đầy đủ, hoặc lịch đã công bố từ API). */
-  readonly hasSchedule: boolean;
+  /** True khi có ít nhất một tab để hiển thị (giải tĩnh đầy đủ, hoặc API có lịch hay kết quả). */
+  readonly hasTabs: boolean;
   readonly tabs: readonly TTournamentDetailTab[];
   readonly activeTab: TTournamentDetailTab;
   readonly selectTab: (tab: TTournamentDetailTab) => void;
@@ -119,14 +127,15 @@ export function useTournamentDetail({
   nowMinutes = TOURNAMENT_MOCK_NOW_MINUTES,
 }: IUseTournamentDetailOptions): IUseTournamentDetailResult {
   // Tìm giải trong danh sách dùng chung với màn danh sách (cùng một query)
-  const { tournaments } = useTournaments();
+  const { tournaments, isLoading, isError, retry } = useTournaments();
   const tournament = useMemo(
     () => findTournament(tournamentId, tournaments) ?? null,
     [tournamentId, tournaments],
   );
-  // Giải từ API có trạng thái do server trả và chỉ có tab lịch; giải tĩnh giữ các tab của prototype
+  // Giải từ API có trạng thái do server trả; giải tĩnh giữ các tab của prototype
   const remote = tournament?.status !== undefined;
   const remoteSchedule = useTournamentSchedule(tournamentId, remote);
+  const remoteResults = useTournamentResults(tournamentId, remote);
   const days = useMemo(
     () => (remote ? remoteSchedule?.days ?? [] : getTournamentDays()),
     [remote, remoteSchedule],
@@ -153,7 +162,7 @@ export function useTournamentDetail({
     : null;
 
   // State UI: tab, ngày được chọn tay (mặc định hôm nay, hoặc ngày đầu/cuối) và trạng thái nhắc lịch
-  const [activeTab, setActiveTab] = useState<TTournamentDetailTab>(() =>
+  const [pickedTab, setActiveTab] = useState<TTournamentDetailTab>(() =>
     resolveInitialTab(initialTab),
   );
   const [pickedDay, setDayIndex] = useState<number | null>(null);
@@ -161,7 +170,7 @@ export function useTournamentDetail({
   const [reminded, setReminded] = useState(false);
   const toggleReminder = useCallback(() => setReminded(value => !value), []);
 
-  // Phiên, kết quả, tổng sắp: giải từ API chỉ có phiên (từ lịch đã công bố), giải tĩnh dựng từ dữ liệu mẫu
+  // Phiên, kết quả, tổng sắp: giải từ API lấy theo server, giải tĩnh dựng từ dữ liệu mẫu
   const sessions = useMemo(
     () =>
       remote
@@ -170,10 +179,32 @@ export function useTournamentDetail({
     [remote, remoteSchedule, dayIndex, todayIndex, nowMinutes],
   );
   const results = useMemo(
-    () => (remote ? [] : buildResults(status)),
-    [remote, status],
+    () => (remote ? remoteResults?.results ?? NO_ITEMS : buildResults(status)),
+    [remote, remoteResults, status],
   );
-  const medalTable = useMemo(() => (remote ? [] : buildMedalTable()), [remote]);
+  const medalTable = useMemo(
+    () => (remote ? remoteResults?.medalTable ?? NO_ITEMS : buildMedalTable()),
+    [remote, remoteResults],
+  );
+
+  // Giải từ API chỉ hiện tab có dữ liệu; tab đang chọn chưa có dữ liệu thì tạm hiện tab đầu tiên
+  const tabs = useMemo(
+    () =>
+      remote
+        ? TOURNAMENT_DETAIL_TABS.filter(
+            tab =>
+              ({
+                'Lịch thi đấu': days,
+                'Kết quả': results,
+                'Tổng sắp': medalTable,
+              }[tab].length > 0),
+          )
+        : TOURNAMENT_DETAIL_TABS,
+    [remote, days, results, medalTable],
+  );
+  const activeTab = tabs.includes(pickedTab)
+    ? pickedTab
+    : tabs[0] ?? 'Lịch thi đấu';
 
   // Các dòng thông tin cơ bản; bỏ dòng không có giá trị (vd giải API không có cấp giải, đơn vị tổ chức)
   const infoRows = useMemo<readonly ITournamentInfoRow[]>(
@@ -192,11 +223,14 @@ export function useTournamentDetail({
 
   return {
     tournament,
+    isLoading,
+    isError,
+    retry,
     status,
     statusLabel: getStatusLabel(status, resolved.daysUntilStart),
     dateRange: tournament ? formatDateRange(tournament) : '',
-    hasSchedule: remote ? days.length > 0 : tournament?.hasFullDetail === true,
-    tabs: remote ? REMOTE_TABS : TOURNAMENT_DETAIL_TABS,
+    hasTabs: remote ? tabs.length > 0 : tournament?.hasFullDetail === true,
+    tabs,
     activeTab,
     selectTab: setActiveTab,
     days,

@@ -1,3 +1,4 @@
+import { QueryClientProvider } from '@tanstack/react-query';
 import React from 'react';
 import { Text } from 'react-native';
 import ReactTestRenderer, { act } from 'react-test-renderer';
@@ -10,6 +11,8 @@ import {
 } from '@jujistu/features/notifications';
 import { AppButton, AppStampIn } from '@jujistu/ui';
 
+import { createHomeQueryClient } from './__mocks__/data/home';
+
 const metrics = {
   frame: { x: 0, y: 0, width: 390, height: 844 },
   insets: { top: 0, left: 0, right: 0, bottom: 0 },
@@ -21,7 +24,9 @@ function render(element: React.ReactElement) {
   let tree!: ReactTestRenderer.ReactTestRenderer;
   act(() => {
     tree = ReactTestRenderer.create(
-      <SafeAreaProvider initialMetrics={metrics}>{element}</SafeAreaProvider>,
+      <QueryClientProvider client={createHomeQueryClient()}>
+        <SafeAreaProvider initialMetrics={metrics}>{element}</SafeAreaProvider>
+      </QueryClientProvider>,
     );
   });
   mounted.push(tree);

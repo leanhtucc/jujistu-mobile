@@ -3,7 +3,7 @@ import { AppPressable } from '@jujistu/ui';
 import React from 'react';
 import { Image, StyleSheet, Text, View } from 'react-native';
 
-import { HOME_NEWS, type IHomeNewsItem } from '../data/home-content';
+import type { IHomeNewsItem } from '../data/home-content';
 
 const FIGMA_SECTION_WIDTH = 360;
 const FIGMA_IMAGE_WIDTH = 156;
@@ -26,14 +26,14 @@ export function resolveHomeNewsGeometry(windowWidth: number) {
 }
 
 export interface IHomeNewsSectionProps {
-  readonly news?: ReadonlyArray<IHomeNewsItem>;
+  readonly news: ReadonlyArray<IHomeNewsItem>;
   readonly onPressAll?: () => void;
   readonly onPressItem?: (item: IHomeNewsItem) => void;
 }
 
 /** Danh sách tin tức; link "xem tất cả" chỉ hiện khi có `onPressAll`. */
 export function HomeNewsSection({
-  news = HOME_NEWS,
+  news,
   onPressAll,
   onPressItem,
 }: IHomeNewsSectionProps) {
@@ -58,9 +58,7 @@ export function HomeNewsSection({
           const isLast = index === news.length - 1;
           return (
             <AppPressable
-              accessibilityLabel={`${item.category ?? 'Tin tức'}: ${
-                item.title ?? item.description
-              }`}
+              accessibilityLabel={`${item.category}: ${item.title}`}
               accessibilityRole="button"
               key={item.id}
               onPress={() => onPressItem?.(item)}
@@ -79,11 +77,9 @@ export function HomeNewsSection({
               </View>
 
               <View style={styles.infoCol}>
-                {item.category ? (
-                  <Text style={styles.categoryOverline}>{item.category}</Text>
-                ) : null}
+                <Text style={styles.categoryOverline}>{item.category}</Text>
                 <Text numberOfLines={2} style={styles.newsTitle}>
-                  {item.title ?? item.description}
+                  {item.title}
                 </Text>
                 <Text style={styles.dateText}>{item.date}</Text>
               </View>

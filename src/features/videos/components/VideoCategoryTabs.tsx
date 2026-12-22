@@ -2,17 +2,16 @@ import { semanticColors, typography } from '@jujistu/shared/theme';
 import React from 'react';
 import { Pressable, ScrollView, StyleSheet, Text } from 'react-native';
 
-import { VIDEO_CATEGORIES } from '../data/video-content';
-import type { TVideoCategory } from '../types/video.types';
-
 export interface IVideoCategoryTabsProps {
-  readonly activeCategory: TVideoCategory;
-  readonly onChange: (category: TVideoCategory) => void;
+  readonly activeCategory: string;
+  readonly categories: readonly string[];
+  readonly onChange: (category: string) => void;
 }
 
 /** Tab danh mục cuộn ngang để lọc danh sách video; chọn tab gọi `onChange`. */
 export function VideoCategoryTabs({
   activeCategory,
+  categories,
   onChange,
 }: IVideoCategoryTabsProps) {
   return (
@@ -22,15 +21,15 @@ export function VideoCategoryTabs({
       showsHorizontalScrollIndicator={false}
       style={styles.scroll}
     >
-      {VIDEO_CATEGORIES.map(category => {
-        const selected = category.key === activeCategory;
+      {categories.map(category => {
+        const selected = category === activeCategory;
 
         return (
           <Pressable
             accessibilityRole="tab"
             accessibilityState={{ selected }}
-            key={category.key}
-            onPress={() => onChange(category.key)}
+            key={category}
+            onPress={() => onChange(category)}
             style={[styles.tab, selected ? styles.selectedTab : undefined]}
           >
             <Text
@@ -39,7 +38,7 @@ export function VideoCategoryTabs({
                 selected ? styles.selectedLabel : undefined,
               ]}
             >
-              {category.label}
+              {category}
             </Text>
           </Pressable>
         );

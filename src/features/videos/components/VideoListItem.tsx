@@ -12,7 +12,7 @@ export interface IVideoListItemProps {
   readonly onPress: (videoId: string) => void;
 }
 
-/** Một dòng video (thumbnail, tiêu đề, thời lượng); `compact` là dạng rút gọn cho danh sách gợi ý. */
+/** Một dòng video (thumbnail, tiêu đề, ngày đăng); `compact` là dạng rút gọn cho danh sách gợi ý. */
 export function VideoListItem({
   compact = false,
   item,
@@ -34,7 +34,7 @@ export function VideoListItem({
           style={styles.compactThumbnail}
         />
         <View style={styles.compactText}>
-          <Text numberOfLines={1} style={styles.compactTitle}>
+          <Text numberOfLines={2} style={styles.compactTitle}>
             {item.title}
           </Text>
           <Text numberOfLines={1} style={styles.date}>
@@ -45,7 +45,7 @@ export function VideoListItem({
     );
   }
 
-  // Dạng đầy đủ: thumbnail rộng kèm badge thời lượng, bên dưới là logo, tiêu đề và ngày đăng
+  // Dạng đầy đủ: thumbnail rộng, bên dưới là logo, tiêu đề và ngày đăng
   return (
     <Pressable
       accessibilityLabel={`Phát ${item.title}`}
@@ -60,9 +60,6 @@ export function VideoListItem({
           source={item.thumbnail}
           style={styles.thumbnail}
         />
-        <View style={styles.durationBadge}>
-          <Text style={styles.duration}>{item.durationLabel}</Text>
-        </View>
       </View>
       <View style={styles.metadata}>
         <Image
@@ -72,7 +69,7 @@ export function VideoListItem({
           style={styles.logo}
         />
         <View style={styles.metadataText}>
-          <Text numberOfLines={1} style={styles.title}>
+          <Text numberOfLines={2} style={styles.title}>
             {item.title}
           </Text>
           <Text style={styles.date}>{item.publishedAt}</Text>
@@ -101,19 +98,6 @@ const styles = StyleSheet.create({
     left: 0,
     width: '100%',
     height: '100%',
-  },
-  durationBadge: {
-    minWidth: 40,
-    margin: 8,
-    paddingHorizontal: 4,
-    paddingVertical: 1,
-    alignItems: 'center',
-    borderRadius: 4,
-    backgroundColor: semanticColors.background.overlay,
-  },
-  duration: {
-    ...typography.body.sm,
-    color: semanticColors.text.primary,
   },
   metadata: {
     minHeight: 64,

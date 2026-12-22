@@ -1,6 +1,6 @@
 # ADR 0015 Video feature and playback lifecycle
 
-- Status: Accepted
+- Status: Accepted; playback superseded by ADR 0021
 - Date: 2026-09-28
 
 ## Context

@@ -6,8 +6,12 @@
 import { apiRequest, TOURNAMENT_API_PATHS } from '@jujistu/shared/services/api';
 
 import type {
+  IDivisionResult,
+  IMedalWinner,
+  TMedalKind,
   TSessionStatus,
   ITournament,
+  ITournamentResults,
   TTournamentLevel,
   ITournamentSchedule,
   ITournamentSessionEntry,
@@ -152,6 +156,67 @@ export async function getTournamentScheduleApi(
 ): Promise<ITournamentSchedule> {
   return parseSchedule(
     await apiRequest<unknown>(TOURNAMENT_API_PATHS.schedule(id), {
+      method: 'GET',
+      signal,
+      skipAuth: true,
+    }),
+  );
+}
+
+const wires = (value: unknown): readonly TWire[] =>
+  Array.isArray(value)
+    ? value.filter(
+        (item): item is TWire => typeof item === 'object' && item !== null,
+      )
+    : [];
+
+const count = (value: unknown): number =>
+  typeof value === 'number' ? value : 0;
+
+/**
+ * Đổi `GET /public/events/:id/results` thành kết quả theo nội dung và bảng tổng sắp.
+ * Nội dung chưa có huy chương nào bị bỏ qua; thứ hạng theo thứ tự server đã xếp.
+ */
+export function parseResults(value: unknown): ITournamentResults {
+  const data = (value ?? {}) as TWire;
+  const winners = (medal: TMedalKind, entry: unknown): IMedalWinner[] =>
+    wires(Array.isArray(entry) ? entry : [entry]).map(winner => ({
+      medal,
+      name: text(winner.name),
+      team: text(winner.unit),
+    }));
+
+  const results: IDivisionResult[] = wires(data.podiums)
+    .map(podium => ({
+      division: text(podium.name),
+      medals: [
+        ...winners('HCV', podium.gold),
+        ...winners('HCB', podium.silver),
+        ...winners('HCĐ', podium.bronze),
+      ],
+    }))
+    .filter(result => result.medals.length > 0);
+
+  return {
+    results,
+    medalTable: wires(data.tally).map((row, index) => ({
+      rank: index + 1,
+      team: text(row.name),
+      gold: count(row.gold),
+      silver: count(row.silver),
+      bronze: count(row.bronze),
+      total: count(row.total),
+    })),
+  };
+}
+
+/** Kết quả và tổng sắp công khai của một giải; giải chưa có huy chương trả về danh sách rỗng. */
+export async function getTournamentResultsApi(
+  id: string,
+  signal?: AbortSignal,
+): Promise<ITournamentResults> {
+  return parseResults(
+    await apiRequest<unknown>(TOURNAMENT_API_PATHS.results(id), {
       method: 'GET',
       signal,
       skipAuth: true,

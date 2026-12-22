@@ -35,6 +35,9 @@ Decision:
 
 ### React Native Video 6
 
+No source file imports this package since ADR 0021 (2026-12-22); it can be removed in a
+separate native change. The notes below describe its earlier use.
+
 `react-native-video` 6.19.2 provides the Android Media3 and iOS AVPlayer bridge used
 by the video feature. Version 6 is the current stable line and supports React Native
 0.68.2 or newer, including the New Architecture. Version 7 remains beta and is not

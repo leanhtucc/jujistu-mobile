@@ -7,9 +7,13 @@ import { HomeEventTicketSection } from '../src/features/home/components/HomeEven
 import { HomeFeaturedVideoSection } from '../src/features/home/components/HomeFeaturedVideoSection';
 import { HomeNewsSection } from '../src/features/home/components/HomeNewsSection';
 import { HomeQuickActions } from '../src/features/home/components/HomeQuickActions';
+import {
+  HOME_NEWS_POPULATED,
+  HOME_VIDEOS_POPULATED,
+} from './__mocks__/data/home';
 
 describe('Home feed sections', () => {
-  it('renders the six Figma quick actions and forwards presses', () => {
+  it('renders only the quick actions that lead somewhere and forwards presses', () => {
     const onPressAction = jest.fn();
     let tree!: ReactTestRenderer.ReactTestRenderer;
 
@@ -22,26 +26,10 @@ describe('Home feed sections', () => {
     const labels = tree.root
       .findAllByType(Text)
       .map(node => node.props.children);
-    expect(labels).toEqual([
-      'Lịch giải',
-      'Kết quả',
-      'Vé',
-      'Video',
-      'CLB',
-      'BXH',
-      'Mini game',
-    ]);
+    expect(labels).toEqual(['Lịch giải', 'Kết quả', 'Vé', 'Video']);
     expect(
       tree.root.findAllByType(AppIcon).map(node => node.props.name),
-    ).toEqual([
-      'calendarCheck',
-      'medal',
-      'ticket',
-      'youtubeLogo',
-      'usersThree',
-      'ranking',
-      'gameController',
-    ]);
+    ).toEqual(['calendarCheck', 'medal', 'ticket', 'youtubeLogo']);
 
     const eventAction = tree.root.findByProps({
       accessibilityLabel: 'Vé',
@@ -65,7 +53,7 @@ describe('Home feed sections', () => {
     });
 
     const card = tree.root.findByProps({
-      accessibilityLabel: 'Chọn chỗ cho Ngày 1 · Newaza Gi',
+      accessibilityLabel: 'Chọn chỗ cho Chung kết Newaza NoGi',
     });
     act(() => card.props.onPress());
     expect(onPressEvent).toHaveBeenCalledWith(
@@ -81,8 +69,8 @@ describe('Home feed sections', () => {
     act(() => {
       tree = ReactTestRenderer.create(
         <>
-          <HomeFeaturedVideoSection />
-          <HomeNewsSection />
+          <HomeFeaturedVideoSection items={HOME_VIDEOS_POPULATED} />
+          <HomeNewsSection news={HOME_NEWS_POPULATED} />
         </>,
       );
     });
@@ -91,9 +79,9 @@ describe('Home feed sections', () => {
     expect(text).toEqual(
       expect.arrayContaining([
         'Phát lại & highlight',
-        'Chung kết NoGi 69 kg: Đức Anh vs Minh Khoa',
+        'Trận chung kết thử nghiệm',
         'Tin tức',
-        '30/09/2026',
+        '01/01/2026',
       ]),
     );
 

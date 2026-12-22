@@ -1,18 +1,23 @@
-import { semanticColors, typography } from '@jujistu/shared/theme';
+import { semanticColors } from '@jujistu/shared/theme';
 import {
   getResponsiveContentWidth,
   useResponsive,
 } from '@jujistu/shared/constants/responsive';
 import { AppHeader } from '@jujistu/ui';
 import React, { useMemo, useState } from 'react';
-import { FlatList, StyleSheet, Text, View } from 'react-native';
+import { FlatList, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { VideoCategoryTabs } from '../components/VideoCategoryTabs';
 import { VideoListItem } from '../components/VideoListItem';
-import { filterFeaturedVideos } from '../data/video-content';
-import type { TVideoCategory } from '../types/video.types';
+import { VideoListState } from '../components/VideoListState';
 import { VideoSearchHeader } from '../components/VideoSearchHeader';
+import {
+  ALL_CATEGORIES,
+  filterVideos,
+  listVideoCategories,
+} from '../data/video-selectors';
+import { useVideos } from '../hooks/use-videos';
 
 export interface IVideoLibraryScreenProps {
   readonly onBack: () => void;
@@ -27,18 +32,18 @@ export function VideoLibraryScreen({
   const insets = useSafeAreaInsets();
   const responsive = useResponsive();
   const contentWidth = getResponsiveContentWidth(responsive, 0);
-  // State danh mục đang chọn (mặc định faceoff) và chế độ tìm kiếm
-  const [activeCategory, setActiveCategory] =
-    useState<TVideoCategory>('faceoff');
+  const library = useVideos();
+  // State danh mục đang chọn và chế độ tìm kiếm
+  const [activeCategory, setActiveCategory] = useState(ALL_CATEGORIES);
   const [isSearching, setSearching] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   // Đang tìm kiếm thì tìm trên mọi danh mục theo từ khoá; ngược lại lọc theo tab danh mục
   const videos = useMemo(
     () =>
       isSearching
-        ? filterFeaturedVideos('all', searchQuery)
-        : filterFeaturedVideos(activeCategory, ''),
-    [activeCategory, isSearching, searchQuery],
+        ? filterVideos(library.videos, ALL_CATEGORIES, searchQuery)
+        : filterVideos(library.videos, activeCategory, ''),
+    [activeCategory, isSearching, library.videos, searchQuery],
   );
 
   // Thoát chế độ tìm kiếm và xoá từ khoá
@@ -71,6 +76,7 @@ export function VideoLibraryScreen({
           />
           <VideoCategoryTabs
             activeCategory={activeCategory}
+            categories={listVideoCategories(library.videos)}
             onChange={setActiveCategory}
           />
         </>
@@ -86,9 +92,12 @@ export function VideoLibraryScreen({
         keyboardShouldPersistTaps="handled"
         keyExtractor={item => item.id}
         ListEmptyComponent={
-          <Text accessibilityRole="text" style={styles.emptyText}>
-            Không tìm thấy video phù hợp.
-          </Text>
+          <VideoListState
+            emptyText="Không tìm thấy video phù hợp."
+            isError={library.isError}
+            isLoading={library.isLoading}
+            onRetry={library.retry}
+          />
         }
         maxToRenderPerBatch={4}
         // Khi tìm kiếm hiển thị dạng compact
@@ -123,13 +132,5 @@ const styles = StyleSheet.create({
   },
   emptyContainer: {
     flexGrow: 1,
-    paddingHorizontal: 24,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  emptyText: {
-    ...typography.body.md,
-    color: semanticColors.text.secondary,
-    textAlign: 'center',
   },
 });

@@ -3,16 +3,16 @@ import { AppIcon, AppPressable } from '@jujistu/ui';
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { HOME_RECENT_RECAP, type IHomeRecentRecap } from '../data/home-content';
+import type { IHomeRecentRecap } from '../data/home-content';
 
 export interface IHomeRecentRecapCardProps {
-  readonly recap?: IHomeRecentRecap;
-  readonly onPressResults?: () => void;
+  readonly recap: IHomeRecentRecap;
+  readonly onPressResults?: (recap: IHomeRecentRecap) => void;
 }
 
 /** Tổng kết giải đấu vừa kết thúc (bảng huy chương toàn đoàn) kèm link xem kết quả. */
 export function HomeRecentRecapCard({
-  recap = HOME_RECENT_RECAP,
+  recap,
   onPressResults,
 }: IHomeRecentRecapCardProps) {
   return (
@@ -20,7 +20,7 @@ export function HomeRecentRecapCard({
       <AppPressable
         accessibilityLabel={`${recap.name} - Xem kết quả`}
         accessibilityRole="button"
-        onPress={onPressResults}
+        onPress={() => onPressResults?.(recap)}
         style={({ pressed }) => [
           styles.card,
           pressed && { opacity: 0.9, transform: [{ scale: 0.98 }] },

@@ -4,6 +4,13 @@ import ReactTestRenderer, { act } from 'react-test-renderer';
 
 import { HomeHeroCarousel } from '../src/features/home/components/HomeHeroCarousel';
 import { HomeNewsSection } from '../src/features/home/components/HomeNewsSection';
+import { HOME_FALLBACK_SLIDES } from '../src/features/home/data/home-content';
+import { HOME_NEWS_POPULATED } from './__mocks__/data/home';
+
+const SLIDES = [
+  ...HOME_FALLBACK_SLIDES,
+  { ...HOME_FALLBACK_SLIDES[0], id: 'third' },
+];
 
 describe('Home carousel behavior', () => {
   beforeEach(() => {
@@ -17,7 +24,7 @@ describe('Home carousel behavior', () => {
   it('auto-scrolls the hero through adjacent pages without wrapping', () => {
     let tree!: ReactTestRenderer.ReactTestRenderer;
     act(() => {
-      tree = ReactTestRenderer.create(<HomeHeroCarousel />);
+      tree = ReactTestRenderer.create(<HomeHeroCarousel slides={SLIDES} />);
     });
 
     const getCarousel = () =>
@@ -47,7 +54,9 @@ describe('Home carousel behavior', () => {
   it('renders the redesigned news row without an automatic scroller', () => {
     let tree!: ReactTestRenderer.ReactTestRenderer;
     act(() => {
-      tree = ReactTestRenderer.create(<HomeNewsSection />);
+      tree = ReactTestRenderer.create(
+        <HomeNewsSection news={HOME_NEWS_POPULATED} />,
+      );
     });
 
     const titles = tree.root
@@ -56,10 +65,7 @@ describe('Home carousel behavior', () => {
 
     expect(tree.root.findAllByType(ScrollView)).toHaveLength(0);
     expect(titles).toEqual(
-      expect.arrayContaining([
-        'Thái Nguyên nhất toàn đoàn Giải vô địch Quốc gia 2026',
-        '30/09/2026',
-      ]),
+      expect.arrayContaining(['Tin thử nghiệm đầy đủ', '01/01/2026']),
     );
 
     act(() => tree.unmount());

@@ -1,21 +1,18 @@
 import { primitiveColors } from '@jujistu/shared/theme';
-import { AppBeltBar, AppIcon, AppPressable } from '@jujistu/ui';
+import { AppAvatar, AppIcon, AppPressable } from '@jujistu/ui';
 import React from 'react';
 import { Image, StyleSheet, Text, View } from 'react-native';
 
-import {
-  HOME_ATHLETE_SPOTLIGHT,
-  type IHomeAthleteSpotlight,
-} from '../data/home-content';
+import type { IHomeAthleteSpotlight } from '../data/home-content';
 
 export interface IHomeAthleteSpotlightCardProps {
-  readonly spotlight?: IHomeAthleteSpotlight;
+  readonly spotlight: IHomeAthleteSpotlight;
   readonly onPressJourney?: (athlete: IHomeAthleteSpotlight) => void;
 }
 
 /** Card VĐV nổi bật; `onPressJourney` mở hành trình của VĐV. */
 export function HomeAthleteSpotlightCard({
-  spotlight = HOME_ATHLETE_SPOTLIGHT,
+  spotlight,
   onPressJourney,
 }: IHomeAthleteSpotlightCardProps) {
   return (
@@ -28,14 +25,18 @@ export function HomeAthleteSpotlightCard({
       >
         {/* Cột trái: ảnh VĐV */}
         <View style={styles.photoCol}>
-          <Image
-            resizeMode="cover"
-            source={spotlight.image}
-            style={styles.photoImage}
-          />
+          {spotlight.image ? (
+            <Image
+              resizeMode="cover"
+              source={spotlight.image}
+              style={styles.photoImage}
+            />
+          ) : (
+            <AppAvatar name={spotlight.name} size={72} />
+          )}
         </View>
 
-        {/* Cột phải: thông tin, thanh đai, link hành động */}
+        {/* Cột phải: thông tin, link hành động */}
         <View style={styles.infoCol}>
           <View style={styles.titles}>
             <Text style={styles.overline}>{spotlight.overline}</Text>
@@ -45,15 +46,6 @@ export function HomeAthleteSpotlightCard({
             <Text numberOfLines={1} style={styles.career}>
               {spotlight.career}
             </Text>
-          </View>
-
-          {/* Thanh đai BJJ theo cấp đai và số vạch của VĐV */}
-          <View style={styles.beltContainer}>
-            <AppBeltBar
-              belt={spotlight.belt}
-              degrees={spotlight.degrees}
-              height={12}
-            />
           </View>
 
           {/* Link xem hành trình (cả card là vùng bấm) */}
@@ -97,6 +89,8 @@ const styles = StyleSheet.create({
   photoCol: {
     width: 118,
     height: 160,
+    alignItems: 'center',
+    justifyContent: 'center',
     borderRightWidth: 1,
     borderRightColor: primitiveColors.alpha.white10,
     backgroundColor: primitiveColors.neutral[900],
@@ -131,10 +125,6 @@ const styles = StyleSheet.create({
     color: primitiveColors.neutral[300],
     fontSize: 12,
     fontWeight: '500',
-  },
-  beltContainer: {
-    width: '100%',
-    marginVertical: 4,
   },
   actionRow: {
     flexDirection: 'row',

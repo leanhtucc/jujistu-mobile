@@ -205,6 +205,48 @@ describe('TournamentDetailScreen', () => {
     ).toBeGreaterThan(0);
   });
 
+  it('opens the results of a server tournament that has no published schedule', () => {
+    const client = new QueryClient({
+      defaultOptions: { queries: { retry: false, staleTime: Infinity } },
+    });
+    client.setQueryData(tournamentKeys.list, [
+      { ...TOURNAMENTS[0], id: '17', status: 'done', hasFullDetail: false },
+    ]);
+    client.setQueryData(['tournaments', 'schedule', '17'], {
+      days: [],
+      entriesByDay: [],
+    });
+    client.setQueryData(['tournaments', 'results', '17'], {
+      results: [
+        {
+          division: 'Gi Nam 62kg',
+          medals: [{ medal: 'HCV', name: 'An', team: 'Đoàn A' }],
+        },
+      ],
+      medalTable: [],
+    });
+    let tree!: ReactTestRenderer.ReactTestRenderer;
+    act(() => {
+      tree = ReactTestRenderer.create(
+        <SafeAreaProvider initialMetrics={metrics}>
+          <QueryClientProvider client={client}>
+            <TournamentDetailScreen
+              initialTab="Kết quả"
+              onBack={jest.fn()}
+              tournamentId="17"
+            />
+          </QueryClientProvider>
+        </SafeAreaProvider>,
+      );
+    });
+    const count = (testID: string) =>
+      tree.root.findAllByProps({ testID }).length;
+    expect(count('tournament-result-Gi Nam 62kg')).toBeGreaterThan(0);
+    expect(count('tournament-tab-Lịch thi đấu')).toBe(0);
+    expect(count('tournament-tab-Tổng sắp')).toBe(0);
+    act(() => tree.unmount());
+  });
+
   it('shows a not-found state for an unknown tournament', () => {
     const tree = render(
       <TournamentDetailScreen onBack={jest.fn()} tournamentId="missing" />,

@@ -1,0 +1,41 @@
+// Hàm thuần cho thư viện video: danh sách nhóm và lọc theo nhóm, từ khoá.
+import type { IFeaturedVideo } from '../types/video.types';
+
+/** Tab hiện mọi video. */
+export const ALL_CATEGORIES = 'Tất cả';
+
+/** Các tab nhóm: "Tất cả" rồi tới từng nhóm theo thứ tự xuất hiện trong danh sách. */
+export function listVideoCategories(
+  videos: readonly IFeaturedVideo[],
+): readonly string[] {
+  return [
+    ...new Set([
+      ALL_CATEGORIES,
+      ...videos.map(video => video.category).filter(Boolean),
+    ]),
+  ];
+}
+
+/** Chuyển về chữ thường và bỏ dấu để "doi dau" khớp với "Đối đầu". */
+function normalizeSearch(value: string): string {
+  return value
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/đ/gi, 'd')
+    .toLowerCase()
+    .trim();
+}
+
+/** Lọc video theo nhóm và từ khoá tìm trong tiêu đề, không phân biệt dấu. */
+export function filterVideos(
+  videos: readonly IFeaturedVideo[],
+  category: string,
+  searchQuery: string,
+): readonly IFeaturedVideo[] {
+  const query = normalizeSearch(searchQuery);
+  return videos.filter(
+    video =>
+      (category === ALL_CATEGORIES || video.category === category) &&
+      normalizeSearch(video.title).includes(query),
+  );
+}

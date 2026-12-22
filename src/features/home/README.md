@@ -1,6 +1,8 @@
 # home
 
-Home tab (ADR-0011, ADR-0017). A composition of sections; it owns no remote state.
+Home tab (ADR-0011, ADR-0017). `HomeScreen -> useHome -> home-service -> apiRequest`
+loads the feed, the banners and a few shop products, one query each. A section whose data
+is missing is hidden.
 
 - `HomeScreen` lays out the header, hero carousel, quick actions, upcoming tournament,
   recap, tickets, videos, athlete spotlight, news and products.
@@ -11,4 +13,6 @@ Home tab (ADR-0011, ADR-0017). A composition of sections; it owns no remote stat
   but not used yet.
 - `resolveHome*Geometry` functions are pure layout maths per window width (ADR-0010).
 - `onReady` / `onInitialImageSettled` feed the startup readiness signal (ADR-0009).
-- Static content lives in `data/home-content.ts`.
+- `data/home-content.ts` holds the types and the fixed content: quick actions, the ticket
+  section (simulated) and the hero slides shown until the server returns banners. Those
+  slides use local images so startup never waits for the network.

@@ -15,7 +15,7 @@ import {
   type NativeSyntheticEvent,
 } from 'react-native';
 
-import { HOME_HERO_SLIDES, type IHomeHeroSlide } from '../data/home-content';
+import type { IHomeHeroSlide } from '../data/home-content';
 
 const FIGMA_ACTIVE_WIDTH = 281;
 const FIGMA_ACTIVE_HEIGHT = 158.0625;
@@ -73,15 +73,17 @@ export function resolveHomeHeroGeometry(
 }
 
 export interface IHomeHeroCarouselProps {
+  readonly slides: readonly IHomeHeroSlide[];
   readonly onInitialImageSettled?: () => void;
   readonly onPressSlide?: (slide: IHomeHeroSlide) => void;
 }
 
 /**
  * Carousel hero đầu trang Home, tự chuyển slide mỗi 4.5 giây và vuốt tay được.
- * `onInitialImageSettled` báo cho màn hình biết ảnh đầu đã tải xong, splash khởi động chờ tín hiệu này (ADR-0009).
+ * `onInitialImageSettled` báo cho màn hình biết ảnh đầu đã tải xong (hoặc lỗi), splash khởi động chờ tín hiệu này (ADR-0009).
  */
 export function HomeHeroCarousel({
+  slides,
   onInitialImageSettled,
   onPressSlide,
 }: IHomeHeroCarouselProps) {
@@ -111,16 +113,12 @@ export function HomeHeroCarousel({
     (event: NativeSyntheticEvent<NativeScrollEvent>) => {
       const offsetX = event.nativeEvent.contentOffset.x;
       const index = Math.round(offsetX / containerWidth);
-      if (
-        index >= 0 &&
-        index < HOME_HERO_SLIDES.length &&
-        index !== activeIndex
-      ) {
+      if (index >= 0 && index < slides.length && index !== activeIndex) {
         setActiveIndex(index);
         startProgressAnimation();
       }
     },
-    [activeIndex, containerWidth, startProgressAnimation],
+    [activeIndex, containerWidth, slides.length, startProgressAnimation],
   );
 
   // Tự chuyển slide theo chu kỳ; dựng lại khi độ rộng container đổi, dọn timer và animation khi unmount
@@ -129,7 +127,7 @@ export function HomeHeroCarousel({
 
     const timer = setInterval(() => {
       setActiveIndex(prev => {
-        const next = (prev + 1) % HOME_HERO_SLIDES.length;
+        const next = (prev + 1) % slides.length;
         scrollViewRef.current?.scrollTo({
           animated: true,
           x: next * containerWidth,
@@ -149,14 +147,14 @@ export function HomeHeroCarousel({
       clearInterval(timer);
       progressAnim.stopAnimation();
     };
-  }, [containerWidth, progressAnim, startProgressAnimation]);
+  }, [containerWidth, progressAnim, slides.length, startProgressAnimation]);
 
   const progressWidth = progressAnim.interpolate({
     inputRange: [0, 1],
     outputRange: ['0%', '100%'],
   });
 
-  // Chỉ báo `onInitialImageSettled` một lần, ở ảnh đầu tiên tải xong
+  // Chỉ báo `onInitialImageSettled` một lần, ở ảnh đầu tiên tải xong hoặc lỗi
   const initialSettledRef = useRef(false);
   const handleImageSettled = useCallback(() => {
     if (!initialSettledRef.current) {
@@ -169,7 +167,7 @@ export function HomeHeroCarousel({
     <View
       accessibilityLabel="Banner sự kiện nổi bật"
       accessibilityValue={{
-        max: HOME_HERO_SLIDES.length,
+        max: slides.length,
         min: 1,
         now: activeIndex + 1,
       }}
@@ -181,7 +179,7 @@ export function HomeHeroCarousel({
     >
       <ScrollView
         contentContainerStyle={{
-          width: containerWidth * HOME_HERO_SLIDES.length,
+          width: containerWidth * slides.length,
         }}
         horizontal
         nestedScrollEnabled
@@ -192,7 +190,7 @@ export function HomeHeroCarousel({
         showsVerticalScrollIndicator={false}
         style={[styles.scroll, { width: containerWidth }]}
       >
-        {HOME_HERO_SLIDES.map(slide => {
+        {slides.map(slide => {
           return (
             <AppPressable
               key={slide.id}
@@ -205,6 +203,7 @@ export function HomeHeroCarousel({
             >
               <Image
                 fadeDuration={0}
+                onError={handleImageSettled}
                 onLoad={handleImageSettled}
                 resizeMode="cover"
                 source={slide.image}
@@ -214,33 +213,16 @@ export function HomeHeroCarousel({
               <AppScrim edge="top" height={64} strength={0.5} />
               <AppScrim edge="bottom" height="72%" />
 
-              {/* Tag, tiêu đề và meta của slide ở phần dưới */}
+              {/* Tag và tiêu đề của slide ở phần dưới */}
               <View style={styles.textContainer}>
-                <View
-                  style={[
-                    styles.tagPill,
-                    slide.tagVariant === 'accent'
-                      ? styles.tagAccent
-                      : slide.tagVariant === 'solid'
-                      ? styles.tagSolid
-                      : styles.tagNeutral,
-                  ]}
-                >
-                  <Text
-                    style={[
-                      styles.tagText,
-                      slide.tagVariant === 'accent' && styles.tagAccentText,
-                    ]}
-                  >
-                    {slide.tag}
-                  </Text>
-                </View>
+                {slide.tag ? (
+                  <View style={styles.tagPill}>
+                    <Text style={styles.tagText}>{slide.tag}</Text>
+                  </View>
+                ) : null}
 
                 <Text numberOfLines={2} style={styles.titleText}>
                   {slide.title}
-                </Text>
-                <Text numberOfLines={1} style={styles.metaText}>
-                  {slide.meta}
                 </Text>
               </View>
             </AppPressable>
@@ -250,7 +232,7 @@ export function HomeHeroCarousel({
 
       {/* Thanh tiến độ từng slide ở phía trên: slide đã qua đầy, slide đang hiện chạy theo animation */}
       <View style={styles.indicatorsContainer}>
-        {HOME_HERO_SLIDES.map((slide, index) => {
+        {slides.map((slide, index) => {
           const isActive = index === activeIndex;
           const isPast = index < activeIndex;
           return (
@@ -315,20 +297,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: 6,
-  },
-  tagAccent: {
-    backgroundColor: 'rgba(254, 139, 51, 0.22)',
-    borderWidth: 1,
-    borderColor: 'rgba(254, 139, 51, 0.5)',
-  },
-  tagAccentText: {
-    color: primitiveColors.orange[500],
-  },
-  tagSolid: {
     backgroundColor: primitiveColors.red[500],
-  },
-  tagNeutral: {
-    backgroundColor: 'rgba(255, 255, 255, 0.16)',
   },
   tagText: {
     color: primitiveColors.neutral[0],
@@ -342,11 +311,6 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     lineHeight: 24,
     letterSpacing: -0.3,
-  },
-  metaText: {
-    color: primitiveColors.neutral[200],
-    fontSize: 12,
-    fontWeight: '500',
   },
   indicatorsContainer: {
     position: 'absolute',

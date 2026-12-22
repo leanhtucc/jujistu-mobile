@@ -1,44 +1,37 @@
 import { primitiveColors } from '@jujistu/shared/theme';
-import { AppIcon, AppPressable } from '@jujistu/ui';
-import React, { useRef, useState } from 'react';
-import { Animated, Image, StyleSheet, Text, View } from 'react-native';
+import { AppPressable } from '@jujistu/ui';
+import React, { useEffect, useState } from 'react';
+import { Image, StyleSheet, Text, View } from 'react-native';
 
-import {
-  HOME_UPCOMING_TOURNAMENT,
-  type IHomeUpcomingTournament,
-} from '../data/home-content';
+import type { IHomeUpcomingTournament } from '../data/home-content';
 
 export interface IHomeUpcomingTournamentCardProps {
-  readonly tournament?: IHomeUpcomingTournament;
+  readonly tournament: IHomeUpcomingTournament;
   readonly onPressTournament?: (tournament: IHomeUpcomingTournament) => void;
-  readonly onToggleRemind?: (reminded: boolean) => void;
 }
 
-/** Card giải đấu sắp tới: đồng hồ đếm ngược và nút bật/tắt nhắc (báo qua `onToggleRemind`). */
-export function HomeUpcomingTournamentCard({
-  tournament = HOME_UPCOMING_TOURNAMENT,
-  onPressTournament,
-  onToggleRemind,
-}: IHomeUpcomingTournamentCardProps) {
-  const [isReminded, setIsReminded] = useState(false);
-  const remindScale = useRef(new Animated.Value(1)).current;
-  // Đổi countdown dạng chuỗi (ngày/giờ/phút/giây) trong dữ liệu thành tổng số giây;
-  // giá trị không đọc được thì dùng số mặc định 16 ngày 12:27:39
-  const [secondsLeft, setSecondsLeft] = useState(() => {
-    const d = parseInt(tournament.countdown.days, 10) || 16;
-    const h = parseInt(tournament.countdown.hours, 10) || 12;
-    const m = parseInt(tournament.countdown.minutes, 10) || 27;
-    const s = parseInt(tournament.countdown.seconds, 10) || 39;
-    return d * 86400 + h * 3600 + m * 60 + s;
-  });
+/** Số giây còn lại tới `startsAt`, dừng ở 0. */
+function secondsUntil(startsAt: number): number {
+  return Math.max(0, Math.floor((startsAt - Date.now()) / 1000));
+}
 
-  // Giảm một giây mỗi giây, dừng ở 0; dọn timer khi unmount
-  React.useEffect(() => {
-    const timer = setInterval(() => {
-      setSecondsLeft(prev => (prev > 0 ? prev - 1 : 0));
-    }, 1000);
+/** Card giải đấu sắp tới với đồng hồ đếm ngược tới giờ khai mạc; bấm để mở chi tiết giải. */
+export function HomeUpcomingTournamentCard({
+  tournament,
+  onPressTournament,
+}: IHomeUpcomingTournamentCardProps) {
+  const { startsAt } = tournament;
+  const [secondsLeft, setSecondsLeft] = useState(() => secondsUntil(startsAt));
+
+  // Tính lại từ đồng hồ thật mỗi giây nên không lệch khi app xuống nền rồi quay lại
+  useEffect(() => {
+    setSecondsLeft(secondsUntil(startsAt));
+    const timer = setInterval(
+      () => setSecondsLeft(secondsUntil(startsAt)),
+      1000,
+    );
     return () => clearInterval(timer);
-  }, []);
+  }, [startsAt]);
 
   // Tách tổng số giây còn lại thành ngày/giờ/phút/giây, luôn đủ 2 chữ số
   const days = String(Math.floor(secondsLeft / 86400)).padStart(2, '0');
@@ -51,25 +44,6 @@ export function HomeUpcomingTournamentCard({
     '0',
   );
   const seconds = String(secondsLeft % 60).padStart(2, '0');
-
-  // Đổi trạng thái nhắc: nảy nút, cập nhật state và báo `onToggleRemind` với giá trị mới
-  const handleRemindToggle = () => {
-    Animated.sequence([
-      Animated.timing(remindScale, {
-        duration: 90,
-        toValue: 1.15,
-        useNativeDriver: true,
-      }),
-      Animated.spring(remindScale, {
-        bounciness: 12,
-        toValue: 1,
-        useNativeDriver: true,
-      }),
-    ]).start();
-    const nextState = !isReminded;
-    setIsReminded(nextState);
-    onToggleRemind?.(nextState);
-  };
 
   const countdownItems = [
     { value: days, label: 'NGÀY' },
@@ -114,42 +88,6 @@ export function HomeUpcomingTournamentCard({
               </View>
             ))}
           </View>
-
-          {/* Ghi chú vé và nút nhắc */}
-          <View style={styles.bottomRow}>
-            <Text style={styles.ticketNotice}>{tournament.ticketNotice}</Text>
-
-            <Animated.View style={{ transform: [{ scale: remindScale }] }}>
-              <AppPressable
-                accessibilityLabel={isReminded ? 'Đã bật nhắc' : 'Nhắc tôi'}
-                accessibilityRole="button"
-                onPress={handleRemindToggle}
-                style={({ pressed }) => [
-                  styles.remindButton,
-                  isReminded && styles.remindButtonActive,
-                  pressed && styles.remindButtonPressed,
-                ]}
-              >
-                <AppIcon
-                  color={
-                    isReminded
-                      ? primitiveColors.orange[500]
-                      : primitiveColors.neutral[0]
-                  }
-                  name={isReminded ? 'bellRinging' : 'bellPhosphor'}
-                  size={14}
-                />
-                <Text
-                  style={[
-                    styles.remindText,
-                    isReminded && styles.remindTextActive,
-                  ]}
-                >
-                  {isReminded ? 'Đã bật nhắc' : 'Nhắc tôi'}
-                </Text>
-              </AppPressable>
-            </Animated.View>
-          </View>
         </View>
       </AppPressable>
     </View>
@@ -171,9 +109,6 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.35,
     shadowRadius: 8,
     elevation: 4,
-  },
-  backgroundImage: {
-    width: '100%',
   },
   bannerImage: {
     opacity: 0.5,
@@ -237,43 +172,5 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     letterSpacing: 0.8,
     marginTop: 4,
-  },
-  bottomRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 12,
-    marginTop: 2,
-  },
-  ticketNotice: {
-    color: primitiveColors.neutral[200],
-    fontSize: 12,
-    fontWeight: '500',
-    flex: 1,
-  },
-  remindButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    paddingHorizontal: 14,
-    paddingVertical: 8,
-    borderRadius: 10,
-    backgroundColor: primitiveColors.neutral[800],
-    borderWidth: 1,
-    borderColor: primitiveColors.alpha.white10,
-  },
-  remindButtonActive: {
-    borderColor: primitiveColors.orange[500],
-  },
-  remindButtonPressed: {
-    opacity: 0.8,
-  },
-  remindText: {
-    color: primitiveColors.neutral[100],
-    fontSize: 12,
-    fontWeight: '700',
-  },
-  remindTextActive: {
-    color: primitiveColors.orange[500],
   },
 });

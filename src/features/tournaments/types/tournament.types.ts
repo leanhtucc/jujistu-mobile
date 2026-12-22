@@ -90,7 +90,8 @@ export interface IMedalWinner {
 
 export interface IDivisionResult {
   readonly division: string;
-  readonly finalSummary: string;
+  /** Tóm tắt trận chung kết; API không trả nên giải từ server không có. */
+  readonly finalSummary?: string;
   readonly medals: readonly IMedalWinner[];
 }
 
@@ -109,6 +110,12 @@ export interface ITournamentDay {
   readonly focus: string;
   /** Ngày ISO `YYYY-MM-DD`; chỉ ngày lấy từ API mới có. */
   readonly isoDate?: string;
+}
+
+/** Kết quả theo nội dung và bảng tổng sắp của một giải tải từ API. */
+export interface ITournamentResults {
+  readonly results: readonly IDivisionResult[];
+  readonly medalTable: readonly IMedalTableRow[];
 }
 
 /** Các ngày và danh sách phiên theo ngày của một giải tải từ API. */
