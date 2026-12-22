@@ -8,6 +8,7 @@ import { subscribeToEvent, unsubscribeFromEvent } from './push-messaging';
 
 const ENABLED_KEY = 'notifications.pushEnabled';
 const EVENTS_KEY = 'notifications.pushEventIds';
+const SELECTED_KEY = 'notifications.pushSelectedEventIds';
 
 /** Người dùng đã bật nhận thông báo đẩy chưa; mặc định là chưa. */
 export async function loadPushEnabled(): Promise<boolean> {
@@ -25,10 +26,10 @@ export async function savePushEnabled(enabled: boolean): Promise<void> {
   );
 }
 
-async function loadEventIds(): Promise<readonly string[]> {
+async function loadIds(key: string): Promise<readonly string[]> {
   try {
     const value: unknown = JSON.parse(
-      (await AsyncStorage.getItem(EVENTS_KEY)) ?? '[]',
+      (await AsyncStorage.getItem(key)) ?? '[]',
     );
     return Array.isArray(value) ? value.map(String) : [];
   } catch {
@@ -36,8 +37,15 @@ async function loadEventIds(): Promise<readonly string[]> {
   }
 }
 
-const saveEventIds = (ids: readonly string[]) =>
-  AsyncStorage.setItem(EVENTS_KEY, JSON.stringify(ids)).catch(() => undefined);
+const saveIds = (key: string, ids: readonly string[]) =>
+  AsyncStorage.setItem(key, JSON.stringify(ids)).catch(() => undefined);
+
+/** Các giải người dùng chọn riêng để nhận tin; rỗng nghĩa là nhận tin của tất cả giải. */
+export const loadSelectedEventIds = () => loadIds(SELECTED_KEY);
+
+/** Lưu các giải người dùng chọn riêng. */
+export const saveSelectedEventIds = (ids: readonly string[]) =>
+  saveIds(SELECTED_KEY, ids);
 
 /** Chạy `action` cho từng id, trả về các id bị lỗi. */
 async function collectFailures(
@@ -56,20 +64,20 @@ async function collectFailures(
 }
 
 async function applySubscriptions(wanted: readonly string[]): Promise<void> {
-  const current = await loadEventIds();
+  const current = await loadIds(EVENTS_KEY);
   const added = wanted.filter(id => !current.includes(id));
   const removed = current.filter(id => !wanted.includes(id));
   if (!added.length && !removed.length) {
     return;
   }
   // Ghi trước khi đăng ký: app bị tắt giữa chừng thì SDK vẫn đăng ký tiếp, nên phải nhớ để còn huỷ được
-  await saveEventIds([...current, ...added]);
+  await saveIds(EVENTS_KEY, [...current, ...added]);
   const [notAdded, notRemoved] = await Promise.all([
     collectFailures(added, subscribeToEvent),
     collectFailures(removed, unsubscribeFromEvent),
   ]);
   // Mục lỗi giữ trạng thái cũ để lần đồng bộ sau thử lại
-  await saveEventIds([
+  await saveIds(EVENTS_KEY, [
     ...wanted.filter(id => !notAdded.includes(id)),
     ...notRemoved,
   ]);

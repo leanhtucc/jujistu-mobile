@@ -68,7 +68,13 @@ async function mount(overrides: Partial<IUsePushNotificationsOptions> = {}) {
     });
     await flush();
   };
-  return { props, result, toggle, update };
+  const toggleEvent = async (id: string) => {
+    act(() => {
+      result.current.toggleEvent(id);
+    });
+    await flush();
+  };
+  return { props, result, toggle, toggleEvent, update };
 }
 
 beforeEach(async () => {
@@ -128,6 +134,92 @@ describe('push switch', () => {
     const { result } = await mount();
     expect(result.current.isEnabled).toBe(false);
     expect(unsubscribed()).toEqual(['9', '41']);
+  });
+});
+
+describe('single event selection', () => {
+  it('receives only the selected events', async () => {
+    const { result, toggle, toggleEvent } = await mount();
+    await toggle(true);
+    expect(result.current.getEventState('41')).toBe('all');
+
+    await toggleEvent('41');
+    expect(unsubscribed()).toEqual(['9']);
+    expect(result.current.selectedCount).toBe(1);
+    expect(result.current.getEventState('41')).toBe('on');
+    expect(result.current.getEventState('9')).toBe('off');
+
+    mocked.subscribeToEvent.mockClear();
+    await toggleEvent('9');
+    expect(subscribed()).toEqual(['9']);
+  });
+
+  it('turns push on for that event alone when the switch was off', async () => {
+    const { result, toggleEvent } = await mount();
+    await toggleEvent('41');
+    expect(mocked.requestPushPermission).toHaveBeenCalledTimes(1);
+    expect(result.current.isEnabled).toBe(true);
+    expect(subscribed()).toEqual(['41']);
+  });
+
+  it('selects nothing when permission is denied', async () => {
+    mocked.requestPushPermission.mockResolvedValue(false);
+    const { result, toggleEvent } = await mount();
+    await toggleEvent('41');
+    expect(result.current).toMatchObject({
+      isBlocked: true,
+      isEnabled: false,
+      selectedCount: null,
+    });
+    expect(mocked.subscribeToEvent).not.toHaveBeenCalled();
+  });
+
+  it('turns push off when the last event is dropped instead of receiving all', async () => {
+    const { result, toggleEvent } = await mount();
+    await toggleEvent('41');
+    await toggleEvent('41');
+    expect(result.current.isEnabled).toBe(false);
+    expect(unsubscribed()).toEqual(['41']);
+    expect(subscribed()).toEqual(['41']);
+    expect((await mount()).result.current.isEnabled).toBe(false);
+  });
+
+  it('keeps the selection after a restart and through the main switch', async () => {
+    await (await mount()).toggleEvent('41');
+    mocked.subscribeToEvent.mockClear();
+    const { result, toggle } = await mount();
+    expect(result.current.getEventState('41')).toBe('on');
+    expect(mocked.subscribeToEvent).not.toHaveBeenCalled();
+
+    await toggle(false);
+    expect(result.current.getEventState('41')).toBe('off');
+    await toggle(true);
+    expect(subscribed()).toEqual(['41']);
+  });
+
+  it('goes back to every event on request', async () => {
+    const { result, toggleEvent } = await mount();
+    await toggleEvent('41');
+    act(() => result.current.selectAllEvents());
+    await flush();
+    expect(subscribed()).toEqual(['41', '9']);
+    expect(result.current.selectedCount).toBeNull();
+  });
+
+  it('does not fall back to every event when the selected one is gone', async () => {
+    const { result, toggleEvent, update } = await mount();
+    await toggleEvent('41');
+    await update({ eventIds: ['9'] });
+    expect(subscribed()).toEqual(['41']);
+    expect(result.current.selectedCount).toBe(0);
+  });
+
+  it('reloads the event list for an event that is not in it yet', async () => {
+    const { props, toggleEvent, update } = await mount();
+    await toggleEvent('50');
+    expect(props.onReceived).toHaveBeenCalledTimes(1);
+    await update({ eventIds: ['9', '41', '50'] });
+    expect(subscribed()).toEqual(['50']);
   });
 });
 
@@ -233,6 +325,10 @@ describe('push row in the notification centre', () => {
     isEnabled: false,
     isBlocked: false,
     setEnabled: jest.fn(),
+    selectedCount: null,
+    getEventState: () => 'off',
+    toggleEvent: jest.fn(),
+    selectAllEvents: jest.fn(),
   };
 
   it('is hidden on a device without push support', () => {
@@ -240,6 +336,28 @@ describe('push row in the notification centre', () => {
     expect(
       render({ ...push, isSupported: false }).root.findAllByType(AppToggle),
     ).toHaveLength(0);
+  });
+
+  it('says which events are received and offers all of them', () => {
+    const textOf = (tree: ReactTestRenderer.ReactTestRenderer) =>
+      JSON.stringify(tree.toJSON());
+    const all = render({ ...push, isEnabled: true });
+    expect(textOf(all)).toContain('Đang nhận tin của tất cả giải');
+    expect(
+      all.root.findAllByProps({ testID: 'notification-select-all' }),
+    ).toHaveLength(0);
+
+    const some = render({ ...push, isEnabled: true, selectedCount: 2 });
+    expect(textOf(some)).toContain('Chỉ nhận tin của 2 giải bạn đã chọn.');
+    act(() =>
+      some.root
+        .findAllByProps({ testID: 'notification-select-all' })[0]
+        .props.onPress(),
+    );
+    expect(push.selectAllEvents).toHaveBeenCalled();
+    expect(
+      textOf(render({ ...push, isEnabled: true, selectedCount: 0 })),
+    ).toContain('đã kết thúc');
   });
 
   it('links to the system settings when notifications are blocked', () => {

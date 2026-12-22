@@ -33,6 +33,19 @@ export interface INotificationCenterProps {
   readonly onSelect: (item: INotificationItem) => void;
 }
 
+/** Câu mô tả dưới công tắc: đang nhận tin của những giải nào. */
+function describePush({ isEnabled, selectedCount }: IPushNotifications) {
+  if (!isEnabled) {
+    return 'Báo về máy khi ban tổ chức đăng lịch, kết quả hoặc tin mới.';
+  }
+  if (selectedCount === null) {
+    return 'Đang nhận tin của tất cả giải. Muốn chọn riêng, hãy mở một giải và bấm "Chỉ nhận tin giải này".';
+  }
+  return selectedCount
+    ? `Chỉ nhận tin của ${selectedCount} giải bạn đã chọn.`
+    : 'Các giải bạn chọn đã kết thúc nên không còn tin mới.';
+}
+
 /** Bottom sheet liệt kê thông báo, có trạng thái đang tải, lỗi và rỗng. Chỉ hiển thị: việc chọn thông báo báo qua `onSelect`. */
 export function NotificationCenter({
   visible,
@@ -134,9 +147,7 @@ export function NotificationCenter({
           <View style={styles.pushRow}>
             <View style={styles.text}>
               <Text style={styles.title}>Nhận thông báo đẩy</Text>
-              <Text style={styles.body}>
-                Báo về máy khi ban tổ chức đăng lịch, kết quả hoặc tin mới.
-              </Text>
+              <Text style={styles.body}>{describePush(push)}</Text>
             </View>
             <AppToggle
               accessibilityLabel="Nhận thông báo đẩy"
@@ -144,6 +155,15 @@ export function NotificationCenter({
               value={push.isEnabled}
             />
           </View>
+          {push.isEnabled && push.selectedCount !== null ? (
+            <AppPressable
+              accessibilityRole="button"
+              onPress={push.selectAllEvents}
+              testID="notification-select-all"
+            >
+              <Text style={styles.link}>Nhận tin tất cả giải</Text>
+            </AppPressable>
+          ) : null}
           {push.isBlocked ? (
             <AppPressable
               accessibilityRole="button"
@@ -152,7 +172,7 @@ export function NotificationCenter({
               }}
               testID="notification-open-settings"
             >
-              <Text style={styles.blocked}>
+              <Text style={styles.link}>
                 Máy đang chặn thông báo của ứng dụng. Bấm để mở Cài đặt và cho
                 phép, rồi bật lại công tắc.
               </Text>
@@ -181,7 +201,7 @@ const styles = StyleSheet.create({
     paddingBottom: 12,
   },
   pushRow: { alignItems: 'center', flexDirection: 'row', gap: 12 },
-  blocked: { ...dsTypography.body, color: semanticColors.text.accent },
+  link: { ...dsTypography.body, color: semanticColors.text.accent },
   pressed: { opacity: 0.8 },
   iconBox: {
     alignItems: 'center',
