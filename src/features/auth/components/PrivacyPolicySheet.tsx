@@ -21,7 +21,7 @@ const POLICY_SECTIONS: readonly TPolicySection[] = [
   },
   {
     title: 'Thông báo đẩy',
-    body: 'Thông báo đẩy mặc định tắt và chỉ hoạt động khi bạn tự bật trong mục Thông báo. Khi bật, Firebase Cloud Messaging (Google) nhận mã định danh cài đặt của ứng dụng và danh sách giải đấu cần báo tin; chúng tôi không gửi họ tên, email hay số điện thoại của bạn cho Google. Bạn có thể tắt bất kỳ lúc nào tại cùng chỗ đó.',
+    body: 'Thông báo đẩy mặc định tắt và chỉ hoạt động khi bạn bấm theo dõi một giải đấu. Khi đó, Firebase Cloud Messaging (Google) nhận mã định danh cài đặt của ứng dụng và danh sách giải đấu bạn theo dõi; chúng tôi không gửi họ tên, email hay số điện thoại của bạn cho Google. Bạn có thể bỏ theo dõi bất kỳ lúc nào ở trang giải đấu hoặc trong mục Thông báo.',
   },
   {
     title: 'Quyền của bạn',

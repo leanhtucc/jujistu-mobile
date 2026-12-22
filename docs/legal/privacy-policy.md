@@ -23,7 +23,7 @@ Chúng tôi chỉ thu thập các dữ liệu cá nhân tối thiểu cần thi�
 2. **Dữ liệu hoạt động trong ứng dụng:** Lịch sử hoàn thành nhiệm vụ, số dư xu thưởng (Xu tích lũy), vé tham dự giải đấu đã mua.
 3. **Quyền truy cập thiết bị (Mobile Permissions):**
    - _Vị trí (Location - Khi sử dụng):_ Chỉ xin cấp quyền khi người dùng tra cứu địa điểm thi đấu hoặc đặt vé xem giải trực tiếp. Không theo dõi vị trí chạy nền (background).
-   - _Thông báo (Notifications - Android 13 trở lên):_ Chỉ xin quyền khi người dùng tự bật "Nhận thông báo đẩy". Khi bật, Firebase Cloud Messaging (Google) nhận mã định danh cài đặt của ứng dụng và danh sách giải đấu cần báo tin, không nhận họ tên, email hay số điện thoại. Tắt được bất kỳ lúc nào trong mục Thông báo.
+   - _Thông báo (Notifications - Android 13 trở lên):_ Chỉ xin quyền khi người dùng bấm theo dõi một giải đấu. Khi đó, Firebase Cloud Messaging (Google) nhận mã định danh cài đặt của ứng dụng và danh sách giải đấu được theo dõi, không nhận họ tên, email hay số điện thoại. Bỏ theo dõi được bất kỳ lúc nào ở trang giải đấu hoặc trong mục Thông báo.
 
 ---
 
