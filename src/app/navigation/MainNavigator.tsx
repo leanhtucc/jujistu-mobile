@@ -30,6 +30,7 @@ import {
 import {
   NotificationCenter,
   useNotifications,
+  type IUseNotificationsResult,
   type TNotificationTarget,
 } from '@jujistu/features/notifications';
 import {
@@ -64,6 +65,8 @@ export interface IMainNavigatorProps {
 
 interface IMainNavigationContentProps extends IMainNavigatorProps {
   readonly coins: number;
+  readonly notifications: IUseNotificationsResult;
+  readonly onNotificationTarget: (target: TNotificationTarget) => void;
 }
 
 /**
@@ -72,7 +75,9 @@ interface IMainNavigationContentProps extends IMainNavigatorProps {
  */
 function MainNavigationContent({
   coins,
+  notifications,
   onLogin,
+  onNotificationTarget,
   onReady,
   user,
 }: IMainNavigationContentProps) {
@@ -120,27 +125,6 @@ function MainNavigationContent({
     });
   const openAthlete = (athleteId: string) =>
     mainNavigation.navigate(MAIN_ROUTES.ATHLETE_JOURNEY, { athleteId });
-
-  // Điều hướng theo đích của thông báo: hồ sơ VĐV hoặc màn chi tiết giải ở tab tương ứng
-  const handleNotificationTarget = useCallback(
-    (target: TNotificationTarget) => {
-      if (target.type === 'tournament') {
-        mainNavigation.navigate(MAIN_ROUTES.TOURNAMENT_DETAIL, {
-          tournamentId: target.tournamentId,
-          initialTab: target.tab,
-        });
-      } else {
-        mainNavigation.navigate(MAIN_ROUTES.ATHLETE_JOURNEY, {
-          athleteId: target.athleteId,
-        });
-      }
-    },
-    [mainNavigation],
-  );
-
-  // Chuông chỉ có ở header của người đã đăng nhập nên khách không cần tải thông báo;
-  // bấm thông báo đẩy đi cùng đường điều hướng với bấm trong trung tâm thông báo
-  const notifications = useNotifications(!!user, handleNotificationTarget);
 
   // Đăng nhập: ưu tiên onLogin từ ngoài, không có thì mở stack Auth ở màn Login
   const handleLogin = useCallback(() => {
@@ -289,7 +273,7 @@ function MainNavigationContent({
         onClose={notifications.close}
         onRetry={notifications.retry}
         push={notifications.push}
-        onSelect={item => notifications.select(item, handleNotificationTarget)}
+        onSelect={item => notifications.select(item, onNotificationTarget)}
         visible={notifications.isOpen}
       />
       <AppConfirmSheet
@@ -322,6 +306,33 @@ export function MainNavigator({ onLogin, onReady, user }: IMainNavigatorProps) {
     }
   }, [onLogin, rootNavigation]);
 
+  // Điều hướng theo đích của thông báo: hồ sơ VĐV hoặc màn chi tiết giải ở tab tương ứng
+  const handleNotificationTarget = useCallback(
+    (target: TNotificationTarget) =>
+      rootNavigation.navigate(
+        ROOT_ROUTES.MAIN,
+        target.type === 'tournament'
+          ? {
+              screen: MAIN_ROUTES.TOURNAMENT_DETAIL,
+              params: {
+                tournamentId: target.tournamentId,
+                initialTab: target.tab,
+              },
+            }
+          : {
+              screen: MAIN_ROUTES.ATHLETE_JOURNEY,
+              params: { athleteId: target.athleteId },
+            },
+      ),
+    [rootNavigation],
+  );
+
+  // Đặt ở đây vì chuông (màn tab) và nút nhận tin (màn chi tiết giải) dùng chung một trạng thái.
+  // Chuông chỉ có ở header của người đã đăng nhập nên khách không cần tải thông báo;
+  // bấm thông báo đẩy đi cùng đường điều hướng với bấm trong trung tâm thông báo
+  const notifications = useNotifications(!!user, handleNotificationTarget);
+  const { push } = notifications;
+
   return (
     <Stack.Navigator
       initialRouteName={MAIN_ROUTES.HOME}
@@ -335,7 +346,9 @@ export function MainNavigator({ onLogin, onReady, user }: IMainNavigatorProps) {
         {() => (
           <MainNavigationContent
             coins={coins}
+            notifications={notifications}
             onLogin={onLogin}
+            onNotificationTarget={handleNotificationTarget}
             onReady={onReady}
             user={user}
           />
@@ -451,6 +464,16 @@ export function MainNavigator({ onLogin, onReady, user }: IMainNavigatorProps) {
                 navigation.navigate(MAIN_ROUTES.ATHLETE_JOURNEY, { athleteId })
               }
               onPressWatch={() => navigation.navigate(MAIN_ROUTES.VIDEOS)}
+              reminder={
+                push.isSupported
+                  ? {
+                      state: push.getEventState(route.params.tournamentId),
+                      isBlocked: push.isBlocked,
+                      onToggle: () =>
+                        push.toggleEvent(route.params.tournamentId),
+                    }
+                  : undefined
+              }
               tournamentId={route.params.tournamentId}
             />
           </SignInGate>
