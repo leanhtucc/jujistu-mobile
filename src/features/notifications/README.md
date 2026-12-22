@@ -16,5 +16,7 @@ MainNavigator -> useNotifications -> notification-service -> GET /public/events
   maps the target to a route (`handleNotificationTarget` in `MainNavigator.tsx`).
 - `push` is the push switch (ADR-0024): `usePushNotifications` -> `push-subscriptions` (topics
   `event_<id>` stored on the device) -> `push-messaging` (Firebase on Android, stub on iOS).
-  Permission is requested only when the user turns the switch on.
+  Permission is requested only when the user turns push on. `push.toggleEvent(id)` selects one
+  event (used by the button on the tournament detail); no selection means all events.
+- `MainNavigator` calls the hook once and shares it between the Home tab and the detail screen.
 - `NotificationCenter` is a pure view with loading, error and empty states.

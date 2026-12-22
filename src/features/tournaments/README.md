@@ -7,6 +7,7 @@ TournamentListScreen -> useTournamentList -> TournamentListItem
         | onSelectTournament(id)
 TournamentDetailScreen -> useTournamentDetail -> Hero / Info / tabs
         | onPressAthlete(id) -> athletes     | onPressWatch -> videos
+        | reminder.onToggle -> push of this event (notifications, wired by the app shell)
 ```
 
 - Both hooks accept an injectable `today` (the detail hook also `nowMinutes`) so tests

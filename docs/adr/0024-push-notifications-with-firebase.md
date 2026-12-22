@@ -17,8 +17,13 @@ fields `event_id`, `athlete_id` and `match_id`.
 - Push is off until the user turns on the switch in the notification centre. Only then
   does the app ask for `POST_NOTIFICATIONS` and register with FCM
   (`messaging_auto_init_enabled` is `false`).
-- The app subscribes to the topics of the events shown in the centre and drops topics
-  that leave the list. Signing out drops every topic, because guests have no switch.
+- The switch in the notification centre is the main switch. With no event selected, the app
+  subscribes to the topics of all events shown in the centre and drops topics that leave
+  the list. The button on a tournament selects that event; once any event is selected,
+  only selected events are subscribed to. Dropping the last selected event turns push off,
+  so nobody starts receiving every event by dropping one. The centre has a link back to all.
+- Signing out drops every topic, because guests have no switch.
+- The selection is stored on the device, not on the account.
 - FCM cannot list the topics of a device, so the subscribed event ids are stored in
   AsyncStorage. They are written before subscribing, so a topic can always be dropped.
 - A pressed notification uses the same target mapping and navigation as an item of the
