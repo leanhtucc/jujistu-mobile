@@ -1,6 +1,7 @@
 import {
   parseBanners,
   parseHomeFeed,
+  parseHomeProducts,
 } from '../src/features/home/services/home-service';
 
 describe('parseHomeFeed', () => {
@@ -55,6 +56,24 @@ describe('parseHomeFeed', () => {
       expect.objectContaining({ athleteId: '7', isResult: false }),
     ]);
   });
+});
+
+describe('parseHomeProducts', () => {
+  it.each([
+    [520000, 520000],
+    [2000, undefined],
+    [1000, undefined],
+    [null, undefined],
+  ])(
+    'keeps display_price %s only above the selling price',
+    (display_price, originalPrice) => {
+      const [product] = parseHomeProducts({
+        items: [{ id: 5, name: 'Gi', default_price: 2000, display_price }],
+      });
+      expect(product).toMatchObject({ id: '5', price: 2000 });
+      expect(product.originalPrice).toBe(originalPrice);
+    },
+  );
 });
 
 describe('parseBanners', () => {

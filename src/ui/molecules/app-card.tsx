@@ -12,7 +12,7 @@ export interface ICardProps {
   readonly lapel?: boolean;
   /** Đường chỉ khâu nét đứt bên trong; chỉ dùng cho một hai card quan trọng trên mỗi màn hình. */
   readonly stitched?: boolean;
-  /** Đường chỉ và viền màu cam cho card đang được chọn. */
+  /** Đường chỉ và viền màu nhấn cho card đang được chọn. */
   readonly selected?: boolean;
   /** Phải trùng màu nền phía sau card để phần gập trông như bị cắt. */
   readonly cutColor?: string;

@@ -1,5 +1,5 @@
 import { dsTypography, radius, semanticColors } from '@jujistu/shared/theme';
-import { AppIcon, AppTag } from '@jujistu/ui';
+import { AppIcon, AppMedal, AppTag, medalForLabel } from '@jujistu/ui';
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
@@ -106,6 +106,7 @@ function EventCard({
   readonly onToggle: () => void;
   readonly onPressVideo?: () => void;
 }) {
+  const metal = event.isMedal ? medalForLabel(event.outcome) : null;
   return (
     <View
       style={[styles.event, event.isLive ? styles.eventLive : null]}
@@ -125,7 +126,11 @@ function EventCard({
           <Text style={styles.eventDivision}>{event.division}</Text>
         </View>
         <View style={styles.eventSide}>
-          <AppTag label={event.outcome} variant={event.outcomeVariant} />
+          {metal ? (
+            <AppMedal metal={metal} size={28} />
+          ) : (
+            <AppTag label={event.outcome} variant={event.outcomeVariant} />
+          )}
           <Text style={styles.record}>{event.record}</Text>
           <View
             style={{ transform: [{ rotate: expanded ? '-90deg' : '90deg' }] }}

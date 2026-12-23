@@ -113,13 +113,9 @@ Tokens are defined in `src/shared/theme/`:
 
 ### Palette
 
-- **Canvas / Background**: `canvas` (`#0C0C0C`), `canvasDeep` (`#000000`), `surface` (`#191919`), `surfaceSubtle` (`#222222`), `surfaceElevated` (`#292929`), `overlay` (`rgba(0, 0, 0, 0.80)`).
-- **Text & Icon**: `primary` (`#FFFFFF`), `secondary` (`#C2C2C2`), `tertiary` (`#7D7F84`), `accent` (`#FE8B33`), `error` (`#FF3A5E`), `inverse` (`#0C0C0C`).
-- **Border**: `default` (`#222222`), `subtle` (`rgba(255, 255, 255, 0.10)`), `strong` (`#3D3D3D`), `accent` (`#FE8B33`), `error` (`#FF3A5E`).
-- **Action**: `primary` (`#BA2025`), `secondary` (`#292929`).
-- **Gradient**: Primary action gradient from `#A70100` to `#FE8B33`.
-- **Raised surface gradient**: Home quick actions use the approved neutral raised
-  surface gradient from `#1C1C1C` to `#323232`.
+The app uses the Đại hội X - 2026 palette shared with the web (ADR 0025). Values and usage
+are listed in [colors.md](colors.md). The primary button colour is a separate token,
+`semanticGradients.action.button`.
 
 ### Typography
 
@@ -162,9 +158,9 @@ Current Verified Glyphs include:
 
 ### Status Support
 
-- **`error`**: Fully supported across all components with approved tokens (`semanticColors.status.error` / `border.error` / `text.error` `#FF3A5E`).
-- **`neutral`**: Fully supported using dark surface elevations (`#191919`, `#292929`) and white text (`#FFFFFF`).
-- **`selected` / `focused`**: Fully supported using brand accent tokens (`#FE8B33`).
+- **`error`**: Fully supported across all components with approved tokens (`semanticColors.status.error` / `border.error` / `text.error`).
+- **`neutral`**: Fully supported using navy surface elevations and `text.primary`.
+- **`selected` / `focused`**: Fully supported using ice blue accent tokens (`border.accent`, `text.accent`).
 
 ### Documented Unresolved Statuses
 
@@ -254,12 +250,16 @@ Sections 1–10 describe the original Barlow-based system. ADR 0018 adds the
 | Atom     | `AppTag`              | Overline label; `neutral`, `accent`, `solid`, `outline`; 4px radius.        |
 | Atom     | `AppProgressBar`      | Gradient fill, value clamped to 0..1, `progressbar` semantics.              |
 | Atom     | `AppAvatar`           | Image or initials; optional belt strap via `AppBeltBar`.                    |
-| Atom     | `AppEmberGlow`        | Top-right radial orange/red wash; `intensity` 0..1; fills its parent.       |
+| Atom     | `AppHeroGlow`         | Blue hero wash; `intensity` 0..1; `ribbons` `corner` or `sweep`.            |
+| Atom     | `AppRibbonBar`        | 4px strip in the six logo colours; decorative.                              |
+| Atom     | `AppMedal`            | Gold, silver or bronze artwork; hidden from screen readers.                 |
 | Atom     | `AppStampIn`          | Lands its child like a stamp (spring, scale + tilt); honours reduce motion. |
 | Molecule | `AppCard`             | 14px radius, lapel cut (`lapel`), dashed seam (`stitched`), `selected`.     |
 | Molecule | `AppChip`             | 36px; selected chips tilt -2°.                                              |
 | Molecule | `AppSegmentedControl` | Pill track, controlled by `activeKey` / `onChange`.                         |
 | Molecule | `AppBottomSheet`      | Modal sheet, 28px top radius, safe-area aware, backdrop closes.             |
+| Organism | `AppScreenHero`       | Tab title band: overline, title, trailing slot, ribbon bar.                 |
+| Organism | `AppTopInset`         | Solid strip behind the status bar, placed above the scroll view.            |
 | Molecule | `AppQuantityStepper`  | Minus/plus buttons around a count; controlled, with disabled limits.        |
 
 ### New tokens (`@jujistu/shared/theme`)

@@ -73,7 +73,6 @@ export interface IAthleteStat {
 
 export interface IAthleteMedalCount {
   readonly label: TMedalLabel;
-  readonly variant: TCareerMedalVariant;
   readonly count: number;
 }
 

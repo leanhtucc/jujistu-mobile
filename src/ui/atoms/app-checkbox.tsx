@@ -39,7 +39,7 @@ export function AppCheckbox({
   const accessibilityChecked = indeterminate ? 'mixed' : checked;
   const indicatorColor = disabled
     ? semanticColors.icon.tertiary
-    : semanticColors.icon.primary;
+    : semanticColors.icon.onAccent;
 
   return (
     <Pressable

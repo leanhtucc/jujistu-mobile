@@ -1,6 +1,5 @@
 import {
   borderWidth,
-  primitiveColors,
   radius,
   semanticColors,
   spacing,
@@ -38,7 +37,8 @@ export interface IInputFieldVisualRecipe {
 
 // Màu nền riêng của ô nhập
 const inputFieldComponentTokens = {
-  surface: primitiveColors.neutral[750],
+  surface: semanticColors.background.field,
+  border: semanticColors.border.strong,
 } as const;
 
 /** Thông số gradient viền khi ô nhập đang focus. */
@@ -117,7 +117,7 @@ export function resolveInputFieldVisualRecipe(
   // Phần dùng chung cho mọi trạng thái, từng trạng thái ghi đè phần khác biệt
   const common = {
     backgroundColor: inputFieldComponentTokens.surface,
-    borderColor: inputFieldComponentTokens.surface,
+    borderColor: inputFieldComponentTokens.border,
     opacity: 1,
   } as const;
 

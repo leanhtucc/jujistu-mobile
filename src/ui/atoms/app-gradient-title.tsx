@@ -1,4 +1,4 @@
-import { fontFamilies } from '@jujistu/shared/theme';
+import { fontFamilies, semanticGradients } from '@jujistu/shared/theme';
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import Svg, {
@@ -10,23 +10,6 @@ import Svg, {
 
 const TITLE_GRADIENT_ID = 'app-gradient-title-fill';
 
-// Các điểm dừng màu của gradient xám kim loại cho tiêu đề
-const gradientStops = [
-  ['0%', '#4D4D4D'],
-  ['7.08%', '#535353'],
-  ['20.26%', '#5F5F5F'],
-  ['29.74%', '#9A9A9A'],
-  ['33.25%', '#ACACAC'],
-  ['39.1%', '#AEAEAE'],
-  ['44.69%', '#636363'],
-  ['49.88%', '#AFAFAF'],
-  ['54.25%', '#808080'],
-  ['59.24%', '#8B8B8B'],
-  ['73.03%', '#757575'],
-  ['79.97%', '#747474'],
-  ['97.81%', '#454545'],
-] as const;
-
 export interface IAppGradientTitleProps {
   label: string;
   accessibilityLabel?: string;
@@ -37,7 +20,7 @@ export interface IAppGradientTitleProps {
   strokeWidth?: number;
 }
 
-/** Tiêu đề SVG tô gradient xám, có viền đen và bóng đổ tuỳ chọn; đọc như `header` với accessibility. */
+/** Tiêu đề SVG tô gradient ánh kim sáng, có viền đen và bóng đổ tuỳ chọn; đọc như `header` với accessibility. */
 export function AppGradientTitle({
   label,
   accessibilityLabel,
@@ -71,9 +54,9 @@ export function AppGradientTitle({
             y1="36.6%"
             y2="63.4%"
           >
-            {gradientStops.map(([offset, color]) => (
-              <Stop key={offset} offset={offset} stopColor={color} />
-            ))}
+            <Stop offset="0" stopColor={semanticGradients.title.start} />
+            <Stop offset="0.5" stopColor={semanticGradients.title.middle} />
+            <Stop offset="1" stopColor={semanticGradients.title.end} />
           </LinearGradient>
         </Defs>
         {/* Bóng đổ vẽ trước, chữ chính vẽ chồng lên */}

@@ -1,7 +1,19 @@
-import { primitiveColors } from '@jujistu/shared/theme';
+import { fontFamilies, semanticColors } from '@jujistu/shared/theme';
 import { AppIcon, AppPressable } from '@jujistu/ui';
 import React, { useRef } from 'react';
-import { Animated, StyleSheet, Text, View } from 'react-native';
+import {
+  Animated,
+  Image,
+  StyleSheet,
+  Text,
+  useWindowDimensions,
+  View,
+} from 'react-native';
+
+const emblem = require('../../../../assets/image/brand/emblem.png');
+
+// Máy hẹp hơn mức này (dp) thì ẩn biểu trưng để nhường chỗ cho tên người dùng
+const MIN_WIDTH_WITH_EMBLEM = 400;
 
 export interface IHomeHeaderProps {
   readonly dateText?: string;
@@ -14,7 +26,7 @@ export interface IHomeHeaderProps {
   readonly onOpenNotifications?: () => void;
 }
 
-/** Header khi đã đăng nhập: ngày, tên người dùng, số xu, chuông thông báo (chấm chưa đọc) và nút đăng xuất nếu có `onLogout`. */
+/** Header khi đã đăng nhập: biểu trưng Đại hội, ngày, tên người dùng, số xu, chuông thông báo (chấm chưa đọc) và nút đăng xuất nếu có `onLogout`. */
 export function HomeHeader({
   dateText = 'THỨ TƯ · 07/10',
   userName = 'Minh',
@@ -24,6 +36,7 @@ export function HomeHeader({
   onOpenCoins,
   onOpenNotifications,
 }: IHomeHeaderProps) {
+  const { width } = useWindowDimensions();
   const formattedCoins = coinBalance.toLocaleString('vi-VN');
   const coinScale = useRef(new Animated.Value(1)).current;
   const prevCoins = useRef(coinBalance);
@@ -66,10 +79,23 @@ export function HomeHeader({
 
   return (
     <View style={styles.root}>
-      {/* Bên trái: ngày và lời chào */}
+      {/* Bên trái: biểu trưng, ngày và lời chào */}
+      {width >= MIN_WIDTH_WITH_EMBLEM ? (
+        <View style={styles.emblemBox}>
+          <Image
+            accessibilityIgnoresInvertColors
+            accessibilityLabel="Biểu trưng Đại hội Thể thao toàn quốc lần thứ X"
+            resizeMode="contain"
+            source={emblem}
+            style={styles.emblem}
+          />
+        </View>
+      ) : null}
       <View style={styles.greetingCol}>
-        <Text style={styles.overline}>{dateText}</Text>
-        <Text numberOfLines={1} style={styles.greetingTitle}>
+        <Text numberOfLines={1} style={styles.overline}>
+          {dateText}
+        </Text>
+        <Text numberOfLines={2} style={styles.greetingTitle}>
           Chào, {userName}
         </Text>
       </View>
@@ -87,7 +113,7 @@ export function HomeHeader({
             ]}
           >
             <AppIcon
-              color={primitiveColors.orange[500]}
+              color={semanticColors.text.highlight}
               name="coin"
               size={16}
             />
@@ -105,7 +131,7 @@ export function HomeHeader({
           ]}
         >
           <AppIcon
-            color={primitiveColors.neutral[0]}
+            color={semanticColors.text.primary}
             name="bellPhosphor"
             size={18}
           />
@@ -125,7 +151,7 @@ export function HomeHeader({
             ]}
           >
             <AppIcon
-              color={primitiveColors.neutral[0]}
+              color={semanticColors.text.primary}
               name="logOut"
               size={18}
             />
@@ -142,8 +168,21 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    gap: 10,
     paddingHorizontal: 16,
-    backgroundColor: 'transparent',
+  },
+  // Nền trắng vì biểu trưng gốc thiết kế cho nền sáng
+  emblemBox: {
+    alignItems: 'center',
+    backgroundColor: semanticColors.text.primary,
+    borderRadius: 10,
+    height: 42,
+    justifyContent: 'center',
+    width: 38,
+  },
+  emblem: {
+    height: 34,
+    width: 30,
   },
   greetingCol: {
     justifyContent: 'center',
@@ -151,18 +190,19 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   overline: {
-    color: primitiveColors.orange[500],
-    fontSize: 11,
-    fontWeight: '700',
-    letterSpacing: 1.2,
+    color: semanticColors.text.highlight,
+    fontFamily: fontFamilies.mono.medium,
+    fontSize: 10,
+    lineHeight: 14,
+    letterSpacing: 1,
     textTransform: 'uppercase',
   },
   greetingTitle: {
-    color: primitiveColors.neutral[0],
-    fontSize: 26,
-    fontWeight: '800',
-    letterSpacing: -0.5,
-    lineHeight: 30,
+    color: semanticColors.text.primary,
+    fontFamily: fontFamilies.heading.extraBold,
+    fontSize: 20,
+    letterSpacing: -0.4,
+    lineHeight: 23,
   },
   rightActions: {
     flexDirection: 'row',
@@ -176,26 +216,26 @@ const styles = StyleSheet.create({
     height: 38,
     paddingHorizontal: 12,
     borderRadius: 19,
-    backgroundColor: primitiveColors.neutral[850],
+    backgroundColor: semanticColors.background.glass,
     borderWidth: 1,
-    borderColor: primitiveColors.alpha.white10,
+    borderColor: semanticColors.border.default,
   },
   pillPressed: {
-    backgroundColor: primitiveColors.neutral[800],
+    backgroundColor: semanticColors.background.surfaceSubtle,
   },
   coinText: {
-    color: primitiveColors.neutral[0],
+    color: semanticColors.text.primary,
+    fontFamily: fontFamilies.mono.medium,
     fontSize: 13,
-    fontWeight: '700',
     fontVariant: ['tabular-nums'],
   },
   iconButton: {
     width: 38,
     height: 38,
     borderRadius: 19,
-    backgroundColor: primitiveColors.neutral[850],
+    backgroundColor: semanticColors.background.glass,
     borderWidth: 1,
-    borderColor: primitiveColors.alpha.white10,
+    borderColor: semanticColors.border.default,
     alignItems: 'center',
     justifyContent: 'center',
     position: 'relative',
@@ -207,11 +247,11 @@ const styles = StyleSheet.create({
     width: 8,
     height: 8,
     borderRadius: 4,
-    backgroundColor: '#D42A1E',
+    backgroundColor: semanticColors.status.live,
     borderWidth: 1.5,
-    borderColor: '#181515',
+    borderColor: semanticColors.background.canvasDeep,
   },
   iconButtonPressed: {
-    backgroundColor: primitiveColors.neutral[800],
+    backgroundColor: semanticColors.background.surfaceSubtle,
   },
 });

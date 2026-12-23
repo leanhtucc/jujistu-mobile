@@ -87,6 +87,8 @@ export interface IHomeProductHighlight {
   readonly id: string;
   readonly name: string;
   readonly price: number;
+  /** Giá niêm yết, chỉ có khi cao hơn `price`; hiện gạch ngang cạnh giá bán. */
+  readonly originalPrice?: number;
   readonly tag?: string;
   readonly image: ImageSourcePropType;
 }

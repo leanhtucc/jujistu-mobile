@@ -7,11 +7,7 @@ import {
   View,
 } from 'react-native';
 
-import {
-  dsTypography,
-  primitiveColors,
-  semanticColors,
-} from '@jujistu/shared/theme';
+import { dsTypography, semanticColors } from '@jujistu/shared/theme';
 
 import { AppBeltBar, type TBeltRank } from './app-belt-bar';
 
@@ -62,7 +58,13 @@ export function AppAvatar({
         {source ? (
           <Image source={source} style={styles.image} />
         ) : (
-          <Text style={[styles.initials, { fontSize: size * 0.34 }]}>
+          <Text
+            style={[
+              styles.initials,
+              // Chiều cao dòng phải theo cỡ chữ, nếu không avatar lớn bị cắt chữ
+              { fontSize: size * 0.34, lineHeight: size * 0.46 },
+            ]}
+          >
             {initialsOf(name)}
           </Text>
         )}
@@ -85,7 +87,7 @@ const styles = StyleSheet.create({
   frame: {
     alignItems: 'center',
     backgroundColor: semanticColors.background.surfaceElevated,
-    borderColor: primitiveColors.alpha.white14,
+    borderColor: semanticColors.border.default,
     borderWidth: 1,
     justifyContent: 'center',
     overflow: 'hidden',

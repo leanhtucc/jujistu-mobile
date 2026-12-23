@@ -16,8 +16,10 @@ import {
   AppHeader,
   AppIcon,
   AppProgressBar,
+  AppScreenHero,
   AppSegmentedControl,
   AppToast,
+  AppTopInset,
   SignInPrompt,
 } from '@jujistu/ui';
 import React, { useEffect, useRef } from 'react';
@@ -29,7 +31,6 @@ import {
   Text,
   View,
 } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { MissionRow } from '../components/MissionRow';
 import { MissionStreakCard } from '../components/MissionStreakCard';
@@ -54,7 +55,6 @@ export function MissionScreen({
   onLogin,
   onOpenAction,
 }: IMissionScreenProps) {
-  const insets = useSafeAreaInsets();
   const missions = useMissions({ signedIn, onOpenAction });
 
   // Số Xu tăng thì chip Xu phóng to rồi nảy về kích thước cũ
@@ -85,7 +85,10 @@ export function MissionScreen({
   }
 
   return (
-    <View style={[styles.root, { paddingTop: insets.top }]}>
+    <View style={styles.root}>
+      <AppTopInset
+        color={onBack ? semanticColors.background.canvas : undefined}
+      />
       {onBack ? (
         <AppHeader
           backAccessibilityLabel="Quay lại"
@@ -98,32 +101,25 @@ export function MissionScreen({
         showsVerticalScrollIndicator={false}
         testID="mission-scroll"
       >
-        <View style={styles.column}>
-          <View style={[styles.gutter, styles.titleRow]}>
-            <View style={styles.titleBlock}>
-              <Text style={styles.overline}>NHIỆM VỤ</Text>
-              <Text accessibilityRole="header" style={styles.title}>
-                Tích Xu mỗi ngày
-              </Text>
+        <AppScreenHero overline="NHIỆM VỤ" title="Tích Xu mỗi ngày">
+          <Animated.View style={{ transform: [{ scale: coinScale }] }}>
+            <View
+              accessibilityLabel={`Số dư ${missions.coinsLabel} Xu`}
+              accessible
+              style={styles.coinChip}
+              testID="mission-coins"
+            >
+              <AppIcon
+                accessible={false}
+                color={semanticColors.text.highlight}
+                name="coinsPhosphor"
+                size={16}
+              />
+              <Text style={styles.coinText}>{missions.coinsLabel}</Text>
             </View>
-            <Animated.View style={{ transform: [{ scale: coinScale }] }}>
-              <View
-                accessibilityLabel={`Số dư ${missions.coinsLabel} Xu`}
-                accessible
-                style={styles.coinChip}
-                testID="mission-coins"
-              >
-                <AppIcon
-                  accessible={false}
-                  color={semanticColors.text.accent}
-                  name="coinsPhosphor"
-                  size={16}
-                />
-                <Text style={styles.coinText}>{missions.coinsLabel}</Text>
-              </View>
-            </Animated.View>
-          </View>
-
+          </Animated.View>
+        </AppScreenHero>
+        <View style={styles.column}>
           <View style={styles.gutter}>
             <MissionStreakCard
               days={missions.streak}
@@ -214,7 +210,7 @@ export function MissionScreen({
 
 const styles = StyleSheet.create({
   root: { backgroundColor: semanticColors.background.canvas, flex: 1 },
-  content: { alignItems: 'center', paddingBottom: 24, paddingTop: 10 },
+  content: { alignItems: 'center', gap: 16, paddingBottom: 24 },
   column: { gap: 20, maxWidth: CONTENT_MAX_WIDTH, width: '100%' },
   gutter: { paddingHorizontal: spacing.gutter },
   state: { alignItems: 'center', gap: 12, paddingVertical: 24 },
@@ -223,18 +219,10 @@ const styles = StyleSheet.create({
     color: semanticColors.text.secondary,
     textAlign: 'center',
   },
-  titleRow: { alignItems: 'flex-end', flexDirection: 'row', gap: 10 },
-  titleBlock: { flex: 1, minWidth: 0 },
-  overline: {
-    ...dsTypography.overline,
-    color: semanticColors.text.accent,
-    marginBottom: 6,
-  },
-  title: { ...dsTypography.display, color: semanticColors.text.primary },
   coinChip: {
     alignItems: 'center',
-    backgroundColor: semanticColors.background.surface,
-    borderColor: semanticColors.border.accent,
+    backgroundColor: semanticColors.background.glass,
+    borderColor: semanticColors.border.strong,
     borderRadius: radius.full,
     borderWidth: 1,
     flexDirection: 'row',

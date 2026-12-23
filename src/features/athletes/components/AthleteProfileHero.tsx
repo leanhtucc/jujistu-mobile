@@ -1,5 +1,5 @@
 import { dsTypography, semanticColors } from '@jujistu/shared/theme';
-import { AppBeltBar } from '@jujistu/ui';
+import { AppAvatar, AppBeltBar, AppHeroGlow, AppRibbonBar } from '@jujistu/ui';
 import React from 'react';
 import { Image, StyleSheet, Text, View } from 'react-native';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
@@ -14,7 +14,10 @@ export interface IAthleteProfileHeroProps {
   readonly profile: IAthleteProfile;
 }
 
-/** Banner đầu hồ sơ VĐV (ảnh, tên, thông tin phụ, đai), cao `ATHLETE_HERO_HEIGHT`. */
+/**
+ * Banner đầu hồ sơ VĐV (ảnh, tên, thông tin phụ, đai), cao `ATHLETE_HERO_HEIGHT`.
+ * Không có ảnh thì hiện nền băng xanh với dải lụa và chữ cái đầu của tên.
+ */
 export function AthleteProfileHero({
   athlete,
   profile,
@@ -28,7 +31,14 @@ export function AthleteProfileHero({
           source={profile.photo}
           style={StyleSheet.absoluteFill}
         />
-      ) : null}
+      ) : (
+        <>
+          <AppHeroGlow ribbons="sweep" />
+          <View style={styles.initials}>
+            <AppAvatar name={athlete.name} size={120} />
+          </View>
+        </>
+      )}
       {/* Lớp phủ gradient mờ dần xuống nền để chữ ở cuối banner dễ đọc trên ảnh */}
       <Svg pointerEvents="none" style={StyleSheet.absoluteFill}>
         <Defs>
@@ -70,6 +80,7 @@ export function AthleteProfileHero({
           </View>
         ) : null}
       </View>
+      <AppRibbonBar />
     </View>
   );
 }
@@ -81,8 +92,9 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
     overflow: 'hidden',
   },
+  initials: { position: 'absolute', right: 24, top: 96 },
   info: { gap: 8, paddingBottom: 18, paddingHorizontal: 20 },
-  overline: { ...dsTypography.overline, color: semanticColors.text.accent },
+  overline: { ...dsTypography.overline, color: semanticColors.text.highlight },
   name: { ...dsTypography.display, color: semanticColors.text.primary },
   subtitle: {
     ...dsTypography.body,

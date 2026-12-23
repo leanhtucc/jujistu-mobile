@@ -4,7 +4,9 @@ import {
   AppChip,
   AppHeader,
   AppInputField,
+  AppScreenHero,
   AppToast,
+  AppTopInset,
 } from '@jujistu/ui';
 import React from 'react';
 import {
@@ -14,7 +16,6 @@ import {
   Text,
   View,
 } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AthleteListRow } from '../components/AthleteListRow';
 import { AthleteSpotlightCard } from '../components/AthleteSpotlightCard';
@@ -32,11 +33,13 @@ export function AthleteListScreen({
   onSelectAthlete,
   onBack,
 }: IAthleteListScreenProps) {
-  const insets = useSafeAreaInsets();
   const list = useAthleteList();
 
   return (
-    <View style={[styles.root, { paddingTop: insets.top }]}>
+    <View style={styles.root}>
+      <AppTopInset
+        color={onBack ? semanticColors.background.canvas : undefined}
+      />
       {onBack ? (
         <AppHeader
           backAccessibilityLabel="Quay lại"
@@ -50,14 +53,8 @@ export function AthleteListScreen({
         showsVerticalScrollIndicator={false}
         testID="athlete-list-scroll"
       >
+        <AppScreenHero overline="HỒ SƠ & HÀNH TRÌNH" title="Vận động viên" />
         <View style={styles.column}>
-          <View style={styles.gutter}>
-            <Text style={styles.overline}>HỒ SƠ & HÀNH TRÌNH</Text>
-            <Text accessibilityRole="header" style={styles.title}>
-              Vận động viên
-            </Text>
-          </View>
-
           <View style={styles.gutter}>
             <AppInputField
               accessibilityLabel="Tìm vận động viên hoặc đoàn"
@@ -151,15 +148,9 @@ export function AthleteListScreen({
 
 const styles = StyleSheet.create({
   root: { backgroundColor: semanticColors.background.canvas, flex: 1 },
-  content: { alignItems: 'center', paddingBottom: 24, paddingTop: 10 },
+  content: { alignItems: 'center', gap: 16, paddingBottom: 24 },
   column: { gap: 18, maxWidth: CONTENT_MAX_WIDTH, width: '100%' },
   gutter: { paddingHorizontal: spacing.gutter },
-  overline: {
-    ...dsTypography.overline,
-    color: semanticColors.text.accent,
-    marginBottom: 6,
-  },
-  title: { ...dsTypography.display, color: semanticColors.text.primary },
   chipScroll: { flexGrow: 0 },
   chips: { gap: 8, paddingHorizontal: spacing.gutter, paddingVertical: 2 },
   listHead: {

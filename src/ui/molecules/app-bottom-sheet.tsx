@@ -2,12 +2,7 @@ import React from 'react';
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import {
-  dsTypography,
-  primitiveColors,
-  radius,
-  semanticColors,
-} from '@jujistu/shared/theme';
+import { dsTypography, radius, semanticColors } from '@jujistu/shared/theme';
 
 export interface IBottomSheetProps {
   readonly visible: boolean;
@@ -68,7 +63,7 @@ const styles = StyleSheet.create({
   },
   sheet: {
     backgroundColor: semanticColors.background.surface,
-    borderColor: primitiveColors.alpha.white10,
+    borderColor: semanticColors.border.default,
     borderTopLeftRadius: radius.sheet,
     borderTopRightRadius: radius.sheet,
     borderWidth: 1,
@@ -77,7 +72,7 @@ const styles = StyleSheet.create({
   },
   grabber: {
     alignSelf: 'center',
-    backgroundColor: primitiveColors.alpha.white24,
+    backgroundColor: semanticColors.border.strong,
     borderRadius: radius.full,
     height: 4,
     marginBottom: 14,

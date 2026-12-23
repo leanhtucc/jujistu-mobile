@@ -81,7 +81,7 @@ const styles = StyleSheet.create({
     paddingRight: 22,
     paddingTop: 16,
   },
-  overline: { ...dsTypography.overline, color: semanticColors.text.accent },
+  overline: { ...dsTypography.overline, color: semanticColors.text.highlight },
   name: { ...dsTypography.title, color: semanticColors.text.primary },
   teaser: {
     ...dsTypography.body,

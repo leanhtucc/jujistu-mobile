@@ -1,10 +1,11 @@
 import { AuthBackground } from '@jujistu/features/auth';
+import { semanticColors } from '@jujistu/shared/theme';
 import React from 'react';
-import { Image, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import ReactTestRenderer, { act } from 'react-test-renderer';
 
 describe('AuthBackground', () => {
-  it('keeps children visible over a black fallback while the image loads', () => {
+  it('keeps children visible over the canvas colour', () => {
     let tree!: ReactTestRenderer.ReactTestRenderer;
 
     act(() => {
@@ -17,19 +18,14 @@ describe('AuthBackground', () => {
 
     const root = tree.root.findAllByType(View)[0];
     const content = tree.root.findByType(Text);
-    const image = tree.root.findByType(Image);
 
     expect(StyleSheet.flatten(root.props.style)).toMatchObject({
-      backgroundColor: '#000000',
+      backgroundColor: semanticColors.background.canvas,
     });
     expect(content.props.children).toBe('Authentication content');
-    expect(StyleSheet.flatten(image.props.style)).toMatchObject({
-      height: '100%',
-      width: '100%',
-    });
   });
 
-  it('reports ready after both its first layout and background load', () => {
+  it('reports ready after its first layout', () => {
     const onReady = jest.fn();
     let tree!: ReactTestRenderer.ReactTestRenderer;
 
@@ -42,12 +38,9 @@ describe('AuthBackground', () => {
     });
 
     const root = tree.root.findAllByType(View)[0];
-    const image = tree.root.findByType(Image);
 
-    act(() => root.props.onLayout());
     expect(onReady).not.toHaveBeenCalled();
-
-    act(() => image.props.onLoad());
+    act(() => root.props.onLayout());
     expect(onReady).toHaveBeenCalledTimes(1);
   });
 });

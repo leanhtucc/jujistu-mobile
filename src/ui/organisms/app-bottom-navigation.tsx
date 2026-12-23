@@ -17,7 +17,7 @@ import type {
  * - NO_CUSTOM_PRESSED_VISUAL_IN_V1: không có hiệu ứng pressed tuỳ biến (opacity/scale/ripple).
  *
  * Mỗi item giữ một slot icon cố định 36×36 để đổi trạng thái không làm lệch layout;
- * nhãn tab đang active tô gradient SVG (#A70100 → #FE8B33) bằng react-native-svg.
+ * nhãn tab đang active tô gradient SVG (`action.primary`) bằng react-native-svg.
  *
  * Figma chuẩn: NwZDju5WlLK9Ltxd7nYLnt — 25063:61935 (Menu simple).
  */

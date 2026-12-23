@@ -9,17 +9,16 @@ import {
   useResponsive,
 } from '@jujistu/shared/constants/responsive';
 import { fontFamilies, semanticColors } from '@jujistu/shared/theme';
-import { AppGradientTitle } from '@jujistu/ui';
+import { AppGradientTitle, AppHeroGlow } from '@jujistu/ui';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Image, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const logo = require('../../../assets/app/LogoApp.png');
-const splashBackground = require('../../../assets/image/backgrounds/bg_splash.png');
 const log = createLogger('NavigationFallback');
 
 export interface INavigationFallbackProps {
-  /** Gọi một lần khi nền, logo và layout đã sẵn sàng hiển thị. */
+  /** Gọi một lần khi logo và layout đã sẵn sàng hiển thị. */
   readonly onReady?: () => void;
   /** Thời gian chạy thanh tiến trình, tính bằng ms. */
   readonly duration?: number;
@@ -27,7 +26,7 @@ export interface INavigationFallbackProps {
 
 /**
  * Màn splash/loading: logo, lời chào và thanh tiến trình chạy trong `duration` ms.
- * Ẩn cho tới khi ảnh và layout xong, sau đó gọi onReady.
+ * Ẩn cho tới khi logo và layout xong, sau đó gọi onReady.
  */
 export function NavigationFallback({
   onReady,
@@ -90,12 +89,11 @@ export function NavigationFallback({
     },
   });
   const progress = useRef(new Animated.Value(0)).current;
-  const [backgroundSettled, setBackgroundSettled] = useState(false);
   const [logoSettled, setLogoSettled] = useState(false);
   const [hasLayout, setHasLayout] = useState(false);
   const [trackWidth, setTrackWidth] = useState(0);
-  // Cảnh chỉ hiện (hết scenePending) khi nền, logo đã tải xong và đã có layout, tránh nháy
-  const sceneReady = backgroundSettled && logoSettled && hasLayout;
+  // Cảnh chỉ hiện (hết scenePending) khi logo đã tải xong và đã có layout, tránh nháy
+  const sceneReady = logoSettled && hasLayout;
 
   // Chỉ chạy thanh tiến trình sau khi cảnh sẵn sàng để thời gian hiển thị tính đúng
   useEffect(() => {
@@ -122,11 +120,6 @@ export function NavigationFallback({
   }, [onReady, sceneReady]);
 
   // Ảnh lỗi vẫn coi là đã xong (chỉ log) để màn loading không kẹt mãi
-  const handleBackgroundError = useCallback(() => {
-    log.error('Loading background failed to load');
-    setBackgroundSettled(true);
-  }, []);
-
   const handleLogoError = useCallback(() => {
     log.error('Loading logo failed to load');
     setLogoSettled(true);
@@ -142,18 +135,7 @@ export function NavigationFallback({
       style={styles.container}
     >
       <View style={[styles.scene, !sceneReady && styles.scenePending]}>
-        <Image
-          accessibilityIgnoresInvertColors
-          fadeDuration={0}
-          onError={handleBackgroundError}
-          onLoad={() => setBackgroundSettled(true)}
-          resizeMode={
-            responsive.isTablet || responsive.isLandscape ? 'contain' : 'cover'
-          }
-          source={splashBackground}
-          style={styles.background}
-        />
-
+        <AppHeroGlow ribbons="sweep" />
         <View style={styles.foreground}>
           <View style={[styles.hero, { maxWidth: layout.heroWidth }]}>
             <Image
@@ -234,17 +216,8 @@ export function NavigationFallback({
 }
 
 const styles = StyleSheet.create({
-  background: {
-    bottom: 0,
-    height: '100%',
-    left: 0,
-    position: 'absolute',
-    right: 0,
-    top: 0,
-    width: '100%',
-  },
   container: {
-    backgroundColor: '#000000',
+    backgroundColor: semanticColors.background.canvas,
     flex: 1,
   },
   foreground: {

@@ -126,7 +126,7 @@ const styles = StyleSheet.create({
     fontSize: 20,
     lineHeight: 22,
   },
-  error: { ...dsTypography.body, color: semanticColors.status.error },
+  error: { ...dsTypography.body, color: semanticColors.text.error },
   terms: {
     ...dsTypography.body,
     color: semanticColors.text.tertiary,

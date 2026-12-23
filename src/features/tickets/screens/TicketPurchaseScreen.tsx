@@ -96,7 +96,7 @@ export function TicketPurchaseScreen({
         {purchase.isLoading ? (
           <ActivityIndicator
             accessibilityLabel="Đang tải thông tin vé"
-            color={semanticColors.action.primary}
+            color={semanticColors.text.accent}
           />
         ) : (
           <>
@@ -239,7 +239,7 @@ const styles = StyleSheet.create({
   content: { alignItems: 'center', paddingBottom: 24, paddingTop: 6 },
   column: { gap: 24, maxWidth: CONTENT_MAX_WIDTH, width: '100%' },
   gutter: { paddingHorizontal: spacing.gutter },
-  overline: { ...dsTypography.overline, color: semanticColors.text.accent },
+  overline: { ...dsTypography.overline, color: semanticColors.text.highlight },
   title: {
     ...dsTypography.title,
     color: semanticColors.text.primary,

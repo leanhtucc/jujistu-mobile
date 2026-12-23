@@ -64,14 +64,14 @@ RootNavigator (NavigationContainer)
 
 `RootNavigator` also coordinates startup readiness as documented in ADR 0009. Its
 `NavigationFallback` remains mounted above the destination until session restore,
-the navigation container, loading assets, the destination's critical background, and
+the navigation container, the loading logo, the destination's critical content, and
 the minimum visible duration (4000ms from visible presentation) are ready. The
 fallback progress bar animates from 0% to 100% over the minimum visible duration;
 do not add fixed startup delays or fake percentage progress in business or data layers.
 
 The authentication background wraps the entire `AuthNavigator`, so it persists
 across Welcome, Login, and OTP. Login is not pre-mounted during startup. All startup
-and auth surfaces must retain an explicit black fallback independent of the system
+and auth surfaces must retain an explicit navy fallback (`background.canvas`) independent of the system
 theme.
 
 ## Native setup

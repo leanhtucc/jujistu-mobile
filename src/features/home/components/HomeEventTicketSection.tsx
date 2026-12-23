@@ -1,4 +1,4 @@
-import { primitiveColors } from '@jujistu/shared/theme';
+import { fontFamilies, semanticColors } from '@jujistu/shared/theme';
 import { AppIcon, AppPressable } from '@jujistu/ui';
 import React, { useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -108,8 +108,8 @@ export function HomeEventTicketSection({
                             {
                               width: `${zone.percent}%`,
                               backgroundColor: zone.isLow
-                                ? primitiveColors.red[500]
-                                : primitiveColors.neutral[300],
+                                ? semanticColors.status.live
+                                : semanticColors.text.accent,
                             },
                           ]}
                         />
@@ -138,7 +138,7 @@ export function HomeEventTicketSection({
                 <View style={styles.chooseAction}>
                   <Text style={styles.chooseText}>CHỌN CHỖ</Text>
                   <AppIcon
-                    color={primitiveColors.orange[500]}
+                    color={semanticColors.text.accent}
                     name="arrowRight"
                     size={10}
                   />
@@ -168,9 +168,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
   },
   headerTitle: {
-    color: primitiveColors.neutral[0],
+    color: semanticColors.text.primary,
+    fontFamily: fontFamilies.heading.extraBold,
     fontSize: 18,
-    fontWeight: '800',
     letterSpacing: -0.3,
   },
   sessionsScroll: {
@@ -185,34 +185,34 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 8,
     borderRadius: 10,
-    backgroundColor: primitiveColors.neutral[850],
+    backgroundColor: semanticColors.background.surface,
     borderWidth: 1,
-    borderColor: primitiveColors.alpha.white10,
+    borderColor: semanticColors.border.default,
     gap: 2,
   },
   sessionChipSelected: {
-    borderColor: primitiveColors.orange[500],
-    backgroundColor: primitiveColors.neutral[800],
+    borderColor: semanticColors.border.accent,
+    backgroundColor: semanticColors.background.surfaceSubtle,
   },
   sessionChipPressed: {
     opacity: 0.85,
   },
   chipDate: {
-    color: primitiveColors.neutral[300],
+    color: semanticColors.text.tertiary,
+    fontFamily: fontFamilies.mono.medium,
     fontSize: 10,
-    fontWeight: '700',
     letterSpacing: 0.8,
   },
   chipDateSelected: {
-    color: primitiveColors.orange[500],
+    color: semanticColors.text.accent,
   },
   chipKind: {
-    color: primitiveColors.neutral[200],
+    color: semanticColors.text.secondary,
+    fontFamily: fontFamilies.body.semiBold,
     fontSize: 13,
-    fontWeight: '600',
   },
   chipKindSelected: {
-    color: primitiveColors.orange[500],
+    color: semanticColors.text.accent,
   },
   voucherContainer: {
     paddingHorizontal: 16,
@@ -220,9 +220,9 @@ const styles = StyleSheet.create({
   voucherCard: {
     flexDirection: 'row',
     borderRadius: 16,
-    backgroundColor: primitiveColors.neutral[850],
+    backgroundColor: semanticColors.background.surface,
     borderWidth: 1,
-    borderColor: primitiveColors.alpha.white10,
+    borderColor: semanticColors.border.default,
     overflow: 'hidden',
     position: 'relative',
     shadowColor: '#000',
@@ -231,9 +231,6 @@ const styles = StyleSheet.create({
     shadowRadius: 6,
     elevation: 3,
   },
-  voucherCardPressed: {
-    backgroundColor: primitiveColors.neutral[800],
-  },
   voucherLeft: {
     flex: 1,
     padding: 14,
@@ -241,22 +238,22 @@ const styles = StyleSheet.create({
     minWidth: 0,
   },
   ticketOverline: {
-    color: primitiveColors.orange[500],
+    color: semanticColors.text.highlight,
+    fontFamily: fontFamilies.mono.medium,
     fontSize: 10,
-    fontWeight: '700',
-    letterSpacing: 1,
+    letterSpacing: 0.2,
   },
   ticketTitle: {
-    color: primitiveColors.neutral[0],
+    color: semanticColors.text.primary,
+    fontFamily: fontFamilies.heading.extraBold,
     fontSize: 15,
-    fontWeight: '800',
     lineHeight: 19,
     marginTop: 2,
   },
   ticketMeta: {
-    color: primitiveColors.neutral[300],
+    color: semanticColors.text.tertiary,
+    fontFamily: fontFamilies.body.medium,
     fontSize: 11,
-    fontWeight: '500',
     marginTop: 2,
   },
   zonesList: {
@@ -269,15 +266,15 @@ const styles = StyleSheet.create({
   },
   zoneName: {
     width: 82,
-    color: primitiveColors.neutral[200],
+    color: semanticColors.text.secondary,
+    fontFamily: fontFamilies.body.semiBold,
     fontSize: 11,
-    fontWeight: '600',
   },
   progressTrack: {
     flex: 1,
     height: 4,
     borderRadius: 2,
-    backgroundColor: 'rgba(255, 255, 255, 0.1)',
+    backgroundColor: semanticColors.background.surfaceElevated,
     overflow: 'hidden',
   },
   progressBar: {
@@ -287,13 +284,13 @@ const styles = StyleSheet.create({
   zoneCount: {
     width: 50,
     textAlign: 'right',
-    color: primitiveColors.neutral[200],
+    color: semanticColors.text.secondary,
+    fontFamily: fontFamilies.mono.medium,
     fontSize: 10,
-    fontWeight: '700',
     fontVariant: ['tabular-nums'],
   },
   zoneCountLow: {
-    color: primitiveColors.red[500],
+    color: semanticColors.text.error,
   },
   dashedLine: {
     position: 'absolute',
@@ -302,7 +299,7 @@ const styles = StyleSheet.create({
     right: 104,
     width: 1,
     borderLeftWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.2)',
+    borderColor: semanticColors.border.strong,
     borderStyle: 'dashed',
   },
   notchTop: {
@@ -312,9 +309,9 @@ const styles = StyleSheet.create({
     width: 18,
     height: 18,
     borderRadius: 9,
-    backgroundColor: primitiveColors.neutral[900],
+    backgroundColor: semanticColors.background.canvas,
     borderWidth: 1,
-    borderColor: primitiveColors.alpha.white10,
+    borderColor: semanticColors.border.default,
   },
   notchBottom: {
     position: 'absolute',
@@ -323,13 +320,13 @@ const styles = StyleSheet.create({
     width: 18,
     height: 18,
     borderRadius: 9,
-    backgroundColor: primitiveColors.neutral[900],
+    backgroundColor: semanticColors.background.canvas,
     borderWidth: 1,
-    borderColor: primitiveColors.alpha.white10,
+    borderColor: semanticColors.border.default,
   },
   voucherRight: {
     width: 104,
-    backgroundColor: primitiveColors.neutral[800],
+    backgroundColor: semanticColors.background.surfaceSubtle,
     alignItems: 'center',
     justifyContent: 'center',
     paddingVertical: 14,
@@ -337,21 +334,21 @@ const styles = StyleSheet.create({
     gap: 2,
   },
   fromLabel: {
-    color: primitiveColors.neutral[300],
+    color: semanticColors.text.tertiary,
+    fontFamily: fontFamilies.mono.medium,
     fontSize: 9,
-    fontWeight: '700',
     letterSpacing: 1,
   },
   priceAmount: {
-    color: primitiveColors.neutral[0],
+    color: semanticColors.text.primary,
+    fontFamily: fontFamilies.heading.extraBold,
     fontSize: 20,
-    fontWeight: '800',
     letterSpacing: -0.5,
   },
   unitLabel: {
-    color: primitiveColors.neutral[300],
+    color: semanticColors.text.tertiary,
+    fontFamily: fontFamilies.mono.medium,
     fontSize: 9,
-    fontWeight: '700',
     letterSpacing: 0.8,
   },
   chooseAction: {
@@ -361,9 +358,9 @@ const styles = StyleSheet.create({
     marginTop: 8,
   },
   chooseText: {
-    color: primitiveColors.orange[500],
+    color: semanticColors.text.accent,
+    fontFamily: fontFamilies.mono.medium,
     fontSize: 10,
-    fontWeight: '800',
     letterSpacing: 0.5,
   },
 });

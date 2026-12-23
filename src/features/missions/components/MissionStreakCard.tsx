@@ -173,8 +173,8 @@ const styles = StyleSheet.create({
   day: { alignItems: 'center', flex: 1, gap: 6 },
   done: {
     alignItems: 'center',
-    backgroundColor: semanticColors.background.dangerTint,
-    borderColor: semanticColors.action.primary,
+    backgroundColor: semanticColors.background.surfaceElevated,
+    borderColor: semanticColors.border.strong,
     borderRadius: 9,
     borderWidth: 1.5,
     height: CELL,
@@ -183,9 +183,9 @@ const styles = StyleSheet.create({
     width: CELL,
   },
   check: {
-    borderBottomColor: semanticColors.action.primary,
+    borderBottomColor: semanticColors.text.accent,
     borderBottomWidth: 2.5,
-    borderRightColor: semanticColors.action.primary,
+    borderRightColor: semanticColors.text.accent,
     borderRightWidth: 2.5,
     height: 14,
     transform: [{ rotate: '45deg' }, { translateY: -1 }],
@@ -193,7 +193,7 @@ const styles = StyleSheet.create({
   },
   today: {
     alignItems: 'center',
-    backgroundColor: 'rgba(254, 139, 51, 0.14)',
+    backgroundColor: semanticColors.background.accentTint,
     borderColor: semanticColors.border.accent,
     borderRadius: 9,
     borderWidth: 1.5,

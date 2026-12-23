@@ -193,9 +193,9 @@ export const PROFILE_FULL: IAthleteProfile = {
     { value: '85%', label: 'Thắng' },
   ],
   medals: [
-    { label: 'HCV', variant: 'accent', count: 5 },
-    { label: 'HCB', variant: 'neutral', count: 2 },
-    { label: 'HCĐ', variant: 'outline', count: 0 },
+    { label: 'HCV', count: 5 },
+    { label: 'HCB', count: 2 },
+    { label: 'HCĐ', count: 0 },
   ],
   career: CAREER_FULL,
   rivals: RIVALS_LIST,

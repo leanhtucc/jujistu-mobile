@@ -59,7 +59,7 @@ describe('HomeScreen composition', () => {
     });
   });
 
-  it('reports ready only after layout, background, and initial hero settle', () => {
+  it('reports ready only after layout and the initial hero settle', () => {
     const onReady = jest.fn();
     let tree: ReturnType<typeof ReactTestRenderer.create> | null = null;
 
@@ -86,15 +86,6 @@ describe('HomeScreen composition', () => {
           require('../assets/image/banners/hero_shop_gi.jpg') &&
         typeof image.props.onLoad === 'function',
     )!;
-    const background = images.find(
-      image =>
-        (image.props.source ===
-          require('../assets/image/backgrounds/bg_home.png') ||
-          image.props.source ===
-            require('../assets/image/backgrounds/bg_home_tablet.png')) &&
-        typeof image.props.onLoad === 'function' &&
-        typeof image.props.onError === 'function',
-    )!;
 
     act(() => {
       rootLayout.props.onLayout();
@@ -104,47 +95,7 @@ describe('HomeScreen composition', () => {
     act(() => {
       initialHero.props.onLoad();
     });
-    expect(onReady).not.toHaveBeenCalled();
-
-    act(() => {
-      background.props.onLoad();
-    });
     expect(onReady).toHaveBeenCalledTimes(1);
-
-    act(() => {
-      tree!.unmount();
-    });
-  });
-
-  it('renders the tablet Home background on a tablet viewport', () => {
-    let tree: ReturnType<typeof ReactTestRenderer.create> | null = null;
-
-    act(() => {
-      tree = ReactTestRenderer.create(
-        <QueryClientProvider client={createHomeQueryClient()}>
-          <SafeAreaProvider
-            initialMetrics={{
-              frame: { x: 0, y: 0, width: 1280, height: 800 },
-              insets: { top: 24, right: 0, bottom: 20, left: 0 },
-            }}
-          >
-            <HomeScreen
-              user={{ displayName: 'Mardust Vuong', avatarUrl: null }}
-            />
-          </SafeAreaProvider>
-        </QueryClientProvider>,
-      );
-    });
-
-    const images = tree!.root.findAllByType(Image);
-    const background = images.find(
-      image =>
-        image.props.source ===
-        require('../assets/image/backgrounds/bg_home_tablet.png'),
-    );
-
-    expect(background).toBeDefined();
-    expect(background!.props.resizeMode).toBe('contain');
 
     act(() => {
       tree!.unmount();

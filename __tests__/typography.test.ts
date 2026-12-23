@@ -121,6 +121,24 @@ describe('Typography Infrastructure', () => {
     });
   });
 
+  it('keeps weight 400 for bold families on Android, where 700 falls back to the system font', () => {
+    jest.isolateModules(() => {
+      const { Platform } = require('react-native');
+      const select = jest
+        .spyOn(Platform, 'select')
+        .mockImplementation(
+          (options: any) => options.android ?? options.default,
+        );
+      const { dsTypography } = require('../src/shared/theme');
+      select.mockRestore();
+
+      expect(dsTypography.display).toMatchObject({
+        fontFamily: 'BricolageGrotesque-ExtraBold',
+        fontWeight: '400',
+      });
+    });
+  });
+
   it('is integrated into composed theme object', () => {
     expect(theme.typography).toBe(typography);
     expect(theme.componentTypography).toBe(componentTypography);

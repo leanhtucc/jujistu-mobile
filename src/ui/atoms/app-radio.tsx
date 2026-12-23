@@ -76,7 +76,7 @@ export function AppRadio({
                   height: recipe.controlSize / 3.5,
                   backgroundColor: disabled
                     ? semanticColors.icon.tertiary
-                    : semanticColors.icon.primary,
+                    : semanticColors.icon.onAccent,
                 },
               ]}
             />

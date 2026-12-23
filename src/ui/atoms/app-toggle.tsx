@@ -64,5 +64,6 @@ const styles = StyleSheet.create({
   },
   thumbActive: {
     alignSelf: 'flex-end',
+    backgroundColor: semanticColors.icon.onAccent,
   },
 });

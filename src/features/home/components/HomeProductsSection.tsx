@@ -1,4 +1,4 @@
-import { primitiveColors } from '@jujistu/shared/theme';
+import { fontFamilies, semanticColors } from '@jujistu/shared/theme';
 import { AppPressable } from '@jujistu/ui';
 import React from 'react';
 import { Image, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -45,7 +45,13 @@ export function HomeProductsSection({
 
           return (
             <AppPressable
-              accessibilityLabel={product.name}
+              accessibilityLabel={[
+                product.name,
+                vnd(product.price),
+                ...(product.originalPrice
+                  ? [`giá gốc ${vnd(product.originalPrice)}`]
+                  : []),
+              ].join(', ')}
               accessibilityRole="button"
               key={product.id}
               onPress={() => onSelectProduct?.(product)}
@@ -87,7 +93,14 @@ export function HomeProductsSection({
                 <Text numberOfLines={2} style={styles.productName}>
                   {product.name}
                 </Text>
-                <Text style={styles.productPrice}>{vnd(product.price)}</Text>
+                <View style={styles.priceRow}>
+                  <Text style={styles.productPrice}>{vnd(product.price)}</Text>
+                  {product.originalPrice ? (
+                    <Text style={styles.originalPrice}>
+                      {vnd(product.originalPrice)}
+                    </Text>
+                  ) : null}
+                </View>
               </View>
             </AppPressable>
           );
@@ -108,15 +121,15 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
   },
   headerTitle: {
-    color: primitiveColors.neutral[0],
+    color: semanticColors.text.primary,
+    fontFamily: fontFamilies.heading.extraBold,
     fontSize: 18,
-    fontWeight: '800',
     letterSpacing: -0.3,
   },
   seeAllText: {
-    color: primitiveColors.orange[500],
+    color: semanticColors.text.accent,
+    fontFamily: fontFamilies.mono.medium,
     fontSize: 11,
-    fontWeight: '800',
     letterSpacing: 1,
   },
   scrollContent: {
@@ -128,15 +141,12 @@ const styles = StyleSheet.create({
     width: 138,
     gap: 6,
   },
-  cardPressed: {
-    opacity: 0.85,
-  },
   imageContainer: {
     height: 124,
     borderRadius: 12,
-    backgroundColor: primitiveColors.neutral[850],
+    backgroundColor: semanticColors.background.surface,
     borderWidth: 1,
-    borderColor: primitiveColors.alpha.white10,
+    borderColor: semanticColors.border.default,
     overflow: 'hidden',
     position: 'relative',
   },
@@ -153,40 +163,52 @@ const styles = StyleSheet.create({
     borderRadius: 4,
   },
   tagDiscount: {
-    backgroundColor: 'rgba(0, 0, 0, 0.65)',
+    backgroundColor: semanticColors.background.overlay,
     borderWidth: 1,
-    borderColor: 'rgba(255, 138, 46, 0.4)',
+    borderColor: semanticColors.border.strong,
   },
   tagDiscountText: {
-    color: primitiveColors.orange[500],
+    color: semanticColors.text.highlight,
   },
   tagNew: {
-    backgroundColor: '#D42A1E',
+    backgroundColor: semanticColors.action.primary,
   },
   tagNeutral: {
-    backgroundColor: 'rgba(0, 0, 0, 0.65)',
+    backgroundColor: semanticColors.background.overlay,
     borderWidth: 0.5,
-    borderColor: 'rgba(255, 255, 255, 0.2)',
+    borderColor: semanticColors.border.strong,
   },
   tagText: {
-    color: primitiveColors.neutral[0],
+    color: semanticColors.text.primary,
+    fontFamily: fontFamilies.mono.medium,
     fontSize: 10,
-    fontWeight: '800',
     letterSpacing: 0.5,
   },
   infoContainer: {
     gap: 4,
   },
   productName: {
-    color: primitiveColors.neutral[0],
+    color: semanticColors.text.primary,
+    fontFamily: fontFamilies.body.semiBold,
     fontSize: 13,
-    fontWeight: '600',
     lineHeight: 17,
   },
+  priceRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'baseline',
+    columnGap: 6,
+  },
+  originalPrice: {
+    color: semanticColors.text.tertiary,
+    fontFamily: fontFamilies.body.regular,
+    fontSize: 11,
+    textDecorationLine: 'line-through',
+  },
   productPrice: {
-    color: primitiveColors.neutral[0],
+    color: semanticColors.text.primary,
+    fontFamily: fontFamilies.body.semiBold,
     fontSize: 13,
-    fontWeight: '800',
     fontVariant: ['tabular-nums'],
   },
 });

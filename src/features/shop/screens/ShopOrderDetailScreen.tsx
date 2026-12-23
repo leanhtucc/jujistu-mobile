@@ -224,7 +224,7 @@ const styles = StyleSheet.create({
     fontSize: 20,
     lineHeight: 22,
   },
-  error: { ...dsTypography.body, color: semanticColors.status.error },
+  error: { ...dsTypography.body, color: semanticColors.text.error },
   footer: {
     borderTopColor: semanticColors.border.subtle,
     borderTopWidth: 1,

@@ -3,6 +3,7 @@ import { StyleSheet } from 'react-native';
 import ReactTestRenderer, { act } from 'react-test-renderer';
 import { WelcomeScreen } from '@jujistu/features/auth';
 import { AppButton } from '@jujistu/ui';
+import { semanticGradients } from '../src/shared/theme/semantic/gradients';
 import { resolveAppButtonVisualRecipe } from '../src/ui/atoms/button-theme';
 
 describe('WelcomeScreen', () => {
@@ -29,8 +30,8 @@ describe('WelcomeScreen', () => {
     const recipe = resolveAppButtonVisualRecipe('primary', false);
     expect(recipe.backgroundColor).toBe('transparent');
     expect(recipe.gradient).toEqual({
-      left: '#A70100',
-      right: '#FE8B33',
+      left: semanticGradients.action.button.start,
+      right: semanticGradients.action.button.end,
     });
   });
 

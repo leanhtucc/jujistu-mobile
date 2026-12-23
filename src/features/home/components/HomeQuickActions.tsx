@@ -1,4 +1,4 @@
-import { primitiveColors } from '@jujistu/shared/theme';
+import { fontFamilies, semanticColors } from '@jujistu/shared/theme';
 import { AppIcon, AppPressable } from '@jujistu/ui';
 import React from 'react';
 import {
@@ -72,7 +72,7 @@ export function HomeQuickActions({
         >
           <View style={styles.iconContainer}>
             <AppIcon
-              color={primitiveColors.orange[500]}
+              color={semanticColors.text.accent}
               name={shortcut.iconName}
               size={22}
             />
@@ -100,9 +100,9 @@ const styles = StyleSheet.create({
     width: 76,
     height: 76,
     borderRadius: 14,
-    backgroundColor: primitiveColors.neutral[850],
+    backgroundColor: semanticColors.background.surface,
     borderWidth: 1,
-    borderColor: primitiveColors.alpha.white10,
+    borderColor: semanticColors.border.default,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 6,
@@ -115,8 +115,8 @@ const styles = StyleSheet.create({
     elevation: 2,
   },
   cardPressed: {
-    backgroundColor: primitiveColors.neutral[800],
-    borderColor: primitiveColors.orange[500],
+    backgroundColor: semanticColors.background.surfaceSubtle,
+    borderColor: semanticColors.border.accent,
     transform: [{ scale: 0.94 }],
   },
   iconContainer: {
@@ -126,9 +126,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   label: {
-    color: primitiveColors.neutral[0],
+    color: semanticColors.text.primary,
+    fontFamily: fontFamilies.body.semiBold,
     fontSize: 12,
-    fontWeight: '600',
     letterSpacing: 0.1,
   },
 });

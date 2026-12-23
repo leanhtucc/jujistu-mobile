@@ -5,7 +5,9 @@ import {
   AppIcon,
   AppIconButton,
   AppInputField,
+  AppScreenHero,
   AppToast,
+  AppTopInset,
 } from '@jujistu/ui';
 import React, { useEffect, useRef } from 'react';
 import {
@@ -16,7 +18,6 @@ import {
   Text,
   View,
 } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ShopCartSheet } from '../components/ShopCartSheet';
 import { ShopFeaturedCard } from '../components/ShopFeaturedCard';
@@ -45,7 +46,6 @@ export function ShopScreen({
   onBack,
   onCheckout,
 }: IShopScreenProps) {
-  const insets = useSafeAreaInsets();
   const shop = useShop();
 
   // Icon giỏ hàng nảy lên mỗi khi số món tăng
@@ -79,7 +79,10 @@ export function ShopScreen({
       : undefined;
 
   return (
-    <View style={[styles.root, { paddingTop: insets.top }]}>
+    <View style={styles.root}>
+      <AppTopInset
+        color={onBack ? semanticColors.background.canvas : undefined}
+      />
       {onBack ? (
         <AppHeader
           backAccessibilityLabel="Quay lại"
@@ -93,46 +96,39 @@ export function ShopScreen({
         showsVerticalScrollIndicator={false}
         testID="shop-scroll"
       >
-        <View style={styles.column}>
-          <View style={[styles.gutter, styles.titleRow]}>
-            <View style={styles.titleBlock}>
-              <Text style={styles.overline}>ĐỒ THI ĐẤU · VÉ · PHỤ KIỆN</Text>
-              <Text accessibilityRole="header" style={styles.title}>
-                Shop
-              </Text>
-            </View>
-            {onOpenOrders ? (
-              <AppIconButton
-                shape="pill"
-                accessibilityLabel="Đơn hàng của tôi"
-                appearance="soft"
-                icon="clock"
-                onPress={onOpenOrders}
-                variant="secondaryDark"
-              />
+        <AppScreenHero overline="ĐỒ THI ĐẤU · VÉ · PHỤ KIỆN" title="Shop">
+          {onOpenOrders ? (
+            <AppIconButton
+              shape="pill"
+              accessibilityLabel="Đơn hàng của tôi"
+              appearance="soft"
+              icon="clock"
+              onPress={onOpenOrders}
+              variant="secondaryDark"
+            />
+          ) : null}
+          <Animated.View style={{ transform: [{ scale: cartScale }] }}>
+            <AppIconButton
+              shape="pill"
+              accessibilityLabel={`Giỏ hàng, ${shop.cartCount} món`}
+              appearance="soft"
+              icon="shoppingBag"
+              onPress={shop.openCart}
+              variant="secondaryDark"
+            />
+            {shop.cartCount > 0 ? (
+              <View
+                accessibilityElementsHidden
+                importantForAccessibility="no-hide-descendants"
+                style={styles.badge}
+                testID="shop-cart-badge"
+              >
+                <Text style={styles.badgeText}>{shop.cartCount}</Text>
+              </View>
             ) : null}
-            <Animated.View style={{ transform: [{ scale: cartScale }] }}>
-              <AppIconButton
-                shape="pill"
-                accessibilityLabel={`Giỏ hàng, ${shop.cartCount} món`}
-                appearance="soft"
-                icon="shoppingBag"
-                onPress={shop.openCart}
-                variant="secondaryDark"
-              />
-              {shop.cartCount > 0 ? (
-                <View
-                  accessibilityElementsHidden
-                  importantForAccessibility="no-hide-descendants"
-                  style={styles.badge}
-                  testID="shop-cart-badge"
-                >
-                  <Text style={styles.badgeText}>{shop.cartCount}</Text>
-                </View>
-              ) : null}
-            </Animated.View>
-          </View>
-
+          </Animated.View>
+        </AppScreenHero>
+        <View style={styles.column}>
           <View style={styles.gutter}>
             <AppInputField
               accessibilityLabel="Tìm sản phẩm"
@@ -276,17 +272,9 @@ export function ShopScreen({
 
 const styles = StyleSheet.create({
   root: { backgroundColor: semanticColors.background.canvas, flex: 1 },
-  content: { alignItems: 'center', paddingBottom: 24, paddingTop: 10 },
+  content: { alignItems: 'center', gap: 16, paddingBottom: 24 },
   column: { gap: 20, maxWidth: CONTENT_MAX_WIDTH, width: '100%' },
   gutter: { paddingHorizontal: spacing.gutter },
-  titleRow: { alignItems: 'flex-end', flexDirection: 'row', gap: 8 },
-  titleBlock: { flex: 1, minWidth: 0 },
-  overline: {
-    ...dsTypography.overline,
-    color: semanticColors.text.accent,
-    marginBottom: 6,
-  },
-  title: { ...dsTypography.display, color: semanticColors.text.primary },
   badge: {
     alignItems: 'center',
     backgroundColor: semanticColors.action.primary,

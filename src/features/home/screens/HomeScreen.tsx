@@ -5,19 +5,17 @@ import {
   selectResponsiveValue,
   useResponsive,
 } from '@jujistu/shared/constants/responsive';
-import { primitiveColors } from '@jujistu/shared/theme';
-import { AppButton } from '@jujistu/ui';
+import { fontFamilies, semanticColors } from '@jujistu/shared/theme';
+import { AppButton, AppHeroGlow, AppRibbonBar, AppTopInset } from '@jujistu/ui';
 import { formatDate } from '@jujistu/shared/utils/format-date';
 import React, { useCallback, useEffect, useState } from 'react';
 import {
   ActivityIndicator,
-  Image,
   ScrollView,
   StyleSheet,
   Text,
   View,
 } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type {
   IHomeAthleteSpotlight,
@@ -33,10 +31,6 @@ import type {
 } from '../data/home-content';
 import { GuestAccountHeader } from '../components/GuestAccountHeader';
 import { HomeAthleteSpotlightCard } from '../components/HomeAthleteSpotlightCard';
-import { HomeEmberGlowBackground } from '../components/HomeEmberGlowBackground';
-
-const phoneBackgroundImage = require('../../../../assets/image/backgrounds/bg_home.png');
-const tabletBackgroundImage = require('../../../../assets/image/backgrounds/bg_home_tablet.png');
 import { HomeEventTicketSection } from '../components/HomeEventTicketSection';
 import { HomeFeaturedVideoSection } from '../components/HomeFeaturedVideoSection';
 import { HomeHeader } from '../components/HomeHeader';
@@ -99,7 +93,7 @@ export interface IHomeScreenProps {
 
 /**
  * Màn Home (ADR-0011/0017): ghép các section và báo mọi lần chạm lên qua `onPress*`.
- * Gọi `onReady` khi nền, ảnh hero đầu và layout đã sẵn sàng để splash khởi động ẩn đi (ADR-0009).
+ * Gọi `onReady` khi ảnh hero đầu và layout đã sẵn sàng để splash khởi động ẩn đi (ADR-0009).
  */
 export function HomeScreen({
   coinBalance = 12500,
@@ -126,22 +120,13 @@ export function HomeScreen({
   ticketSessions = [],
   user,
 }: IHomeScreenProps) {
-  const insets = useSafeAreaInsets();
   const responsive = useResponsive();
   const home = useHome();
   const { feed } = home;
   const recap = feed?.recap;
   // `user === null` nghĩa là khách chưa đăng nhập; `undefined` vẫn coi là đã đăng nhập
   const isGuest = user === null;
-  // Tablet hoặc landscape dùng ảnh nền riêng, hiển thị dạng contain
-  const backgroundImage =
-    responsive.isTablet || responsive.isLandscape
-      ? tabletBackgroundImage
-      : phoneBackgroundImage;
-  const backgroundResizeMode =
-    responsive.isTablet || responsive.isLandscape ? 'contain' : 'cover';
-  // Ba điều kiện sẵn sàng: ảnh nền đã load (hoặc lỗi), ảnh hero đầu đã load, màn đã có layout
-  const [backgroundSettled, setBackgroundSettled] = useState(false);
+  // Hai điều kiện sẵn sàng: ảnh hero đầu đã load (hoặc lỗi), màn đã có layout
   const [criticalContentSettled, setCriticalContentSettled] = useState(false);
   const [hasLayout, setHasLayout] = useState(false);
 
@@ -164,12 +149,12 @@ export function HomeScreen({
     },
   });
 
-  // Đủ ba điều kiện thì báo `onReady` cho shell
+  // Đủ hai điều kiện thì báo `onReady` cho shell
   useEffect(() => {
-    if (backgroundSettled && criticalContentSettled && hasLayout) {
+    if (criticalContentSettled && hasLayout) {
       onReady?.();
     }
-  }, [backgroundSettled, criticalContentSettled, hasLayout, onReady]);
+  }, [criticalContentSettled, hasLayout, onReady]);
 
   // Chuyển lối tắt thành callback cụ thể; chưa có giải nào kết thúc thì "Kết quả" mở danh sách giải
   const handleShortcutPress = useCallback(
@@ -184,40 +169,32 @@ export function HomeScreen({
 
   return (
     <View onLayout={() => setHasLayout(true)} style={styles.root}>
-      {/* Nền: ánh lửa trên nền tối */}
-      <HomeEmberGlowBackground />
-      {/* Ảnh nền ẩn (1x1, opacity 0) chỉ để biết khi nào ảnh nền đã tải xong cho `onReady` */}
-      <Image
-        accessibilityIgnoresInvertColors
-        accessible={false}
-        onError={() => setBackgroundSettled(true)}
-        onLoad={() => setBackgroundSettled(true)}
-        resizeMode={backgroundResizeMode}
-        source={backgroundImage}
-        style={styles.hiddenBackground}
-      />
+      <AppTopInset />
       <ScrollView
-        contentContainerStyle={[
-          styles.content,
-          { paddingTop: Math.max(insets.top, 12) },
-        ]}
+        contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
         style={styles.screen}
       >
-        {/* Khách thấy header đăng nhập, người dùng đã đăng nhập thấy header tài khoản */}
-        {isGuest ? (
-          <GuestAccountHeader onLogin={onLogin} />
-        ) : (
-          <HomeHeader
-            coinBalance={coinBalance}
-            dateText={todayLabel()}
-            hasUnreadNotifications={hasUnreadNotifications}
-            onOpenCoins={onPressCoins}
-            onLogout={onLogout}
-            onOpenNotifications={onPressNotifications}
-            userName={user?.displayName ?? 'Minh'}
-          />
-        )}
+        {/* Băng đầu trang: khách thấy header đăng nhập, người dùng đã đăng nhập thấy header tài khoản */}
+        <View style={styles.band}>
+          <AppHeroGlow ribbons="corner" />
+          <View style={styles.bandContent}>
+            {isGuest ? (
+              <GuestAccountHeader onLogin={onLogin} />
+            ) : (
+              <HomeHeader
+                coinBalance={coinBalance}
+                dateText={todayLabel()}
+                hasUnreadNotifications={hasUnreadNotifications}
+                onOpenCoins={onPressCoins}
+                onLogout={onLogout}
+                onOpenNotifications={onPressNotifications}
+                userName={user?.displayName ?? 'Minh'}
+              />
+            )}
+          </View>
+          <AppRibbonBar />
+        </View>
 
         {/* 1. Lối tắt */}
         <View style={{ marginTop: sectionSpacing.quick }}>
@@ -227,7 +204,7 @@ export function HomeScreen({
         {home.isLoading ? (
           <ActivityIndicator
             accessibilityLabel="Đang tải trang chủ"
-            color={primitiveColors.orange[500]}
+            color={semanticColors.text.accent}
             style={{ marginTop: sectionSpacing.card }}
           />
         ) : null}
@@ -330,10 +307,7 @@ export function HomeScreen({
 const styles = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: primitiveColors.neutral[900],
-  },
-  topInset: {
-    backgroundColor: 'transparent',
+    backgroundColor: semanticColors.background.canvas,
   },
   screen: {
     flex: 1,
@@ -341,19 +315,21 @@ const styles = StyleSheet.create({
   content: {
     paddingBottom: 48,
   },
+  band: {
+    overflow: 'hidden',
+  },
+  bandContent: {
+    paddingBottom: 10,
+    paddingTop: 4,
+  },
   error: {
     alignItems: 'center',
     gap: 12,
     paddingHorizontal: 16,
   },
   errorText: {
-    color: primitiveColors.neutral[300],
+    color: semanticColors.text.tertiary,
+    fontFamily: fontFamilies.body.regular,
     fontSize: 14,
-  },
-  hiddenBackground: {
-    position: 'absolute',
-    opacity: 0,
-    width: 1,
-    height: 1,
   },
 });

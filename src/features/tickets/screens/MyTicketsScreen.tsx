@@ -76,7 +76,7 @@ export function MyTicketsScreen({
       <View style={styles.empty}>
         <ActivityIndicator
           accessibilityLabel="Đang tải vé"
-          color={semanticColors.action.primary}
+          color={semanticColors.text.accent}
         />
       </View>
     );
@@ -112,9 +112,11 @@ export function MyTicketsScreen({
         ]}
         refreshControl={
           <RefreshControl
+            colors={[semanticColors.text.accent]}
             onRefresh={orders.refresh}
+            progressBackgroundColor={semanticColors.background.surface}
             refreshing={orders.isRefreshing}
-            tintColor={semanticColors.action.primary}
+            tintColor={semanticColors.text.accent}
           />
         }
         showsVerticalScrollIndicator={false}
@@ -196,7 +198,7 @@ const styles = StyleSheet.create({
   summary: { gap: 4 },
   cardTitle: { ...dsTypography.bodyStrong, color: semanticColors.text.primary },
   cardText: { ...dsTypography.body, color: semanticColors.text.secondary },
-  error: { ...dsTypography.body, color: semanticColors.status.error },
+  error: { ...dsTypography.body, color: semanticColors.text.error },
   empty: {
     alignItems: 'center',
     flex: 1,

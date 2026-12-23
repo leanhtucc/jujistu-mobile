@@ -1,4 +1,4 @@
-import { primitiveColors } from '@jujistu/shared/theme';
+import { fontFamilies, semanticColors } from '@jujistu/shared/theme';
 import { AppAvatar, AppIcon, AppPressable } from '@jujistu/ui';
 import React from 'react';
 import { Image, StyleSheet, Text, View } from 'react-native';
@@ -52,7 +52,7 @@ export function HomeAthleteSpotlightCard({
           <View style={styles.actionRow}>
             <Text style={styles.actionText}>XEM HÀNH TRÌNH</Text>
             <AppIcon
-              color={primitiveColors.orange[500]}
+              color={semanticColors.text.accent}
               name="arrowRight"
               size={12}
             />
@@ -71,9 +71,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     height: 160,
     borderRadius: 18,
-    backgroundColor: primitiveColors.neutral[850],
+    backgroundColor: semanticColors.background.surface,
     borderWidth: 1,
-    borderColor: primitiveColors.alpha.white10,
+    borderColor: semanticColors.border.default,
     overflow: 'hidden',
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
@@ -84,7 +84,7 @@ const styles = StyleSheet.create({
   cardPressed: {
     opacity: 0.92,
     transform: [{ scale: 0.98 }],
-    backgroundColor: primitiveColors.neutral[800],
+    backgroundColor: semanticColors.background.surfaceSubtle,
   },
   photoCol: {
     width: 118,
@@ -92,8 +92,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderRightWidth: 1,
-    borderRightColor: primitiveColors.alpha.white10,
-    backgroundColor: primitiveColors.neutral[900],
+    borderRightColor: semanticColors.border.default,
+    backgroundColor: semanticColors.background.canvas,
     overflow: 'hidden',
   },
   photoImage: {
@@ -109,22 +109,22 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   overline: {
-    color: primitiveColors.orange[500],
+    color: semanticColors.text.highlight,
+    fontFamily: fontFamilies.mono.medium,
     fontSize: 10,
-    fontWeight: '700',
     letterSpacing: 1.2,
     textTransform: 'uppercase',
   },
   name: {
-    color: primitiveColors.neutral[0],
+    color: semanticColors.text.primary,
+    fontFamily: fontFamilies.heading.extraBold,
     fontSize: 17,
-    fontWeight: '800',
     lineHeight: 21,
   },
   career: {
-    color: primitiveColors.neutral[300],
+    color: semanticColors.text.tertiary,
+    fontFamily: fontFamilies.body.medium,
     fontSize: 12,
-    fontWeight: '500',
   },
   actionRow: {
     flexDirection: 'row',
@@ -133,9 +133,9 @@ const styles = StyleSheet.create({
     marginTop: 'auto',
   },
   actionText: {
-    color: primitiveColors.orange[500],
+    color: semanticColors.text.accent,
+    fontFamily: fontFamilies.mono.medium,
     fontSize: 11,
-    fontWeight: '800',
     letterSpacing: 1,
   },
 });

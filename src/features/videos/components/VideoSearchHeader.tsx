@@ -44,7 +44,8 @@ export function VideoSearchHeader({
           placeholderTextColor={semanticColors.text.tertiary}
           ref={inputRef}
           returnKeyType="search"
-          selectionColor={semanticColors.action.primary}
+          cursorColor={semanticColors.text.accent}
+          selectionColor={semanticColors.selection}
           style={styles.input}
           value={value}
         />

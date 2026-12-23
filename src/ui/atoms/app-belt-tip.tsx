@@ -1,7 +1,7 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { primitiveColors, semanticColors } from '@jujistu/shared/theme';
+import { semanticColors } from '@jujistu/shared/theme';
 
 import { AppIcon } from './icon';
 
@@ -26,7 +26,7 @@ export function AppBeltTip() {
 const styles = StyleSheet.create({
   root: {
     alignItems: 'center',
-    backgroundColor: primitiveColors.neutral[1000],
+    backgroundColor: semanticColors.belt.black,
     bottom: 0,
     flexDirection: 'row',
     gap: 3,
@@ -38,7 +38,7 @@ const styles = StyleSheet.create({
     zIndex: 2,
   },
   stripe: {
-    backgroundColor: primitiveColors.gi[100],
+    backgroundColor: semanticColors.belt.white,
     height: '46%',
     width: 2,
   },

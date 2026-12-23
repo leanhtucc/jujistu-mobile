@@ -88,11 +88,11 @@ function StatusLayout({
         <AppStampIn>
           <View style={styles.ring}>
             {icon === 'spinner' ? (
-              <ActivityIndicator color={semanticColors.action.primary} />
+              <ActivityIndicator color={semanticColors.text.accent} />
             ) : (
               <AppIcon
                 accessible={false}
-                color={semanticColors.action.primary}
+                color={semanticColors.text.accent}
                 name={icon}
                 size={36}
               />
@@ -170,7 +170,7 @@ export function ShopCheckoutScreen({
         originWhitelist={['*']}
         renderLoading={() => (
           <View style={styles.webLoading}>
-            <ActivityIndicator color={semanticColors.action.primary} />
+            <ActivityIndicator color={semanticColors.text.accent} />
           </View>
         )}
         source={{ html: step.html }}
@@ -377,7 +377,7 @@ const styles = StyleSheet.create({
     color: semanticColors.text.tertiary,
     marginTop: 4,
   },
-  error: { ...dsTypography.body, color: semanticColors.status.error },
+  error: { ...dsTypography.body, color: semanticColors.text.error },
   summary: {
     backgroundColor: semanticColors.background.surface,
     borderColor: semanticColors.border.subtle,
@@ -424,7 +424,7 @@ const styles = StyleSheet.create({
   },
   ring: {
     alignItems: 'center',
-    borderColor: semanticColors.action.primary,
+    borderColor: semanticColors.border.accent,
     borderRadius: 48,
     borderWidth: 3,
     height: 96,

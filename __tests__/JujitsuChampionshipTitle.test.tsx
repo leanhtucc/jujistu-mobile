@@ -2,6 +2,7 @@ import React from 'react';
 import ReactTestRenderer, { act } from 'react-test-renderer';
 import { Path, Stop, Text as SvgText } from 'react-native-svg';
 
+import { semanticGradients } from '@jujistu/shared/theme';
 import { JujitsuChampionshipTitle } from '@jujistu/ui';
 
 describe('JujitsuChampionshipTitle', () => {
@@ -13,7 +14,13 @@ describe('JujitsuChampionshipTitle', () => {
     });
 
     expect(tree.root.findAllByType(SvgText)).toHaveLength(0);
-    expect(tree.root.findAllByType(Stop)).toHaveLength(13);
+    expect(
+      tree.root.findAllByType(Stop).map(stop => stop.props.stopColor),
+    ).toEqual([
+      semanticGradients.title.start,
+      semanticGradients.title.middle,
+      semanticGradients.title.end,
+    ]);
 
     const paths = tree.root.findAllByType(Path);
     const outline = paths.find(path => path.props.stroke === '#000000')!;

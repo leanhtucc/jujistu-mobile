@@ -9,6 +9,7 @@ import {
   HOME_API_PATHS,
 } from '@jujistu/shared/services/api';
 import { formatDate } from '@jujistu/shared/utils/format-date';
+import { remoteImage } from '@jujistu/shared/utils/remote-image';
 
 import type {
   IHomeFeed,
@@ -49,7 +50,7 @@ const optionalId = (value: unknown): string | undefined =>
   value === null || value === undefined ? undefined : String(value);
 
 const image = (value: unknown) =>
-  text(value) ? { uri: text(value) } : FALLBACK_IMAGE;
+  text(value) ? remoteImage(text(value)) : FALLBACK_IMAGE;
 
 /** Đổi `GET /public/home` thành nội dung Trang chủ. */
 export function parseHomeFeed(value: unknown): IHomeFeed {
@@ -100,7 +101,7 @@ export function parseHomeFeed(value: unknown): IHomeFeed {
         .filter(Boolean)
         .join(' · '),
       image: text(athlete.avatar_url)
-        ? { uri: text(athlete.avatar_url) }
+        ? remoteImage(text(athlete.avatar_url))
         : undefined,
     },
     videos: records(data.featured_videos).map(video => ({
@@ -145,9 +146,29 @@ export function parseBanners(value: unknown): readonly IHomeHeroSlide[] {
     .map(banner => ({
       id: String(banner.id),
       title: text(banner.title),
-      image: { uri: text(banner.image_url) },
+      image: remoteImage(text(banner.image_url)),
       link: parseSlideLink(banner.link_url),
     }));
+}
+
+/** Đổi một trang `GET` sản phẩm thành hàng "Từ Shop"; giá niêm yết chỉ giữ khi cao hơn giá bán. */
+export function parseHomeProducts(
+  value: unknown,
+): readonly IHomeProductHighlight[] {
+  return records(record(value)?.items).map(product => {
+    const price = count(product.default_price);
+    const listPrice = count(product.display_price);
+    return {
+      id: String(product.id),
+      name: text(product.name),
+      price,
+      originalPrice: listPrice > price ? listPrice : undefined,
+      tag: text(product.tag) || undefined,
+      image: text(product.image_url)
+        ? remoteImage(text(product.image_url))
+        : PRODUCT_IMAGE,
+    };
+  });
 }
 
 /** Nội dung tổng hợp của Trang chủ. */
@@ -178,20 +199,11 @@ export async function listHomeBannersApi(
 export async function listHomeProductsApi(
   signal?: AbortSignal,
 ): Promise<readonly IHomeProductHighlight[]> {
-  const page = record(
+  return parseHomeProducts(
     await apiRequest<unknown>(`${COMMERCE_API_PATHS.products}?limit=6`, {
       method: 'GET',
       signal,
       skipAuth: true,
     }),
   );
-  return records(page?.items).map(product => ({
-    id: String(product.id),
-    name: text(product.name),
-    price: count(product.default_price),
-    tag: text(product.tag) || undefined,
-    image: text(product.image_url)
-      ? { uri: text(product.image_url) }
-      : PRODUCT_IMAGE,
-  }));
 }

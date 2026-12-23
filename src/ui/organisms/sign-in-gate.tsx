@@ -9,7 +9,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppButton } from '../atoms/app-button';
-import { AppEmberGlow } from '../atoms/app-ember-glow';
+import { AppRibbonBar } from '../atoms/app-ribbon-bar';
 import { AppIcon, type TIconName } from '../atoms/icon';
 import { AppCard } from '../molecules/app-card';
 
@@ -78,7 +78,6 @@ export function SignInPrompt({ kind, onBack, onLogin }: ISignInPromptProps) {
 
   return (
     <View style={[styles.root, { paddingTop: insets.top }]}>
-      <AppEmberGlow intensity={0.5} />
       {onBack ? (
         <AppHeader
           backAccessibilityLabel="Quay lại"
@@ -86,6 +85,7 @@ export function SignInPrompt({ kind, onBack, onLogin }: ISignInPromptProps) {
           title={label}
         />
       ) : null}
+      <AppRibbonBar />
       <View style={styles.body} testID="sign-in-gate">
         <AppCard
           cutColor={semanticColors.background.canvas}

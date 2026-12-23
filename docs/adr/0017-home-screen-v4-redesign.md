@@ -1,6 +1,7 @@
 # ADR 0017: Redesign Home Screen to v4 Jujitsu Tournament Platform
 
 - Status: Accepted
+- Updated by: ADR 0025 (colours, hero band)
 - Date: 2026-10-10
 - Supersedes: ADR 0011, ADR 0012 (visual header and section composition)
 

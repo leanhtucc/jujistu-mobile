@@ -25,7 +25,7 @@ export interface ITournamentScheduleTabProps {
 
 // Màu nút mốc trên timeline theo trạng thái phiên thi đấu
 const DOT_COLORS: Record<TSessionStatus, string> = {
-  now: semanticColors.action.primary,
+  now: semanticColors.status.live,
   soon: semanticColors.text.accent,
   done: semanticColors.border.strong,
   later: semanticColors.background.surfaceElevated,
@@ -33,7 +33,7 @@ const DOT_COLORS: Record<TSessionStatus, string> = {
 
 // Màu chữ nhãn trạng thái của phiên
 const STATUS_TEXT_COLORS: Record<TSessionStatus, string> = {
-  now: semanticColors.text.accent,
+  now: semanticColors.text.live,
   soon: semanticColors.text.secondary,
   done: semanticColors.text.tertiary,
   later: semanticColors.text.tertiary,
@@ -58,7 +58,7 @@ export function TournamentScheduleTab({
           const isToday = day.index === todayIndex;
           const past = todayIndex === null || day.index < todayIndex;
           const dotColor = isToday
-            ? semanticColors.action.primary
+            ? semanticColors.status.live
             : past
             ? semanticColors.border.strong
             : 'transparent';

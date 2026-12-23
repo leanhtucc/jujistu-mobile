@@ -7,7 +7,7 @@ import Svg, {
   Stop,
 } from 'react-native-svg';
 
-import { componentTypography, primitiveColors } from '@jujistu/shared/theme';
+import { componentTypography, semanticColors } from '@jujistu/shared/theme';
 
 import { AppIcon } from './icon';
 import {
@@ -126,7 +126,7 @@ export function AppInputField({
             color={
               state === 'error'
                 ? visualRecipe.textColor
-                : primitiveColors.neutral[200]
+                : semanticColors.icon.tertiary
             }
             name={leadingIcon}
             size={20}
@@ -179,7 +179,7 @@ export function AppInputField({
           >
             <AppIcon
               accessible={false}
-              color={primitiveColors.neutral[200]}
+              color={semanticColors.icon.tertiary}
               name={revealed ? 'eyeOff' : 'eye'}
               size={20}
             />

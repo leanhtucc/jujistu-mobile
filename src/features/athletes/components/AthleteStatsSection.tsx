@@ -1,13 +1,20 @@
 import { dsTypography, radius, semanticColors } from '@jujistu/shared/theme';
-import { AppTag } from '@jujistu/ui';
+import { AppMedal, type TMedalMetal } from '@jujistu/ui';
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
-import type { IAthleteProfile } from '../types/athlete.types';
+import type { IAthleteProfile, TMedalLabel } from '../types/athlete.types';
 
 export interface IAthleteStatsSectionProps {
   readonly profile: IAthleteProfile;
 }
+
+// Ảnh huy chương cho từng loại
+const MEDAL_METALS: Record<TMedalLabel, TMedalMetal> = {
+  HCV: 'gold',
+  HCB: 'silver',
+  HCĐ: 'bronze',
+};
 
 /** Khối thống kê của hồ sơ VĐV: các chỉ số chính và số huy chương theo loại. */
 export function AthleteStatsSection({ profile }: IAthleteStatsSectionProps) {
@@ -29,7 +36,7 @@ export function AthleteStatsSection({ profile }: IAthleteStatsSectionProps) {
             key={medal.label}
             style={styles.medal}
           >
-            <AppTag label={medal.label} variant={medal.variant} />
+            <AppMedal metal={MEDAL_METALS[medal.label]} size={30} />
             <Text style={styles.medalCount}>{medal.count}</Text>
           </View>
         ))}

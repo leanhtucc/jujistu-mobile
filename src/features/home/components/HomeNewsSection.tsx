@@ -1,4 +1,4 @@
-import { primitiveColors } from '@jujistu/shared/theme';
+import { fontFamilies, semanticColors } from '@jujistu/shared/theme';
 import { AppPressable } from '@jujistu/ui';
 import React from 'react';
 import { Image, StyleSheet, Text, View } from 'react-native';
@@ -103,15 +103,15 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   headerTitle: {
-    color: primitiveColors.neutral[0],
+    color: semanticColors.text.primary,
+    fontFamily: fontFamilies.heading.extraBold,
     fontSize: 18,
-    fontWeight: '800',
     letterSpacing: -0.3,
   },
   viewAllText: {
-    color: primitiveColors.orange[500],
+    color: semanticColors.text.accent,
+    fontFamily: fontFamilies.mono.medium,
     fontSize: 11,
-    fontWeight: '800',
     letterSpacing: 1,
   },
   itemsList: {
@@ -124,7 +124,7 @@ const styles = StyleSheet.create({
   },
   itemBorderBottom: {
     borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255, 255, 255, 0.08)',
+    borderBottomColor: semanticColors.stitch.color,
     borderStyle: 'dashed',
   },
   itemPressed: {
@@ -136,9 +136,9 @@ const styles = StyleSheet.create({
     height: 68,
     borderRadius: 10,
     overflow: 'hidden',
-    backgroundColor: primitiveColors.neutral[850],
+    backgroundColor: semanticColors.background.surface,
     borderWidth: 1,
-    borderColor: primitiveColors.alpha.white10,
+    borderColor: semanticColors.border.default,
   },
   thumbnailImage: {
     width: '100%',
@@ -151,21 +151,21 @@ const styles = StyleSheet.create({
     minWidth: 0,
   },
   categoryOverline: {
-    color: primitiveColors.orange[500],
+    color: semanticColors.text.highlight,
+    fontFamily: fontFamilies.mono.medium,
     fontSize: 10,
-    fontWeight: '700',
     letterSpacing: 1,
     textTransform: 'uppercase',
   },
   newsTitle: {
-    color: primitiveColors.neutral[0],
+    color: semanticColors.text.primary,
+    fontFamily: fontFamilies.body.semiBold,
     fontSize: 14,
-    fontWeight: '600',
     lineHeight: 18,
   },
   dateText: {
-    color: primitiveColors.neutral[300],
+    color: semanticColors.text.tertiary,
+    fontFamily: fontFamilies.body.medium,
     fontSize: 11,
-    fontWeight: '500',
   },
 });
