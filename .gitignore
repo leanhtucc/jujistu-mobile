@@ -50,6 +50,7 @@ yarn-error.log
 *.p12
 *.mobileprovision
 android/key.properties
+android/app/google-services.json
 
 # Local task files
 .tmp/
@@ -90,3 +91,6 @@ android/key.properties
 !.yarn/sdks
 !.yarn/versions
 .omc/
+
+# Personal study notes
+/docs/core.md

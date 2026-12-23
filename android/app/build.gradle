@@ -3,52 +3,52 @@ apply plugin: "org.jetbrains.kotlin.android"
 apply plugin: "com.facebook.react"
 
 /**
- * This is the configuration block to customize your React Native Android app.
- * By default you don't need to apply any configuration, just uncomment the lines you need.
+ * Config RN cho app Android.
+ * Mặc định ko cần chỉnh gì, cần cái nào thì bỏ comment dòng đó.
  */
 react {
-    /* Folders */
-    //   The root of your project, i.e. where "package.json" lives. Default is '../..'
+    /* Thư mục */
+    //   Gốc project, chỗ có package.json. Mặc định '../..'
     // root = file("../../")
-    //   The folder where the react-native NPM package is. Default is ../../node_modules/react-native
+    //   Thư mục package react-native. Mặc định ../../node_modules/react-native
     // reactNativeDir = file("../../node_modules/react-native")
-    //   The folder where the react-native Codegen package is. Default is ../../node_modules/@react-native/codegen
+    //   Thư mục package Codegen của RN. Mặc định ../../node_modules/@react-native/codegen
     // codegenDir = file("../../node_modules/@react-native/codegen")
-    //   The cli.js file which is the React Native CLI entrypoint. Default is ../../node_modules/react-native/cli.js
+    //   File cli.js, entrypoint của RN CLI. Mặc định ../../node_modules/react-native/cli.js
     // cliFile = file("../../node_modules/react-native/cli.js")
 
-    /* Variants */
-    //   The list of variants to that are debuggable. For those we're going to
-    //   skip the bundling of the JS bundle and the assets. Default is "debug", "debugOptimized".
-    //   If you add flavors like lite, prod, etc. you'll have to list your debuggableVariants.
+    /* Variant */
+    //   Các variant debug đc, mấy variant này sẽ bỏ qua bundle JS và asset.
+    //   Mặc định "debug", "debugOptimized".
+    //   Thêm flavor (lite, prod...) thì phải liệt kê lại debuggableVariants.
     // debuggableVariants = ["liteDebug", "liteDebugOptimized", "prodDebug", "prodDebugOptimized"]
 
-    /* Bundling */
-    //   A list containing the node command and its flags. Default is just 'node'.
+    /* Bundle */
+    //   Lệnh node kèm flag. Mặc định chỉ 'node'.
     // nodeExecutableAndArgs = ["node"]
     //
-    //   The command to run when bundling. By default is 'bundle'
+    //   Lệnh chạy lúc bundle. Mặc định 'bundle'
     // bundleCommand = "ram-bundle"
     //
-    //   The path to the CLI configuration file. Default is empty.
+    //   Đường dẫn file config CLI. Mặc định để trống.
     // bundleConfig = file(../rn-cli.config.js)
     //
-    //   The name of the generated asset file containing your JS bundle
+    //   Tên file asset chứa JS bundle sinh ra
     // bundleAssetName = "MyApplication.android.bundle"
     //
-    //   The entry file for bundle generation. Default is 'index.android.js' or 'index.js'
+    //   File entry để sinh bundle. Mặc định 'index.android.js' hoặc 'index.js'
     // entryFile = file("../js/MyApplication.android.js")
     //
-    //   A list of extra flags to pass to the 'bundle' commands.
-    //   See https://github.com/react-native-community/cli/blob/main/docs/commands.md#bundle
-    // Fewer Metro workers: the default (one per CPU) runs out of RAM on 16 GB dev machines.
+    //   Flag thêm cho lệnh 'bundle'.
+    //   Xem https://github.com/react-native-community/cli/blob/main/docs/commands.md#bundle
+    // Giảm worker Metro: mặc định mỗi CPU 1 worker, máy dev 16 GB là hết RAM.
     extraPackagerArgs = ["--max-workers", "2"]
 
-    /* Hermes Commands */
-    //   The hermes compiler command to run. By default it is 'hermesc'
+    /* Hermes */
+    //   Lệnh compiler Hermes. Mặc định 'hermesc'
     // hermesCommand = "$rootDir/my-custom-hermesc/bin/hermesc"
     //
-    //   The list of flags to pass to the Hermes compiler. By default is "-O", "-output-source-map"
+    //   Flag truyền cho compiler Hermes. Mặc định "-O", "-output-source-map"
     // hermesFlags = ["-O", "-output-source-map"]
 
     /* Autolinking */
@@ -56,20 +56,18 @@ react {
 }
 
 /**
- * Set this to true to Run Proguard on Release builds to minify the Java bytecode.
+ * Bật true để chạy Proguard khi build release, cho bytecode Java gọn hơn.
  */
 def enableProguardInReleaseBuilds = false
 
 /**
- * The preferred build flavor of JavaScriptCore (JSC)
+ * Bản JavaScriptCore (JSC) dùng khi ko bật Hermes.
  *
- * For example, to use the international variant, you can use:
+ * Muốn dùng bản intl thì đổi thành:
  * `def jscFlavor = io.github.react-native-community:jsc-android-intl:2026004.+`
  *
- * The international variant includes ICU i18n library and necessary data
- * allowing to use e.g. `Date.toLocaleString` and `String.localeCompare` that
- * give correct results when using with locales other than en-US. Note that
- * this variant is about 6MiB larger per architecture than default.
+ * Bản intl có thêm ICU nên `Date.toLocaleString`, `String.localeCompare`
+ * chạy đúng vs locale ngoài en-US, nhưng mỗi kiến trúc nặng thêm ~6MiB.
  */
 def jscFlavor = 'io.github.react-native-community:jsc-android:2026004.+'
 
@@ -99,8 +97,8 @@ android {
             signingConfig signingConfigs.debug
         }
         release {
-            // Caution! In production, you need to generate your own keystore file.
-            // see https://reactnative.dev/docs/signed-apk-android.
+            // Lưu ý: lên production phải tự tạo keystore riêng, ko dùng debug.keystore.
+            // Xem https://reactnative.dev/docs/signed-apk-android.
             signingConfig signingConfigs.debug
             minifyEnabled enableProguardInReleaseBuilds
             proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"
@@ -109,7 +107,7 @@ android {
 }
 
 dependencies {
-    // The version of react-native is set by the React Native Gradle Plugin
+    // Version react-native do React Native Gradle Plugin set, ko ghi ở đây
     implementation("com.facebook.react:react-android")
 
     if (hermesEnabled.toBoolean()) {
