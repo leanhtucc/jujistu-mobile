@@ -17,7 +17,7 @@ class MainApplication : Application(), ReactApplication {
       context = applicationContext,
       packageList =
         PackageList(this).packages.apply {
-          // Package nào chưa autolink đc thì add tay ở đây, vd:
+          // Package nào chưa autolink được thì thêm tay ở đây, ví dụ:
           // add(MyReactNativePackage())
         },
     )

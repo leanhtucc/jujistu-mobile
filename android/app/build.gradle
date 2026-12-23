@@ -8,7 +8,7 @@ if (file("google-services.json").exists()) {
 
 /**
  * Config RN cho app Android.
- * Mặc định ko cần chỉnh gì, cần cái nào thì bỏ comment dòng đó.
+ * Mặc định không cần chỉnh gì, cần cái nào thì bỏ comment dòng đó.
  */
 react {
     /* Thư mục */
@@ -22,7 +22,7 @@ react {
     // cliFile = file("../../node_modules/react-native/cli.js")
 
     /* Variant */
-    //   Các variant debug đc, mấy variant này sẽ bỏ qua bundle JS và asset.
+    //   Các variant debug được, những variant này sẽ bỏ qua bundle JS và asset.
     //   Mặc định "debug", "debugOptimized".
     //   Thêm flavor (lite, prod...) thì phải liệt kê lại debuggableVariants.
     // debuggableVariants = ["liteDebug", "liteDebugOptimized", "prodDebug", "prodDebugOptimized"]
@@ -65,13 +65,13 @@ react {
 def enableProguardInReleaseBuilds = false
 
 /**
- * Bản JavaScriptCore (JSC) dùng khi ko bật Hermes.
+ * Bản JavaScriptCore (JSC) dùng khi không bật Hermes.
  *
  * Muốn dùng bản intl thì đổi thành:
  * `def jscFlavor = io.github.react-native-community:jsc-android-intl:2026004.+`
  *
  * Bản intl có thêm ICU nên `Date.toLocaleString`, `String.localeCompare`
- * chạy đúng vs locale ngoài en-US, nhưng mỗi kiến trúc nặng thêm ~6MiB.
+ * chạy đúng với locale ngoài en-US, nhưng mỗi kiến trúc nặng thêm ~6MiB.
  */
 def jscFlavor = 'io.github.react-native-community:jsc-android:2026004.+'
 
@@ -101,7 +101,7 @@ android {
             signingConfig signingConfigs.debug
         }
         release {
-            // Lưu ý: lên production phải tự tạo keystore riêng, ko dùng debug.keystore.
+            // Lưu ý: lên production phải tự tạo keystore riêng, không dùng debug.keystore.
             // Xem https://reactnative.dev/docs/signed-apk-android.
             signingConfig signingConfigs.debug
             minifyEnabled enableProguardInReleaseBuilds
@@ -111,7 +111,7 @@ android {
 }
 
 dependencies {
-    // Version react-native do React Native Gradle Plugin set, ko ghi ở đây
+    // Version react-native do React Native Gradle Plugin đặt, không ghi ở đây
     implementation("com.facebook.react:react-android")
 
     if (hermesEnabled.toBoolean()) {

@@ -117,10 +117,10 @@ Mỗi feature dùng cùng một bộ thư mục, thư mục nào chưa cần th�
 | `athletes/`      | Danh sách vận động viên, hành trình thi đấu                                                    | API           |
 | `tournaments/`   | Danh sách giải; lịch, kết quả, bảng huy chương                                                 | API           |
 | `missions/`      | Nhiệm vụ, chuỗi ngày liên tiếp (streak), ví xu và đá quý                                       | API           |
-| `home/`          | Trang chủ v4: carousel, quick actions, tin tức, sản phẩm, video, vé                            | Dữ liệu tĩnh  |
-| `videos/`        | Thư viện video, tìm kiếm, trình phát, fullscreen                                               | Dữ liệu tĩnh  |
-| `tickets/`       | Chọn phiên, khu, ghế; xem vé của tôi (`ticket-store.ts` giữ vé trong bộ nhớ)                   | Dữ liệu tĩnh  |
-| `notifications/` | NotificationCenter                                                                             | Dữ liệu tĩnh  |
+| `home/`          | Trang chủ v4: carousel, tin tức, sản phẩm, video, vé; riêng quick actions là nội dung tĩnh     | API           |
+| `videos/`        | Thư viện video, tìm kiếm, trình phát, fullscreen                                               | API           |
+| `tickets/`       | Chọn phiên, khu, ghế; server giữ ghế 15 phút, thanh toán SePay, xem vé QR của tôi              | API           |
+| `notifications/` | NotificationCenter; tin đã đọc, đã xóa lưu trên máy; thông báo đẩy qua Firebase (Android)      | API           |
 
 ### src/ui/: design system (import qua `@jujistu/ui`)
 

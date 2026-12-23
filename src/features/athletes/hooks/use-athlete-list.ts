@@ -61,7 +61,7 @@ export function useAthleteList(): IUseAthleteListResult {
   const listQuery = useQuery({
     queryKey: athleteKeys.list,
     queryFn: ({ signal }) => listAthletesApi(signal),
-    // signal là rời màn hình trước khi tải xong , req fetch sẽ bị huỷ
+    // signal: rời màn hình trước khi tải xong thì request bị huỷ
   });
   const all = listQuery.data;
   const [query, setQuery] = useState('');
