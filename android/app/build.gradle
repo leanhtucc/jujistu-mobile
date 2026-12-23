@@ -1,6 +1,10 @@
 apply plugin: "com.android.application"
 apply plugin: "org.jetbrains.kotlin.android"
 apply plugin: "com.facebook.react"
+// google-services.json không nằm trong git; thiếu file thì app vẫn build, chỉ không có thông báo đẩy (ADR-0024)
+if (file("google-services.json").exists()) {
+    apply plugin: "com.google.gms.google-services"
+}
 
 /**
  * Config RN cho app Android.

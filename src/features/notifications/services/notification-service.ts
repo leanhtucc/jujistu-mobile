@@ -46,6 +46,24 @@ function resolveTarget(item: TWire, eventId: string): TNotificationTarget {
   return { type: 'tournament', tournamentId: eventId, tab };
 }
 
+/**
+ * Đích của một thông báo đẩy. Payload FCM chỉ có chuỗi (`event_id`, `athlete_id`, `match_id`, `type`)
+ * nên chuỗi rỗng nghĩa là không có; thiếu `event_id` thì trả null và chỉ mở app.
+ */
+export function parsePushTarget(data: TWire): TNotificationTarget | null {
+  const eventId = text(data.event_id);
+  return eventId
+    ? resolveTarget(
+        {
+          type: data.type,
+          athlete_id: text(data.athlete_id) || null,
+          match_id: text(data.match_id) || null,
+        },
+        eventId,
+      )
+    : null;
+}
+
 /** Đổi `GET /public/events` thành danh sách giải có thể có thông báo. */
 export function parseNotificationEvents(
   value: unknown,

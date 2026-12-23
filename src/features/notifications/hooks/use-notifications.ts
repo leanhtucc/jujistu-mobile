@@ -1,21 +1,27 @@
 /**
  * Hook của trung tâm thông báo: danh sách từ server, trạng thái đã đọc trên máy và việc mở/đóng.
- * Luồng: MainNavigator -> useNotifications (file này) -> notification-service và read-id-storage.
+ * Luồng: MainNavigator -> useNotifications (file này) -> notification-service và notification-id-storage.
  * Không điều hướng ở đây: `select` chỉ báo đích đến cho app shell.
  */
 import { useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import {
-  addReadIds,
+  addIds,
   mergeNotifications,
   selectNotificationEvents,
+  selectVisibleNotifications,
 } from '../data/notification-selectors';
 import {
   listAnnouncementsApi,
   listNotificationEventsApi,
 } from '../services/notification-service';
-import { loadReadIds, saveReadIds } from '../services/read-id-storage';
+import { loadReadIds, saveReadIds } from '../services/notification-id-storage';
+import { useNotificationRemoval } from './use-notification-removal';
+import {
+  usePushNotifications,
+  type IPushNotifications,
+} from './use-push-notifications';
 import type {
   INotificationEvent,
   INotificationItem,
@@ -31,6 +37,7 @@ const notificationKeys = {
 };
 
 const NO_EVENTS: readonly INotificationEvent[] = [];
+const NO_ITEMS: readonly INotificationItem[] = [];
 
 export interface IUseNotificationsResult {
   readonly items: readonly INotificationItem[];
@@ -40,6 +47,15 @@ export interface IUseNotificationsResult {
   readonly isError: boolean;
   readonly retry: () => void;
   readonly hasUnread: boolean;
+  /** Công tắc nhận thông báo đẩy. */
+  readonly push: IPushNotifications;
+  /** Xoá một tin khỏi danh sách trên máy này. */
+  readonly remove: (item: INotificationItem) => void;
+  /** Xoá mọi tin hiện có, kể cả tin cũ chưa hiện vì vượt giới hạn danh sách. */
+  readonly removeAll: () => void;
+  /** Số tin vừa xoá còn hoàn tác được. */
+  readonly undoCount: number;
+  readonly undoRemove: () => void;
   readonly isOpen: boolean;
   /** Mở trung tâm thông báo, tải lại danh sách và đánh dấu mọi mục đang hiện là đã đọc. */
   readonly open: () => void;
@@ -51,8 +67,14 @@ export interface IUseNotificationsResult {
   ) => void;
 }
 
-/** Thông báo của ban tổ chức cho người dùng đã đăng nhập; `enabled` false thì không gọi API. */
-export function useNotifications(enabled: boolean): IUseNotificationsResult {
+/**
+ * Thông báo của ban tổ chức cho người dùng đã đăng nhập; `enabled` false thì không gọi API.
+ * `onOpenPush` nhận đích đến khi người dùng bấm một thông báo đẩy.
+ */
+export function useNotifications(
+  enabled: boolean,
+  onOpenPush?: (target: TNotificationTarget) => void,
+): IUseNotificationsResult {
   const queryClient = useQueryClient();
   const [isOpen, setIsOpen] = useState(false);
   // null khi chưa đọc xong bộ nhớ máy: chưa biết đã đọc gì nên chưa hiện chấm đỏ
@@ -77,7 +99,14 @@ export function useNotifications(enabled: boolean): IUseNotificationsResult {
     })),
     combine: combineAnnouncements,
   });
-  const { items } = feed;
+  const { hiddenIds, undoCount, clearUndo, ...removal } =
+    useNotificationRemoval();
+  // Chưa biết tin nào đã xoá thì chưa hiện gì, tránh tin đã xoá nháy lên
+  const items = useMemo(
+    () =>
+      hiddenIds ? selectVisibleNotifications(feed.items, hiddenIds) : NO_ITEMS,
+    [feed.items, hiddenIds],
+  );
 
   // Đọc id đã đọc một lần khi hook mount
   useEffect(() => {
@@ -95,7 +124,10 @@ export function useNotifications(enabled: boolean): IUseNotificationsResult {
     if (!isOpen || !readIds) {
       return;
     }
-    const next = addReadIds(readIds, items);
+    const next = addIds(
+      readIds,
+      items.map(item => item.id),
+    );
     if (next !== readIds) {
       setReadIds(next);
       saveReadIds(next);
@@ -110,10 +142,18 @@ export function useNotifications(enabled: boolean): IUseNotificationsResult {
   const refresh = useCallback(() => {
     queryClient.invalidateQueries({ queryKey: notificationKeys.all });
   }, [queryClient]);
+  // Tin đẩy tới lúc app đang mở thì tải lại danh sách để chấm đỏ hiện ngay
+  const push = usePushNotifications({
+    signedIn: enabled,
+    eventIds: events.data && activeEvents.map(event => event.id),
+    onReceived: refresh,
+    onOpen: onOpenPush,
+  });
   const open = useCallback(() => {
     setIsOpen(true);
+    clearUndo();
     refresh();
-  }, [refresh]);
+  }, [clearUndo, refresh]);
   const close = useCallback(() => setIsOpen(false), []);
   // Chọn thông báo: đóng trung tâm rồi để app shell điều hướng theo `item.target`
   const select = useCallback(
@@ -130,10 +170,16 @@ export function useNotifications(enabled: boolean): IUseNotificationsResult {
   const isEmpty = items.length === 0;
   return {
     items,
-    isLoading: isEmpty && (events.isFetching || feed.isFetching),
+    isLoading:
+      isEmpty && (events.isFetching || feed.isFetching || hiddenIds === null),
     isError: isEmpty && (events.isError || feed.isError),
     retry: refresh,
     hasUnread,
+    push,
+    remove: item => removal.remove([item.id]),
+    removeAll: () => removal.remove(feed.items.map(item => item.id)),
+    undoCount,
+    undoRemove: removal.undo,
     isOpen,
     open,
     close,

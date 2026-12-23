@@ -4,7 +4,10 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import {
   TournamentDetailScreen,
   TournamentListScreen,
+  type ITournamentFollow,
 } from '@jujistu/features/tournaments';
+import { AppButton } from '@jujistu/ui';
+import { Linking } from 'react-native';
 
 import {
   buildSessionEntries,
@@ -192,16 +195,65 @@ describe('TournamentDetailScreen', () => {
     expect(onPressAthlete).toHaveBeenCalledWith('Trần Đức Anh');
   });
 
-  it('shows brief info and a reminder CTA for an upcoming tournament', () => {
+  // 'hn' chưa diễn ra, 'nat26' đang diễn ra, 'clb' đã kết thúc (theo ngày giả của file test)
+  const renderFollow = (tournamentId: string, follow?: ITournamentFollow) =>
+    render(
+      <TournamentDetailScreen
+        follow={follow}
+        onBack={jest.fn()}
+        tournamentId={tournamentId}
+      />,
+    ).root;
+  const button = (root: ReactTestRenderer.ReactTestInstance, label: string) =>
+    root.findAllByType(AppButton).find(node => node.props.label === label);
+  const follow = { isFollowing: false, isBlocked: false, onToggle: jest.fn() };
+
+  it('follows and unfollows a tournament that is not over', () => {
+    const off = renderFollow('hn', follow);
+    act(() => button(off, 'Theo dõi giải')!.props.onPress());
+    const on = renderFollow('hn', { ...follow, isFollowing: true });
+    act(() => button(on, 'Đang theo dõi')!.props.onPress());
+    expect(follow.onToggle).toHaveBeenCalledTimes(2);
+
+    const live = renderFollow('nat26', follow);
+    expect(button(live, 'Theo dõi giải')).toBeDefined();
+    expect(button(live, 'Xem trực tiếp trên YouTube')).toBeDefined();
+  });
+
+  it('keeps the button of a finished tournament only to unfollow it', () => {
+    expect(
+      button(renderFollow('clb', follow), 'Theo dõi giải'),
+    ).toBeUndefined();
+    expect(
+      button(
+        renderFollow('clb', { ...follow, isFollowing: true }),
+        'Đang theo dõi',
+      ),
+    ).toBeDefined();
+  });
+
+  it('hides the button without push support and explains a blocked permission', () => {
+    expect(
+      renderFollow('hn').findAllByProps({ testID: 'tournament-cta' }),
+    ).toHaveLength(0);
+    const openSettings = jest
+      .spyOn(Linking, 'openSettings')
+      .mockResolvedValue(undefined);
+    const root = renderFollow('hn', { ...follow, isBlocked: true });
+    act(() =>
+      root
+        .findAllByProps({ testID: 'tournament-open-settings' })[0]
+        .props.onPress(),
+    );
+    expect(openSettings).toHaveBeenCalled();
+  });
+
+  it('shows brief info for an upcoming tournament', () => {
     const tree = render(
       <TournamentDetailScreen onBack={jest.fn()} tournamentId="hn" />,
     );
     expect(
       tree.root.findAllByProps({ testID: 'tournament-info' }).length,
-    ).toBeGreaterThan(0);
-    expect(
-      tree.root.findAllByProps({ accessibilityLabel: 'Nhắc tôi khi có lịch' })
-        .length,
     ).toBeGreaterThan(0);
   });
 

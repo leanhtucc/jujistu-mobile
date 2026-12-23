@@ -1,19 +1,22 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import {
-  addReadIds,
+  addIds,
   formatTimeLabel,
   mergeNotifications,
   selectNotificationEvents,
+  selectVisibleNotifications,
 } from '../src/features/notifications/data/notification-selectors';
 import {
   parseAnnouncements,
   parseNotificationEvents,
 } from '../src/features/notifications/services/notification-service';
 import {
+  loadHiddenIds,
   loadReadIds,
+  saveHiddenIds,
   saveReadIds,
-} from '../src/features/notifications/services/read-id-storage';
+} from '../src/features/notifications/services/notification-id-storage';
 import {
   makeAnnouncementDto,
   makeEventDto,
@@ -74,7 +77,7 @@ describe('notification selectors', () => {
     ]);
   });
 
-  it('merges lists newest first, skips missing lists and caps at 50', () => {
+  it('merges lists newest first, drops removed items, then caps at 50', () => {
     const list = (prefix: string, offset: number) =>
       Array.from({ length: 40 }, (_, index) =>
         makeNotification({
@@ -83,17 +86,16 @@ describe('notification selectors', () => {
         }),
       );
     const merged = mergeNotifications([list('a', 5), undefined, list('b', 0)]);
-    expect(merged).toHaveLength(50);
     expect(merged.slice(0, 3).map(item => item.id)).toEqual(['b0', 'a0', 'b1']);
+    const visible = selectVisibleNotifications(merged, ['a0']);
+    expect(visible).toHaveLength(50);
+    expect(visible.slice(0, 2).map(item => item.id)).toEqual(['b0', 'b1']);
   });
 
   it('adds only new ids and keeps the same array when nothing is new', () => {
-    const readIds = ['x'];
-    const items = [makeNotification({ id: 'x' })];
-    expect(addReadIds(readIds, items)).toBe(readIds);
-    expect(
-      addReadIds(readIds, [...items, makeNotification({ id: 'y' })]),
-    ).toEqual(['y', 'x']);
+    const savedIds = ['x'];
+    expect(addIds(savedIds, ['x'])).toBe(savedIds);
+    expect(addIds(savedIds, ['x', 'y'])).toEqual(['y', 'x']);
   });
 
   it('labels time relative to now, then as a date', () => {
@@ -106,13 +108,15 @@ describe('notification selectors', () => {
   });
 });
 
-describe('read id storage', () => {
+describe('notification id storage', () => {
   beforeEach(() => AsyncStorage.clear());
 
   it('returns what was saved and survives corrupt data', async () => {
     expect(await loadReadIds()).toEqual([]);
     await saveReadIds(['a', 'b']);
+    await saveHiddenIds(['c']);
     expect(await loadReadIds()).toEqual(['a', 'b']);
+    expect(await loadHiddenIds()).toEqual(['c']);
     await AsyncStorage.setItem('notifications.readIds', '{not json');
     expect(await loadReadIds()).toEqual([]);
   });
