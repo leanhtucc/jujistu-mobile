@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 
 import {
   NATIONAL_TODAY_INDEX,
@@ -41,13 +41,6 @@ export const TOURNAMENT_DETAIL_TABS: readonly TTournamentDetailTab[] = [
 const NO_ITEMS: readonly never[] = [];
 const NO_DAY: ITournamentDay = { index: 0, dateLabel: '', focus: '' };
 
-export type TTournamentCtaKind = 'watch' | 'remind' | 'replay';
-
-export interface ITournamentCta {
-  readonly kind: TTournamentCtaKind;
-  readonly label: string;
-}
-
 export interface ITournamentInfoRow {
   readonly label: string;
   readonly value: string;
@@ -85,9 +78,8 @@ export interface IUseTournamentDetailResult {
   readonly medalTable: readonly IMedalTableRow[];
   readonly infoRows: readonly ITournamentInfoRow[];
   readonly briefNote: string;
-  readonly cta: ITournamentCta;
-  readonly reminded: boolean;
-  readonly toggleReminder: () => void;
+  /** Nhãn nút mở video; null khi giải chưa diễn ra nên chưa có gì để xem. */
+  readonly watchLabel: string | null;
 }
 
 /** Chọn tab ban đầu từ tham số; giá trị không hợp lệ (vd tab nhánh đấu) rơi về tab lịch thi đấu. */
@@ -99,25 +91,15 @@ function resolveInitialTab(
   );
 }
 
-/** Nút hành động chính theo trạng thái giải: xem trực tiếp, nhắc lịch hoặc xem phát lại. */
-function resolveCta(
-  status: TTournamentStatus,
-  reminded: boolean,
-): ITournamentCta {
-  if (status === 'live') {
-    return { kind: 'watch', label: 'Xem trực tiếp trên YouTube' };
-  }
-  if (status === 'upcoming') {
-    return {
-      kind: 'remind',
-      label: reminded ? 'Đã bật nhắc lịch giải' : 'Nhắc tôi khi có lịch',
-    };
-  }
-  return { kind: 'replay', label: 'Xem video phát lại' };
-}
+// Nhãn nút mở video theo trạng thái giải: xem trực tiếp hoặc xem phát lại
+const WATCH_LABELS: Record<TTournamentStatus, string | null> = {
+  live: 'Xem trực tiếp trên YouTube',
+  upcoming: null,
+  done: 'Xem video phát lại',
+};
 
 /**
- * Hook view model màn chi tiết giải: tab, ngày lịch đang chọn, kết quả, tổng sắp và nút hành động chính.
+ * Hook view model màn chi tiết giải: tab, ngày lịch đang chọn, kết quả, tổng sắp và nút mở video.
  * `today` / `nowMinutes` truyền được từ ngoài để test không phụ thuộc đồng hồ thật.
  */
 export function useTournamentDetail({
@@ -161,14 +143,12 @@ export function useTournamentDetail({
     ? NATIONAL_TODAY_INDEX
     : null;
 
-  // State UI: tab, ngày được chọn tay (mặc định hôm nay, hoặc ngày đầu/cuối) và trạng thái nhắc lịch
+  // State UI: tab, ngày được chọn tay (mặc định hôm nay, hoặc ngày đầu/cuối)
   const [pickedTab, setActiveTab] = useState<TTournamentDetailTab>(() =>
     resolveInitialTab(initialTab),
   );
   const [pickedDay, setDayIndex] = useState<number | null>(null);
   const dayIndex = pickedDay ?? todayIndex ?? (remote ? 0 : days.length - 1);
-  const [reminded, setReminded] = useState(false);
-  const toggleReminder = useCallback(() => setReminded(value => !value), []);
 
   // Phiên, kết quả, tổng sắp: giải từ API lấy theo server, giải tĩnh dựng từ dữ liệu mẫu
   const sessions = useMemo(
@@ -245,8 +225,6 @@ export function useTournamentDetail({
       status === 'upcoming'
         ? 'Lịch thi đấu chi tiết và danh sách VĐV sẽ được cập nhật trước ngày khai mạc.'
         : 'Kết quả chi tiết của giải đang được cập nhật lên hệ thống.',
-    cta: resolveCta(status, reminded),
-    reminded,
-    toggleReminder,
+    watchLabel: WATCH_LABELS[status],
   };
 }

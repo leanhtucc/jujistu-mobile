@@ -45,6 +45,14 @@ place passwords, private API keys, signing credentials, service-account keys,
 access tokens, or refresh tokens in this configuration or in an `.env` file.
 Runtime user credentials must later use Keychain/Keystore-backed secure storage.
 
+## Firebase (push notifications)
+
+Push notifications on Android need `android/app/google-services.json`, downloaded from the
+Firebase console (Project settings > General > Android app `com.jujistu.app`). It must come
+from the same Firebase project as the backend. The file is ignored by git; without it the
+app still builds and hides the follow button. Never add a Firebase service-account key to
+this repository. See ADR 0024.
+
 ## Validation
 
 Application bootstrap validates the environment before rendering. Configuration

@@ -1,3 +1,5 @@
 <resources>
     <string name="app_name">Jujitsu</string>
+    <string name="event_news_channel_name">Tin giải đấu</string>
+    <string name="event_news_channel_description">Lịch thi đấu, kết quả và thông báo của ban tổ chức</string>
 </resources>

@@ -13,7 +13,7 @@ const DAY = 24 * HOUR;
 const ENDED_EVENT_WINDOW = 30 * DAY;
 const MAX_NOTIFICATIONS = 50;
 // Lớn hơn nhiều số mục hiển thị để id của giải tạm tải lỗi không bị quên
-const MAX_READ_IDS = 500;
+const MAX_STORED_IDS = 500;
 
 /** Giải đang và sắp diễn ra, cùng giải đã kết thúc nhưng bắt đầu trong 30 ngày qua (để còn thấy tin kết quả). */
 export function selectNotificationEvents(
@@ -25,24 +25,34 @@ export function selectNotificationEvents(
   );
 }
 
-/** Gộp thông báo của các giải, mới nhất trước, giữ tối đa 50 mục. */
+/** Gộp thông báo của các giải, mới nhất trước. */
 export function mergeNotifications(
   lists: readonly (readonly INotificationItem[] | undefined)[],
 ): readonly INotificationItem[] {
   return lists
     .flatMap(list => list ?? [])
-    .sort((a, b) => b.createdAt - a.createdAt)
-    .slice(0, MAX_NOTIFICATIONS);
+    .sort((a, b) => b.createdAt - a.createdAt);
 }
 
-/** Thêm id của `items` vào danh sách đã đọc; không có id mới thì trả lại đúng mảng cũ. */
-export function addReadIds(
-  readIds: readonly string[],
+/** Bỏ các tin đã xoá rồi mới giữ tối đa 50 mục, để xoá bớt thì tin cũ hơn hiện ra. */
+export function selectVisibleNotifications(
   items: readonly INotificationItem[],
+  hiddenIds: readonly string[],
+): readonly INotificationItem[] {
+  const hidden = new Set(hiddenIds);
+  return items.filter(item => !hidden.has(item.id)).slice(0, MAX_NOTIFICATIONS);
+}
+
+/** Thêm `ids` vào đầu danh sách đã lưu; không có id mới thì trả lại đúng mảng cũ. */
+export function addIds(
+  savedIds: readonly string[],
+  ids: readonly string[],
 ): readonly string[] {
-  const known = new Set(readIds);
-  const added = items.map(item => item.id).filter(id => !known.has(id));
-  return added.length ? [...added, ...readIds].slice(0, MAX_READ_IDS) : readIds;
+  const known = new Set(savedIds);
+  const added = ids.filter(id => !known.has(id));
+  return added.length
+    ? [...added, ...savedIds].slice(0, MAX_STORED_IDS)
+    : savedIds;
 }
 
 /** Nhãn thời gian: tương đối trong 24 giờ đầu, sau đó là ngày `DD/MM/YYYY` theo giờ máy. */
