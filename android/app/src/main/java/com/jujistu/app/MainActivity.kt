@@ -10,8 +10,7 @@ import com.swmansion.rnscreens.fragment.restoration.RNScreensFragmentFactory
 class MainActivity : ReactActivity() {
 
   /**
-   * Returns the name of the main component registered from JavaScript. This is used to schedule
-   * rendering of the component.
+   * Tên component chính đăng ký bên JS, RN dùng tên này để render app.
    */
   override fun getMainComponentName(): String = "JUJISTU"
 
@@ -22,8 +21,8 @@ class MainActivity : ReactActivity() {
   }
 
   /**
-   * Returns the instance of the [ReactActivityDelegate]. We use [DefaultReactActivityDelegate]
-   * which allows you to enable New Architecture with a single boolean flags [fabricEnabled]
+   * Tạo [ReactActivityDelegate]. Dùng [DefaultReactActivityDelegate] để bật/tắt
+   * New Architecture chỉ bằng 1 cờ [fabricEnabled].
    */
   override fun createReactActivityDelegate(): ReactActivityDelegate =
       DefaultReactActivityDelegate(this, mainComponentName, fabricEnabled)

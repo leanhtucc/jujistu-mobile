@@ -91,3 +91,6 @@ android/app/google-services.json
 !.yarn/sdks
 !.yarn/versions
 .omc/
+
+# Personal study notes
+/docs/core.md
