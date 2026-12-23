@@ -1,4 +1,5 @@
 import { NavigationFallback } from '@jujistu/app/navigation/NavigationFallback';
+import { semanticColors } from '@jujistu/shared/theme';
 import React from 'react';
 import { Animated, Image, StyleSheet, View } from 'react-native';
 import ReactTestRenderer, { act } from 'react-test-renderer';
@@ -32,26 +33,21 @@ describe('NavigationFallback', () => {
 
     const root = tree.root.findAllByType(View)[0];
     const images = tree.root.findAllByType(Image);
-    const background = images.find(
-      image =>
-        image.props.source ===
-        require('../assets/image/backgrounds/bg_splash.png'),
-    )!;
     const scene = tree.root
       .findAllByType(View)
       .find(view => StyleSheet.flatten(view.props.style)?.opacity === 0)!;
 
     expect(StyleSheet.flatten(root.props.style)).toMatchObject({
-      backgroundColor: '#000000',
-    });
-    expect(StyleSheet.flatten(background.props.style)).toMatchObject({
-      height: '100%',
-      width: '100%',
+      backgroundColor: semanticColors.background.canvas,
     });
     expect(StyleSheet.flatten(scene.props.style)).toMatchObject({ opacity: 0 });
 
     act(() => {
       root.props.onLayout();
+    });
+    expect(onReady).not.toHaveBeenCalled();
+
+    act(() => {
       images.forEach(image => image.props.onLoad());
     });
 

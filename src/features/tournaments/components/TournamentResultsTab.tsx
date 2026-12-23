@@ -1,6 +1,11 @@
 import { dsTypography, semanticColors } from '@jujistu/shared/theme';
-import { AppAvatar, AppCard, AppIcon, AppTag } from '@jujistu/ui';
-import type { TTagVariant } from '@jujistu/ui';
+import {
+  AppAvatar,
+  AppCard,
+  AppIcon,
+  AppMedal,
+  type TMedalMetal,
+} from '@jujistu/ui';
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
@@ -11,11 +16,11 @@ export interface ITournamentResultsTabProps {
   readonly onPressAthlete?: (athleteId: string) => void;
 }
 
-// Kiểu tag hiển thị cho từng loại huy chương
-const MEDAL_VARIANTS: Record<TMedalKind, TTagVariant> = {
-  HCV: 'accent',
-  HCB: 'neutral',
-  HCĐ: 'outline',
+// Ảnh huy chương cho từng loại
+const MEDAL_METALS: Record<TMedalKind, TMedalMetal> = {
+  HCV: 'gold',
+  HCB: 'silver',
+  HCĐ: 'bronze',
 };
 
 /** Tab kết quả gom theo nội dung thi; bấm VĐV có hồ sơ thì mở hồ sơ qua `onPressAthlete`. */
@@ -53,12 +58,7 @@ export function TournamentResultsTab({
                 }
                 style={styles.medalRow}
               >
-                <View style={styles.medalTag}>
-                  <AppTag
-                    label={winner.medal}
-                    variant={MEDAL_VARIANTS[winner.medal]}
-                  />
-                </View>
+                <AppMedal metal={MEDAL_METALS[winner.medal]} size={30} />
                 <AppAvatar name={winner.name} size={30} />
                 <View style={styles.winnerText}>
                   <Text style={styles.winnerName}>{winner.name}</Text>
@@ -84,7 +84,7 @@ export function TournamentResultsTab({
 const styles = StyleSheet.create({
   root: { gap: 16 },
   card: { paddingBottom: 6, paddingHorizontal: 16, paddingTop: 14 },
-  division: { ...dsTypography.overline, color: semanticColors.text.accent },
+  division: { ...dsTypography.overline, color: semanticColors.text.highlight },
   summary: {
     ...dsTypography.body,
     color: semanticColors.text.tertiary,
@@ -101,7 +101,6 @@ const styles = StyleSheet.create({
     gap: 10,
     paddingVertical: 9,
   },
-  medalTag: { width: 44 },
   winnerText: { flex: 1, minWidth: 0 },
   winnerName: {
     ...dsTypography.bodyStrong,

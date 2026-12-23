@@ -12,7 +12,9 @@ is missing is hidden.
 - `mode` (`guest` or `authenticated`) is accepted by `HomeScreen` and `HomeQuickActions`
   but not used yet.
 - `resolveHome*Geometry` functions are pure layout maths per window width (ADR-0010).
-- `onReady` / `onInitialImageSettled` feed the startup readiness signal (ADR-0009).
+- `onReady` / `onInitialImageSettled` feed the startup readiness signal (ADR-0009). Only the
+  first hero slide reports it.
+- `originalPrice` of a product is its list price, set only when higher than the selling price.
 - `data/home-content.ts` holds the types and the fixed content: quick actions and the
   hero slides shown until the server returns banners. Those
   slides use local images so startup never waits for the network.

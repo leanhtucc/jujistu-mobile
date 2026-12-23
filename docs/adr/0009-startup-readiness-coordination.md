@@ -1,6 +1,7 @@
 # ADR 0009: Coordinate startup by readiness signals
 
 - Status: Accepted
+- Updated by: ADR 0025 (navy fallback, drawn backgrounds instead of images)
 - Date: 2026-09-18
 
 ## Context

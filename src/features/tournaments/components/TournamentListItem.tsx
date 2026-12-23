@@ -1,5 +1,5 @@
 import { dsTypography, radius, semanticColors } from '@jujistu/shared/theme';
-import { AppEmberGlow, AppIcon, AppPressable, AppTag } from '@jujistu/ui';
+import { AppHeroGlow, AppIcon, AppPressable, AppTag } from '@jujistu/ui';
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
@@ -14,7 +14,7 @@ export interface ITournamentListItemProps {
   readonly onPress?: (tournamentId: string) => void;
 }
 
-// Cường độ ánh lửa ở khối ngày theo trạng thái: giải đang diễn ra sáng nhất, đã kết thúc tắt hẳn
+// Độ đậm nền xanh ở khối ngày theo trạng thái: giải đang diễn ra sáng nhất, đã kết thúc tắt hẳn
 const GLOW_BY_STATUS: Record<TTournamentStatus, number> = {
   live: 1,
   upcoming: 0.45,
@@ -26,9 +26,10 @@ export function TournamentListItem({
   entry,
   onPress,
 }: ITournamentListItemProps) {
-  // Dữ liệu hiển thị đã được tính sẵn trong entry; chỉ cần biết giải có đang diễn ra để viền nổi bật
+  // Dữ liệu hiển thị đã được tính sẵn trong entry; đang diễn ra thì viền nổi bật, đã xong thì khối ngày dịu đi
   const { tournament, status, statusLabel, monthLabel, year } = entry;
   const live = status === 'live';
+  const done = status === 'done';
 
   return (
     <AppPressable
@@ -42,10 +43,12 @@ export function TournamentListItem({
       ]}
       testID={`tournament-item-${tournament.id}`}
     >
-      <View style={styles.dateBlock}>
-        <AppEmberGlow intensity={GLOW_BY_STATUS[status]} />
+      <View style={[styles.dateBlock, done ? styles.dateBlockDone : null]}>
+        <AppHeroGlow intensity={GLOW_BY_STATUS[status]} />
         <Text style={styles.days}>{tournament.dayRange}</Text>
-        <Text style={styles.month}>{monthLabel}</Text>
+        <Text style={[styles.month, done ? styles.monthDone : null]}>
+          {monthLabel}
+        </Text>
         <Text style={styles.year}>{year}</Text>
       </View>
       <View style={styles.info}>
@@ -104,13 +107,15 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     width: 72,
   },
+  dateBlockDone: { backgroundColor: semanticColors.background.surfaceElevated },
   days: {
     ...dsTypography.counter,
     color: semanticColors.text.primary,
     fontSize: 17,
     lineHeight: 20,
   },
-  month: { ...dsTypography.overline, color: semanticColors.text.accent },
+  month: { ...dsTypography.overline, color: semanticColors.text.highlight },
+  monthDone: { color: semanticColors.text.secondary },
   year: {
     ...dsTypography.counter,
     color: semanticColors.text.tertiary,

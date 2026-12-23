@@ -105,7 +105,7 @@ export function resolveHeaderBackgroundColor(
   if (background === 'transparent') {
     return 'transparent';
   }
-  return semanticColors.background.canvas; // #0C0C0C
+  return semanticColors.background.canvas;
 }
 
 /** Kiểu chữ tiêu đề header. */

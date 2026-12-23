@@ -1,7 +1,7 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { primitiveColors, semanticColors } from '@jujistu/shared/theme';
+import { semanticColors } from '@jujistu/shared/theme';
 
 import { PrimaryGradientFill } from '../utils/primary-gradient-fill';
 
@@ -51,11 +51,11 @@ export function AppProgressBar({
                 {
                   borderRadius: height / 2,
                   backgroundColor: isFilled
-                    ? primitiveColors.ember[600]
+                    ? semanticColors.background.accentTint
                     : semanticColors.background.surfaceElevated,
                   borderColor: isFilled
-                    ? primitiveColors.orange[500]
-                    : primitiveColors.alpha.white06,
+                    ? semanticColors.border.accent
+                    : semanticColors.border.subtle,
                 },
               ]}
               testID={`${testID}-segment-${index}`}
@@ -107,7 +107,7 @@ const styles = StyleSheet.create({
   },
   track: {
     backgroundColor: semanticColors.background.surfaceElevated,
-    borderColor: primitiveColors.alpha.white06,
+    borderColor: semanticColors.border.subtle,
     borderWidth: 0.5,
     overflow: 'hidden',
     width: '100%',

@@ -1,9 +1,4 @@
-import {
-  dsTypography,
-  primitiveColors,
-  radius,
-  semanticColors,
-} from '@jujistu/shared/theme';
+import { dsTypography, radius, semanticColors } from '@jujistu/shared/theme';
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
@@ -44,6 +39,7 @@ export function ShopFeaturedCard({ product, onPress }: IShopFeaturedCardProps) {
         </View>
       </View>
       <ShopProductImage
+        iconColor={semanticColors.icon.inverse}
         iconSize={32}
         style={styles.photo}
         uri={product.imageUrl}
@@ -72,7 +68,7 @@ const styles = StyleSheet.create({
     paddingRight: 8,
     paddingTop: 20,
   },
-  overline: { ...dsTypography.overline, color: primitiveColors.red[700] },
+  overline: { ...dsTypography.overline, color: semanticColors.action.primary },
   name: {
     ...dsTypography.title,
     color: semanticColors.text.inverse,
@@ -80,7 +76,7 @@ const styles = StyleSheet.create({
   },
   caption: {
     ...dsTypography.body,
-    color: primitiveColors.neutral[600],
+    color: semanticColors.text.inverseMuted,
     fontSize: 12,
     lineHeight: 18,
     marginTop: 4,
@@ -99,12 +95,12 @@ const styles = StyleSheet.create({
   },
   oldPrice: {
     ...dsTypography.counter,
-    color: primitiveColors.neutral[550],
+    color: semanticColors.text.inverseMuted,
     textDecorationLine: 'line-through',
   },
-  photo: { backgroundColor: primitiveColors.gi[300], width: 128 },
+  photo: { backgroundColor: semanticColors.background.giDeep, width: 128 },
   tape: {
-    backgroundColor: primitiveColors.orange[300],
+    backgroundColor: semanticColors.brand.yellow,
     right: 14,
     paddingHorizontal: 8,
     paddingVertical: 3,

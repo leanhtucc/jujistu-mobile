@@ -1,5 +1,5 @@
 import React from 'react';
-import { Animated, ScrollView, Text, View } from 'react-native';
+import { Animated, Image, ScrollView, Text, View } from 'react-native';
 import ReactTestRenderer, { act } from 'react-test-renderer';
 
 import { HomeHeroCarousel } from '../src/features/home/components/HomeHeroCarousel';
@@ -47,6 +47,24 @@ describe('Home carousel behavior', () => {
     });
 
     expect(getCarousel().props.accessibilityValue.now).toBe(3);
+
+    act(() => tree.unmount());
+  });
+
+  it('reports the initial image only when the first slide settles', () => {
+    const onSettled = jest.fn();
+    let tree!: ReactTestRenderer.ReactTestRenderer;
+    act(() => {
+      tree = ReactTestRenderer.create(
+        <HomeHeroCarousel onInitialImageSettled={onSettled} slides={SLIDES} />,
+      );
+    });
+    const images = tree.root.findAllByType(Image);
+
+    act(() => images[1].props.onLoad?.());
+    expect(onSettled).not.toHaveBeenCalled();
+    act(() => images[0].props.onError());
+    expect(onSettled).toHaveBeenCalledTimes(1);
 
     act(() => tree.unmount());
   });

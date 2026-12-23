@@ -1,5 +1,5 @@
 import { dsTypography, semanticColors } from '@jujistu/shared/theme';
-import { AppAvatar, AppIcon, AppPressable } from '@jujistu/ui';
+import { AppAvatar, AppIcon, AppMedal, AppPressable } from '@jujistu/ui';
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
@@ -10,11 +10,19 @@ export interface IAthleteListRowProps {
   readonly onPress?: (athlete: IAthleteSummary) => void;
 }
 
-/** Một dòng VĐV trong danh sách: avatar, tên, đoàn, nội dung thi và số HCV; bấm vào thì báo VĐV qua `onPress`. */
+/** Một dòng VĐV trong danh sách: avatar, tên, đoàn, nội dung thi và số HCV (ẩn khi chưa có); bấm vào thì báo VĐV qua `onPress`. */
 export function AthleteListRow({ athlete, onPress }: IAthleteListRowProps) {
+  const hasGold = athlete.goldMedals > 0;
+  const label = [
+    athlete.name,
+    athlete.team,
+    athlete.division,
+    ...(hasGold ? [`${athlete.goldMedals} huy chương vàng`] : []),
+  ].join(', ');
+
   return (
     <AppPressable
-      accessibilityLabel={`${athlete.name}, ${athlete.team}, ${athlete.division}, ${athlete.goldMedals} huy chương vàng`}
+      accessibilityLabel={label}
       accessibilityRole="button"
       onPress={() => onPress?.(athlete)}
       style={({ pressed }) => [styles.root, pressed ? styles.pressed : null]}
@@ -27,10 +35,12 @@ export function AthleteListRow({ athlete, onPress }: IAthleteListRowProps) {
           {athlete.team} · {athlete.division}
         </Text>
       </View>
-      <View style={styles.gold}>
-        <Text style={styles.goldCount}>{athlete.goldMedals}</Text>
-        <Text style={styles.goldLabel}>HCV</Text>
-      </View>
+      {hasGold ? (
+        <View style={styles.gold}>
+          <Text style={styles.goldCount}>{athlete.goldMedals}</Text>
+          <AppMedal metal="gold" size={24} />
+        </View>
+      ) : null}
       <AppIcon
         accessible={false}
         color={semanticColors.icon.tertiary}
@@ -59,11 +69,10 @@ const styles = StyleSheet.create({
     fontSize: 12,
     lineHeight: 16,
   },
-  gold: { alignItems: 'flex-end', gap: 3 },
+  gold: { alignItems: 'center', flexDirection: 'row', gap: 4 },
   goldCount: {
     ...dsTypography.counter,
-    color: semanticColors.text.accent,
+    color: semanticColors.text.highlight,
     fontSize: 14,
   },
-  goldLabel: { ...dsTypography.overline, color: semanticColors.text.tertiary },
 });

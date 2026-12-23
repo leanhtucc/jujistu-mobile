@@ -7,6 +7,8 @@ import Svg, {
   Text as SvgText,
 } from 'react-native-svg';
 
+import { semanticColors } from '@jujistu/shared/theme';
+
 import { AppIcon } from '../atoms/icon/app-icon';
 import {
   BOTTOM_NAV_ACTIVE_LABEL_GRADIENT,
@@ -166,7 +168,7 @@ const styles = StyleSheet.create({
     width: 20,
   },
   indicatorActive: {
-    backgroundColor: '#FF8A2E',
+    backgroundColor: semanticColors.text.accent,
   },
   iconSlot: {
     alignItems: 'center',

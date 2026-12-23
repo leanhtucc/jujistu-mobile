@@ -70,7 +70,9 @@ export function AppIconButton({
               },
             ]}
           >
-            {visualRecipe.gradient ? <PrimaryGradientFill /> : null}
+            {visualRecipe.gradient ? (
+              <PrimaryGradientFill tone="button" />
+            ) : null}
             {loading ? (
               <ActivityIndicator
                 color={visualRecipe.foregroundColor}

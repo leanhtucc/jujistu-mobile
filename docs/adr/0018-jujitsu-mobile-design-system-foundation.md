@@ -1,6 +1,7 @@
 # ADR 0018: Adopt the Jujitsu Mobile Design System Foundation
 
 - Status: Accepted
+- Updated by: ADR 0025 (colours, Android bold weight)
 - Date: 2026-10-30
 - Supplements: ADR 0005 (UI design system layer), ADR 0017 (Home v4)
 

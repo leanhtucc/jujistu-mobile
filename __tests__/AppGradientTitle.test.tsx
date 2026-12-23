@@ -2,6 +2,7 @@ import React from 'react';
 import ReactTestRenderer, { act } from 'react-test-renderer';
 import { LinearGradient, Stop, Text as SvgText } from 'react-native-svg';
 
+import { semanticGradients } from '@jujistu/shared/theme';
 import { AppGradientTitle } from '@jujistu/ui';
 
 describe('AppGradientTitle', () => {
@@ -28,15 +29,11 @@ describe('AppGradientTitle', () => {
       y1: '36.6%',
       y2: '63.4%',
     });
-    expect(stops).toHaveLength(13);
-    expect(stops[0].props).toMatchObject({
-      offset: '0%',
-      stopColor: '#4D4D4D',
-    });
-    expect(stops[12].props).toMatchObject({
-      offset: '97.81%',
-      stopColor: '#454545',
-    });
+    expect(stops.map(stop => stop.props.stopColor)).toEqual([
+      semanticGradients.title.start,
+      semanticGradients.title.middle,
+      semanticGradients.title.end,
+    ]);
     expect(title.props).toMatchObject({
       children: 'JUJITSU CHAMPIONSHIP',
       fontSize: 28,

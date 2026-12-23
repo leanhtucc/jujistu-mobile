@@ -22,7 +22,8 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     reactNativeFactory = factory
 
     window = UIWindow(frame: UIScreen.main.bounds)
-    window?.backgroundColor = .black
+    // #172A63: nền navy của theme, trùng LaunchScreen để không nháy màu
+    window?.backgroundColor = UIColor(red: 0.0902, green: 0.1647, blue: 0.3882, alpha: 1)
 
     factory.startReactNative(
       withModuleName: "JUJISTU",

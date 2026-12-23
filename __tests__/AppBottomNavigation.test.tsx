@@ -16,6 +16,8 @@ import type {
   IBottomNavigationItemData,
 } from '@jujistu/ui';
 import * as PublicUi from '@jujistu/ui';
+import { semanticColors } from '../src/shared/theme/semantic/colors';
+import { semanticGradients } from '../src/shared/theme/semantic/gradients';
 import { BottomNavigationItem } from '../src/ui/organisms/bottom-navigation-item';
 import {
   BOTTOM_NAV_ACTIVE_LABEL_GRADIENT,
@@ -454,7 +456,7 @@ describe('AppBottomNavigation — 14. Active label gradient', () => {
     expect(gradients.length).toBeGreaterThanOrEqual(1);
   });
 
-  it('active label gradient is left-to-right (#A70100 → #FE8B33)', () => {
+  it('active label gradient is left-to-right and matches the active control gradient', () => {
     const tree = renderNav({ activeKey: 'home' });
     const gradients = tree.root.findAllByType(LinearGradient);
     const labelGradient = gradients.find(
@@ -467,18 +469,20 @@ describe('AppBottomNavigation — 14. Active label gradient', () => {
     expect(labelGradient!.props.y2).toBe('0');
 
     const stops = labelGradient!.findAllByType(Stop);
-    expect(stops[0].props.stopColor).toBe('#A70100');
-    expect(stops[1].props.stopColor).toBe('#FE8B33');
+    expect(stops[0].props.stopColor).toBe(
+      semanticGradients.action.primary.start,
+    );
+    expect(stops[1].props.stopColor).toBe(semanticGradients.action.primary.end);
   });
 
-  it('inactive label uses #7D7F84 (text.tertiary)', () => {
+  it('inactive label uses text.tertiary', () => {
     const tree = renderNav({ activeKey: 'home' });
     const svgTexts = tree.root.findAllByType(SvgText);
     const inactiveTexts = svgTexts.filter(
       t => t.props.fill === BOTTOM_NAV_INACTIVE_LABEL_COLOR,
     );
     expect(inactiveTexts.length).toBe(FIVE_ITEMS.length - 1);
-    expect(BOTTOM_NAV_INACTIVE_LABEL_COLOR).toBe('#7D7F84');
+    expect(BOTTOM_NAV_INACTIVE_LABEL_COLOR).toBe(semanticColors.text.tertiary);
   });
 });
 
@@ -487,13 +491,13 @@ describe('AppBottomNavigation — 14. Active label gradient', () => {
 // ---------------------------------------------------------------------------
 
 describe('AppBottomNavigation — 15. Bar geometry', () => {
-  it('container has black background, top border, h-padding 16, top-padding 8', () => {
+  it('container has the deep canvas background, top border, h-padding 16, top-padding 8', () => {
     const tree = renderNav();
     const container = tree.root.findByProps({ accessibilityRole: 'tablist' });
     const style = StyleSheet.flatten(container.props.style);
 
     expect(style.backgroundColor).toBe(BOTTOM_NAV_THEME.backgroundColor);
-    expect(style.backgroundColor).toBe('#000000');
+    expect(style.backgroundColor).toBe(semanticColors.background.canvasDeep);
     expect(style.borderTopColor).toBe(BOTTOM_NAV_THEME.topBorderColor);
     expect(style.borderTopWidth).toBe(1);
     expect(style.paddingHorizontal).toBe(16);

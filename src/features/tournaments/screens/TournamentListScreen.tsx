@@ -1,5 +1,11 @@
 import { dsTypography, semanticColors, spacing } from '@jujistu/shared/theme';
-import { AppButton, AppChip, AppHeader } from '@jujistu/ui';
+import {
+  AppButton,
+  AppChip,
+  AppHeader,
+  AppScreenHero,
+  AppTopInset,
+} from '@jujistu/ui';
 import React from 'react';
 import {
   ActivityIndicator,
@@ -8,7 +14,6 @@ import {
   Text,
   View,
 } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { TournamentListItem } from '../components/TournamentListItem';
 import { useTournamentList } from '../hooks/use-tournament-list';
@@ -25,7 +30,6 @@ export function TournamentListScreen({
   onSelectTournament,
   onBack,
 }: ITournamentListScreenProps) {
-  const insets = useSafeAreaInsets();
   const {
     levels,
     activeLevel,
@@ -37,7 +41,10 @@ export function TournamentListScreen({
   } = useTournamentList();
 
   return (
-    <View style={[styles.root, { paddingTop: insets.top }]}>
+    <View style={styles.root}>
+      <AppTopInset
+        color={onBack ? semanticColors.background.canvas : undefined}
+      />
       {onBack ? (
         <AppHeader
           backAccessibilityLabel="Quay lại"
@@ -50,14 +57,8 @@ export function TournamentListScreen({
         showsVerticalScrollIndicator={false}
         testID="tournament-list-scroll"
       >
+        <AppScreenHero overline="LỊCH GIẢI · MÙA 2026" title="Giải đấu" />
         <View style={styles.column}>
-          <View style={styles.titleBlock}>
-            <Text style={styles.overline}>LỊCH GIẢI · MÙA 2026</Text>
-            <Text accessibilityRole="header" style={styles.title}>
-              Giải đấu
-            </Text>
-          </View>
-
           <ScrollView
             contentContainerStyle={styles.chips}
             horizontal
@@ -88,7 +89,7 @@ export function TournamentListScreen({
                     {
                       color:
                         section.status === 'live'
-                          ? semanticColors.text.accent
+                          ? semanticColors.text.live
                           : semanticColors.text.tertiary,
                     },
                   ]}
@@ -137,15 +138,8 @@ export function TournamentListScreen({
 
 const styles = StyleSheet.create({
   root: { backgroundColor: semanticColors.background.canvas, flex: 1 },
-  content: { alignItems: 'center', paddingBottom: 24, paddingTop: 10 },
+  content: { alignItems: 'center', gap: 16, paddingBottom: 24 },
   column: { gap: 18, maxWidth: CONTENT_MAX_WIDTH, width: '100%' },
-  titleBlock: { paddingHorizontal: spacing.gutter },
-  overline: {
-    ...dsTypography.overline,
-    color: semanticColors.text.accent,
-    marginBottom: 6,
-  },
-  title: { ...dsTypography.display, color: semanticColors.text.primary },
   chipScroll: { flexGrow: 0 },
   chips: { gap: 8, paddingHorizontal: spacing.gutter, paddingVertical: 2 },
   section: { gap: 10, paddingHorizontal: spacing.gutter },

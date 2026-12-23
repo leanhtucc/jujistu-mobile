@@ -1,3 +1,4 @@
+import { semanticColors } from '../src/shared/theme/semantic/colors';
 import {
   TAB_ICON_ASSETS,
   type TTabIconAssetKey,
@@ -97,10 +98,14 @@ describe('Bottom Navigation Tab Icon Assets Contract', () => {
     });
   });
 
-  it('Phosphor vector icons carry white for active and grey for inactive', () => {
+  it('Phosphor vector icons carry icon.primary for active and icon.tertiary for inactive', () => {
     expectedKeys.forEach(key => {
-      expect(TAB_ICON_ASSETS[key].active.color).toBe('#FFFFFF');
-      expect(TAB_ICON_ASSETS[key].inactive.color).toBe('#7D7F84');
+      expect(TAB_ICON_ASSETS[key].active.color).toBe(
+        semanticColors.icon.primary,
+      );
+      expect(TAB_ICON_ASSETS[key].inactive.color).toBe(
+        semanticColors.icon.tertiary,
+      );
       expect(TAB_ICON_ASSETS[key].active.color).not.toBe(
         TAB_ICON_ASSETS[key].inactive.color,
       );

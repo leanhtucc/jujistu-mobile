@@ -466,7 +466,7 @@ describe('AppIcon Infrastructure & Registry Safety', () => {
       expect(tree!.toJSON()).not.toBeNull();
     });
 
-    it('applies default size 24 and default color colors.icon.primary (#FFFFFF)', () => {
+    it('applies default size 24 and default color colors.icon.primary', () => {
       let tree: ReturnType<typeof ReactTestRenderer.create> | null = null;
       act(() => {
         tree = ReactTestRenderer.create(
@@ -479,7 +479,6 @@ describe('AppIcon Infrastructure & Registry Safety', () => {
       expect(svg.props.width).toBe(24);
       expect(svg.props.height).toBe(24);
       expect(path.props.fill).toBe(semanticColors.icon.primary);
-      expect(path.props.fill).toBe('#FFFFFF');
     });
 
     it('passes custom numeric size to Svg width and height', () => {
@@ -508,7 +507,6 @@ describe('AppIcon Infrastructure & Registry Safety', () => {
       const path = tree!.root.findByType(Path);
 
       expect(path.props.fill).toBe(semanticColors.icon.secondary);
-      expect(path.props.fill).toBe('#C2C2C2');
     });
 
     it('supports fixed-visual glyphs honoring size and preserving original artwork colors', () => {

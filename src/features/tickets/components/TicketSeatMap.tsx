@@ -1,9 +1,4 @@
-import {
-  dsTypography,
-  primitiveColors,
-  radius,
-  semanticColors,
-} from '@jujistu/shared/theme';
+import { dsTypography, radius, semanticColors } from '@jujistu/shared/theme';
 import { AppPressable } from '@jujistu/ui';
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
@@ -45,8 +40,10 @@ function zoneColors(item: IZoneAvailability) {
       : semanticColors.text.primary,
     stateColor: item.soldOut
       ? semanticColors.text.tertiary
+      : item.selected
+      ? semanticColors.text.primary
       : item.urgent
-      ? semanticColors.text.accent
+      ? semanticColors.text.error
       : semanticColors.text.tertiary,
   };
 }
@@ -239,7 +236,7 @@ const styles = StyleSheet.create({
   vipTitle: dsTypography.overline,
   matWrap: { alignItems: 'center', flex: 1, justifyContent: 'center' },
   matFrame: {
-    backgroundColor: primitiveColors.red[700],
+    backgroundColor: semanticColors.background.dangerTint,
     borderRadius: 4,
     height: 96,
     padding: 10,
@@ -247,12 +244,12 @@ const styles = StyleSheet.create({
   },
   mat: {
     alignItems: 'center',
-    backgroundColor: primitiveColors.red[500],
+    backgroundColor: semanticColors.action.primary,
     borderRadius: 2,
     flex: 1,
     justifyContent: 'center',
   },
-  matLabel: { ...dsTypography.overline, color: primitiveColors.gi[100] },
+  matLabel: { ...dsTypography.overline, color: semanticColors.text.primary },
   vipPrice: { ...dsTypography.counter, fontSize: 12, textAlign: 'center' },
   referee: {
     alignItems: 'center',

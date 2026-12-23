@@ -79,7 +79,7 @@ describe('GuestAccountHeader', () => {
     expect(handleLogin).toHaveBeenCalledTimes(1);
   });
 
-  it('uses the responsive tablet header dimensions and background', () => {
+  it('uses the responsive tablet header dimensions', () => {
     let tree!: ReactTestRenderer.ReactTestRenderer;
     act(() => {
       tree = ReactTestRenderer.create(<GuestAccountHeader />);
@@ -92,7 +92,6 @@ describe('GuestAccountHeader', () => {
       width: '100%',
       height: 88,
       paddingHorizontal: 24,
-      backgroundColor: '#030003',
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'space-between',

@@ -1,7 +1,6 @@
 import {
   borderWidth,
   opacity,
-  primitiveColors,
   radius,
   semanticColors,
   semanticGradients,
@@ -17,13 +16,13 @@ import type {
 // Màu nền riêng của từng variant khi không dùng gradient
 const buttonComponentTokens = {
   primary: {
-    background: primitiveColors.red[500],
+    background: semanticColors.text.tertiary,
   },
   secondaryDark: {
-    background: primitiveColors.neutral[700],
+    background: semanticColors.background.surfaceElevated,
   },
   secondaryLight: {
-    background: primitiveColors.neutral[0],
+    background: semanticColors.text.primary,
   },
 } as const;
 
@@ -77,7 +76,7 @@ export function resolveAppButtonVisualRecipe(
           ? semanticColors.border.accent
           : variant === 'secondaryDark'
           ? semanticColors.border.strong
-          : primitiveColors.neutral[0],
+          : semanticColors.text.primary,
       borderWidth: borderWidth.thin,
       foregroundColor: defaultForeground,
       opacity: resolvedOpacity,
@@ -100,15 +99,15 @@ export function resolveAppButtonVisualRecipe(
     };
   }
 
-  // Appearance filled: primary dùng gradient khi hoạt động, rơi về nền đỏ đặc khi disabled
+  // Appearance filled: primary dùng gradient khi hoạt động, rơi về nền đặc khi disabled
   if (variant === 'primary') {
     if (!disabled) {
       return {
         backgroundColor: 'transparent',
-        foregroundColor: semanticColors.text.primary,
+        foregroundColor: semanticColors.text.onAction,
         gradient: {
-          left: semanticGradients.action.primary.start,
-          right: semanticGradients.action.primary.end,
+          left: semanticGradients.action.button.start,
+          right: semanticGradients.action.button.end,
         },
         opacity: resolvedOpacity,
       };
@@ -116,7 +115,7 @@ export function resolveAppButtonVisualRecipe(
 
     return {
       backgroundColor: buttonComponentTokens.primary.background,
-      foregroundColor: semanticColors.text.primary,
+      foregroundColor: semanticColors.text.onAction,
       opacity: resolvedOpacity,
     };
   }
@@ -131,7 +130,7 @@ export function resolveAppButtonVisualRecipe(
 
   return {
     backgroundColor: buttonComponentTokens.secondaryLight.background,
-    foregroundColor: primitiveColors.neutral[700],
+    foregroundColor: semanticColors.text.inverse,
     opacity: resolvedOpacity,
   };
 }

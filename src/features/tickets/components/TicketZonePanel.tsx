@@ -40,7 +40,11 @@ function SeatButton({
       ]}
       testID={`ticket-seat-${seat.id}`}
     >
-      <Text style={styles.seatNumber}>{seat.number}</Text>
+      <Text
+        style={[styles.seatNumber, selected ? styles.seatNumberSelected : null]}
+      >
+        {seat.number}
+      </Text>
     </Pressable>
   );
 }
@@ -149,7 +153,7 @@ const styles = StyleSheet.create({
     paddingLeft: 24,
   },
   directionLine: {
-    backgroundColor: semanticColors.action.primary,
+    backgroundColor: semanticColors.border.strong,
     borderRadius: 1,
     flex: 1,
     height: 2,
@@ -181,8 +185,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   seatSelected: {
-    backgroundColor: semanticColors.action.primary,
-    borderColor: semanticColors.action.primary,
+    backgroundColor: semanticColors.text.accent,
+    borderColor: semanticColors.border.accent,
   },
   seatSold: { backgroundColor: 'transparent', opacity: 0.3 },
   seatNumber: {
@@ -191,4 +195,5 @@ const styles = StyleSheet.create({
     fontSize: 11,
     lineHeight: 13,
   },
+  seatNumberSelected: { color: semanticColors.text.onAccent },
 });

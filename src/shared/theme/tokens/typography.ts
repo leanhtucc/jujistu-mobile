@@ -67,7 +67,9 @@ export const fontWeights = {
   regular: '400',
   medium: '500',
   semiBold: '600',
-  bold: '700',
+  // Android: tên family đã chứa độ đậm. Weight từ 700 khiến React Native tìm file `<family>_bold.ttf`,
+  // không thấy thì rơi về font hệ thống, nên phải giữ 400.
+  bold: Platform.select<'400' | '700'>({ android: '400', default: '700' }),
 } as const;
 
 export const lineHeights = {

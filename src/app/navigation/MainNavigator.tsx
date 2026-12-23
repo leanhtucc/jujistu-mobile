@@ -37,7 +37,7 @@ import {
   MyTicketsScreen,
   useTicketHighlights,
 } from '@jujistu/features/tickets';
-import { primitiveColors } from '@jujistu/shared/theme';
+import { semanticColors } from '@jujistu/shared/theme';
 import { AppBottomNavigation, AppConfirmSheet, SignInGate } from '@jujistu/ui';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -572,7 +572,7 @@ export function MainNavigator({ onLogin, onReady, user }: IMainNavigatorProps) {
 const styles = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: primitiveColors.neutral[1000],
+    backgroundColor: semanticColors.background.canvas,
   },
   screenContainer: {
     flex: 1,
@@ -584,6 +584,6 @@ const styles = StyleSheet.create({
     display: 'none',
   },
   bottomInset: {
-    backgroundColor: primitiveColors.neutral[1000],
+    backgroundColor: semanticColors.background.canvasDeep,
   },
 });

@@ -1,5 +1,5 @@
 import { dsTypography, radius, semanticColors } from '@jujistu/shared/theme';
-import { AppEmberGlow, AppTag } from '@jujistu/ui';
+import { AppHeroGlow, AppRibbonBar, AppTag } from '@jujistu/ui';
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
@@ -22,13 +22,17 @@ export function TournamentHeroCard({
 }: ITournamentHeroCardProps) {
   return (
     <View style={styles.root} testID="tournament-hero">
-      <AppEmberGlow />
+      <AppHeroGlow ribbons="corner" />
       <View style={styles.content}>
         <View style={styles.statusRow}>
           {tournament.level ? (
             <AppTag label={tournament.level} variant="outline" />
           ) : null}
-          <TournamentStatusLabel label={statusLabel} status={status} />
+          <TournamentStatusLabel
+            label={statusLabel}
+            status={status}
+            tone="hero"
+          />
         </View>
         <Text accessibilityRole="header" style={styles.name}>
           {tournament.name}
@@ -47,6 +51,7 @@ export function TournamentHeroCard({
           </View>
         ) : null}
       </View>
+      <AppRibbonBar />
     </View>
   );
 }
@@ -58,9 +63,8 @@ const styles = StyleSheet.create({
     borderRadius: radius.banner,
     borderWidth: 1,
     overflow: 'hidden',
-    padding: 18,
   },
-  content: { gap: 12 },
+  content: { gap: 12, padding: 18 },
   statusRow: {
     alignItems: 'center',
     flexDirection: 'row',

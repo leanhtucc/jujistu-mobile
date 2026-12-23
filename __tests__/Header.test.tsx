@@ -78,7 +78,7 @@ describe('AppHeader Organism (Phase 6 Header System)', () => {
   });
 
   describe('D-F. Background Implementation', () => {
-    it('defaults to solid background (#0C0C0C / semanticColors.background.canvas)', () => {
+    it('defaults to solid background (semanticColors.background.canvas)', () => {
       let tree: ReturnType<typeof ReactTestRenderer.create> | null = null;
       act(() => {
         tree = ReactTestRenderer.create(<AppHeader {...defaultProps} />);
@@ -88,7 +88,6 @@ describe('AppHeader Organism (Phase 6 Header System)', () => {
       expect(flattenedStyle.backgroundColor).toBe(
         semanticColors.background.canvas,
       );
-      expect(flattenedStyle.backgroundColor).toBe('#0C0C0C');
     });
 
     it('renders solid background explicitly', () => {
@@ -223,7 +222,6 @@ describe('AppHeader Organism (Phase 6 Header System)', () => {
       expect(icon.props.name).toBe('chevronLeft');
       expect(icon.props.size).toBe(24);
       expect(icon.props.color).toBe(semanticColors.icon.primary);
-      expect(icon.props.color).toBe('#FFFFFF');
     });
   });
 

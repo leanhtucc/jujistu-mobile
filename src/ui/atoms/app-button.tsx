@@ -83,7 +83,9 @@ export function AppButton({
             ]}
           >
             {/* Nền gradient và đầu đai chỉ dùng cho biến thể có gradient */}
-            {visualRecipe.gradient ? <PrimaryGradientFill /> : null}
+            {visualRecipe.gradient ? (
+              <PrimaryGradientFill tone="button" />
+            ) : null}
             {beltTip && visualRecipe.gradient ? <AppBeltTip /> : null}
             <View
               style={[

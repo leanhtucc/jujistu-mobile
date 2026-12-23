@@ -60,7 +60,7 @@ function Status({
       testID={testID}
     >
       {spinning ? (
-        <ActivityIndicator color={semanticColors.action.primary} size="large" />
+        <ActivityIndicator color={semanticColors.text.accent} size="large" />
       ) : null}
       <Text accessibilityRole="header" style={styles.title}>
         {title}

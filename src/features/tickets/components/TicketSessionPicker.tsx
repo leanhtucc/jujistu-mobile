@@ -99,7 +99,7 @@ const styles = StyleSheet.create({
     lineHeight: 16,
   },
   hotDot: {
-    backgroundColor: semanticColors.action.primary,
+    backgroundColor: semanticColors.status.live,
     borderRadius: 3,
     height: 6,
     position: 'absolute',

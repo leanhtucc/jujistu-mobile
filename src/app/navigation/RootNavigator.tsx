@@ -4,6 +4,7 @@
  * Không làm ở đây: điều kiện tắt màn loading (xem `use-startup-readiness.ts`, ADR-0009).
  */
 import { useAuthSession } from '@jujistu/features/auth';
+import { semanticColors } from '@jujistu/shared/theme';
 import { DarkTheme, NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import React from 'react';
@@ -20,13 +21,13 @@ import {
 } from './use-startup-readiness';
 
 const Stack = createNativeStackNavigator<TRootStackParamList>();
-// Theme tối, nền đen đồng bộ với màn loading để không nháy màu khi chuyển cảnh
+// Theme tối, nền navy trùng với cửa sổ native và màn loading để không nháy màu khi chuyển cảnh
 const navigationTheme = {
   ...DarkTheme,
   colors: {
     ...DarkTheme.colors,
-    background: '#000000',
-    card: '#000000',
+    background: semanticColors.background.canvas,
+    card: semanticColors.background.canvas,
   },
 };
 
@@ -94,7 +95,7 @@ export function RootNavigator() {
 
 const styles = StyleSheet.create({
   loadingOverlay: {
-    backgroundColor: '#000000',
+    backgroundColor: semanticColors.background.canvas,
     bottom: 0,
     left: 0,
     position: 'absolute',
@@ -102,7 +103,7 @@ const styles = StyleSheet.create({
     top: 0,
   },
   root: {
-    backgroundColor: '#000000',
+    backgroundColor: semanticColors.background.canvas,
     flex: 1,
   },
 });

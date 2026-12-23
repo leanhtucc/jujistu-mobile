@@ -11,6 +11,7 @@ import {
   resolveInputFieldVisualRecipe,
   resolveInputVisualState,
 } from '../src/ui/atoms/input-field-theme';
+import { semanticColors } from '../src/shared/theme/semantic/colors';
 import { componentTypography } from '../src/shared/theme/semantic/typography';
 
 function renderInput(props: Partial<IInputFieldProps> = {}) {
@@ -84,7 +85,7 @@ describe('AppInputField', () => {
 
     expect(
       StyleSheet.flatten(getSurface(tree).props.style).backgroundColor,
-    ).toBe('#FF3A5E');
+    ).toBe(semanticColors.text.error);
     expect(
       resolveInputVisualState({
         disabled: true,
@@ -129,10 +130,13 @@ describe('AppInputField', () => {
     const tree = renderInput({ placeholder: 'Email' });
     const surfaceStyle = StyleSheet.flatten(getSurface(tree).props.style);
 
-    expect(surfaceStyle.backgroundColor).toBe('#292929');
-    expect(getInput(tree).props.placeholderTextColor).toBe('#7D7F84');
+    // Surface là lớp viền; nền ô nằm ở lớp bên trong
+    expect(surfaceStyle.backgroundColor).toBe(semanticColors.border.strong);
+    expect(getInput(tree).props.placeholderTextColor).toBe(
+      semanticColors.text.tertiary,
+    );
     expect(StyleSheet.flatten(getInput(tree).props.style).color).toBe(
-      '#7D7F84',
+      semanticColors.text.tertiary,
     );
   });
 
@@ -143,7 +147,7 @@ describe('AppInputField', () => {
 
     expect(icon.props).toMatchObject({
       accessible: false,
-      color: '#9E9E9E',
+      color: semanticColors.icon.tertiary,
       name: 'mail',
       size: 20,
     });
@@ -165,12 +169,12 @@ describe('AppInputField', () => {
     ).toBe('filled');
   });
 
-  it('uses white entered text in the non-focused filled state', () => {
+  it('uses primary entered text in the non-focused filled state', () => {
     const inputStyle = StyleSheet.flatten(
       getInput(renderInput({ value: 'entered' })).props.style,
     );
 
-    expect(inputStyle.color).toBe('#FFFFFF');
+    expect(inputStyle.color).toBe(semanticColors.text.primary);
   });
 
   it('uses exact error border, text and empty placeholder treatment', () => {
@@ -178,9 +182,11 @@ describe('AppInputField', () => {
     const surfaceStyle = StyleSheet.flatten(getSurface(tree).props.style);
     const input = getInput(tree);
 
-    expect(surfaceStyle.backgroundColor).toBe('#FF3A5E');
-    expect(StyleSheet.flatten(input.props.style).color).toBe('#FF3A5E');
-    expect(input.props.placeholderTextColor).toBe('#FF3A5E');
+    expect(surfaceStyle.backgroundColor).toBe(semanticColors.text.error);
+    expect(StyleSheet.flatten(input.props.style).color).toBe(
+      semanticColors.text.error,
+    );
+    expect(input.props.placeholderTextColor).toBe(semanticColors.text.error);
   });
 
   it('enforces error > focused > filled > default precedence', () => {
@@ -202,7 +208,7 @@ describe('AppInputField', () => {
     act(() => getInput(tree).props.onFocus());
     expect(tree.root.findAllByType(Svg)).toHaveLength(1);
     expect(StyleSheet.flatten(getInput(tree).props.style).color).toBe(
-      '#FFFFFF',
+      semanticColors.text.primary,
     );
 
     act(() => getInput(tree).props.onBlur());
@@ -217,9 +223,9 @@ describe('AppInputField', () => {
     expect(tree.root.findAllByType(Svg)).toHaveLength(0);
     expect(
       StyleSheet.flatten(getSurface(tree).props.style).backgroundColor,
-    ).toBe('#FF3A5E');
+    ).toBe(semanticColors.text.error);
     expect(StyleSheet.flatten(getInput(tree).props.style).color).toBe(
-      '#FF3A5E',
+      semanticColors.text.error,
     );
   });
 
@@ -357,7 +363,7 @@ describe('AppInputField', () => {
       width: 310,
     });
     expect(surfaceStyle).toMatchObject({
-      backgroundColor: '#292929',
+      backgroundColor: semanticColors.border.strong,
       borderRadius: 4,
       height: 40,
     });
@@ -371,20 +377,20 @@ describe('AppInputField', () => {
     const errorRecipe = resolveInputFieldVisualRecipe('error');
 
     expect(defaultRecipe).toMatchObject({
-      backgroundColor: '#292929',
-      borderColor: '#292929',
-      placeholderColor: '#7D7F84',
+      backgroundColor: semanticColors.background.field,
+      borderColor: semanticColors.border.strong,
+      placeholderColor: semanticColors.text.tertiary,
       usesFocusedGradient: false,
     });
     expect(focusedRecipe).toMatchObject({
-      backgroundColor: '#292929',
-      textColor: '#FFFFFF',
+      backgroundColor: semanticColors.background.field,
+      textColor: semanticColors.text.primary,
       usesFocusedGradient: true,
     });
-    expect(filledRecipe.textColor).toBe('#FFFFFF');
+    expect(filledRecipe.textColor).toBe(semanticColors.text.primary);
     expect(errorRecipe).toMatchObject({
-      borderColor: '#FF3A5E',
-      textColor: '#FF3A5E',
+      borderColor: semanticColors.border.error,
+      textColor: semanticColors.text.error,
       usesFocusedGradient: false,
     });
   });

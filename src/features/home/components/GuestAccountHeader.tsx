@@ -4,7 +4,11 @@ import {
   selectResponsiveValue,
   useResponsive,
 } from '@jujistu/shared/constants/responsive';
-import { fontFamilies, semanticColors } from '@jujistu/shared/theme';
+import {
+  fontFamilies,
+  fontWeights,
+  semanticColors,
+} from '@jujistu/shared/theme';
 import { AppButton } from '@jujistu/ui';
 
 const logo = require('../../../../assets/app/LogoApp.png');
@@ -38,8 +42,8 @@ export function GuestAccountHeader({ onLogin }: IGuestAccountHeaderProps) {
       height: 76,
       horizontalPadding: 20,
       logoSize: 58,
-      titleLineHeight: 22,
-      titleSize: 17,
+      titleLineHeight: 20,
+      titleSize: 15,
     },
     tablet: {
       buttonHeight: 42,
@@ -144,7 +148,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: '#030003',
   },
   leftGroup: {
     flex: 1,
@@ -165,8 +168,8 @@ const styles = StyleSheet.create({
   title: {
     color: semanticColors.text.primary,
     fontFamily: fontFamilies.primary.bold,
+    fontWeight: fontWeights.bold,
     fontSize: 14,
-    fontWeight: '700',
     lineHeight: 18,
     letterSpacing: -0.14,
   },

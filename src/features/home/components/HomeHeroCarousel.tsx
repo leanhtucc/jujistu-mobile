@@ -1,5 +1,5 @@
 import type { IResponsiveMetrics } from '@jujistu/shared/constants/responsive';
-import { primitiveColors } from '@jujistu/shared/theme';
+import { fontFamilies, semanticColors } from '@jujistu/shared/theme';
 import { AppPressable, AppScrim } from '@jujistu/ui';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
@@ -158,7 +158,7 @@ export function HomeHeroCarousel({
     outputRange: ['0%', '100%'],
   });
 
-  // Chỉ báo `onInitialImageSettled` một lần, ở ảnh đầu tiên tải xong hoặc lỗi
+  // Chỉ báo `onInitialImageSettled` một lần, khi ảnh đầu tải xong hoặc lỗi
   const initialSettledRef = useRef(false);
   const handleImageSettled = useCallback(() => {
     if (!initialSettledRef.current) {
@@ -194,7 +194,9 @@ export function HomeHeroCarousel({
         showsVerticalScrollIndicator={false}
         style={[styles.scroll, { width: containerWidth }]}
       >
-        {slides.map(slide => {
+        {slides.map((slide, index) => {
+          // Splash chỉ chờ ảnh đang thấy (ảnh đầu); ảnh sau tải xong trước cũng không được báo
+          const onSettled = index === 0 ? handleImageSettled : undefined;
           return (
             <AppPressable
               key={slide.id}
@@ -207,8 +209,8 @@ export function HomeHeroCarousel({
             >
               <Image
                 fadeDuration={0}
-                onError={handleImageSettled}
-                onLoad={handleImageSettled}
+                onError={onSettled}
+                onLoad={onSettled}
                 resizeMode="cover"
                 source={slide.image}
                 style={[StyleSheet.absoluteFill, styles.cardImage]}
@@ -271,8 +273,8 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     overflow: 'hidden',
     borderWidth: 1,
-    borderColor: primitiveColors.alpha.white10,
-    backgroundColor: primitiveColors.neutral[900],
+    borderColor: semanticColors.border.default,
+    backgroundColor: semanticColors.background.canvas,
     height: 220,
   },
   scroll: {
@@ -282,7 +284,7 @@ const styles = StyleSheet.create({
     height: 220,
     overflow: 'hidden',
     position: 'relative',
-    backgroundColor: primitiveColors.neutral[850],
+    backgroundColor: semanticColors.background.surface,
   },
   cardPressed: {
     opacity: 0.95,
@@ -303,18 +305,18 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: 6,
-    backgroundColor: primitiveColors.red[500],
+    backgroundColor: semanticColors.action.primary,
   },
   tagText: {
-    color: primitiveColors.neutral[0],
+    color: semanticColors.text.primary,
+    fontFamily: fontFamilies.mono.medium,
     fontSize: 10,
-    fontWeight: '800',
     letterSpacing: 0.8,
   },
   titleText: {
-    color: primitiveColors.neutral[0],
+    color: semanticColors.text.primary,
+    fontFamily: fontFamilies.heading.bold,
     fontSize: 18,
-    fontWeight: '700',
     lineHeight: 24,
     letterSpacing: -0.3,
   },
@@ -330,13 +332,13 @@ const styles = StyleSheet.create({
     flex: 1,
     height: 3,
     borderRadius: 2,
-    backgroundColor: 'rgba(255, 255, 255, 0.24)',
+    backgroundColor: semanticColors.border.strong,
     overflow: 'hidden',
   },
   indicatorBar: {
     height: 3,
     borderRadius: 2,
-    backgroundColor: primitiveColors.neutral[0],
+    backgroundColor: semanticColors.text.primary,
   },
   indicatorBarFilled: {
     width: '100%',

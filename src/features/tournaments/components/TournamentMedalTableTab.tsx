@@ -1,4 +1,5 @@
 import { dsTypography, semanticColors } from '@jujistu/shared/theme';
+import { AppMedal, medalForRank } from '@jujistu/ui';
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
@@ -8,7 +9,21 @@ export interface ITournamentMedalTableTabProps {
   readonly rows: readonly IMedalTableRow[];
 }
 
-/** Tab bảng tổng sắp huy chương theo đoàn; top 3 được tô màu nhấn. */
+/** Ô hạng: hạng 1-3 hiện huy chương, còn lại hiện số. */
+function RankCell({ rank }: { readonly rank: number }) {
+  const metal = medalForRank(rank);
+  return (
+    <View style={styles.rankCol}>
+      {metal ? (
+        <AppMedal metal={metal} size={24} />
+      ) : (
+        <Text style={[styles.cell, styles.rankText]}>{rank}</Text>
+      )}
+    </View>
+  );
+}
+
+/** Tab bảng tổng sắp huy chương theo đoàn; hạng 1-3 hiện huy chương thay cho số. */
 export function TournamentMedalTableTab({
   rows,
 }: ITournamentMedalTableTabProps) {
@@ -30,26 +45,13 @@ export function TournamentMedalTableTab({
           style={styles.row}
           testID={`tournament-medal-row-${row.rank}`}
         >
-          <Text
-            style={[
-              styles.cell,
-              styles.rankCol,
-              {
-                color:
-                  row.rank <= 3
-                    ? semanticColors.text.accent
-                    : semanticColors.text.tertiary,
-              },
-            ]}
-          >
-            {row.rank}
-          </Text>
+          <RankCell rank={row.rank} />
           <Text style={[styles.team, styles.teamCol]}>{row.team}</Text>
           <Text
             style={[
               styles.cell,
               styles.numCol,
-              { color: semanticColors.text.accent },
+              { color: semanticColors.text.highlight },
             ]}
           >
             {row.gold}
@@ -91,7 +93,8 @@ const styles = StyleSheet.create({
     fontSize: 14,
   },
   team: { ...dsTypography.bodyStrong, color: semanticColors.text.primary },
-  rankCol: { width: 24 },
+  rankCol: { width: 28 },
+  rankText: { color: semanticColors.text.tertiary },
   teamCol: { flex: 1, minWidth: 0 },
   numCol: { textAlign: 'center', width: 36 },
   totalCol: { textAlign: 'right', width: 40 },

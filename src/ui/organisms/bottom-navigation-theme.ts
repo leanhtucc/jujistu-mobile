@@ -1,6 +1,6 @@
 import {
-  primitiveColors,
   semanticColors,
+  semanticGradients,
   spacing,
   typography,
 } from '@jujistu/shared/theme';
@@ -15,10 +15,8 @@ import {
  * parent phải cung cấp inset phía dưới.
  */
 export const BOTTOM_NAV_THEME = {
-  /** #000000 — màu nền thanh theo Figma chuẩn. */
-  backgroundColor: primitiveColors.neutral[1000],
-  /** 1px rgba(255,255,255,0.10) — đường kẻ phía trên theo Figma. */
-  topBorderColor: semanticColors.border.subtle,
+  backgroundColor: semanticColors.background.canvasDeep,
+  topBorderColor: semanticColors.border.default,
   topBorderWidth: 1,
   /** Padding trên 8px theo hình học Figma (8 + slot 36 + nhãn 18 = thanh cao 62). */
   paddingTop: spacing[4],
@@ -39,22 +37,19 @@ export const BOTTOM_NAV_ICON_SLOT = {
   height: 36,
 } as const;
 
-/**
- * Gradient nhãn tab active theo Figma chuẩn: #A70100 → #FE8B33, từ trái sang phải.
- * Cùng họ gradient thương hiệu với nút primary của AppButton.
- */
+/** Gradient nhãn tab active, từ trái sang phải; cùng màu với các control đang bật. */
 export const BOTTOM_NAV_ACTIVE_LABEL_GRADIENT = {
   id: 'bottom-nav-active-label-gradient',
   x1: '0',
   x2: '1',
   y1: '0',
   y2: '0',
-  colorLeft: '#A70100',
-  colorRight: primitiveColors.orange[500],
+  colorLeft: semanticGradients.action.primary.start,
+  colorRight: semanticGradients.action.primary.end,
 } as const;
 
-/** Màu nhãn tab inactive theo Figma chuẩn: #7D7F84 (neutral.300 / text.tertiary). */
-export const BOTTOM_NAV_INACTIVE_LABEL_COLOR = semanticColors.text.tertiary; // #7D7F84
+/** Màu nhãn tab inactive. */
+export const BOTTOM_NAV_INACTIVE_LABEL_COLOR = semanticColors.text.tertiary;
 
 /**
  * Kiểu chữ nhãn tab theo Figma: Barlow Regular 12/18, letterSpacing 0.

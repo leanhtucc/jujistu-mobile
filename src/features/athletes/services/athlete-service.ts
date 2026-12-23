@@ -154,9 +154,9 @@ export function parseAthleteProfile(value: unknown): {
   const avatar = text(data.avatar_url);
   // Huy chương và đối thủ: tỷ số thắng–thua tính từ số lần gặp, "trailing" khi VĐV đang bị dẫn
   const medalCounts: IAthleteMedalCount[] = [
-    { label: 'HCV', variant: 'accent', count: count(medals.gold) },
-    { label: 'HCB', variant: 'neutral', count: count(medals.silver) },
-    { label: 'HCĐ', variant: 'outline', count: count(medals.bronze) },
+    { label: 'HCV', count: count(medals.gold) },
+    { label: 'HCB', count: count(medals.silver) },
+    { label: 'HCĐ', count: count(medals.bronze) },
   ];
   const rivals: IAthleteRival[] = arr(data.rivals).map(rival => {
     const wins = count(rival.wins);

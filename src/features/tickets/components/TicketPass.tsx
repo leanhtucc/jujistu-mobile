@@ -124,7 +124,7 @@ export function TicketPass({ order }: ITicketPassProps) {
                           styles.seatText,
                           {
                             color: selected
-                              ? primitiveColors.gi[100]
+                              ? semanticColors.background.gi
                               : semanticColors.text.inverse,
                           },
                         ]}
@@ -154,7 +154,7 @@ export function TicketPass({ order }: ITicketPassProps) {
   );
 }
 
-const INK_MUTED = primitiveColors.neutral[550];
+const INK_MUTED = semanticColors.text.inverseMuted;
 
 const styles = StyleSheet.create({
   wrap: { gap: 16 },
@@ -204,7 +204,7 @@ const styles = StyleSheet.create({
   },
   tear: { height: 24 },
   tearLine: {
-    backgroundColor: primitiveColors.alpha.black40,
+    backgroundColor: semanticColors.border.inverse,
     height: 1,
     left: 18,
     opacity: 0.4,
@@ -245,7 +245,7 @@ const styles = StyleSheet.create({
   seats: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 6 },
   seat: {
     alignItems: 'center',
-    borderColor: primitiveColors.alpha.black40,
+    borderColor: semanticColors.border.inverse,
     borderRadius: 4,
     borderWidth: 1,
     height: 32,

@@ -1,4 +1,4 @@
-import { primitiveColors } from '@jujistu/shared/theme';
+import { fontFamilies, semanticColors } from '@jujistu/shared/theme';
 import { AppIcon, AppPressable } from '@jujistu/ui';
 import React from 'react';
 import { Image, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -50,7 +50,7 @@ export function HomeFeaturedVideoSection({
           onPress={onPressAll}
           style={styles.youtubeBadge}
         >
-          <AppIcon color={primitiveColors.red[500]} name="play" size={12} />
+          <AppIcon color={semanticColors.status.live} name="play" size={12} />
           <Text style={styles.youtubeText}>YOUTUBE</Text>
         </AppPressable>
       </View>
@@ -83,7 +83,7 @@ export function HomeFeaturedVideoSection({
               {/* Nút play kiểu kính mờ ở giữa thumbnail */}
               <View style={styles.playButtonCircle}>
                 <AppIcon
-                  color={primitiveColors.neutral[0]}
+                  color={semanticColors.text.primary}
                   name="play"
                   size={18}
                 />
@@ -118,9 +118,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
   },
   headerTitle: {
-    color: primitiveColors.neutral[0],
+    color: semanticColors.text.primary,
+    fontFamily: fontFamilies.heading.extraBold,
     fontSize: 18,
-    fontWeight: '800',
     letterSpacing: -0.3,
   },
   youtubeBadge: {
@@ -129,9 +129,9 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   youtubeText: {
-    color: primitiveColors.neutral[300],
+    color: semanticColors.text.tertiary,
+    fontFamily: fontFamilies.mono.medium,
     fontSize: 10,
-    fontWeight: '700',
     letterSpacing: 1,
   },
   scrollContent: {
@@ -151,9 +151,9 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     overflow: 'hidden',
     position: 'relative',
-    backgroundColor: primitiveColors.neutral[850],
+    backgroundColor: semanticColors.background.surface,
     borderWidth: 1,
-    borderColor: primitiveColors.alpha.white10,
+    borderColor: semanticColors.border.default,
   },
   thumbnailImage: {
     width: '100%',
@@ -165,7 +165,7 @@ const styles = StyleSheet.create({
     right: 0,
     bottom: 0,
     left: 0,
-    backgroundColor: 'rgba(11, 10, 10, 0.35)',
+    backgroundColor: semanticColors.background.glass,
   },
   playButtonCircle: {
     position: 'absolute',
@@ -176,9 +176,9 @@ const styles = StyleSheet.create({
     marginLeft: -22,
     marginTop: -22,
     borderRadius: 22,
-    backgroundColor: 'rgba(255, 255, 255, 0.2)',
+    backgroundColor: semanticColors.background.glass,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.4)',
+    borderColor: semanticColors.border.strong,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -186,14 +186,14 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   videoTitle: {
-    color: primitiveColors.neutral[0],
+    color: semanticColors.text.primary,
+    fontFamily: fontFamilies.body.semiBold,
     fontSize: 14,
-    fontWeight: '600',
     lineHeight: 18,
   },
   videoMeta: {
-    color: primitiveColors.neutral[300],
+    color: semanticColors.text.tertiary,
+    fontFamily: fontFamilies.body.medium,
     fontSize: 11,
-    fontWeight: '500',
   },
 });

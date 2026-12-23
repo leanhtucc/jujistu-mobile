@@ -9,6 +9,8 @@ import {
   resolveAppButtonSizeRecipe,
   resolveAppButtonVisualRecipe,
 } from '../src/ui/atoms/button-theme';
+import { semanticColors } from '../src/shared/theme/semantic/colors';
+import { semanticGradients } from '../src/shared/theme/semantic/gradients';
 import { componentTypography } from '../src/shared/theme/semantic/typography';
 import { opacity } from '../src/shared/theme/tokens/opacity';
 
@@ -79,7 +81,7 @@ describe('AppButton', () => {
     expect(contentStyle.alignItems).toBe('center');
   });
 
-  it('renders the exact enabled primary gradient from red to orange', () => {
+  it('renders the enabled primary button with the action.button gradient', () => {
     const tree = renderButton();
     const recipe = resolveAppButtonVisualRecipe('primary', false);
     const gradient = tree.root.findByType(LinearGradient);
@@ -88,10 +90,10 @@ describe('AppButton', () => {
 
     expect(recipe).toMatchObject({
       backgroundColor: 'transparent',
-      foregroundColor: '#FFFFFF',
+      foregroundColor: semanticColors.text.onAction,
       gradient: {
-        left: '#A70100',
-        right: '#FE8B33',
+        left: semanticGradients.action.button.start,
+        right: semanticGradients.action.button.end,
       },
     });
     expect(gradient.props).toMatchObject({
@@ -102,11 +104,11 @@ describe('AppButton', () => {
     });
     expect(stops[0].props).toMatchObject({
       offset: '0',
-      stopColor: '#A70100',
+      stopColor: semanticGradients.action.button.start,
     });
     expect(stops[1].props).toMatchObject({
       offset: '1',
-      stopColor: '#FE8B33',
+      stopColor: semanticGradients.action.button.end,
     });
     expect(surfaceStyle.backgroundColor).toBe('transparent');
   });
@@ -117,21 +119,29 @@ describe('AppButton', () => {
     const surfaceStyle = StyleSheet.flatten(getSurface(tree).props.style);
 
     expect(recipe).toMatchObject({
-      backgroundColor: '#BA2025',
-      foregroundColor: '#FFFFFF',
+      backgroundColor: semanticColors.text.tertiary,
+      foregroundColor: semanticColors.text.onAction,
       opacity: opacity.disabled,
     });
     expect(recipe.gradient).toBeUndefined();
     expect(tree.root.findAllByType(Svg)).toHaveLength(0);
     expect(surfaceStyle).toMatchObject({
-      backgroundColor: '#BA2025',
+      backgroundColor: semanticColors.text.tertiary,
       opacity: opacity.disabled,
     });
   });
 
   it.each([
-    ['secondaryDark', '#2C2C2C', '#FFFFFF'],
-    ['secondaryLight', '#FFFFFF', '#2C2C2C'],
+    [
+      'secondaryDark',
+      semanticColors.background.surfaceElevated,
+      semanticColors.text.primary,
+    ],
+    [
+      'secondaryLight',
+      semanticColors.text.primary,
+      semanticColors.text.inverse,
+    ],
   ] as const)(
     'renders the %s visual recipe',
     (variant, backgroundColor, foregroundColor) => {
@@ -188,7 +198,7 @@ describe('AppButton', () => {
       resolveAppButtonVisualRecipe('primary', false, 'outline'),
     ).toMatchObject({
       backgroundColor: 'transparent',
-      borderColor: '#FE8B33',
+      borderColor: semanticColors.border.accent,
       borderWidth: 1,
     });
     expect(
@@ -196,7 +206,7 @@ describe('AppButton', () => {
     ).toBe('transparent');
     expect(
       resolveAppButtonVisualRecipe('primary', false, 'soft').backgroundColor,
-    ).toBe('#222222');
+    ).toBe(semanticColors.background.surfaceSubtle);
     expect(
       resolveAppButtonVisualRecipe('primary', false, 'filled', true).opacity,
     ).toBe(0.8);
