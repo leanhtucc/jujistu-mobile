@@ -21,7 +21,7 @@ Chúng tôi chỉ thu thập các dữ liệu cá nhân tối thiểu cần thi�
 
 1. **Thông tin đăng ký / đăng nhập:** Địa chỉ email, tên hiển thị (Nickname/Họ tên).
    - _Ảnh đại diện (tùy chọn):_ Chỉ nhận ảnh người dùng tự chọn, không đọc các ảnh khác trong máy. Ảnh được lưu trên Cloudinary, dịch vụ lưu trữ ảnh có máy chủ ở nước ngoài, kèm mã tài khoản; không gửi họ tên, email hay số điện thoại cho Cloudinary. Ai có đường dẫn ảnh đều xem được ảnh. Bấm "Xóa ảnh" sẽ gỡ ảnh khỏi hồ sơ; để xóa hẳn file ảnh, gửi yêu cầu tới `support@jujistu.vn`.
-2. **Dữ liệu hoạt động trong ứng dụng:** Lịch sử hoàn thành nhiệm vụ, số dư xu thưởng (Xu tích lũy), vé tham dự giải đấu đã mua.
+2. **Dữ liệu hoạt động trong ứng dụng:** Lịch sử hoàn thành nhiệm vụ, số dư xu thưởng (Xu tích lũy), quà đã đổi bằng xu (món quà, số xu, mã đổi quà, thời điểm nhận), vé tham dự giải đấu đã mua.
 3. **Quyền truy cập thiết bị (Mobile Permissions):**
    - _Vị trí (Location - Khi sử dụng):_ Chỉ xin cấp quyền khi người dùng tra cứu địa điểm thi đấu hoặc đặt vé xem giải trực tiếp. Không theo dõi vị trí chạy nền (background).
    - _Thông báo (Notifications - Android 13 trở lên):_ Chỉ xin quyền khi người dùng bấm theo dõi một giải đấu. Khi đó, Firebase Cloud Messaging (Google) nhận mã định danh cài đặt của ứng dụng và danh sách giải đấu được theo dõi, không nhận họ tên, email hay số điện thoại. Bỏ theo dõi được bất kỳ lúc nào ở trang giải đấu hoặc trong mục Thông báo.
@@ -33,6 +33,7 @@ Chúng tôi chỉ thu thập các dữ liệu cá nhân tối thiểu cần thi�
 - Xác thực tài khoản người dùng và duy trì phiên đăng nhập an toàn.
 - Cung cấp dịch vụ đặt vé tham dự giải đấu Jujitsu và mua sắm trang phục/phụ kiện võ thuật.
 - Quản lý tính năng chuỗi nhiệm vụ đăng nhập và trả thưởng xu.
+- Trao quà đổi bằng xu: ban tổ chức xem họ tên, email và mã đổi quà để đối chiếu người nhận. Xu không đổi được thành tiền. Nếu người dùng nhắn ban tổ chức qua Facebook hoặc TikTok, các nền tảng này xử lý tin nhắn theo chính sách riêng của họ.
 - Hỗ trợ giải quyết thắc mắc, khiếu nại của người dùng.
 
 ---

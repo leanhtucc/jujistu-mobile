@@ -22,6 +22,8 @@ export const MAIN_ROUTES = {
   ATHLETES: 'Athletes',
   ATHLETE_JOURNEY: 'AthleteJourney',
   MISSIONS: 'Missions',
+  REWARDS: 'Rewards',
+  REDEMPTIONS: 'Redemptions',
   TICKETS: 'Tickets',
   MY_TICKETS: 'MyTickets',
   VIDEOS: 'Videos',

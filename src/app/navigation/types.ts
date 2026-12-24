@@ -30,6 +30,8 @@ export type TMainStackParamList = {
     athleteId?: string;
   };
   [MAIN_ROUTES.MISSIONS]: undefined;
+  [MAIN_ROUTES.REWARDS]: undefined;
+  [MAIN_ROUTES.REDEMPTIONS]: undefined;
   [MAIN_ROUTES.TICKETS]: {
     /** Buổi chọn sẵn khi mở từ thẻ vé ở Trang chủ. */
     sessionId?: number;

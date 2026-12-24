@@ -28,6 +28,8 @@ import {
 } from '@jujistu/features/athletes';
 import {
   MissionScreen,
+  RedemptionsScreen,
+  RewardsScreen,
   useWallet,
   type TMissionAction,
 } from '@jujistu/features/missions';
@@ -278,6 +280,7 @@ function MainNavigationContent({
             mainNavigation.navigate(MAIN_ROUTES.VIDEOS);
           }
         }}
+        onOpenRewards={() => mainNavigation.navigate(MAIN_ROUTES.REWARDS)}
         signedIn={signedIn}
       />
     ),
@@ -577,10 +580,29 @@ export function MainNavigator({ onLogin, onReady, user }: IMainNavigatorProps) {
                   : MAIN_ROUTES.VIDEOS,
               )
             }
+            onOpenRewards={() => navigation.navigate(MAIN_ROUTES.REWARDS)}
             signedIn={!!user}
           />
         )}
       </Stack.Screen>
+      {/* Chỉ có khi đã đăng nhập; đăng xuất thì hai màn này tự bị gỡ */}
+      {user ? (
+        <Stack.Screen name={MAIN_ROUTES.REWARDS}>
+          {({ navigation }) => (
+            <RewardsScreen
+              onBack={() => navigation.goBack()}
+              onOpenHistory={() => navigation.navigate(MAIN_ROUTES.REDEMPTIONS)}
+            />
+          )}
+        </Stack.Screen>
+      ) : null}
+      {user ? (
+        <Stack.Screen name={MAIN_ROUTES.REDEMPTIONS}>
+          {({ navigation }) => (
+            <RedemptionsScreen onBack={() => navigation.goBack()} />
+          )}
+        </Stack.Screen>
+      ) : null}
       <Stack.Screen name={MAIN_ROUTES.TICKETS}>
         {({ navigation, route }) => (
           <SignInGate

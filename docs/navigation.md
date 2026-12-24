@@ -38,6 +38,8 @@ RootNavigator (NavigationContainer)
     │         + NotificationCenter sheet; owns the wallet balance)
     ├── Profile           (signed-in only, opened from the greeting in the Home header)
     ├── Shop, Tournaments, Athletes, Missions      (stack copies with a back button)
+    ├── Rewards           (signed-in only, opened from the coin balance on Missions)
+    ├── Redemptions       (signed-in only, gift codes; opens after a redemption)
     ├── TournamentDetail  { tournamentId, initialTab? }
     ├── AthleteJourney    { athleteId? }
     ├── Tickets           { sessionId? }

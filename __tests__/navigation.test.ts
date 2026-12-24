@@ -48,6 +48,8 @@ describe('navigation contract', () => {
       'Athletes',
       'AthleteJourney',
       'Missions',
+      'Rewards',
+      'Redemptions',
       'Tickets',
       'MyTickets',
       'Videos',
