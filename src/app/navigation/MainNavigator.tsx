@@ -13,6 +13,7 @@ import {
   VideoPlayerScreen,
 } from '@jujistu/features/videos';
 import {
+  hasPendingShopOrder,
   ShopCheckoutScreen,
   ShopOrderDetailScreen,
   ShopOrdersScreen,
@@ -41,6 +42,7 @@ import {
   type TNotificationTarget,
 } from '@jujistu/features/notifications';
 import {
+  hasPendingTicketOrder,
   TicketPurchaseScreen,
   MyTicketsScreen,
   useTicketHighlights,
@@ -63,6 +65,15 @@ import { AUTH_ROUTES, MAIN_ROUTES, ROOT_ROUTES } from './routes';
 import type { TMainStackParamList, TRootStackParamList } from './types';
 
 const Stack = createNativeStackNavigator<TMainStackParamList>();
+
+/** Màn Hồ sơ hỏi trước khi xóa tài khoản: còn đơn hàng hoặc đơn vé chờ thanh toán không. */
+async function hasPendingOrder(): Promise<boolean> {
+  const pending = await Promise.all([
+    hasPendingShopOrder(),
+    hasPendingTicketOrder(),
+  ]);
+  return pending.includes(true);
+}
 
 export interface IMainNavigatorProps {
   /** Ghi đè hành động đăng nhập; mặc định mở stack Auth ở màn Login. */
@@ -414,7 +425,11 @@ export function MainNavigator({ onLogin, onReady, user }: IMainNavigatorProps) {
       {user ? (
         <Stack.Screen name={MAIN_ROUTES.PROFILE}>
           {({ navigation }) => (
-            <ProfileScreen user={user} goBack={() => navigation.goBack()} />
+            <ProfileScreen
+              goBack={() => navigation.goBack()}
+              hasPendingOrder={hasPendingOrder}
+              user={user}
+            />
           )}
         </Stack.Screen>
       ) : null}

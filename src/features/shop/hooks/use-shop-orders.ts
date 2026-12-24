@@ -27,6 +27,15 @@ export const shopOrderKeys = {
   detail: (code: string) => ['shop', 'orders', 'detail', code] as const,
 };
 
+/**
+ * Hỏi server xem fan còn đơn hàng chờ thanh toán không (màn Hồ sơ dùng trước khi xoá tài khoản).
+ * Chỉ xem 20 đơn mới nhất: đơn chờ tự huỷ sau 15 phút nên luôn nằm ở đầu danh sách.
+ */
+export async function hasPendingShopOrder(): Promise<boolean> {
+  const page = await listOrdersApi(1);
+  return page.items.some(order => order.status === 'PENDING_PAYMENT');
+}
+
 export interface IUseShopOrdersResult {
   readonly orders: readonly IOrder[];
   readonly isLoading: boolean;

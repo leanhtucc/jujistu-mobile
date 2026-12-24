@@ -1,5 +1,5 @@
 import { ProfileScreen } from '@jujistu/features/auth';
-import { AppButton, AppInputField } from '@jujistu/ui';
+import { AppButton, AppConfirmSheet, AppInputField } from '@jujistu/ui';
 import {
   notifyManager,
   QueryClient,
@@ -12,16 +12,19 @@ import ReactTestRenderer, { act } from 'react-test-renderer';
 
 import { authQueryKeys } from '../src/features/auth/hooks/auth-query-keys';
 import {
+  deleteAccountApi,
   updateProfileApi,
   uploadAvatarApi,
 } from '../src/features/auth/services/auth-service';
 import type { IUserProfile } from '../src/features/auth/types/auth.types';
 
 jest.mock('../src/features/auth/services/auth-service', () => ({
+  deleteAccountApi: jest.fn(),
   updateProfileApi: jest.fn(),
   uploadAvatarApi: jest.fn(),
 }));
 
+const mockedDelete = deleteAccountApi as jest.Mock;
 const mockedUpdate = updateProfileApi as jest.Mock;
 const mockedUpload = uploadAvatarApi as jest.Mock;
 const mockedPicker = launchImageLibrary as jest.Mock;
@@ -50,12 +53,17 @@ function renderProfile(user: IUserProfile = USER) {
     },
   });
   const goBack = jest.fn();
+  const hasPendingOrder = jest.fn().mockResolvedValue(false);
   let tree!: ReactTestRenderer.ReactTestRenderer;
   act(() => {
     tree = ReactTestRenderer.create(
       <QueryClientProvider client={queryClient}>
         <SafeAreaProvider initialMetrics={SAFE_AREA_METRICS}>
-          <ProfileScreen goBack={goBack} user={user} />
+          <ProfileScreen
+            goBack={goBack}
+            hasPendingOrder={hasPendingOrder}
+            user={user}
+          />
         </SafeAreaProvider>
       </QueryClientProvider>,
     );
@@ -72,14 +80,17 @@ function renderProfile(user: IUserProfile = USER) {
       .find(node => node.props.accessibilityLabel === label)!;
   const press = (label: string) =>
     act(async () => button(label).props.onPress());
+  const confirmSheet = () => tree.root.findByType(AppConfirmSheet).props;
   const saveButton = () => button('Lưu hồ sơ');
   const save = () => press('Lưu hồ sơ');
   const hasText = (text: string) =>
     tree.root.findAll(node => node.props.children === text).length > 0;
   return {
     button,
+    confirmSheet,
     fieldValue,
     goBack,
+    hasPendingOrder,
     hasText,
     press,
     queryClient,
@@ -91,6 +102,7 @@ function renderProfile(user: IUserProfile = USER) {
 
 describe('ProfileScreen', () => {
   beforeEach(() => {
+    mockedDelete.mockReset().mockResolvedValue(undefined);
     mockedUpdate.mockReset();
     mockedUpload.mockReset();
     mockedPicker.mockReset();
@@ -98,6 +110,39 @@ describe('ProfileScreen', () => {
 
   afterEach(() => {
     jest.useRealTimers();
+  });
+
+  it('xóa tài khoản phải qua bảng xác nhận; bấm Hủy thì không gọi API', async () => {
+    const screen = renderProfile();
+    screen.queryClient.setQueryData(authQueryKeys.currentUser(), USER);
+
+    await screen.press('Xóa tài khoản');
+    expect(screen.confirmSheet().visible).toBe(true);
+    act(() => screen.confirmSheet().onCancel());
+    expect(screen.confirmSheet().visible).toBe(false);
+    expect(mockedDelete).not.toHaveBeenCalled();
+
+    await screen.press('Xóa tài khoản');
+    await act(async () => screen.confirmSheet().onConfirm());
+    expect(mockedDelete).toHaveBeenCalledTimes(1);
+    expect(
+      screen.queryClient.getQueryData(authQueryKeys.currentUser()),
+    ).toBeNull();
+  });
+
+  it('còn đơn chờ thanh toán thì không xóa và nói rõ lý do', async () => {
+    const screen = renderProfile();
+    screen.hasPendingOrder.mockResolvedValueOnce(true);
+
+    await screen.press('Xóa tài khoản');
+    await act(async () => screen.confirmSheet().onConfirm());
+
+    expect(mockedDelete).not.toHaveBeenCalled();
+    expect(
+      screen.hasText(
+        'Bạn còn đơn chờ thanh toán. Hãy thanh toán hoặc hủy đơn trước khi xóa tài khoản',
+      ),
+    ).toBe(true);
   });
 
   it('chỉ gửi trường đã đổi, ghi user mới vào cache, ở lại màn và báo thành công', async () => {

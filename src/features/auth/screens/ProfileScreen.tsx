@@ -2,6 +2,7 @@ import { dsTypography, semanticColors } from '@jujistu/shared/theme';
 import {
   AppAvatar,
   AppButton,
+  AppConfirmSheet,
   AppHeader,
   AppInputField,
   AppToast,
@@ -19,6 +20,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { PHONE_ERROR_MESSAGE, PHONE_PATTERN } from '../data/auth-validation';
+import { useDeleteAccount } from '../hooks/use-delete-account';
 import { useUpdateAvatar } from '../hooks/use-update-avatar';
 import { useUpdateProfile } from '../hooks/use-update-profile';
 import type { IUserProfile } from '../types/auth.types';
@@ -31,10 +33,16 @@ const TOAST_MS = 2400;
 export interface IProfileScreenProps {
   readonly user: IUserProfile;
   readonly goBack: () => void;
+  /** Còn đơn hàng hoặc đơn vé chờ thanh toán không; còn thì chưa cho xóa tài khoản. */
+  readonly hasPendingOrder: () => Promise<boolean>;
 }
 
 /** Màn hồ sơ cá nhân, mở khi bấm vào tên ở header Home. */
-export function ProfileScreen({ user, goBack }: IProfileScreenProps) {
+export function ProfileScreen({
+  user,
+  goBack,
+  hasPendingOrder,
+}: IProfileScreenProps) {
   const insets = useSafeAreaInsets();
   const savedPhone = user.phone ?? '';
 
@@ -54,14 +62,22 @@ export function ProfileScreen({ user, goBack }: IProfileScreenProps) {
   } = useUpdateProfile();
   const errorMessage = validationError ?? error?.message;
 
-  // Ảnh lưu riêng, ngay khi chọn; hai việc lưu khóa lẫn nhau để không ghi đè kết quả của nhau
+  // Ảnh lưu riêng, ngay khi chọn; lưu hồ sơ, lưu ảnh và xóa tài khoản khóa lẫn nhau
   const {
     changeAvatar,
     removeAvatar,
     isSubmitting: isSavingAvatar,
     error: avatarError,
   } = useUpdateAvatar();
-  const isSubmitting = isSavingProfile || isSavingAvatar;
+
+  // Bảng hỏi lại trước khi xóa; xóa xong user về null nên màn này tự bị gỡ
+  const [confirmDeleteVisible, setConfirmDeleteVisible] = useState(false);
+  const {
+    deleteAccount,
+    isSubmitting: isDeleting,
+    error: deleteError,
+  } = useDeleteAccount(hasPendingOrder);
+  const isSubmitting = isSavingProfile || isSavingAvatar || isDeleting;
 
   // Giá trị đã làm sạch: bỏ khoảng trắng thừa, dùng để so sánh và gửi đi
   const nextName = fullName.trim();
@@ -121,6 +137,16 @@ export function ProfileScreen({ user, goBack }: IProfileScreenProps) {
       setSavedMessage('Cập nhật hồ sơ thành công');
     } catch {
       // Lỗi đã nằm trong state của hook, màn hình đọc qua `error`
+    }
+  };
+
+  // Bấm xác nhận xóa: đóng bảng hỏi rồi gọi API
+  const handleDelete = async () => {
+    setConfirmDeleteVisible(false);
+    try {
+      await deleteAccount();
+    } catch {
+      // Lỗi đã nằm trong state của hook, màn hình đọc qua `deleteError`
     }
   };
 
@@ -239,8 +265,36 @@ export function ProfileScreen({ user, goBack }: IProfileScreenProps) {
             onPress={handleSubmit}
             size="md"
           />
+
+          <AppButton
+            accessibilityLabel="Xóa tài khoản"
+            disabled={isSubmitting}
+            label="Xóa tài khoản"
+            loading={isDeleting}
+            onPress={() => {
+              Keyboard.dismiss();
+              setSavedMessage(null);
+              setConfirmDeleteVisible(true);
+            }}
+            size="md"
+            variant="secondaryDark"
+          />
+          {deleteError ? (
+            <Text accessibilityLiveRegion="polite" style={styles.error}>
+              {deleteError.message}
+            </Text>
+          ) : null}
         </ScrollView>
       </KeyboardAvoidingView>
+
+      <AppConfirmSheet
+        confirmLabel="Xóa tài khoản"
+        message="Hồ sơ, danh sách theo dõi và số dư Xu sẽ bị xóa, không lấy lại được. Vé và đơn hàng đã thanh toán được giữ để đối soát."
+        onCancel={() => setConfirmDeleteVisible(false)}
+        onConfirm={handleDelete}
+        title="Xóa tài khoản?"
+        visible={confirmDeleteVisible}
+      />
 
       {/* Nổi đè lên header, không chặn thao tác bấm nút quay lại bên dưới */}
       {savedMessage ? (

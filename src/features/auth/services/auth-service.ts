@@ -1,7 +1,6 @@
 /**
- * Gọi identity API cho auth: refresh, /me, ảnh đại diện, logout, login, register.
+ * Gọi identity API cho auth: refresh, /me, ảnh đại diện, xoá tài khoản, logout, login, register.
  * Hook (use-login, use-register, ...) -> auth-service (file này) -> apiRequest.
- * Chưa có xoá tài khoản vì backend chưa có route.
  */
 import {
   apiRequest,
@@ -73,15 +72,9 @@ export async function logoutApi(
   });
 }
 
-/**
- * Xoá tài khoản (Luật 91/2025/QH15 Điều 14, NĐ 356/2025 Điều 5) cần route backend cho fan
- * nhưng chưa có. Ném lỗi rõ ràng thay vì báo thành công giả.
- */
-export async function deleteAccountApi(): Promise<{
-  success: boolean;
-  message: string;
-}> {
-  throw new Error('Account deletion is not available on the backend yet.');
+/** Xoá hẳn tài khoản đang đăng nhập (DELETE /me); backend trả 204, không khôi phục được. */
+export async function deleteAccountApi(): Promise<void> {
+  await apiRequest<void>(AUTH_API_PATHS.me, { method: 'DELETE' });
 }
 
 /** Đăng nhập email + mật khẩu; chỉ trả token, hồ sơ lấy bằng {@link getCurrentUserApi} sau khi đã lưu token. */

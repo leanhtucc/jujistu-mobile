@@ -12,6 +12,12 @@ import type { ITicketOrder } from '../types/ticket.types';
 import { ticketErrorMessage } from './ticket-error-message';
 import { ticketKeys } from './use-ticket-offer';
 
+/** Hỏi server xem fan còn đơn vé chờ thanh toán không (màn Hồ sơ dùng trước khi xoá tài khoản). */
+export async function hasPendingTicketOrder(): Promise<boolean> {
+  const orders = await listTicketOrdersApi();
+  return orders.some(order => order.status === 'PENDING_PAYMENT');
+}
+
 export interface IUseTicketOrdersResult {
   /** Đơn chờ thanh toán; server chỉ cho mỗi fan một đơn. */
   readonly pending: ITicketOrder | null;

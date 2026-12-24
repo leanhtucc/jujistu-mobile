@@ -1,3 +1,4 @@
+export { hasPendingShopOrder } from './hooks/use-shop-orders';
 export { ShopCheckoutScreen } from './screens/ShopCheckoutScreen';
 export type { IShopCheckoutScreenProps } from './screens/ShopCheckoutScreen';
 export { ShopScreen } from './screens/ShopScreen';
