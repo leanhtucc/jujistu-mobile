@@ -13,16 +13,16 @@ import {
   listenToPush,
   requestPushPermission,
 } from '../services/push-messaging';
-import {
-  loadFollowedEventIds,
-  saveFollowedEventIds,
-  syncEventSubscriptions,
-} from '../services/push-subscriptions';
+import { syncEventSubscriptions } from '../services/push-subscriptions';
 import type { TNotificationTarget } from '../types/notification.types';
+import { useAccountIds } from './use-account-ids';
 
 export interface IUsePushNotificationsOptions {
-  /** Khách không có nút bỏ theo dõi nên đăng xuất thì huỷ đăng ký, đăng nhập lại thì đăng ký lại. */
-  readonly signedIn: boolean;
+  /**
+   * Tài khoản đang đăng nhập, null là khách. Khách không có nút bỏ theo dõi nên đăng xuất thì
+   * huỷ đăng ký; đăng nhập lại thì đăng ký các giải tài khoản đó theo dõi.
+   */
+  readonly userId: string | null;
   /** Các giải còn có thể có tin; `undefined` khi danh sách giải chưa tải xong. */
   readonly eventIds: readonly string[] | undefined;
   readonly onReceived: () => void;
@@ -44,20 +44,18 @@ export interface IPushNotifications {
 
 /** Theo dõi giải và nhận thông báo đẩy của ban tổ chức. */
 export function usePushNotifications({
-  signedIn,
+  userId,
   eventIds,
   onReceived,
   onOpen,
 }: IUsePushNotificationsOptions): IPushNotifications {
   const isSupported = isPushSupported();
   // null khi chưa đọc xong từ máy: chưa được đăng ký hay huỷ gì
-  const [followedIds, setFollowedIds] = useState<readonly string[] | null>(
-    null,
-  );
+  const [followedIds, saveFollowed] = useAccountIds('followedEventIds', userId);
   const [isGranted, setIsGranted] = useState<boolean | null>(null);
   const [isDenied, setIsDenied] = useState(false);
 
-  // Đọc giải đang theo dõi một lần; quyền thì đọc lại mỗi khi quay về app vì có thể vừa đổi trong Cài đặt
+  // Đọc lại quyền mỗi khi quay về app vì có thể vừa đổi trong Cài đặt
   useEffect(() => {
     if (!isSupported) {
       return undefined;
@@ -69,9 +67,6 @@ export function usePushNotifications({
           if (mounted) setIsGranted(granted);
         })
         .catch(() => undefined);
-    loadFollowedEventIds().then(ids => {
-      if (mounted) setFollowedIds(ids);
-    });
     checkPermission();
     const subscription = AppState.addEventListener('change', state => {
       if (state === 'active') checkPermission();
@@ -91,12 +86,12 @@ export function usePushNotifications({
     if (isGranted === null) {
       return;
     }
-    if (!isGranted || !signedIn) {
+    if (!isGranted || userId === null) {
       syncEventSubscriptions([]);
     } else if (topicKey !== undefined) {
       syncEventSubscriptions(topicKey ? topicKey.split(',') : []);
     }
-  }, [isGranted, signedIn, topicKey]);
+  }, [isGranted, topicKey, userId]);
 
   // Listener gắn một lần, đọc callback mới nhất qua ref để không bỏ lỡ thông báo khi render lại
   const callbacks = useRef({ onReceived, onOpen });
@@ -114,11 +109,6 @@ export function usePushNotifications({
       }),
     [],
   );
-
-  const saveFollowed = (ids: readonly string[]) => {
-    setFollowedIds(ids);
-    saveFollowedEventIds(ids);
-  };
 
   const isFollowing = (eventId: string) =>
     followedIds?.includes(eventId) ?? false;

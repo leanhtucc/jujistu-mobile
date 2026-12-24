@@ -362,7 +362,10 @@ export function MainNavigator({ onLogin, onReady, user }: IMainNavigatorProps) {
   // Đặt ở đây vì chuông (màn tab) và nút theo dõi (màn chi tiết giải) dùng chung một trạng thái.
   // Chuông chỉ có ở header của người đã đăng nhập nên khách không cần tải thông báo;
   // bấm thông báo đẩy đi cùng đường điều hướng với bấm trong trung tâm thông báo
-  const notifications = useNotifications(!!user, handleNotificationTarget);
+  const notifications = useNotifications(
+    user?.id ?? null,
+    handleNotificationTarget,
+  );
   const { push } = notifications;
 
   return (

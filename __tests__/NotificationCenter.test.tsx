@@ -63,13 +63,13 @@ const flush = () =>
 const mounted: ReactTestRenderer.ReactTestRenderer[] = [];
 
 /** Dựng hook cùng NotificationCenter như MainNavigator. */
-async function mount(enabled = true, onNavigate = jest.fn()) {
+async function mount(userId: string | null = 'u1', onNavigate = jest.fn()) {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false, gcTime: Infinity } },
   });
   const result = {} as { current: IUseNotificationsResult };
-  function Harness() {
-    const notifications = useNotifications(enabled);
+  function Harness({ account }: { readonly account: string | null }) {
+    const notifications = useNotifications(account);
     result.current = notifications;
     return (
       <NotificationCenter
@@ -87,15 +87,16 @@ async function mount(enabled = true, onNavigate = jest.fn()) {
       />
     );
   }
+  const element = (account: string | null) => (
+    <QueryClientProvider client={client}>
+      <SafeAreaProvider initialMetrics={metrics}>
+        <Harness account={account} />
+      </SafeAreaProvider>
+    </QueryClientProvider>
+  );
   let tree!: ReactTestRenderer.ReactTestRenderer;
   act(() => {
-    tree = ReactTestRenderer.create(
-      <QueryClientProvider client={client}>
-        <SafeAreaProvider initialMetrics={metrics}>
-          <Harness />
-        </SafeAreaProvider>
-      </QueryClientProvider>,
-    );
+    tree = ReactTestRenderer.create(element(userId));
   });
   mounted.push(tree);
   await flush();
@@ -107,7 +108,11 @@ async function mount(enabled = true, onNavigate = jest.fn()) {
         .findAllByProps({ accessibilityLabel: label })[0]
         .props.onPress(),
     );
-  return { has, onNavigate, press, result, tree };
+  const switchTo = async (account: string | null) => {
+    act(() => tree.update(element(account)));
+    await flush();
+  };
+  return { has, onNavigate, press, result, switchTo, tree };
 }
 
 beforeAll(() => notifyManager.setScheduler(fn => fn()));
@@ -284,8 +289,30 @@ describe('notification centre', () => {
     });
   });
 
+  it('keeps read and removed news apart for each account', async () => {
+    serve({
+      [TOURNAMENT_API_PATHS.events]: [EVENTS[0]],
+      [TOURNAMENT_API_PATHS.announcements('41')]: [NEW, OLD],
+    });
+    const { press, result, switchTo } = await mount('u1');
+    act(() => result.current.open());
+    await flush();
+    press('Xóa tất cả');
+    press('Xóa');
+    act(() => result.current.close());
+    expect(result.current.items).toEqual([]);
+
+    await switchTo(null);
+    await switchTo('u2');
+    expect(result.current.items).toHaveLength(2);
+    expect(result.current.hasUnread).toBe(true);
+
+    await switchTo('u1');
+    expect(result.current.items).toEqual([]);
+  });
+
   it('does not call the API for a guest', async () => {
-    const { result } = await mount(false);
+    const { result } = await mount(null);
     expect(mockApi).not.toHaveBeenCalled();
     expect(result.current.hasUnread).toBe(false);
   });

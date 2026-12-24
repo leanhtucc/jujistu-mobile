@@ -1,15 +1,12 @@
 /**
  * Hook xoá thông báo khỏi trung tâm thông báo, có hoàn tác.
- * Luồng: useNotifications -> useNotificationRemoval (file này) -> notification-id-storage.
+ * Luồng: useNotifications -> useNotificationRemoval (file này) -> useAccountIds.
  * Tin là của chung nên "xoá" chỉ ẩn trên máy này; server và người khác không bị ảnh hưởng (ADR-0023).
  */
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 
 import { addIds } from '../data/notification-selectors';
-import {
-  loadHiddenIds,
-  saveHiddenIds,
-} from '../services/notification-id-storage';
+import { useAccountIds } from './use-account-ids';
 
 export interface INotificationRemoval {
   /** Id các tin đã xoá; null khi chưa đọc xong từ máy. */
@@ -22,26 +19,12 @@ export interface INotificationRemoval {
   readonly clearUndo: () => void;
 }
 
-/** Danh sách tin đã xoá trên máy và thao tác xoá, hoàn tác. */
-export function useNotificationRemoval(): INotificationRemoval {
-  const [hiddenIds, setHiddenIds] = useState<readonly string[] | null>(null);
+/** Danh sách tin tài khoản này đã xoá trên máy và thao tác xoá, hoàn tác. */
+export function useNotificationRemoval(
+  userId: string | null,
+): INotificationRemoval {
+  const [hiddenIds, save] = useAccountIds('hiddenIds', userId);
   const [lastRemoved, setLastRemoved] = useState<readonly string[]>([]);
-
-  // Đọc id đã xoá một lần khi hook mount
-  useEffect(() => {
-    let mounted = true;
-    loadHiddenIds().then(ids => {
-      if (mounted) setHiddenIds(ids);
-    });
-    return () => {
-      mounted = false;
-    };
-  }, []);
-
-  const save = (ids: readonly string[]) => {
-    setHiddenIds(ids);
-    saveHiddenIds(ids);
-  };
 
   return {
     hiddenIds,

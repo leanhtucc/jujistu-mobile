@@ -1,34 +1,11 @@
 /**
- * Giải người dùng theo dõi và giải đã đăng ký topic, lưu trên máy (ADR-0024).
+ * Giải đã đăng ký topic trên máy này (ADR-0024). Topic thuộc về máy, không thuộc tài khoản nên lưu chung.
  * FCM không cho app hỏi lại đã đăng ký topic nào nên phải tự nhớ để còn huỷ.
  */
-import AsyncStorage from '@react-native-async-storage/async-storage';
-
+import { loadIds, saveIds } from './notification-id-storage';
 import { subscribeToEvent, unsubscribeFromEvent } from './push-messaging';
 
 const EVENTS_KEY = 'notifications.pushEventIds';
-const FOLLOWED_KEY = 'notifications.pushSelectedEventIds';
-
-async function loadIds(key: string): Promise<readonly string[]> {
-  try {
-    const value: unknown = JSON.parse(
-      (await AsyncStorage.getItem(key)) ?? '[]',
-    );
-    return Array.isArray(value) ? value.map(String) : [];
-  } catch {
-    return [];
-  }
-}
-
-const saveIds = (key: string, ids: readonly string[]) =>
-  AsyncStorage.setItem(key, JSON.stringify(ids)).catch(() => undefined);
-
-/** Các giải người dùng theo dõi; mặc định là không có giải nào. */
-export const loadFollowedEventIds = () => loadIds(FOLLOWED_KEY);
-
-/** Lưu các giải người dùng theo dõi; lỗi ghi bị bỏ qua, lần mở sau người dùng chọn lại. */
-export const saveFollowedEventIds = (ids: readonly string[]) =>
-  saveIds(FOLLOWED_KEY, ids);
 
 /** Chạy `action` cho từng id, trả về các id bị lỗi. */
 async function collectFailures(
