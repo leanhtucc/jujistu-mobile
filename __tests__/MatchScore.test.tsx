@@ -7,6 +7,7 @@ import { io } from 'socket.io-client';
 
 import { TournamentScheduleTab } from '../src/features/tournaments/components/TournamentScheduleTab';
 import { useMatchScore } from '../src/features/tournaments/hooks/use-match-score';
+import { useTournamentSchedule } from '../src/features/tournaments/hooks/use-tournaments';
 import { MatchScoreScreen } from '../src/features/tournaments/screens/MatchScoreScreen';
 import {
   parseMatchScore,
@@ -14,6 +15,7 @@ import {
 } from '../src/features/tournaments/services/match-score-service';
 import { parseSchedule } from '../src/features/tournaments/services/tournament-service';
 import { ScreenActiveProvider } from '../src/shared/hooks/use-screen-active';
+import { createQueryClient } from '../src/shared/services/api/query-client';
 
 jest.mock('socket.io-client', () => ({ io: jest.fn() }));
 
@@ -102,9 +104,13 @@ describe('parseMatchScore', () => {
     const score = parseMatchScore({
       ...wire('t1'),
       status: 'finished',
-      result: { winCorner: 'BLUE', resultType: 'DECISION' },
+      result: { winCorner: 'BLUE', resultType: 'KO', finishRound: 1 },
     });
-    expect(score.result).toEqual({ winCorner: 'BLUE' });
+    expect(score.result).toEqual({
+      winCorner: 'BLUE',
+      resultType: 'KO',
+      finishRound: 1,
+    });
     expect(score.rounds[0].judges[0].red.win).toBe(10);
   });
 
@@ -333,6 +339,90 @@ describe('useMatchScore', () => {
   });
 });
 
+describe('useTournamentSchedule', () => {
+  const originalFetch = globalThis.fetch;
+  let fighting: number;
+  let shown: number | undefined;
+  let tree: ReactTestRenderer.ReactTestRenderer;
+
+  // Lịch server trả tại thời điểm hỏi: chỉ trận `fighting` đang đấu
+  const answer = () => ({
+    days: [
+      {
+        date: '2026-12-25',
+        slots: [
+          {
+            name: 'Sàn 1',
+            matches: [491, 492].map(id => ({
+              id,
+              time: '08:10',
+              status: id === fighting ? 'FIGHTING' : 'FINISHED',
+            })),
+          },
+        ],
+      },
+    ],
+  });
+  function Probe() {
+    shown = useTournamentSchedule('42', true)
+      ?.entriesByDay.flat()
+      .find(entry => entry.status === 'now')?.match?.id;
+    return null;
+  }
+  const client = createQueryClient();
+  const element = (active: boolean) => (
+    <QueryClientProvider client={client}>
+      <ScreenActiveProvider value={active}>
+        <Probe />
+      </ScreenActiveProvider>
+    </QueryClientProvider>
+  );
+  const wait = (ms: number) =>
+    act(async () => {
+      await jest.advanceTimersByTimeAsync(ms);
+    });
+
+  beforeEach(() => {
+    jest.useFakeTimers();
+    fighting = 491;
+    globalThis.fetch = jest.fn(async () => ({
+      ok: true,
+      status: 200,
+      headers: { get: () => 'application/json' },
+      json: async () => answer(),
+    })) as unknown as typeof fetch;
+  });
+  afterEach(() => {
+    act(() => tree.unmount());
+    client.clear();
+    globalThis.fetch = originalFetch;
+    jest.useRealTimers();
+  });
+
+  it('moves to the next fighting match while the screen stays open', async () => {
+    act(() => {
+      tree = ReactTestRenderer.create(element(true));
+    });
+    await wait(100);
+    expect(shown).toBe(491);
+
+    fighting = 492;
+    await wait(5_100);
+    expect(shown).toBe(492);
+  });
+
+  it('stops asking while the screen is covered', async () => {
+    act(() => {
+      tree = ReactTestRenderer.create(element(true));
+    });
+    await wait(100);
+    act(() => tree.update(element(false)));
+    const calls = (globalThis.fetch as jest.Mock).mock.calls.length;
+    await wait(30_000);
+    expect(globalThis.fetch).toHaveBeenCalledTimes(calls);
+  });
+});
+
 // Lịch có một trận đang đấu và một trận chưa đấu
 const schedule = parseSchedule({
   days: [
@@ -487,7 +577,8 @@ describe('MatchScoreScreen', () => {
       ...wire('t2'),
       rounds: [
         { round: 1, judges: [judge('J1', 10, 9), judge('J2', 10, 8)] },
-        { round: 2, judges: [judge('J1', 9, 10), judge('J2', 0, 0, false)] },
+        // Phiếu không nộp vẫn mang điểm nháp 10, không được cộng vào tổng
+        { round: 2, judges: [judge('J1', 9, 10), judge('J2', 10, 10, false)] },
       ],
     });
     expect(shownText()).not.toContain('Trận chưa bắt đầu');
@@ -501,10 +592,41 @@ describe('MatchScoreScreen', () => {
       ...wire('t1'),
       status: 'finished',
       rounds: [{ round: 1, judges: [judge('J1', 10, 7)] }],
-      result: { winCorner: 'BLUE' },
+      result: { winCorner: 'BLUE', resultType: 'TKO', finishRound: 2 },
     });
+    const stamps = (corner: string) =>
+      tree.root.findAllByProps({ testID: `match-score-winner-${corner}` })
+        .length;
+    expect(stamps('XANH')).toBeGreaterThan(0);
+    expect(stamps('ĐỎ')).toBe(0);
     // Tên lấy từ server khi trận đã mở, không phải tên trên lịch
-    expect(shownText()).toContain('Thắng: Bình');
+    expect(shownText()).toContain('Bình');
+    expect(shownText()).toContain('TKO · Hiệp 2');
+  });
+
+  it('shows technical points and deductions of each judge and in the total', () => {
+    const red = { tech: 4, win: 10, pen: 0, fin: 0 };
+    const blue = { tech: 1, win: 8, pen: 2, fin: 0 };
+    open({
+      ...wire('t1'),
+      rounds: [1, 2].map(round => ({
+        round,
+        judges: [{ judge: 'J1', approved: true, red, blue }],
+      })),
+    });
+    expect(shownText()).toContain('4 0 10 J1 8 2 1');
+    expect(shownText()).toContain('20 TỔNG ĐIỂM 16 8 Tech 2 0 Điểm trừ 4');
+  });
+
+  it('does not show 0 – 0 for a match that ended before any round was approved', () => {
+    open({
+      ...wire('t1'),
+      status: 'finished',
+      rounds: [],
+      result: { winCorner: 'RED', resultType: 'KO', finishRound: 1 },
+    });
+    expect([total('ĐỎ'), total('XANH')]).toEqual(['–', '–']);
+    expect(shownText()).toContain('trước khi có hiệp nào được duyệt điểm');
   });
 
   it('keeps the score and says it is reconnecting after losing the network', () => {

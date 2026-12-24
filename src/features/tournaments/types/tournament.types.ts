@@ -125,6 +125,15 @@ export interface IMatchCornerInfo {
   readonly club: string;
 }
 
+/** Kết quả bàn trọng tài chốt. */
+export interface IMatchResult {
+  readonly winCorner: TMatchCorner;
+  /** Cách thắng (`KO`, `TKO`, `SUBMISSION`, `DECISION`, `WALKOVER`); rỗng khi bàn không ghi. */
+  readonly resultType: string;
+  /** Hiệp kết thúc trận, null khi bàn không ghi. */
+  readonly finishRound: number | null;
+}
+
 /** Trọn bảng điểm một trận; mỗi lần server gửi là thay cả bản đang hiện. */
 export interface IMatchScore {
   readonly matchId: number;
@@ -138,7 +147,7 @@ export interface IMatchScore {
   } | null;
   readonly rounds: readonly IRoundScore[];
   /** Null khi chưa chốt. Người thắng lấy ở đây, không suy từ tổng điểm. */
-  readonly result: { readonly winCorner: TMatchCorner } | null;
+  readonly result: IMatchResult | null;
   /** Mốc đổi gần nhất (ISO), null khi chưa có điểm. */
   readonly updatedAt: string | null;
 }

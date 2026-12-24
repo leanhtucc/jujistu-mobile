@@ -536,31 +536,38 @@ export function MainNavigator({ onLogin, onReady, user }: IMainNavigatorProps) {
             onLogin={handleStackLogin}
             signedIn={!!user}
           >
-            <TournamentDetailScreen
-              initialTab={route.params.initialTab}
-              onBack={() => navigation.goBack()}
-              onPressAthlete={athleteId =>
-                navigation.navigate(MAIN_ROUTES.ATHLETE_JOURNEY, { athleteId })
-              }
-              onPressMatch={matchId =>
-                navigation.navigate(MAIN_ROUTES.MATCH_SCORE, {
-                  matchId,
-                  tournamentId: route.params.tournamentId,
-                })
-              }
-              onPressWatch={() => navigation.navigate(MAIN_ROUTES.VIDEOS)}
-              follow={
-                push.isSupported
-                  ? {
-                      isFollowing: push.isFollowing(route.params.tournamentId),
-                      isBlocked: push.isBlocked,
-                      onToggle: () =>
-                        push.toggleFollow(route.params.tournamentId),
-                    }
-                  : undefined
-              }
-              tournamentId={route.params.tournamentId}
-            />
+            <ActiveWhenFocused>
+              {/* màn khác che thì ngừng hỏi lại lịch */}
+              <TournamentDetailScreen
+                initialTab={route.params.initialTab}
+                onBack={() => navigation.goBack()}
+                onPressAthlete={athleteId =>
+                  navigation.navigate(MAIN_ROUTES.ATHLETE_JOURNEY, {
+                    athleteId,
+                  })
+                }
+                onPressMatch={matchId =>
+                  navigation.navigate(MAIN_ROUTES.MATCH_SCORE, {
+                    matchId,
+                    tournamentId: route.params.tournamentId,
+                  })
+                }
+                onPressWatch={() => navigation.navigate(MAIN_ROUTES.VIDEOS)}
+                follow={
+                  push.isSupported
+                    ? {
+                        isFollowing: push.isFollowing(
+                          route.params.tournamentId,
+                        ),
+                        isBlocked: push.isBlocked,
+                        onToggle: () =>
+                          push.toggleFollow(route.params.tournamentId),
+                      }
+                    : undefined
+                }
+                tournamentId={route.params.tournamentId}
+              />
+            </ActiveWhenFocused>
           </SignInGate>
         )}
       </Stack.Screen>

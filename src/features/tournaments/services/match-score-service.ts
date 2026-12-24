@@ -69,7 +69,7 @@ export function parseMatchScore(value: unknown): IMatchScore {
   }
 
   const match = data.match ? record(data.match) : null;
-  const { winCorner } = record(data.result);
+  const { winCorner, resultType, finishRound } = record(data.result);
   return {
     matchId: data.matchId,
     status,
@@ -88,7 +88,14 @@ export function parseMatchScore(value: unknown): IMatchScore {
         blue: parseCorner(judge.blue),
       })),
     })),
-    result: winCorner === 'RED' || winCorner === 'BLUE' ? { winCorner } : null,
+    result:
+      winCorner === 'RED' || winCorner === 'BLUE'
+        ? {
+            winCorner,
+            resultType: text(resultType),
+            finishRound: typeof finishRound === 'number' ? finishRound : null,
+          }
+        : null,
     updatedAt: text(data.updatedAt) || null,
   };
 }

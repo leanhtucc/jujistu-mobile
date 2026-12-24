@@ -20,7 +20,10 @@ MatchScoreScreen -> useMatchScore -> match-score-service -> scoring service (HTT
 - **Live score:** `useMatchScore` keeps the newest score and connects only while the
   screen is visible and the app is in the foreground. The server drops a viewer when the
   connection is lost, so `watchMatchScore` asks to watch again on every `connect`. The
-  winner comes from `result`, never from the totals.
+  winner comes from `result`, never from the totals. Sheets with `approved: false` still
+  carry draft points, so totals leave them out.
+- **Schedule and results** have no socket: they are fetched again every 5 seconds while
+  the detail or score screen is visible (`useLiveRefresh` in `hooks/use-tournaments.ts`).
 - **Server data:** the list, schedule, results and medal table come from
   `/public/events`. The detail screen shows only the tabs the server has data for.
   Static tournaments in `data/` remain for tests.
