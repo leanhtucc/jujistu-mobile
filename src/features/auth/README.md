@@ -44,6 +44,8 @@ leaves the auth stack.
 - Registration has no OTP step (the identity API has none): register, then sign in with the same
   credentials. Sign-out is the logout button in the Home header; the cache is cleared with
   `clearAuthCache` (sets the user to null) because removing the query leaves mounted observers stale.
+  It also removes every other cached query, so the next account on the same phone never sees the
+  previous one's coins, cart, orders, tickets or address.
 - The avatar goes straight to Cloudinary with a signature from the identity API and is saved as
   soon as it is picked; the access token is never sent there (ADR-0027).
 - Account deletion starts from the button at the end of `ProfileScreen` and cannot be undone. The app

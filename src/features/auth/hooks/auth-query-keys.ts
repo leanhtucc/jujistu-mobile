@@ -12,12 +12,19 @@ export const authQueryKeys = {
 };
 
 /**
- * Xoá phiên khỏi cache bằng cách set currentUser về null thay vì remove query.
- * Query bị remove sẽ để các observer đang mount (và app shell) vẫn giữ user cũ.
+ * Xoá phiên khỏi cache khi đăng xuất, xoá tài khoản hoặc hết phiên.
+ * - currentUser được set về null thay vì remove: query bị remove sẽ để các observer đang mount
+ *   (và app shell) vẫn giữ user cũ.
+ * - Mọi query khác bị remove, để người đăng nhập sau trên cùng máy không thấy Xu, giỏ hàng, đơn, vé,
+ *   địa chỉ của người trước. Không lọc riêng dữ liệu cá nhân vì query mới dễ bị quên; dữ liệu công khai
+ *   chỉ phải tải lại một lần.
  */
 export function clearAuthCache(queryClient: QueryClient): void {
   queryClient.setQueryData<IUserProfile | null>(
     authQueryKeys.currentUser(),
     null,
   );
+  queryClient.removeQueries({
+    predicate: query => query.queryKey[0] !== authQueryKeys.all[0],
+  });
 }

@@ -15,6 +15,8 @@ import {
 import { useLogout } from '../src/features/auth/hooks/use-logout';
 import { useLogin } from '../src/features/auth/hooks/use-login';
 import * as authService from '../src/features/auth/services/auth-service';
+import { useWallet } from '../src/features/missions/hooks/use-wallet';
+import { getWalletApi } from '../src/features/missions/services/mission-service';
 import { tokenManager } from '@jujistu/shared/services/api';
 import { createQueryClient } from '@jujistu/shared/services/api/query-client';
 import {
@@ -30,6 +32,10 @@ jest.mock('../src/features/auth/services/auth-service', () => ({
   loginApi: jest.fn(),
   getCurrentUserApi: jest.fn(),
   logoutApi: jest.fn(),
+}));
+
+jest.mock('../src/features/missions/services/mission-service', () => ({
+  getWalletApi: jest.fn(),
 }));
 
 jest.mock('@jujistu/shared/services/api', () => {
@@ -199,6 +205,42 @@ describe('Auth Feature Hooks', () => {
 
       expect(tokenManager.clearTokens).toHaveBeenCalled();
       expect(queryClient.getQueryData(authQueryKeys.currentUser())).toBeNull();
+    });
+
+    it('does not show the previous account coins to the next account', async () => {
+      (getWalletApi as jest.Mock)
+        .mockResolvedValueOnce({ balance: 495 })
+        .mockResolvedValueOnce({ balance: 0 });
+      const { queryClient, Wrapper } = createTestWrapper();
+      // Như app thật: dữ liệu còn mới thì không tự tải lại
+      queryClient.setDefaultOptions({ queries: { staleTime: Infinity } });
+      queryClient.setQueryData(authQueryKeys.currentUser(), { id: 'u-1' });
+
+      let logout!: () => Promise<void>;
+      let coins!: number;
+      // Giống MainNavigator: ví luôn mount, chỉ bật khi đã đăng nhập
+      function TestComponent() {
+        logout = useLogout().logout;
+        const { user } = useCurrentUser({ enabled: false });
+        coins = useWallet(!!user).coins;
+        return null;
+      }
+      await act(async () => {
+        ReactTestRenderer.create(
+          <Wrapper>
+            <TestComponent />
+          </Wrapper>,
+        );
+      });
+      expect(coins).toBe(495);
+
+      await act(async () => logout());
+      await act(async () => {
+        queryClient.setQueryData(authQueryKeys.currentUser(), { id: 'u-2' });
+      });
+
+      expect(getWalletApi).toHaveBeenCalledTimes(2);
+      expect(coins).toBe(0);
     });
   });
 
