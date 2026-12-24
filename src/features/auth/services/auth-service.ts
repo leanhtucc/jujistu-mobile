@@ -14,6 +14,7 @@ import type {
   ILoginCredentials,
   IRegisterPayload,
   ITokenResponse,
+  IUpdateProfilePayload,
   IUserProfile,
 } from '../types/auth.types';
 import { parseTokenData, parseUserProfile } from './auth-api.types';
@@ -50,6 +51,7 @@ export async function getCurrentUserApi(
   });
 
   return parseUserProfile(response);
+  // lấy ra : email, full_name, phone, id, status (nếu có) và đổi full_name thành displayName
 }
 
 /** Thu hồi phiên đăng nhập hiện tại trên server. */
@@ -82,8 +84,8 @@ export async function loginApi(
     method: 'POST',
     body: { email: credentials.email, password: credentials.password },
     headers: {
-      [SKIP_ACCESS_TOKEN_HEADER]: 'true',
-      [SKIP_UNAUTHORIZED_HANDLER_HEADER]: 'true',
+      [SKIP_ACCESS_TOKEN_HEADER]: 'true', // tắt gắn header
+      [SKIP_UNAUTHORIZED_HANDLER_HEADER]: 'true', // không cần gọi handler 401 vì login không có token
     },
     signal: options?.signal,
   });
@@ -111,5 +113,20 @@ export async function registerApi(
     signal: options?.signal,
   });
 
+  return parseUserProfile(response);
+}
+
+/** Sửa hồ sơ người dùng đang đăng nhập (PATCH /me); backend trả về hồ sơ mới. */
+export async function updateProfileApi(
+  payload: IUpdateProfilePayload,
+): Promise<IUserProfile> {
+  const response = await apiRequest<unknown>(AUTH_API_PATHS.me, {
+    method: 'PATCH',
+    // Trường undefined bị JSON.stringify bỏ đi nên backend chỉ nhận trường đã đổi
+    body: {
+      full_name: payload.displayName,
+      phone: payload.phone,
+    },
+  });
   return parseUserProfile(response);
 }

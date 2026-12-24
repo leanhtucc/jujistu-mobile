@@ -43,9 +43,7 @@ export function AppButton({
     <Pressable
       accessibilityLabel={accessibilityLabel}
       accessibilityRole="button"
-      accessibilityState={
-        loading ? { busy: true, disabled: true } : { disabled }
-      }
+      accessibilityState={{ busy: loading, disabled: unavailable }}
       disabled={unavailable}
       onPress={unavailable ? undefined : onPress}
       style={containerStyle}

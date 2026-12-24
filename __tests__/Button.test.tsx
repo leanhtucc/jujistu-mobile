@@ -238,8 +238,15 @@ describe('AppButton', () => {
     const disabled = getControl(renderButton({ disabled: true }));
 
     expect(enabled.props.accessibilityRole).toBe('button');
-    expect(enabled.props.accessibilityState).toEqual({ disabled: false });
-    expect(disabled.props.accessibilityState).toEqual({ disabled: true });
+    // `busy: false` phải có mặt: thiếu key thì Android giữ nhãn "busy" cũ sau khi hết loading
+    expect(enabled.props.accessibilityState).toEqual({
+      busy: false,
+      disabled: false,
+    });
+    expect(disabled.props.accessibilityState).toEqual({
+      busy: false,
+      disabled: true,
+    });
   });
 
   it('forwards only a supplied accessibilityLabel', () => {

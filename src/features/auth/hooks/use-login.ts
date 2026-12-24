@@ -27,6 +27,7 @@ export function useLogin(): IUseLoginResult {
       try {
         return await signIn(credentials, queryClient);
       } catch (error) {
+        // lỗi thì bên toAuthError đọc mã vd 401 thành "Email hoặc mật khẩu không đúng" để màn hình hiển thị
         throw toAuthError(error);
       }
     },

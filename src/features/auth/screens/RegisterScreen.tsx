@@ -24,6 +24,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AuthHero } from '../components/AuthHero';
 import { PrivacyPolicySheet } from '../components/PrivacyPolicySheet';
+import { PHONE_ERROR_MESSAGE, PHONE_PATTERN } from '../data/auth-validation';
 import { useRegister } from '../hooks/use-register';
 
 type TRegisterScreenProps = {
@@ -31,8 +32,6 @@ type TRegisterScreenProps = {
 };
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-// Cùng quy tắc với register DTO của identity API
-const PHONE_PATTERN = /^\+?[0-9]{8,15}$/;
 const PASSWORD_MIN = 8;
 // API giới hạn mật khẩu 72 byte (bcrypt) nên đếm byte chứ không đếm ký tự
 const PASSWORD_MAX_BYTES = 72;
@@ -57,7 +56,7 @@ function validate(fields: {
     return 'Định dạng email không đúng. Vui lòng kiểm tra lại';
   }
   if (fields.phone && !PHONE_PATTERN.test(fields.phone)) {
-    return 'Số điện thoại không hợp lệ (8–15 chữ số)';
+    return PHONE_ERROR_MESSAGE;
   }
   if (fields.password.length < PASSWORD_MIN) {
     return `Mật khẩu cần ít nhất ${PASSWORD_MIN} ký tự`;
