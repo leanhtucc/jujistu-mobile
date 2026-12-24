@@ -11,6 +11,7 @@ import {
   disciplineFilters,
   filterAthletes,
   pickSpotlight,
+  putPhotosFirst,
 } from '../data/athlete-selectors';
 import { listAthletesApi } from '../services/athlete-service';
 import type {
@@ -68,9 +69,9 @@ export function useAthleteList(): IUseAthleteListResult {
   const [activeDiscipline, setActiveDiscipline] =
     useState<TAthleteDisciplineFilter>(ALL_DISCIPLINES);
 
-  // Danh sách sau lọc và VĐV nổi bật (tính trên toàn bộ danh sách, không theo bộ lọc)
+  // Danh sách sau lọc (VĐV có ảnh đứng trước) và VĐV nổi bật (tính trên toàn bộ danh sách, không theo bộ lọc)
   const athletes = useMemo(
-    () => filterAthletes(all ?? [], query, activeDiscipline),
+    () => putPhotosFirst(filterAthletes(all ?? [], query, activeDiscipline)),
     [all, query, activeDiscipline],
   );
   const spotlight = useMemo(() => pickSpotlight(all ?? []), [all]);

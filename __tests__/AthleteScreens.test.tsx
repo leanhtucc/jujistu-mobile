@@ -17,12 +17,14 @@ import { Image } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import ReactTestRenderer, { act } from 'react-test-renderer';
 
+import { AthleteListRow } from '../src/features/athletes/components/AthleteListRow';
 import {
   disciplineFilters,
   filterAthletes,
   filterCareer,
   normalizeSearchText,
   pickSpotlight,
+  putPhotosFirst,
 } from '../src/features/athletes/data/athlete-selectors';
 import * as athleteService from '../src/features/athletes/services/athlete-service';
 
@@ -176,6 +178,18 @@ describe('athlete mapping and selectors', () => {
     expect(pickSpotlight(LIST)?.id).toBe('7');
   });
 
+  it('puts athletes with a photo first and keeps the order inside each group', () => {
+    const [first, second] = LIST;
+    const list = [
+      { ...first, id: 'a' },
+      { ...second, id: 'b', avatarUrl: 'https://example.test/b.jpg' },
+      { ...first, id: 'c' },
+      { ...second, id: 'd', avatarUrl: 'https://example.test/d.jpg' },
+    ];
+    expect(putPhotosFirst(list).map(a => a.id)).toEqual(['b', 'd', 'a', 'c']);
+    expect(putPhotosFirst([])).toEqual([]);
+  });
+
   it('maps the profile without belt or photo and groups the career by year', () => {
     const { profile } = parseAthleteProfile(PROFILE_WIRE);
     expect(profile.belt).toBeUndefined();
@@ -220,6 +234,17 @@ describe('AthleteListScreen', () => {
       tree.root.findByProps({ testID: 'athlete-row-7' }).props.onPress();
     });
     expect(onSelect).toHaveBeenCalledWith('7');
+  });
+
+  it('lists athletes with a photo before the others', async () => {
+    service.listAthletesApi.mockResolvedValue([
+      LIST[0],
+      { ...LIST[1], avatarUrl: 'https://example.test/nam.jpg' },
+    ]);
+    await render(<AthleteListScreen />);
+    expect(
+      tree.root.findAllByType(AthleteListRow).map(row => row.props.athlete.id),
+    ).toEqual(['8', '7']);
   });
 
   it('raises a notice instead of navigating for athletes without a profile', async () => {

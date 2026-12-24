@@ -39,6 +39,16 @@ export function filterAthletes(
   });
 }
 
+/** Đưa VĐV có ảnh lên trước; trong mỗi nhóm giữ nguyên thứ tự tên của server. */
+export function putPhotosFirst(
+  athletes: readonly IAthleteSummary[],
+): readonly IAthleteSummary[] {
+  return [
+    ...athletes.filter(athlete => athlete.avatarUrl),
+    ...athletes.filter(athlete => !athlete.avatarUrl),
+  ];
+}
+
 /** 'Tất cả' theo sau là mọi nội dung thi có VĐV tham gia, xếp theo bảng chữ cái. */
 export function disciplineFilters(
   athletes: readonly IAthleteSummary[],
