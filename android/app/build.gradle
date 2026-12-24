@@ -114,6 +114,9 @@ dependencies {
     // Version react-native do React Native Gradle Plugin đặt, không ghi ở đây
     implementation("com.facebook.react:react-android")
 
+    // react-native-image-picker cần activity 1.9+ khi minSdk < 30 để mở trình chọn ảnh hệ thống trên máy cũ (ADR-0027)
+    implementation("androidx.activity:activity:1.9.3")
+
     if (hermesEnabled.toBoolean()) {
         implementation("com.facebook.react:hermes-android")
     } else {

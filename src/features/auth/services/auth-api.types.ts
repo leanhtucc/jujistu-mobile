@@ -20,8 +20,16 @@ export type TUserProfileDataDto = {
   email: string;
   full_name: string;
   phone: string | null;
+  /** POST /auth/register không trả trường này. */
+  avatar_url?: string | null;
   status?: string;
 };
+
+/** Chữ ký upload ảnh đã parse: nơi gửi và các trường phải gửi kèm file. */
+export interface IAvatarUploadTarget {
+  readonly uploadUrl: string;
+  readonly fields: Readonly<Record<string, string>>;
+}
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -62,5 +70,34 @@ export function parseUserProfile(value: unknown): IUserProfile {
     email: requireString(value, 'email', 'user profile'),
     displayName: requireString(value, 'full_name', 'user profile'),
     phone: typeof value.phone === 'string' ? value.phone : null,
+    avatarUrl:
+      typeof value.avatar_url === 'string' && value.avatar_url
+        ? value.avatar_url
+        : null,
   };
+}
+
+/** Parse response xin chữ ký upload; mọi trường trừ `upload_url`, `max_bytes` được gửi nguyên cho Cloudinary. */
+export function parseAvatarUploadTarget(value: unknown): IAvatarUploadTarget {
+  if (!isRecord(value)) {
+    throw new Error('Malformed avatar signature: expected an object.');
+  }
+  requireString(value, 'signature', 'avatar signature');
+
+  return {
+    uploadUrl: requireString(value, 'upload_url', 'avatar signature'),
+    fields: Object.fromEntries(
+      Object.entries(value)
+        .filter(([key]) => key !== 'upload_url' && key !== 'max_bytes')
+        .map(([key, field]) => [key, String(field)]),
+    ),
+  };
+}
+
+/** Lấy link ảnh (`secure_url`) từ response upload của Cloudinary. */
+export function parseUploadedImageUrl(value: unknown): string {
+  if (!isRecord(value)) {
+    throw new Error('Malformed upload response: expected an object.');
+  }
+  return requireString(value, 'secure_url', 'upload response');
 }

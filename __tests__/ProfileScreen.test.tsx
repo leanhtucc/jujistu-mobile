@@ -6,17 +6,25 @@ import {
   QueryClientProvider,
 } from '@tanstack/react-query';
 import React from 'react';
+import { launchImageLibrary } from 'react-native-image-picker';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import ReactTestRenderer, { act } from 'react-test-renderer';
 
 import { authQueryKeys } from '../src/features/auth/hooks/auth-query-keys';
-import { updateProfileApi } from '../src/features/auth/services/auth-service';
+import {
+  updateProfileApi,
+  uploadAvatarApi,
+} from '../src/features/auth/services/auth-service';
+import type { IUserProfile } from '../src/features/auth/types/auth.types';
 
 jest.mock('../src/features/auth/services/auth-service', () => ({
   updateProfileApi: jest.fn(),
+  uploadAvatarApi: jest.fn(),
 }));
 
 const mockedUpdate = updateProfileApi as jest.Mock;
+const mockedUpload = uploadAvatarApi as jest.Mock;
+const mockedPicker = launchImageLibrary as jest.Mock;
 const USER = {
   id: 'us_1',
   email: 'user@gmail.com',
@@ -33,7 +41,7 @@ beforeAll(() => {
   notifyManager.setScheduler(fn => fn());
 });
 
-function renderProfile() {
+function renderProfile(user: IUserProfile = USER) {
   const queryClient = new QueryClient({
     // gcTime vô hạn: không để bộ hẹn giờ dọn cache giữ Jest không thoát được
     defaultOptions: {
@@ -47,7 +55,7 @@ function renderProfile() {
     tree = ReactTestRenderer.create(
       <QueryClientProvider client={queryClient}>
         <SafeAreaProvider initialMetrics={SAFE_AREA_METRICS}>
-          <ProfileScreen goBack={goBack} user={USER} />
+          <ProfileScreen goBack={goBack} user={user} />
         </SafeAreaProvider>
       </QueryClientProvider>,
     );
@@ -58,16 +66,34 @@ function renderProfile() {
     });
   const fieldValue = (index: 0 | 1) =>
     tree.root.findAllByType(AppInputField)[index].props.value;
-  const saveButton = () => tree.root.findByType(AppButton);
-  const save = () => act(async () => saveButton().props.onPress());
+  const button = (label: string) =>
+    tree.root
+      .findAllByType(AppButton)
+      .find(node => node.props.accessibilityLabel === label)!;
+  const press = (label: string) =>
+    act(async () => button(label).props.onPress());
+  const saveButton = () => button('Lưu hồ sơ');
+  const save = () => press('Lưu hồ sơ');
   const hasText = (text: string) =>
     tree.root.findAll(node => node.props.children === text).length > 0;
-  return { fieldValue, goBack, hasText, queryClient, save, saveButton, type };
+  return {
+    button,
+    fieldValue,
+    goBack,
+    hasText,
+    press,
+    queryClient,
+    save,
+    saveButton,
+    type,
+  };
 }
 
 describe('ProfileScreen', () => {
   beforeEach(() => {
     mockedUpdate.mockReset();
+    mockedUpload.mockReset();
+    mockedPicker.mockReset();
   });
 
   afterEach(() => {
@@ -152,5 +178,83 @@ describe('ProfileScreen', () => {
 
     screen.type(0, 'Nguyễn Văn C');
     expect(screen.hasText(message)).toBe(false);
+  });
+
+  describe('ảnh đại diện', () => {
+    const PHOTO = 'https://cdn.test/a.jpg';
+    const ASSET = {
+      uri: 'file:///cache/a.jpg',
+      type: 'image/jpeg',
+      fileName: 'a.jpg',
+    };
+
+    it('chọn ảnh thì upload, lưu luôn, giữ chữ đang gõ và báo Lưu ảnh thành công', async () => {
+      jest.useFakeTimers();
+      const updated = { ...USER, avatarUrl: PHOTO };
+      mockedPicker.mockResolvedValueOnce({ assets: [ASSET] });
+      mockedUpload.mockResolvedValueOnce(PHOTO);
+      mockedUpdate.mockResolvedValueOnce(updated);
+      const screen = renderProfile();
+      screen.type(0, 'Tên đang gõ');
+
+      await screen.press('Đổi ảnh đại diện');
+
+      expect(mockedUpload).toHaveBeenCalledWith({
+        uri: ASSET.uri,
+        type: ASSET.type,
+        name: ASSET.fileName,
+      });
+      expect(mockedUpdate).toHaveBeenCalledWith({ avatarUrl: PHOTO });
+      expect(
+        screen.queryClient.getQueryData(authQueryKeys.currentUser()),
+      ).toEqual(updated);
+      expect(screen.hasText('Lưu ảnh thành công')).toBe(true);
+      expect(screen.fieldValue(0)).toBe('Tên đang gõ');
+    });
+
+    it('hủy chọn ảnh thì không gọi API, không báo gì', async () => {
+      mockedPicker.mockResolvedValueOnce({ didCancel: true });
+      const screen = renderProfile();
+
+      await screen.press('Đổi ảnh đại diện');
+
+      expect(mockedUpload).not.toHaveBeenCalled();
+      expect(mockedUpdate).not.toHaveBeenCalled();
+      expect(screen.hasText('Lưu ảnh thành công')).toBe(false);
+      expect(
+        screen.queryClient.getQueryData(authQueryKeys.currentUser()),
+      ).toBeUndefined();
+    });
+
+    it.each([
+      ['trình chọn ảnh lỗi', { errorCode: 'others' }, undefined],
+      ['upload lỗi', { assets: [ASSET] }, new Error('Request failed')],
+    ])(
+      '%s thì hiện câu lỗi, không lưu hồ sơ',
+      async (_name, picked, failure) => {
+        mockedPicker.mockResolvedValueOnce(picked);
+        if (failure) mockedUpload.mockRejectedValueOnce(failure);
+        const screen = renderProfile();
+
+        await screen.press('Đổi ảnh đại diện');
+
+        expect(screen.hasText('Không thể lưu ảnh. Vui lòng thử lại')).toBe(
+          true,
+        );
+        expect(mockedUpdate).not.toHaveBeenCalled();
+      },
+    );
+
+    it('nút Xóa ảnh chỉ có khi đã có ảnh, bấm thì gửi null', async () => {
+      jest.useFakeTimers();
+      expect(renderProfile().button('Xóa ảnh đại diện')).toBeUndefined();
+
+      mockedUpdate.mockResolvedValueOnce({ ...USER, avatarUrl: null });
+      const screen = renderProfile({ ...USER, avatarUrl: PHOTO });
+      await screen.press('Xóa ảnh đại diện');
+
+      expect(mockedUpdate).toHaveBeenCalledWith({ avatarUrl: null });
+      expect(screen.hasText('Xóa ảnh thành công')).toBe(true);
+    });
   });
 });

@@ -26,6 +26,7 @@ export function makeUser(overrides: Partial<IUserProfile> = {}): IUserProfile {
     email: 'athlete@jujistu.app',
     displayName: 'Jujitsu Athlete',
     phone: null,
+    avatarUrl: null,
     ...overrides,
   };
 }
@@ -87,6 +88,7 @@ export function makeUserDto(
     email: user.email,
     full_name: user.displayName,
     phone: user.phone ?? null,
+    avatar_url: user.avatarUrl ?? null,
     status: 'ACTIVE',
   };
 }

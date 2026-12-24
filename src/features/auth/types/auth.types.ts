@@ -43,4 +43,13 @@ export interface ITokenResponse {
 export interface IUpdateProfilePayload {
   readonly displayName?: string;
   readonly phone?: string;
+  /** Link ảnh vừa upload; null là xóa ảnh. */
+  readonly avatarUrl?: string | null;
+}
+
+/** File ảnh trên máy, đúng dạng FormData của React Native cần để gửi file. */
+export interface IAvatarImage {
+  readonly uri: string;
+  readonly type: string;
+  readonly name: string;
 }
