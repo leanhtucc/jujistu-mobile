@@ -618,6 +618,13 @@ describe('MatchScoreScreen', () => {
     expect(shownText()).toContain('20 TỔNG ĐIỂM 16 8 Tech 2 0 Điểm trừ 4');
   });
 
+  it('shows the category name of the schedule, not the one saved with the score', () => {
+    const score = wire('t1');
+    open({ ...score, match: { ...score.match, category: 'Tên cũ' } });
+    expect(shownText()).toContain('Tứ kết · Thử Nam');
+    expect(shownText()).not.toContain('Tên cũ');
+  });
+
   it('does not show 0 – 0 for a match that ended before any round was approved', () => {
     open({
       ...wire('t1'),
