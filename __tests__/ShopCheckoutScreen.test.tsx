@@ -20,6 +20,7 @@ jest.mock('../src/features/shop/services/shop-service', () => ({
   startCheckoutApi: jest.fn(),
   getOrderApi: jest.fn(),
   cancelOrderApi: jest.fn(),
+  listOrdersApi: jest.fn(),
 }));
 
 jest.setTimeout(20000);
@@ -72,6 +73,23 @@ async function renderScreen() {
 
 const has = (testID: string) => tree.root.findAllByProps({ testID }).length > 0;
 
+const orderPage = (...items: ReturnType<typeof order>[]) => ({
+  items,
+  total: items.length,
+  page: 1,
+  limit: 1,
+});
+
+const lastDelivery = {
+  full_name: 'Bình',
+  phone: '0987654321',
+  address: '5 Hàng Bài',
+  note: 'Gọi trước',
+};
+
+const field = (label: string): string =>
+  tree.root.findByProps({ accessibilityLabel: label }).props.value;
+
 function fillAddress(value = '12 Lý Thường Kiệt') {
   act(() => {
     tree.root
@@ -113,6 +131,7 @@ beforeEach(() => {
   );
   service.createOrderApi.mockResolvedValue(order('PENDING_PAYMENT'));
   service.startCheckoutApi.mockResolvedValue('<html>sepay</html>');
+  service.listOrdersApi.mockResolvedValue(orderPage());
 });
 
 afterEach(() => {
@@ -120,6 +139,60 @@ afterEach(() => {
 });
 
 describe('ShopCheckoutScreen', () => {
+  it('fills the form from the last order, but not its note', async () => {
+    service.listOrdersApi.mockResolvedValue(
+      orderPage(order('PAID', { delivery_info: lastDelivery })),
+    );
+    await renderScreen();
+
+    expect(field('Họ và tên người nhận')).toBe('Bình');
+    expect(field('Số điện thoại người nhận')).toBe('0987654321');
+    expect(field('Địa chỉ giao hàng')).toBe('5 Hàng Bài');
+    expect(field('Ghi chú (không bắt buộc)')).toBe('');
+
+    await pressByLabel('Đặt hàng · 930.000₫');
+    expect(service.createOrderApi).toHaveBeenCalledWith(
+      {
+        fullName: 'Bình',
+        phone: '0987654321',
+        address: '5 Hàng Bài',
+        note: '',
+      },
+      expect.any(String),
+    );
+  });
+
+  it('uses the profile when there is no past order or it fails to load', async () => {
+    service.listOrdersApi.mockRejectedValue(new Error('offline'));
+    await renderScreen();
+    expect(field('Họ và tên người nhận')).toBe('An');
+    expect(field('Số điện thoại người nhận')).toBe('0912345678');
+    expect(field('Địa chỉ giao hàng')).toBe('');
+  });
+
+  it('keeps what the user typed, even cleared, when the last order arrives late', async () => {
+    let resolve: (page: ReturnType<typeof orderPage>) => void = () => undefined;
+    service.listOrdersApi.mockReturnValue(
+      new Promise(done => {
+        resolve = done;
+      }),
+    );
+    await renderScreen();
+    fillAddress('Địa chỉ mới');
+    act(() => {
+      tree.root
+        .findByProps({ accessibilityLabel: 'Số điện thoại người nhận' })
+        .props.onChangeText('');
+    });
+    await act(async () =>
+      resolve(orderPage(order('PAID', { delivery_info: lastDelivery }))),
+    );
+
+    expect(field('Địa chỉ giao hàng')).toBe('Địa chỉ mới');
+    expect(field('Số điện thoại người nhận')).toBe('');
+    expect(field('Họ và tên người nhận')).toBe('Bình');
+  });
+
   it('rejects a bad phone or empty address before calling the API', async () => {
     await renderScreen();
     await pressByLabel('Đặt hàng · 930.000₫');

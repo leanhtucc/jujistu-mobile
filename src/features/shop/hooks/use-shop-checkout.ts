@@ -13,6 +13,7 @@ import {
   createOrderApi,
   getCartApi,
   getOrderApi,
+  listOrdersApi,
   startCheckoutApi,
 } from '../services/shop-service';
 import type { ICart, IDeliveryInfo, IOrder } from '../types/shop.types';
@@ -38,6 +39,8 @@ export interface IUseShopCheckoutResult {
   readonly step: TCheckoutStep;
   /** Giỏ hàng đang đặt; null cho tới khi tải xong. */
   readonly cart: ICart | null;
+  /** Thông tin giao hàng của đơn gần nhất để điền sẵn form; null khi chưa có đơn hoặc chưa tải xong. */
+  readonly lastDelivery: IDeliveryInfo | null;
   readonly busy: boolean;
   readonly error: string | null;
   readonly submit: (delivery: IDeliveryInfo) => void;
@@ -64,6 +67,14 @@ export function useShopCheckout(orderCode?: string): IUseShopCheckoutResult {
   const cartQuery = useQuery({
     queryKey: shopQueryKeys.cart,
     queryFn: ({ signal }) => getCartApi({ signal }),
+  });
+  const lastDeliveryQuery = useQuery({
+    queryKey: shopOrderKeys.lastDelivery,
+    queryFn: async ({ signal }) =>
+      (await listOrdersApi(1, 1, { signal })).items[0]?.delivery ?? null,
+    enabled: !orderCode,
+    // Đăng xuất không xoá cache shop; bỏ ngay khi rời màn để tài khoản sau không thấy địa chỉ này
+    gcTime: 0,
   });
   // State bước hiện tại; có orderCode thì bỏ qua form, vào thẳng bước mở thanh toán
   const [step, setStep] = useState<TCheckoutStep>({
@@ -230,6 +241,7 @@ export function useShopCheckout(orderCode?: string): IUseShopCheckoutResult {
   return {
     step,
     cart: cartQuery.data ?? null,
+    lastDelivery: lastDeliveryQuery.data ?? null,
     busy,
     error,
     submit,
