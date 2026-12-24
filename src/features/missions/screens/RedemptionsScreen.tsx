@@ -23,6 +23,8 @@ import { useRedemptions } from '../hooks/use-rewards';
 import type { IRedemption } from '../types/reward.types';
 
 export interface IRedemptionsScreenProps {
+  /** Tài khoản đang đăng nhập; lịch sử được lưu tạm riêng cho từng tài khoản. */
+  readonly userId: string;
   readonly onBack: () => void;
 }
 
@@ -81,9 +83,9 @@ function ClaimGuide() {
 }
 
 /** Lịch sử đổi quà của người dùng, mới nhất trước, kèm cách nhận quà. */
-export function RedemptionsScreen({ onBack }: IRedemptionsScreenProps) {
+export function RedemptionsScreen({ userId, onBack }: IRedemptionsScreenProps) {
   const insets = useSafeAreaInsets();
-  const history = useRedemptions();
+  const history = useRedemptions(userId);
 
   // Nội dung khi danh sách rỗng: đang tải, lỗi (kèm thử lại) hoặc chưa đổi món nào
   let empty: React.ReactNode;

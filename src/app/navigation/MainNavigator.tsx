@@ -592,6 +592,7 @@ export function MainNavigator({ onLogin, onReady, user }: IMainNavigatorProps) {
             <RewardsScreen
               onBack={() => navigation.goBack()}
               onOpenHistory={() => navigation.navigate(MAIN_ROUTES.REDEMPTIONS)}
+              userId={user.id}
             />
           )}
         </Stack.Screen>
@@ -599,7 +600,10 @@ export function MainNavigator({ onLogin, onReady, user }: IMainNavigatorProps) {
       {user ? (
         <Stack.Screen name={MAIN_ROUTES.REDEMPTIONS}>
           {({ navigation }) => (
-            <RedemptionsScreen onBack={() => navigation.goBack()} />
+            <RedemptionsScreen
+              onBack={() => navigation.goBack()}
+              userId={user.id}
+            />
           )}
         </Stack.Screen>
       ) : null}

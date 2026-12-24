@@ -16,7 +16,9 @@ import { missionKeys, useWallet } from './use-wallet';
 
 const rewardKeys = {
   list: [...missionKeys.all, 'rewards'] as const,
-  redemptions: [...missionKeys.all, 'redemptions'] as const,
+  // Kèm userId: đăng xuất không xóa cache này, thiếu id thì tài khoản sau thấy mã nhận quà của tài khoản trước
+  redemptions: (userId: string) =>
+    [...missionKeys.all, 'redemptions', userId] as const,
 };
 
 // Mã lỗi backend (nhận qua error.message) sang câu báo cho người dùng
@@ -42,10 +44,10 @@ export interface IUseRedemptionsResult {
   readonly refresh: () => void;
 }
 
-/** Lịch sử đổi quà, mới nhất trước. */
-export function useRedemptions(): IUseRedemptionsResult {
+/** Lịch sử đổi quà của tài khoản `userId`, mới nhất trước. */
+export function useRedemptions(userId: string): IUseRedemptionsResult {
   const query = useQuery({
-    queryKey: rewardKeys.redemptions,
+    queryKey: rewardKeys.redemptions(userId),
     queryFn: ({ signal }) => listRedemptionsApi(signal),
   });
   return {
@@ -60,6 +62,7 @@ export function useRedemptions(): IUseRedemptionsResult {
 }
 
 export interface IUseRewardsOptions {
+  readonly userId: string;
   readonly onRedeemed: () => void;
   readonly onError: (message: string) => void;
 }
@@ -79,6 +82,7 @@ export interface IUseRewardsResult {
 
 /** Danh sách quà kèm trạng thái theo số dư và lịch sử, cùng thao tác đổi quà. */
 export function useRewards({
+  userId,
   onRedeemed,
   onError,
 }: IUseRewardsOptions): IUseRewardsResult {
@@ -88,7 +92,7 @@ export function useRewards({
     queryKey: rewardKeys.list,
     queryFn: ({ signal }) => listRewardsApi(signal),
   });
-  const history = useRedemptions();
+  const history = useRedemptions(userId);
   const refresh = () => {
     queryClient.invalidateQueries({ queryKey: missionKeys.all });
   };
@@ -99,7 +103,7 @@ export function useRewards({
       // Ghi thẳng vào cache để màn lịch sử hiện mã ngay, không chờ tải lại
       queryClient.setQueryData(missionKeys.wallet, { balance });
       queryClient.setQueryData<readonly IRedemption[]>(
-        rewardKeys.redemptions,
+        rewardKeys.redemptions(userId),
         (old = []) => [
           redemption,
           ...old.filter(item => item.code !== redemption.code),

@@ -68,10 +68,16 @@ const flush = () =>
     }
   });
 
-async function render(element: React.ReactElement) {
-  const client = new QueryClient({
-    defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+// staleTime như app thật: dữ liệu còn mới thì mở lại màn không tải lại
+const newClient = () =>
+  new QueryClient({
+    defaultOptions: {
+      queries: { retry: false, staleTime: 5 * 60 * 1000 },
+      mutations: { retry: false },
+    },
   });
+
+async function render(element: React.ReactElement, client = newClient()) {
   await act(async () => {
     tree = ReactTestRenderer.create(
       <QueryClientProvider client={client}>
@@ -197,7 +203,13 @@ describe('reward selectors', () => {
 
 describe('RewardsScreen', () => {
   const open = (onOpenHistory = jest.fn()) =>
-    render(<RewardsScreen onBack={jest.fn()} onOpenHistory={onOpenHistory} />);
+    render(
+      <RewardsScreen
+        onBack={jest.fn()}
+        onOpenHistory={onOpenHistory}
+        userId="us_a"
+      />,
+    );
 
   it('shows stock, expiry and the missing coins', async () => {
     await open();
@@ -267,7 +279,7 @@ describe('RedemptionsScreen', () => {
         delivered_at: '2026-12-26T05:00:00.000Z',
       }),
     ];
-    await render(<RedemptionsScreen onBack={jest.fn()} />);
+    await render(<RedemptionsScreen onBack={jest.fn()} userId="us_a" />);
     expect(screenText()).toContain('GQ-ABCD2345');
     expect(screenText()).toContain('Chờ nhận quà');
     expect(screenText()).toContain('Đã nhận quà 26/12/2026');
@@ -275,8 +287,27 @@ describe('RedemptionsScreen', () => {
     expect(screenText()).toContain('vijj@ptit.com');
   });
 
+  it('never shows the codes of the previous account on the same device', async () => {
+    const client = newClient();
+    server.redemptions = [wireRedemption()];
+    await render(
+      <RedemptionsScreen onBack={jest.fn()} userId="us_a" />,
+      client,
+    );
+    expect(screenText()).toContain('GQ-ABCD2345');
+    act(() => tree.unmount());
+
+    server.redemptions = [];
+    await render(
+      <RedemptionsScreen onBack={jest.fn()} userId="us_b" />,
+      client,
+    );
+    expect(screenText()).not.toContain('GQ-ABCD2345');
+    expect(has('redemptions-empty')).toBe(true);
+  });
+
   it('shows an empty state without the claim guide', async () => {
-    await render(<RedemptionsScreen onBack={jest.fn()} />);
+    await render(<RedemptionsScreen onBack={jest.fn()} userId="us_a" />);
     expect(has('redemptions-empty')).toBe(true);
     expect(has('redemptions-guide')).toBe(false);
   });

@@ -21,18 +21,25 @@ import { useRewards } from '../hooks/use-rewards';
 import type { IRewardRowModel } from '../types/reward.types';
 
 export interface IRewardsScreenProps {
+  /** Tài khoản đang đăng nhập; lịch sử được lưu tạm riêng cho từng tài khoản. */
+  readonly userId: string;
   readonly onBack: () => void;
   readonly onOpenHistory: () => void;
 }
 
 /** Danh sách quà đổi bằng Xu; mỗi món hiện nút Đổi hoặc lý do chưa đổi được. */
-export function RewardsScreen({ onBack, onOpenHistory }: IRewardsScreenProps) {
+export function RewardsScreen({
+  userId,
+  onBack,
+  onOpenHistory,
+}: IRewardsScreenProps) {
   const insets = useSafeAreaInsets();
   const toast = useTransientMessage();
   // Món đang chờ xác nhận; giữ lại khi sheet trượt xuống để chữ không biến mất giữa chừng
   const [selected, setSelected] = useState<IRewardRowModel | null>(null);
   const [confirming, setConfirming] = useState(false);
   const rewards = useRewards({
+    userId,
     onRedeemed: onOpenHistory,
     onError: toast.show,
   });
