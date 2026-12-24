@@ -105,7 +105,7 @@ Navigation conventions and the current route contract are documented in
   behind the `tokenManager` abstraction. Credentials must never be stored in Redux
   or TanStack Query cache.
 - **On-device preferences**: Non-sensitive state that must survive a restart (read
-  notification ids, push subscriptions) uses AsyncStorage inside the owning feature's `services/` (ADR 0023, ADR 0024).
+  notification ids, push subscriptions) uses AsyncStorage inside the owning feature's `services/` (ADR 0023, ADR 0024, ADR 0026).
 
 ## Import aliases
 
