@@ -1,6 +1,6 @@
 {
   "generatorVersion": "2.0.0",
-  "generatorHash": "sha256:b3f81895a1b47f1c4a6d32887673e422b5afa4a13a48bda5824fed1faac293d2",
+  "generatorHash": "sha256:2860f0026333c76cb9d3295621922a2ab921cb27b83d5332ef1c58b4e4444f9d",
   "entries": {
     "common/ic_add.svg": {
       "sourceHash": "sha256:63a12b01a960e99623c73e0ce2b3fa8aaf7fb859fb72c39ce3966737d55c4a13",
@@ -10,11 +10,11 @@
       "lastGenerated": "2026-09-27T17:52:13.150Z"
     },
     "common/ic_coin.svg": {
-      "sourceHash": "sha256:772822bd3fb017b930ae66b8edac09473f545120c84f3eeb3c948c26c2f7b85f",
+      "sourceHash": "sha256:e6e53bdc73a8303f540bf67f83a2932daac6bcb8c282f31775baf9d8c891b460",
       "targetPath": "src/ui/atoms/icon/glyphs/common/ic_coin.tsx",
-      "outputHash": "sha256:50bca3f14c0a7916d9cd0932e873759b004967312348bcaa1472d96f5b1200ec",
+      "outputHash": "sha256:2555265add23693e8aadd46c47d0beb49a02d760b04225f5038d871ccfc42302",
       "classification": "FIXED_VISUAL",
-      "lastGenerated": "2026-09-27T17:52:14.002Z"
+      "lastGenerated": "2026-12-24T10:24:04.279Z"
     },
     "common/ic_gem.svg": {
       "sourceHash": "sha256:ace7dd7479f8554c51bfbfe6ba5ab54c022ff133c170b18609e3a5ad5b66e986",

@@ -232,7 +232,7 @@ Ownership of screen insets follows a strict boundary:
 ## 10. Known Limitations
 
 1. **No Native Rendering Verification**: Tests run in `react-test-renderer` with Node/Jest. Native iOS and Android rendering on real devices has not been executed in this environment.
-2. **Large SVG Glyph Sources**: High-complexity rasterized assets (e.g. `ic_gem.tsx` and `ic_coin.tsx`) contain detailed SVG vector definitions.
+2. **Large SVG Glyph Sources**: `ic_gem.tsx` (~1.1 MB) contains thousands of vector paths. `ic_coin.tsx` embeds a 128×128 PNG; keep embedded rasters near their display size.
 3. **Missing Approved Status Colors**: `success`, `warning`, and `information` statuses fall back to neutral surfaces pending design approval of dedicated status tokens.
 4. **Runtime Font Assets**: Barlow font files (`Barlow-Regular.ttf`, `Barlow-Medium.ttf`, `Barlow-SemiBold.ttf`, `Barlow-Bold.ttf`) are mapped in `typography.ts` and configured for NativeWind, but require native platform font linking for pixel-perfect device rendering.
 
