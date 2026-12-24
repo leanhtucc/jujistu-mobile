@@ -177,7 +177,9 @@ export function HomeScreen({
         showsVerticalScrollIndicator={false}
         style={styles.screen}
       >
-        {/* Băng đầu trang: khách thấy header đăng nhập, người dùng đã đăng nhập thấy header tài khoản */}
+        {/* Băng đầu trang: khách thấy header đăng nhập, người dùng đã đăng nhập thấy header tài khoản.
+            Dữ liệu: user, số xu, chấm đỏ thông báo do MainNavigator truyền xuống.
+            Bấm: hồ sơ, tab Nhiệm vụ (xu), trung tâm thông báo, đăng xuất */}
         <View style={styles.band}>
           <AppHeroGlow ribbons="corner" />
           <View style={styles.bandContent}>
@@ -199,11 +201,14 @@ export function HomeScreen({
           <AppRibbonBar />
         </View>
 
-        {/* 1. Lối tắt */}
+        {/* 1. Lối tắt. Dữ liệu: danh sách cố định trong app.
+            Bấm: tab Giải đấu, kết quả giải vừa xong, mua vé, thư viện video (xem handleShortcutPress) */}
         <View style={{ marginTop: sectionSpacing.quick }}>
           <HomeQuickActions onPressAction={handleShortcutPress} />
         </View>
 
+        {/* Trạng thái của API Trang chủ: đang tải thì hiện vòng xoay, lỗi thì hiện nút "Thử lại".
+            API banner và sản phẩm lỗi thì không báo ở đây */}
         {home.isLoading ? (
           <ActivityIndicator
             accessibilityLabel="Đang tải trang chủ"
@@ -220,7 +225,8 @@ export function HomeScreen({
           </View>
         ) : null}
 
-        {/* 2. Giải đấu sắp tới (đếm ngược) */}
+        {/* 2. Giải đấu sắp tới (đếm ngược). Dữ liệu: feed.upcoming từ API Trang chủ, không có thì ẩn.
+            Bấm: màn chi tiết giải */}
         {feed?.upcoming ? (
           <View style={{ marginTop: sectionSpacing.card }}>
             <HomeUpcomingTournamentCard
@@ -230,7 +236,8 @@ export function HomeScreen({
           </View>
         ) : null}
 
-        {/* 3. Tổng kết giải vừa kết thúc */}
+        {/* 3. Tổng kết giải vừa kết thúc. Dữ liệu: feed.recap từ API Trang chủ, không có thì ẩn.
+            Bấm: màn chi tiết giải, mở sẵn tab Kết quả */}
         {recap ? (
           <View style={{ marginTop: sectionSpacing.card }}>
             <HomeRecentRecapCard
@@ -240,7 +247,9 @@ export function HomeScreen({
           </View>
         ) : null}
 
-        {/* 4. Carousel hero; đổi key khi banner từ server thay slide dự phòng để về lại slide đầu */}
+        {/* 4. Carousel hero; đổi key khi banner từ server thay slide dự phòng để về lại slide đầu.
+            Dữ liệu: API banner, chưa có thì dùng slide dự phòng có ảnh trong máy.
+            Bấm: theo link của banner (giải, VĐV, shop, video hoặc trang web) */}
         <View style={{ marginTop: sectionSpacing.card }}>
           <HomeHeroCarousel
             key={home.slides[0].id}
@@ -250,7 +259,8 @@ export function HomeScreen({
           />
         </View>
 
-        {/* 5. Vé vào sân */}
+        {/* 5. Vé vào sân. Dữ liệu: ticketSessions của feature vé do MainNavigator truyền xuống, rỗng thì ẩn.
+            Bấm: màn mua vé với buổi đã chọn */}
         {ticketSessions.length ? (
           <View style={{ marginTop: sectionSpacing.section }}>
             <HomeEventTicketSection
@@ -260,7 +270,8 @@ export function HomeScreen({
           </View>
         ) : null}
 
-        {/* 6. Video phát lại và highlight */}
+        {/* 6. Video phát lại và highlight. Dữ liệu: feed.videos từ API Trang chủ, rỗng thì ẩn.
+            Bấm: trình phát video, hoặc thư viện video khi bấm xem tất cả */}
         {feed?.videos.length ? (
           <View style={{ marginTop: sectionSpacing.section }}>
             <HomeFeaturedVideoSection
@@ -271,7 +282,8 @@ export function HomeScreen({
           </View>
         ) : null}
 
-        {/* 7. VĐV nổi bật */}
+        {/* 7. VĐV nổi bật. Dữ liệu: feed.spotlight từ API Trang chủ, không có thì ẩn.
+            Bấm: màn hành trình VĐV */}
         {feed?.spotlight ? (
           <View style={{ marginTop: sectionSpacing.section }}>
             <HomeAthleteSpotlightCard
@@ -281,7 +293,8 @@ export function HomeScreen({
           </View>
         ) : null}
 
-        {/* 8. Sản phẩm từ shop */}
+        {/* 8. Sản phẩm từ shop. Dữ liệu: home.products từ API shop (tối đa 6 món), rỗng thì ẩn.
+            Bấm: tab Shop */}
         {home.products.length ? (
           <View style={{ marginTop: sectionSpacing.section }}>
             <HomeProductsSection
@@ -292,7 +305,8 @@ export function HomeScreen({
           </View>
         ) : null}
 
-        {/* 9. Tin tức */}
+        {/* 9. Tin tức. Dữ liệu: feed.news từ API Trang chủ, rỗng thì ẩn.
+            Bấm: hành trình VĐV hoặc chi tiết giải, tuỳ tin gắn với ai */}
         {feed?.news.length ? (
           <View style={{ marginTop: sectionSpacing.section }}>
             <HomeNewsSection

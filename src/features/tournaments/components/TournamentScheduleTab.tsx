@@ -1,3 +1,9 @@
+/**
+ * Tab "Lịch thi đấu" ở màn chi tiết giải.
+ * Luồng: TournamentDetailScreen -> TournamentScheduleTab (file này), dữ liệu do useTournamentDetail chuẩn bị.
+ * Bố cục từ trên xuống: KHỐI 1 hàng ô ngày, KHỐI 2 dòng tóm tắt ngày, KHỐI 3 danh sách trận.
+ * Không làm ở đây: gọi API, giữ state ngày đang chọn, mở màn khác (chỉ báo ra ngoài qua các prop `on*`).
+ */
 import { dsTypography, radius, semanticColors } from '@jujistu/shared/theme';
 import { AppAvatar, AppButton } from '@jujistu/ui';
 import React from 'react';
@@ -14,14 +20,21 @@ import type {
 } from '../types/tournament.types';
 
 export interface ITournamentScheduleTabProps {
+  /** Mọi ngày thi đấu của giải, mỗi ngày thành một ô ở KHỐI 1. */
   readonly days: readonly ITournamentDay[];
+  /** Ngày đang chọn: ô được tô sáng và nội dung dòng tóm tắt. */
   readonly activeDay: ITournamentDay;
+  /** Vị trí của hôm nay trong `days`; `null` khi hôm nay không phải ngày thi đấu. */
   readonly todayIndex: number | null;
+  /** Bấm một ô ngày; nơi giữ state đổi ngày rồi truyền `sessions` mới xuống. */
   readonly onSelectDay: (index: number) => void;
+  /** Các trận của riêng ngày đang chọn, đã xếp theo giờ. */
   readonly sessions: readonly ITournamentSessionEntry[];
+  /** Bấm khung trận đối đầu nổi bật để mở hồ sơ VĐV. */
   readonly onPressAthlete?: (athleteId: string) => void;
   /** Bấm một trận để xem điểm; phiên tĩnh không có mã trận nên không bấm được. */
   readonly onPressMatch?: (matchId: number) => void;
+  /** Bấm "Xem trên YouTube" ở trận đang diễn ra. */
   readonly onPressWatch?: () => void;
 }
 
@@ -54,6 +67,7 @@ export function TournamentScheduleTab({
 }: ITournamentScheduleTabProps) {
   return (
     <View style={styles.root} testID="tournament-schedule-tab">
+      {/* KHỐI 1: hàng ô ngày. Mỗi ngày một ô gồm nhãn (N1 hoặc H.NAY), số ngày và chấm tròn */}
       <View style={styles.dayGrid}>
         {days.map(day => {
           // Xác định ngày đang chọn, hôm nay, đã qua; chấm tròn chỉ hiện ở hôm nay và các ngày đã qua
@@ -66,6 +80,7 @@ export function TournamentScheduleTab({
             ? semanticColors.border.strong
             : 'transparent';
 
+          // Cả ô là nút bấm: chỉ báo vị trí ngày ra ngoài, không tự đổi ngày
           return (
             <Pressable
               accessibilityLabel={`Ngày ${day.index + 1}, ${day.dateLabel}${
@@ -78,6 +93,7 @@ export function TournamentScheduleTab({
               style={[styles.day, selected ? styles.daySelected : null]}
               testID={`tournament-day-${day.index}`}
             >
+              {/* Nhãn trên cùng: hôm nay ghi H.NAY, ngày khác ghi N1, N2... */}
               <Text
                 style={[
                   styles.dayLabel,
@@ -86,6 +102,7 @@ export function TournamentScheduleTab({
               >
                 {isToday ? 'H.NAY' : `N${day.index + 1}`}
               </Text>
+              {/* Số ngày lấy từ "05/12" -> "05"; màu theo đang chọn, đã qua hay sắp tới */}
               <Text
                 style={[
                   styles.dayNumber,
@@ -106,12 +123,14 @@ export function TournamentScheduleTab({
         })}
       </View>
 
+      {/* KHỐI 2: dòng tóm tắt ngày đang chọn, vd "Ngày 1 · 05/12/2026 · 3 sàn" */}
       <Text style={styles.focus}>
         {`Ngày ${activeDay.index + 1} · ${activeDay.dateLabel}/2026 · ${
           activeDay.focus
         }`}
       </Text>
 
+      {/* KHỐI 3: danh sách trận của ngày đang chọn. Mỗi trận một hàng ngang gồm 3 cột: giờ | mốc timeline | thẻ trận */}
       <View>
         {sessions.map(({ match, session, status, statusLabel }) => (
           <View
@@ -121,6 +140,7 @@ export function TournamentScheduleTab({
             style={styles.sessionRow}
             testID={`tournament-session-${session.time}`}
           >
+            {/* Cột 1: giờ đấu; trận đã xong thì chữ mờ đi */}
             <Text
               style={[
                 styles.time,
@@ -134,6 +154,7 @@ export function TournamentScheduleTab({
             >
               {session.time}
             </Text>
+            {/* Cột 2: đường kẻ dọc nối các trận và nút hình thoi đổi màu theo trạng thái trận */}
             <View style={styles.timeline}>
               <View style={styles.timelineLine} />
               <View
@@ -143,6 +164,7 @@ export function TournamentScheduleTab({
                 ]}
               />
             </View>
+            {/* Cột 3: thẻ trận; trận đang diễn ra có nền và viền nổi bật */}
             <View
               style={[
                 styles.sessionCard,
@@ -157,6 +179,7 @@ export function TournamentScheduleTab({
                 style={styles.sessionBody}
                 testID={match ? `tournament-match-${match.id}` : undefined}
               >
+                {/* Dòng đầu thẻ: vòng đấu và sàn bên trái, nhãn trạng thái bên phải */}
                 <View style={styles.sessionHead}>
                   <Text style={styles.sessionKind}>
                     {session.kind} · {session.mats}
@@ -170,6 +193,7 @@ export function TournamentScheduleTab({
                     {statusLabel}
                   </Text>
                 </View>
+                {/* Tên hai VĐV và nội dung thi, vd "A vs B" rồi xuống dòng "Fighting Nam 62kg" */}
                 <Text
                   style={[
                     styles.sessionTitle,
@@ -183,11 +207,12 @@ export function TournamentScheduleTab({
                 >
                   {session.title}
                 </Text>
+                {/* Chỉ trận từ API có mã trận nên mới có dòng mời xem điểm */}
                 {match ? (
                   <Text style={styles.viewScore}>Xem điểm ›</Text>
                 ) : null}
               </Pressable>
-              {/* Phiên có trận đối đầu nổi bật: bấm để mở hồ sơ VĐV chủ nhà */}
+              {/* Phiên có trận đối đầu nổi bật: bấm để mở hồ sơ VĐV chủ nhà. Chỉ dữ liệu tĩnh có, trận từ API không có */}
               {session.isFaceOff ? (
                 <Pressable
                   accessibilityLabel={`Xem hồ sơ ${FACE_OFF_ATHLETES.home}`}
@@ -227,6 +252,7 @@ export function TournamentScheduleTab({
 
 const styles = StyleSheet.create({
   root: { gap: 14 },
+  // KHỐI 1: hàng ô ngày
   dayGrid: { flexDirection: 'row', gap: 4 },
   day: {
     alignItems: 'center',
@@ -250,12 +276,14 @@ const styles = StyleSheet.create({
   },
   dayNumber: { ...dsTypography.counter, fontSize: 15, lineHeight: 18 },
   dayDot: { borderRadius: radius.full, height: 4, width: 4 },
+  // KHỐI 2: dòng tóm tắt ngày
   focus: {
     ...dsTypography.body,
     color: semanticColors.text.secondary,
     fontSize: 12,
     lineHeight: 18,
   },
+  // KHỐI 3: hàng trận, cột 1 (giờ) và cột 2 (timeline)
   sessionRow: { flexDirection: 'row', gap: 10 },
   time: {
     ...dsTypography.counter,
@@ -278,6 +306,7 @@ const styles = StyleSheet.create({
     transform: [{ rotate: '45deg' }],
     width: 10,
   },
+  // KHỐI 3, cột 3: thẻ trận và nội dung bên trong
   sessionCard: {
     backgroundColor: semanticColors.background.surface,
     borderColor: semanticColors.border.subtle,
@@ -313,6 +342,7 @@ const styles = StyleSheet.create({
   },
   sessionStatus: dsTypography.overline,
   sessionTitle: dsTypography.bodyStrong,
+  // Khung trận đối đầu nổi bật và nút YouTube ở cuối thẻ
   faceOff: {
     alignItems: 'center',
     backgroundColor: semanticColors.background.accentTint,
