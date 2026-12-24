@@ -54,6 +54,9 @@ RootNavigator (NavigationContainer)
   registry. Feature screens—including their feature-specific headers and content—are
   exported through their public `index.ts` API.
 - Business logic must not import navigation objects.
+- Visited tabs stay mounted. A component inside a tab that runs a timer or a looping
+  animation must stop while `useScreenActive()` (`src/shared/hooks`) is false; the shell
+  sets it to false when the tab is hidden or another screen covers the tabs.
 - Pass serializable identifiers through route parameters, not full domain objects,
   callbacks, credentials, or tokens.
 - Home opens the video feature through `Videos` or `VideoPlayer`. The player route

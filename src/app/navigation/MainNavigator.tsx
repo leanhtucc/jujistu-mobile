@@ -38,12 +38,13 @@ import {
   MyTicketsScreen,
   useTicketHighlights,
 } from '@jujistu/features/tickets';
+import { ScreenActiveProvider } from '@jujistu/shared/hooks/use-screen-active';
 import { semanticColors } from '@jujistu/shared/theme';
 import { AppBottomNavigation, AppConfirmSheet, SignInGate } from '@jujistu/ui';
-import { useNavigation } from '@react-navigation/native';
+import { useIsFocused, useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Linking, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -72,7 +73,8 @@ interface IMainNavigationContentProps extends IMainNavigatorProps {
 
 /**
  * Màn tab chính: 5 tab với bottom navigation, trung tâm thông báo và sheet xác nhận đăng xuất.
- * Tab đã mở được giữ mounted để không mất state khi chuyển tab.
+ * Tab đã mở được giữ mounted để không mất state khi chuyển tab; nội dung từng tab được memo
+ * nên bấm tab chỉ đổi style ẩn/hiện, không render lại các tab còn lại.
  */
 function MainNavigationContent({
   coins,
@@ -90,6 +92,8 @@ function MainNavigationContent({
     useNavigation<NativeStackNavigationProp<TMainStackParamList>>();
   const [activeTab, setActiveTab] =
     useState<TBottomNavigationProductKey>('home');
+  // false khi có màn chi tiết đẩy lên trên màn tab
+  const isFocused = useIsFocused();
   const ticketSessions = useTicketHighlights();
   // Tab đã ghé thăm vẫn được giữ mounted và chỉ bị ẩn, nên state của nó (tiến độ
   // nhiệm vụ, giỏ hàng, vị trí cuộn, bộ lọc) không mất khi chuyển tab.
@@ -113,20 +117,25 @@ function MainNavigationContent({
         key={key}
         style={[styles.pane, activeTab === key ? null : styles.paneHidden]}
       >
-        {node}
+        <ScreenActiveProvider value={isFocused && activeTab === key}>
+          {node}
+        </ScreenActiveProvider>
       </View>
     ) : null;
 
-  const openTournament = (
-    tournamentId: string,
-    initialTab?: 'Lịch thi đấu' | 'Kết quả',
-  ) =>
-    mainNavigation.navigate(MAIN_ROUTES.TOURNAMENT_DETAIL, {
-      tournamentId,
-      initialTab,
-    });
-  const openAthlete = (athleteId: string) =>
-    mainNavigation.navigate(MAIN_ROUTES.ATHLETE_JOURNEY, { athleteId });
+  const openTournament = useCallback(
+    (tournamentId: string, initialTab?: 'Lịch thi đấu' | 'Kết quả') =>
+      mainNavigation.navigate(MAIN_ROUTES.TOURNAMENT_DETAIL, {
+        tournamentId,
+        initialTab,
+      }),
+    [mainNavigation],
+  );
+  const openAthlete = useCallback(
+    (athleteId: string) =>
+      mainNavigation.navigate(MAIN_ROUTES.ATHLETE_JOURNEY, { athleteId }),
+    [mainNavigation],
+  );
 
   // Đăng nhập: ưu tiên onLogin từ ngoài, không có thì mở stack Auth ở màn Login
   const handleLogin = useCallback(() => {
@@ -152,119 +161,132 @@ function MainNavigationContent({
     [],
   );
 
+  // Nội dung các tab. Deps không được chứa `activeTab`: mỗi lần bấm tab, element giữ nguyên
+  // tham chiếu nên React bỏ qua các tab đang ẩn. Component cần biết tab có đang hiện thì dùng useScreenActive.
+  const signedIn = !!user;
+  const { hasUnread, open: openNotifications } = notifications;
+  const homeContent = useMemo(
+    () => (
+      <HomeScreen
+        coinBalance={coins}
+        hasUnreadNotifications={hasUnread}
+        onLogin={handleLogin}
+        onLogout={() => setLogoutConfirmVisible(true)}
+        // Bài tin tức: tin về VĐV mở hành trình VĐV, các tin còn lại mở giải đấu của tin
+        onPressNews={item => {
+          if (item.athleteId) {
+            openAthlete(item.athleteId);
+          } else if (item.tournamentId) {
+            openTournament(
+              item.tournamentId,
+              item.isResult ? 'Kết quả' : undefined,
+            );
+          }
+        }}
+        onPressNotifications={openNotifications}
+        onPressProduct={() => setActiveTab('shop')}
+        onPressResults={recap => openTournament(recap.id, 'Kết quả')}
+        onPressTournament={tournament => openTournament(tournament.id)}
+        onPressAllVideos={() => mainNavigation.navigate(MAIN_ROUTES.VIDEOS)}
+        onPressAthlete={athlete => openAthlete(athlete.id)}
+        onPressCoins={() => setActiveTab('mission')}
+        // Slide hero: điều hướng theo link ban tổ chức gắn cho banner
+        onPressHeroSlide={({ link }) => {
+          if (link?.type === 'shop') setActiveTab('shop');
+          else if (link?.type === 'videos')
+            mainNavigation.navigate(MAIN_ROUTES.VIDEOS);
+          else if (link?.type === 'athlete') openAthlete(link.id);
+          else if (link?.type === 'tournament') openTournament(link.id);
+          else if (link?.type === 'url')
+            Linking.openURL(link.url).catch(() => undefined);
+        }}
+        onPressSchedule={() => setActiveTab('tournament')}
+        onPressShop={() => setActiveTab('shop')}
+        onPressChooseSeat={session =>
+          mainNavigation.navigate(MAIN_ROUTES.TICKETS, {
+            sessionId: Number(session.id),
+          })
+        }
+        onPressTickets={() => mainNavigation.navigate(MAIN_ROUTES.TICKETS, {})}
+        onPressVideo={video =>
+          mainNavigation.navigate(MAIN_ROUTES.VIDEO_PLAYER, {
+            videoId: video.id,
+          })
+        }
+        onReady={onReady}
+        ticketSessions={ticketSessions}
+        user={user}
+      />
+    ),
+    [
+      coins,
+      handleLogin,
+      hasUnread,
+      mainNavigation,
+      onReady,
+      openAthlete,
+      openNotifications,
+      openTournament,
+      ticketSessions,
+      user,
+    ],
+  );
+  // Shop, giải đấu, VĐV cần đăng nhập nên bọc SignInGate; Home và Nhiệm vụ tự xử lý khách
+  const shopContent = useMemo(
+    () => (
+      <SignInGate kind="shop" onLogin={handleLogin} signedIn={signedIn}>
+        <ShopScreen
+          onCheckout={() => mainNavigation.navigate(MAIN_ROUTES.SHOP_CHECKOUT)}
+          onOpenOrders={() => mainNavigation.navigate(MAIN_ROUTES.SHOP_ORDERS)}
+        />
+      </SignInGate>
+    ),
+    [handleLogin, mainNavigation, signedIn],
+  );
+  const tournamentContent = useMemo(
+    () => (
+      <SignInGate kind="tournament" onLogin={handleLogin} signedIn={signedIn}>
+        <TournamentListScreen onSelectTournament={id => openTournament(id)} />
+      </SignInGate>
+    ),
+    [handleLogin, openTournament, signedIn],
+  );
+  const athletesContent = useMemo(
+    () => (
+      <SignInGate kind="athletes" onLogin={handleLogin} signedIn={signedIn}>
+        <AthleteListScreen onSelectAthlete={openAthlete} />
+      </SignInGate>
+    ),
+    [handleLogin, openAthlete, signedIn],
+  );
+  const missionContent = useMemo(
+    () => (
+      <MissionScreen
+        onLogin={handleLogin}
+        // Hành động nhiệm vụ: chuyển sang tab VĐV hoặc shop, mặc định mở thư viện video
+        onOpenAction={action => {
+          if (action === 'VIEW_ATHLETE') {
+            setActiveTab('athletes');
+          } else if (action === 'BUY_PRODUCT') {
+            setActiveTab('shop');
+          } else {
+            mainNavigation.navigate(MAIN_ROUTES.VIDEOS);
+          }
+        }}
+        signedIn={signedIn}
+      />
+    ),
+    [handleLogin, mainNavigation, signedIn],
+  );
+
   return (
     <View style={styles.root}>
       <View style={styles.screenContainer}>
-        {renderPane(
-          'home',
-          <HomeScreen
-            coinBalance={coins}
-            hasUnreadNotifications={notifications.hasUnread}
-            onLogin={handleLogin}
-            onLogout={() => setLogoutConfirmVisible(true)}
-            // Bài tin tức: tin về VĐV mở hành trình VĐV, các tin còn lại mở giải đấu của tin
-            onPressNews={item => {
-              if (item.athleteId) {
-                openAthlete(item.athleteId);
-              } else if (item.tournamentId) {
-                openTournament(
-                  item.tournamentId,
-                  item.isResult ? 'Kết quả' : undefined,
-                );
-              }
-            }}
-            onPressNotifications={notifications.open}
-            onPressProduct={() => setActiveTab('shop')}
-            onPressResults={recap => openTournament(recap.id, 'Kết quả')}
-            onPressTournament={tournament => openTournament(tournament.id)}
-            onPressAllVideos={() => mainNavigation.navigate(MAIN_ROUTES.VIDEOS)}
-            onPressAthlete={athlete => openAthlete(athlete.id)}
-            onPressCoins={() => setActiveTab('mission')}
-            // Slide hero: điều hướng theo link ban tổ chức gắn cho banner
-            onPressHeroSlide={({ link }) => {
-              if (link?.type === 'shop') setActiveTab('shop');
-              else if (link?.type === 'videos')
-                mainNavigation.navigate(MAIN_ROUTES.VIDEOS);
-              else if (link?.type === 'athlete') openAthlete(link.id);
-              else if (link?.type === 'tournament') openTournament(link.id);
-              else if (link?.type === 'url')
-                Linking.openURL(link.url).catch(() => undefined);
-            }}
-            onPressSchedule={() => setActiveTab('tournament')}
-            onPressShop={() => setActiveTab('shop')}
-            onPressChooseSeat={session =>
-              mainNavigation.navigate(MAIN_ROUTES.TICKETS, {
-                sessionId: Number(session.id),
-              })
-            }
-            onPressTickets={() =>
-              mainNavigation.navigate(MAIN_ROUTES.TICKETS, {})
-            }
-            onPressVideo={video =>
-              mainNavigation.navigate(MAIN_ROUTES.VIDEO_PLAYER, {
-                videoId: video.id,
-              })
-            }
-            onReady={onReady}
-            ticketSessions={ticketSessions}
-            user={user}
-          />,
-        )}
-        {/* Shop, giải đấu, VĐV cần đăng nhập nên bọc SignInGate; Home và Nhiệm vụ tự xử lý khách */}
-        {renderPane(
-          'shop',
-          <SignInGate kind="shop" onLogin={handleLogin} signedIn={!!user}>
-            <ShopScreen
-              onCheckout={() =>
-                mainNavigation.navigate(MAIN_ROUTES.SHOP_CHECKOUT)
-              }
-              onOpenOrders={() =>
-                mainNavigation.navigate(MAIN_ROUTES.SHOP_ORDERS)
-              }
-            />
-          </SignInGate>,
-        )}
-        {renderPane(
-          'tournament',
-          <SignInGate kind="tournament" onLogin={handleLogin} signedIn={!!user}>
-            <TournamentListScreen
-              onSelectTournament={tournamentId =>
-                mainNavigation.navigate(MAIN_ROUTES.TOURNAMENT_DETAIL, {
-                  tournamentId,
-                })
-              }
-            />
-          </SignInGate>,
-        )}
-        {renderPane(
-          'athletes',
-          <SignInGate kind="athletes" onLogin={handleLogin} signedIn={!!user}>
-            <AthleteListScreen
-              onSelectAthlete={athleteId =>
-                mainNavigation.navigate(MAIN_ROUTES.ATHLETE_JOURNEY, {
-                  athleteId,
-                })
-              }
-            />
-          </SignInGate>,
-        )}
-        {renderPane(
-          'mission',
-          <MissionScreen
-            onLogin={handleLogin}
-            // Hành động nhiệm vụ: chuyển sang tab VĐV hoặc shop, mặc định mở thư viện video
-            onOpenAction={action => {
-              if (action === 'VIEW_ATHLETE') {
-                setActiveTab('athletes');
-              } else if (action === 'BUY_PRODUCT') {
-                setActiveTab('shop');
-              } else {
-                mainNavigation.navigate(MAIN_ROUTES.VIDEOS);
-              }
-            }}
-            signedIn={!!user}
-          />,
-        )}
+        {renderPane('home', homeContent)}
+        {renderPane('shop', shopContent)}
+        {renderPane('tournament', tournamentContent)}
+        {renderPane('athletes', athletesContent)}
+        {renderPane('mission', missionContent)}
       </View>
       <AppBottomNavigation
         activeKey={activeTab}

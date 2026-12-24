@@ -1,4 +1,5 @@
 import type { IResponsiveMetrics } from '@jujistu/shared/constants/responsive';
+import { useScreenActive } from '@jujistu/shared/hooks/use-screen-active';
 import { fontFamilies, semanticColors } from '@jujistu/shared/theme';
 import { AppPressable, AppScrim } from '@jujistu/ui';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
@@ -79,7 +80,7 @@ export interface IHomeHeroCarouselProps {
 }
 
 /**
- * Carousel hero đầu trang Home, tự chuyển slide mỗi 4.5 giây và vuốt tay được.
+ * Carousel hero đầu trang Home, tự chuyển slide mỗi 4.5 giây và vuốt tay được; dừng khi Home bị che.
  * `onInitialImageSettled` báo cho màn hình biết ảnh đầu đã tải xong (hoặc lỗi), splash khởi động chờ tín hiệu này (ADR-0009).
  */
 export function HomeHeroCarousel({
@@ -96,67 +97,50 @@ export function HomeHeroCarousel({
     null,
   );
   const progressAnim = useRef(new Animated.Value(0)).current;
+  const active = useScreenActive();
 
-  // Chạy lại thanh tiến độ của slide đang hiện từ 0 đến 100%
-  const startProgressAnimation = useCallback(() => {
-    progressAnim.setValue(0);
-    Animated.timing(progressAnim, {
-      duration: SLIDE_DURATION,
-      easing: Easing.linear,
-      toValue: 1,
-      useNativeDriver: false,
-    }).start();
-  }, [progressAnim]);
-
-  // Khi người dùng vuốt xong: suy ra slide mới từ offset, cập nhật index và chạy lại tiến độ
+  // Khi người dùng vuốt xong: suy ra slide mới từ offset; đổi index thì effect bên dưới chạy lại tiến độ
   const handleScroll = useCallback(
     (event: NativeSyntheticEvent<NativeScrollEvent>) => {
       const offsetX = event.nativeEvent.contentOffset.x;
       const index = Math.round(offsetX / containerWidth);
       if (index >= 0 && index < slides.length && index !== activeIndex) {
         setActiveIndex(index);
-        startProgressAnimation();
       }
     },
-    [activeIndex, containerWidth, slides.length, startProgressAnimation],
+    [activeIndex, containerWidth, slides.length],
   );
 
-  // Tự chuyển slide theo chu kỳ; dựng lại khi độ rộng container đổi, dọn timer và animation khi unmount
+  // Mỗi slide: chạy tiến độ từ 0, hết giờ thì sang slide kế tiếp. Tiến độ phải dùng native driver:
+  // chạy bằng JS thì mỗi khung hình là một lần layout lại cả màn, chiếm trọn thread JS
   useEffect(() => {
     // Một banner thì đứng yên: không có slide kế tiếp để chuyển
-    if (slides.length < 2) {
+    if (!active || slides.length < 2) {
       return undefined;
     }
-    startProgressAnimation();
+    progressAnim.setValue(0);
+    const animation = Animated.timing(progressAnim, {
+      duration: SLIDE_DURATION,
+      easing: Easing.linear,
+      toValue: 1,
+      useNativeDriver: true,
+    });
+    animation.start();
 
-    const timer = setInterval(() => {
-      setActiveIndex(prev => {
-        const next = (prev + 1) % slides.length;
-        scrollViewRef.current?.scrollTo({
-          animated: true,
-          x: next * containerWidth,
-        });
-        return next;
+    const timer = setTimeout(() => {
+      const next = (activeIndex + 1) % slides.length;
+      scrollViewRef.current?.scrollTo({
+        animated: true,
+        x: next * containerWidth,
       });
-      progressAnim.setValue(0);
-      Animated.timing(progressAnim, {
-        duration: SLIDE_DURATION,
-        easing: Easing.linear,
-        toValue: 1,
-        useNativeDriver: false,
-      }).start();
+      setActiveIndex(next);
     }, SLIDE_DURATION);
 
     return () => {
-      clearInterval(timer);
-      progressAnim.stopAnimation();
+      clearTimeout(timer);
+      animation.stop();
     };
-  }, [containerWidth, progressAnim, slides.length, startProgressAnimation]);
-
-  const progressWidth = progressAnim.interpolate({
-    inputRange: [0, 1],
-    outputRange: ['0%', '100%'],
-  });
+  }, [active, activeIndex, containerWidth, progressAnim, slides.length]);
 
   // Chỉ báo `onInitialImageSettled` một lần, khi ảnh đầu tải xong hoặc lỗi
   const initialSettledRef = useRef(false);
@@ -246,7 +230,11 @@ export function HomeHeroCarousel({
               <View key={`indicator-${slide.id}`} style={styles.indicatorTrack}>
                 {isActive ? (
                   <Animated.View
-                    style={[styles.indicatorBar, { width: progressWidth }]}
+                    style={[
+                      styles.indicatorBar,
+                      styles.indicatorBarActive,
+                      { transform: [{ scaleX: progressAnim }] },
+                    ]}
                   />
                 ) : (
                   <View
@@ -339,6 +327,11 @@ const styles = StyleSheet.create({
     height: 3,
     borderRadius: 2,
     backgroundColor: semanticColors.text.primary,
+  },
+  // Giãn từ mép trái bằng transform vì native driver không animate được width
+  indicatorBarActive: {
+    transformOrigin: 'left',
+    width: '100%',
   },
   indicatorBarFilled: {
     width: '100%',

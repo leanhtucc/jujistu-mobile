@@ -5,6 +5,7 @@ import ReactTestRenderer, { act } from 'react-test-renderer';
 import { HomeHeroCarousel } from '../src/features/home/components/HomeHeroCarousel';
 import { HomeNewsSection } from '../src/features/home/components/HomeNewsSection';
 import { HOME_FALLBACK_SLIDES } from '../src/features/home/data/home-content';
+import { ScreenActiveProvider } from '../src/shared/hooks/use-screen-active';
 import { HOME_NEWS_POPULATED } from './__mocks__/data/home';
 
 const SLIDES = [
@@ -86,6 +87,43 @@ describe('Home carousel behavior', () => {
     expect(scrollTo).not.toHaveBeenCalled();
     expect(jest.getTimerCount()).toBe(0);
     expect(tree.root.findAllByType(Animated.View)).toHaveLength(0);
+
+    act(() => tree.unmount());
+  });
+
+  it('stops while Home is covered and continues when it is shown again', () => {
+    const element = (active: boolean) => (
+      <ScreenActiveProvider value={active}>
+        <HomeHeroCarousel slides={SLIDES} />
+      </ScreenActiveProvider>
+    );
+    let tree!: ReactTestRenderer.ReactTestRenderer;
+    act(() => {
+      tree = ReactTestRenderer.create(element(true));
+    });
+    const currentSlide = () =>
+      tree.root
+        .findAllByType(View)
+        .find(
+          node => node.props.accessibilityLabel === 'Banner sự kiện nổi bật',
+        )!.props.accessibilityValue.now;
+
+    act(() => {
+      jest.advanceTimersByTime(4_500);
+    });
+    expect(currentSlide()).toBe(2);
+
+    act(() => tree.update(element(false)));
+    act(() => {
+      jest.advanceTimersByTime(20_000);
+    });
+    expect(currentSlide()).toBe(2);
+
+    act(() => tree.update(element(true)));
+    act(() => {
+      jest.advanceTimersByTime(4_500);
+    });
+    expect(currentSlide()).toBe(3);
 
     act(() => tree.unmount());
   });

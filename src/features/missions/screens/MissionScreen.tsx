@@ -32,6 +32,7 @@ import {
   View,
 } from 'react-native';
 
+import { MissionResetCountdown } from '../components/MissionResetCountdown';
 import { MissionRow } from '../components/MissionRow';
 import { MissionStreakCard } from '../components/MissionStreakCard';
 import { useMissions } from '../hooks/use-missions';
@@ -161,8 +162,7 @@ export function MissionScreen({
               size={13}
             />
             <Text style={styles.refresh}>
-              Làm mới sau{' '}
-              <Text style={styles.refreshTime}>{missions.refreshLabel}</Text>
+              Làm mới sau <MissionResetCountdown resetsAt={missions.resetsAt} />
             </Text>
           </View>
 
@@ -255,10 +255,6 @@ const styles = StyleSheet.create({
     color: semanticColors.text.tertiary,
     fontSize: 12,
     lineHeight: 16,
-  },
-  refreshTime: {
-    ...dsTypography.counter,
-    color: semanticColors.text.secondary,
   },
   list: { gap: 10 },
   toast: {

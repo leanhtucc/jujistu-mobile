@@ -1,3 +1,4 @@
+import { useScreenActive } from '@jujistu/shared/hooks/use-screen-active';
 import { fontFamilies, semanticColors } from '@jujistu/shared/theme';
 import { AppPressable } from '@jujistu/ui';
 import React, { useEffect, useState } from 'react';
@@ -22,16 +23,20 @@ export function HomeUpcomingTournamentCard({
 }: IHomeUpcomingTournamentCardProps) {
   const { startsAt } = tournament;
   const [secondsLeft, setSecondsLeft] = useState(() => secondsUntil(startsAt));
+  const active = useScreenActive();
 
-  // Tính lại từ đồng hồ thật mỗi giây nên không lệch khi app xuống nền rồi quay lại
+  // Tính lại từ đồng hồ thật mỗi giây nên không lệch khi app xuống nền rồi quay lại; Home bị che thì dừng
   useEffect(() => {
+    if (!active) {
+      return undefined;
+    }
     setSecondsLeft(secondsUntil(startsAt));
     const timer = setInterval(
       () => setSecondsLeft(secondsUntil(startsAt)),
       1000,
     );
     return () => clearInterval(timer);
-  }, [startsAt]);
+  }, [active, startsAt]);
 
   // Tách tổng số giây còn lại thành ngày/giờ/phút/giây, luôn đủ 2 chữ số
   const days = String(Math.floor(secondsLeft / 86400)).padStart(2, '0');
