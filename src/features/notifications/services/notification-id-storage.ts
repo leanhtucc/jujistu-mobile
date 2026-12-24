@@ -1,14 +1,17 @@
 /**
- * Lưu id các thông báo đã đọc và đã xoá trên máy (ADR-0023); server không giữ hai trạng thái này.
- * Chỉ chứa id thông báo công khai, không chứa dữ liệu cá nhân hay token.
+ * Lưu các danh sách id của thông báo trên máy (ADR-0023, ADR-0026); server không giữ các trạng thái này.
+ * Chỉ chứa id thông báo và id giải công khai, không chứa token.
  */
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-const READ_KEY = 'notifications.readIds';
-const HIDDEN_KEY = 'notifications.hiddenIds';
+/** Danh sách riêng của từng tài khoản: tin đã đọc, tin đã xoá, giải đang theo dõi. */
+export type TAccountIdList = 'readIds' | 'hiddenIds' | 'followedEventIds';
 
-/** Chưa lưu, đọc lỗi hoặc dữ liệu hỏng thì trả về rỗng. */
-async function loadIds(key: string): Promise<readonly string[]> {
+const accountKey = (list: TAccountIdList, userId: string) =>
+  `notifications.${list}.${userId}`;
+
+/** Đọc một danh sách id; chưa lưu, đọc lỗi hoặc dữ liệu hỏng thì trả về rỗng. */
+export async function loadIds(key: string): Promise<readonly string[]> {
   try {
     const value: unknown = JSON.parse(
       (await AsyncStorage.getItem(key)) ?? '[]',
@@ -21,24 +24,25 @@ async function loadIds(key: string): Promise<readonly string[]> {
   }
 }
 
-/** Lỗi ghi bị bỏ qua: trạng thái trong bộ nhớ vẫn đúng cho tới khi tắt app. */
-async function saveIds(key: string, ids: readonly string[]): Promise<void> {
+/** Ghi đè một danh sách id. Lỗi ghi bị bỏ qua: trạng thái trong bộ nhớ vẫn đúng cho tới khi tắt app. */
+export async function saveIds(
+  key: string,
+  ids: readonly string[],
+): Promise<void> {
   try {
     await AsyncStorage.setItem(key, JSON.stringify(ids));
   } catch {
-    // Không báo người dùng: cùng lắm chấm đỏ hoặc tin đã xoá hiện lại ở lần mở sau
+    // Không báo người dùng: cùng lắm trạng thái cũ hiện lại ở lần mở sau
   }
 }
 
-/** Id đã đọc, mới nhất trước. */
-export const loadReadIds = () => loadIds(READ_KEY);
+/** Đọc danh sách của một tài khoản. */
+export const loadAccountIds = (list: TAccountIdList, userId: string) =>
+  loadIds(accountKey(list, userId));
 
-/** Ghi đè danh sách id đã đọc. */
-export const saveReadIds = (ids: readonly string[]) => saveIds(READ_KEY, ids);
-
-/** Id người dùng đã xoá khỏi danh sách, mới nhất trước. */
-export const loadHiddenIds = () => loadIds(HIDDEN_KEY);
-
-/** Ghi đè danh sách id đã xoá. */
-export const saveHiddenIds = (ids: readonly string[]) =>
-  saveIds(HIDDEN_KEY, ids);
+/** Ghi đè danh sách của một tài khoản. */
+export const saveAccountIds = (
+  list: TAccountIdList,
+  userId: string,
+  ids: readonly string[],
+) => saveIds(accountKey(list, userId), ids);

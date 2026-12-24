@@ -44,7 +44,7 @@ async function mount(overrides: Partial<IUsePushNotificationsOptions> = {}) {
     return null;
   }
   let props: IUsePushNotificationsOptions = {
-    signedIn: true,
+    userId: 'u1',
     eventIds: ['9', '41'],
     onReceived: jest.fn(),
     onOpen: jest.fn(),
@@ -188,11 +188,24 @@ describe('topic sync', () => {
   it('drops the topics on sign-out and restores them on sign-in', async () => {
     const { toggleFollow, update } = await mount();
     await toggleFollow('41');
-    await update({ signedIn: false, eventIds: undefined });
+    await update({ userId: null, eventIds: undefined });
     expect(unsubscribed()).toEqual(['41']);
 
     mocked.subscribeToEvent.mockClear();
-    await update({ signedIn: true, eventIds: ['9', '41'] });
+    await update({ userId: 'u1', eventIds: ['9', '41'] });
+    expect(subscribed()).toEqual(['41']);
+  });
+
+  it('moves the topics to the events followed by the new account', async () => {
+    const { result, toggleFollow, update } = await mount();
+    await toggleFollow('41');
+    await update({ userId: 'u2' });
+    expect(result.current.followedCount).toBe(0);
+    expect(unsubscribed()).toEqual(['41']);
+
+    mocked.subscribeToEvent.mockClear();
+    await update({ userId: 'u1' });
+    expect(result.current.isFollowing('41')).toBe(true);
     expect(subscribed()).toEqual(['41']);
   });
 
