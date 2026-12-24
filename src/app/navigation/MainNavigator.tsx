@@ -591,6 +591,10 @@ export function MainNavigator({ onLogin, onReady, user }: IMainNavigatorProps) {
         {({ navigation, route }) => (
           <VideoPlayerScreen
             onBack={() => navigation.goBack()}
+            // replace để video cũ dừng hẳn và nút Quay lại vẫn về màn trước trình phát
+            onSelectVideo={videoId =>
+              navigation.replace(MAIN_ROUTES.VIDEO_PLAYER, { videoId })
+            }
             videoId={route.params.videoId}
           />
         )}

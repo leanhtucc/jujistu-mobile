@@ -7,23 +7,27 @@ import {
 import { useTrackMission } from '@jujistu/shared/hooks/use-track-mission';
 import { AppHeader } from '@jujistu/ui';
 import React from 'react';
-import { Image, StyleSheet, Text, View } from 'react-native';
+import { Image, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { VideoListItem } from '../components/VideoListItem';
 import { VideoListState } from '../components/VideoListState';
 import { YouTubePlayer } from '../components/YouTubePlayer';
+import { listOtherVideos } from '../data/video-selectors';
 import { useCountVideoView, useVideos } from '../hooks/use-videos';
 
 const currentAppLogo = require('../../../../assets/app/LogoApp.png');
 
 export interface IVideoPlayerScreenProps {
   readonly onBack: () => void;
+  readonly onSelectVideo: (videoId: string) => void;
   readonly videoId: string;
 }
 
-/** Màn phát video theo `videoId` bằng trình phát YouTube; báo "Video không tồn tại" nếu không tìm thấy. */
+/** Màn phát video theo `videoId` bằng trình phát YouTube, bên dưới là các video khác; báo "Video không tồn tại" nếu không tìm thấy. */
 export function VideoPlayerScreen({
   onBack,
+  onSelectVideo,
   videoId,
 }: IVideoPlayerScreenProps) {
   const insets = useSafeAreaInsets();
@@ -36,6 +40,7 @@ export function VideoPlayerScreen({
   });
   const library = useVideos();
   const video = library.videos.find(item => item.id === videoId);
+  const otherVideos = video ? listOtherVideos(library.videos, video) : [];
   useCountVideoView(video?.id);
   // Video được tính cho nhiệm vụ xem video sau khi mở đủ 30 giây
   useTrackMission('WATCH_VIDEO', video ? `video:${videoId}` : null, 30_000);
@@ -49,7 +54,11 @@ export function VideoPlayerScreen({
         title="Video nổi bật"
       />
       {video ? (
-        <View style={[styles.content, { width: contentWidth }]}>
+        <ScrollView
+          contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}
+          showsVerticalScrollIndicator={false}
+          style={[styles.content, { width: contentWidth }]}
+        >
           <YouTubePlayer title={video.title} youtubeId={video.youtubeId} />
           <View style={styles.metadata}>
             <Text
@@ -91,7 +100,22 @@ export function VideoPlayerScreen({
               </Text>
             </View>
           </View>
-        </View>
+          {otherVideos.length > 0 ? (
+            <>
+              <Text accessibilityRole="header" style={styles.sectionTitle}>
+                Video khác
+              </Text>
+              {otherVideos.map(item => (
+                <VideoListItem
+                  compact
+                  item={item}
+                  key={item.id}
+                  onPress={onSelectVideo}
+                />
+              ))}
+            </>
+          ) : null}
+        </ScrollView>
       ) : (
         <VideoListState
           emptyText="Video không tồn tại."
@@ -111,6 +135,12 @@ const styles = StyleSheet.create({
   },
   content: {
     alignSelf: 'center',
+  },
+  sectionTitle: {
+    ...typography.heading.md,
+    color: semanticColors.text.primary,
+    paddingHorizontal: 16,
+    paddingVertical: 8,
   },
   metadata: {
     padding: 16,
