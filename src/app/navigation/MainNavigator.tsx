@@ -385,9 +385,9 @@ export function MainNavigator({ onLogin, onReady, user }: IMainNavigatorProps) {
       <Stack.Screen name={MAIN_ROUTES.HOME}>
         {() => (
           <MainNavigationContent
-            coins={coins}
+            coins={coins} // lấy xu một lần ở đây rồi truyền xuống màn tab (useWallet chỉ bật khi đã đăng nhập)
             notifications={notifications}
-            onLogin={onLogin}
+            onLogin={onLogin} // ghi đè hành động đăng nhập; mặc định mở stack Auth ở màn Login
             onNotificationTarget={handleNotificationTarget}
             onReady={onReady}
             user={user}
