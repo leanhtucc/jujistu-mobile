@@ -167,7 +167,7 @@ function MainNavigationContent({
 
   // Nội dung các tab. Deps không được chứa `activeTab`: mỗi lần bấm tab, element giữ nguyên
   // tham chiếu nên React bỏ qua các tab đang ẩn. Component cần biết tab có đang hiện thì dùng useScreenActive.
-  const signedIn = !!user;
+  const signedIn = !!user; // check xem user có dữ liệu hay không để xác định trạng thái đăng nhập
   const { hasUnread, open: openNotifications } = notifications;
   const homeContent = useMemo(
     () => (

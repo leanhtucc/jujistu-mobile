@@ -50,12 +50,19 @@ export function useTournamentList({
   );
 
   return {
+    // Các cấp giải để vẽ hàng chip lọc: Tất cả, Quốc gia, Quốc tế...
     levels: TOURNAMENT_LEVEL_FILTERS,
+    // Cấp giải đang chọn, dùng để tô sáng chip; mặc định là "Tất cả"
     activeLevel,
+    // Gọi khi bấm một chip; đổi activeLevel nên sections được lọc lại
     selectLevel: setActiveLevel,
+    // Giải đã lọc và chia nhóm đang / sắp diễn ra / đã kết thúc; nhóm rỗng bị bỏ
     sections,
+    // True khi đang tải lần đầu, màn hiện vòng xoay
     isLoading,
+    // True khi gọi API lỗi, màn hiện thông báo và nút "Thử lại"
     isError,
+    // Gọi lại API lấy danh sách giải; gắn vào nút "Thử lại"
     retry,
   };
 }

@@ -61,7 +61,7 @@ export function TournamentListScreen({
         <View style={styles.column}>
           <ScrollView
             contentContainerStyle={styles.chips}
-            horizontal
+            horizontal // Cuộn ngang để chọn cấp giải
             showsHorizontalScrollIndicator={false}
             style={styles.chipScroll}
           >
