@@ -19,6 +19,7 @@ import {
   ShopScreen,
 } from '@jujistu/features/shop';
 import {
+  MatchScoreScreen,
   TournamentListScreen,
   TournamentDetailScreen,
 } from '@jujistu/features/tournaments';
@@ -325,6 +326,18 @@ function MainNavigationContent({
   );
 }
 
+/** Báo cho màn bên trong biết nó có đang bị màn khác che không, vì màn bị che vẫn chạy ngầm. */
+function ActiveWhenFocused({
+  children,
+}: {
+  readonly children: React.ReactNode;
+}) {
+  const isFocused = useIsFocused();
+  return (
+    <ScreenActiveProvider value={isFocused}>{children}</ScreenActiveProvider>
+  );
+}
+
 /**
  * Stack chính sau splash: màn tab (Home) cùng các màn chi tiết (shop, giải đấu, VĐV,
  * vé, video). Màn cần tài khoản được bọc SignInGate.
@@ -511,6 +524,12 @@ export function MainNavigator({ onLogin, onReady, user }: IMainNavigatorProps) {
               onPressAthlete={athleteId =>
                 navigation.navigate(MAIN_ROUTES.ATHLETE_JOURNEY, { athleteId })
               }
+              onPressMatch={matchId =>
+                navigation.navigate(MAIN_ROUTES.MATCH_SCORE, {
+                  matchId,
+                  tournamentId: route.params.tournamentId,
+                })
+              }
               onPressWatch={() => navigation.navigate(MAIN_ROUTES.VIDEOS)}
               follow={
                 push.isSupported
@@ -524,6 +543,28 @@ export function MainNavigator({ onLogin, onReady, user }: IMainNavigatorProps) {
               }
               tournamentId={route.params.tournamentId}
             />
+          </SignInGate>
+        )}
+      </Stack.Screen>
+      {/* Mỗi trận một id riêng để mở trận khác là một màn mới, không lẫn điểm trận cũ */}
+      <Stack.Screen
+        getId={({ params }) => String(params.matchId)}
+        name={MAIN_ROUTES.MATCH_SCORE}
+      >
+        {({ navigation, route }) => (
+          <SignInGate
+            kind="tournament"
+            onBack={() => navigation.goBack()}
+            onLogin={handleStackLogin}
+            signedIn={!!user}
+          >
+            <ActiveWhenFocused>
+              <MatchScoreScreen
+                matchId={route.params.matchId}
+                onBack={() => navigation.goBack()}
+                tournamentId={route.params.tournamentId}
+              />
+            </ActiveWhenFocused>
           </SignInGate>
         )}
       </Stack.Screen>

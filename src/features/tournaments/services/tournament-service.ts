@@ -130,17 +130,21 @@ export function parseSchedule(value: unknown): ITournamentSchedule {
         .flatMap(slot =>
           arr(slot.matches).map((match): ITournamentSessionEntry => {
             const state = MATCH_STATUS[text(match.status)] ?? MATCH_PENDING;
+            const red = sideName(match.red);
+            const blue = sideName(match.blue);
+            const round = text(match.round_label);
+            const category = text(match.category_name);
             return {
               session: {
                 time: text(match.time),
-                kind: text(match.round_label),
-                title: `${sideName(match.red)} vs ${sideName(
-                  match.blue,
-                )}\n${text(match.category_name)}`,
+                kind: round,
+                title: `${red} vs ${blue}\n${category}`,
                 mats: text(slot.name),
               },
               status: state.status,
               statusLabel: state.label,
+              // Mã trận là khoá để hỏi điểm trực tiếp
+              match: { id: Number(match.id), red, blue, category, round },
             };
           }),
         )

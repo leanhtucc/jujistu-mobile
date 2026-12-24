@@ -34,6 +34,8 @@ export interface ITournamentDetailScreenProps {
   readonly initialTab?: 'Lịch thi đấu' | 'Kết quả' | 'Tổng sắp' | 'Nhánh đấu';
   readonly onBack: () => void;
   readonly onPressAthlete?: (athleteId: string) => void;
+  /** Mở màn điểm của trận được bấm trên lịch. */
+  readonly onPressMatch?: (matchId: number) => void;
   /** Mở luồng xem trực tiếp hoặc video phát lại. */
   readonly onPressWatch?: () => void;
   /** Không truyền khi máy không nhận được thông báo đẩy, lúc đó ẩn nút theo dõi. */
@@ -46,6 +48,7 @@ export function TournamentDetailScreen({
   initialTab,
   onBack,
   onPressAthlete,
+  onPressMatch,
   onPressWatch,
   follow,
 }: ITournamentDetailScreenProps) {
@@ -129,6 +132,7 @@ export function TournamentDetailScreen({
                         activeDay={detail.activeDay}
                         days={detail.days}
                         onPressAthlete={onPressAthlete}
+                        onPressMatch={onPressMatch}
                         onPressWatch={onPressWatch}
                         onSelectDay={detail.selectDay}
                         sessions={detail.sessions}

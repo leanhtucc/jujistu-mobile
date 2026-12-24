@@ -20,6 +20,8 @@ export interface ITournamentScheduleTabProps {
   readonly onSelectDay: (index: number) => void;
   readonly sessions: readonly ITournamentSessionEntry[];
   readonly onPressAthlete?: (athleteId: string) => void;
+  /** Bấm một trận để xem điểm; phiên tĩnh không có mã trận nên không bấm được. */
+  readonly onPressMatch?: (matchId: number) => void;
   readonly onPressWatch?: () => void;
 }
 
@@ -47,6 +49,7 @@ export function TournamentScheduleTab({
   onSelectDay,
   sessions,
   onPressAthlete,
+  onPressMatch,
   onPressWatch,
 }: ITournamentScheduleTabProps) {
   return (
@@ -110,9 +113,11 @@ export function TournamentScheduleTab({
       </Text>
 
       <View>
-        {sessions.map(({ session, status, statusLabel }) => (
+        {sessions.map(({ match, session, status, statusLabel }) => (
           <View
-            key={`${session.time}-${session.title}-${session.kind}`}
+            key={
+              match?.id ?? `${session.time}-${session.title}-${session.kind}`
+            }
             style={styles.sessionRow}
             testID={`tournament-session-${session.time}`}
           >
@@ -144,32 +149,44 @@ export function TournamentScheduleTab({
                 status === 'now' ? styles.sessionCardNow : null,
               ]}
             >
-              <View style={styles.sessionHead}>
-                <Text style={styles.sessionKind}>
-                  {session.kind} · {session.mats}
-                </Text>
+              {/* Vùng bấm mở màn điểm; tách khỏi nút YouTube bên dưới để hai nút không lồng nhau */}
+              <Pressable
+                accessibilityRole={match ? 'button' : 'text'}
+                disabled={!match}
+                onPress={() => match && onPressMatch?.(match.id)}
+                style={styles.sessionBody}
+                testID={match ? `tournament-match-${match.id}` : undefined}
+              >
+                <View style={styles.sessionHead}>
+                  <Text style={styles.sessionKind}>
+                    {session.kind} · {session.mats}
+                  </Text>
+                  <Text
+                    style={[
+                      styles.sessionStatus,
+                      { color: STATUS_TEXT_COLORS[status] },
+                    ]}
+                  >
+                    {statusLabel}
+                  </Text>
+                </View>
                 <Text
                   style={[
-                    styles.sessionStatus,
-                    { color: STATUS_TEXT_COLORS[status] },
+                    styles.sessionTitle,
+                    {
+                      color:
+                        status === 'done'
+                          ? semanticColors.text.secondary
+                          : semanticColors.text.primary,
+                    },
                   ]}
                 >
-                  {statusLabel}
+                  {session.title}
                 </Text>
-              </View>
-              <Text
-                style={[
-                  styles.sessionTitle,
-                  {
-                    color:
-                      status === 'done'
-                        ? semanticColors.text.secondary
-                        : semanticColors.text.primary,
-                  },
-                ]}
-              >
-                {session.title}
-              </Text>
+                {match ? (
+                  <Text style={styles.viewScore}>Xem điểm ›</Text>
+                ) : null}
+              </Pressable>
               {/* Phiên có trận đối đầu nổi bật: bấm để mở hồ sơ VĐV chủ nhà */}
               {session.isFaceOff ? (
                 <Pressable
@@ -275,6 +292,13 @@ const styles = StyleSheet.create({
   sessionCardNow: {
     backgroundColor: semanticColors.background.surfaceElevated,
     borderColor: semanticColors.border.accent,
+  },
+  sessionBody: { gap: 6 },
+  viewScore: {
+    ...dsTypography.bodyStrong,
+    color: semanticColors.text.accent,
+    fontSize: 12,
+    lineHeight: 16,
   },
   sessionHead: {
     alignItems: 'center',

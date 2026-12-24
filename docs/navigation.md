@@ -39,6 +39,7 @@ RootNavigator (NavigationContainer)
     ├── Profile           (signed-in only, opened from the greeting in the Home header)
     ├── Shop, Tournaments, Athletes, Missions      (stack copies with a back button)
     ├── TournamentDetail  { tournamentId, initialTab? }
+    ├── MatchScore        { tournamentId, matchId }
     ├── AthleteJourney    { athleteId? }
     ├── Tickets           { sessionId? }
     ├── MyTickets
@@ -58,6 +59,8 @@ RootNavigator (NavigationContainer)
 - Visited tabs stay mounted. A component inside a tab that runs a timer or a looping
   animation must stop while `useScreenActive()` (`src/shared/hooks`) is false; the shell
   sets it to false when the tab is hidden or another screen covers the tabs.
+  A stack screen that must stop while covered (`MatchScore` closes its socket) is wrapped
+  in `ActiveWhenFocused` in `MainNavigator`.
 - Pass serializable identifiers through route parameters, not full domain objects,
   callbacks, credentials, or tokens.
 - Home opens the video feature through `Videos` or `VideoPlayer`. The player route

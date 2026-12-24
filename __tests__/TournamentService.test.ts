@@ -32,7 +32,8 @@ describe('parseTournament', () => {
 });
 
 describe('parseSchedule', () => {
-  const match = (time: string, status: string, red: unknown) => ({
+  const match = (id: number, time: string, status: string, red: unknown) => ({
+    id,
     time,
     status,
     round_label: 'Tứ kết',
@@ -50,8 +51,8 @@ describe('parseSchedule', () => {
             {
               name: 'Sàn 1',
               matches: [
-                match('15:00', 'SCHEDULED', { name: 'An' }),
-                match('14:30', 'FINISHED', { name: 'Bình' }),
+                match(491, '15:00', 'SCHEDULED', { name: 'An' }),
+                match(490, '14:30', 'FINISHED', { name: 'Bình' }),
               ],
             },
           ],
@@ -71,6 +72,15 @@ describe('parseSchedule', () => {
       statusLabel: 'ĐÃ XONG',
     });
     expect(entriesByDay[0][1].session.title).toContain('An vs Chưa xác định');
+    // Sau khi sắp theo giờ, mỗi dòng vẫn phải giữ đúng mã trận của nó
+    expect(entriesByDay[0].map(e => e.match?.id)).toEqual([490, 491]);
+    expect(entriesByDay[0][1].match).toEqual({
+      id: 491,
+      red: 'An',
+      blue: 'Chưa xác định',
+      category: 'Gi Nam 62kg',
+      round: 'Tứ kết',
+    });
   });
 
   it('returns no days when nothing is published', () => {

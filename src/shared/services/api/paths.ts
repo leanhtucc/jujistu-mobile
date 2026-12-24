@@ -51,6 +51,13 @@ export const TOURNAMENT_API_PATHS = {
     `/api/competition/public/events/${encodeURIComponent(id)}/announcements`,
 } as const;
 
+export const SCORING_API_PATHS = {
+  matchScore: (matchId: number) =>
+    `/api/scoring/public/matches/${matchId}/score`,
+  /** Đường kênh Socket.IO, truyền vào option `path` chứ không ghép vào URL. */
+  socket: '/api/scoring/socket.io',
+} as const;
+
 export const HOME_API_PATHS = {
   feed: '/api/competition/public/home',
   banners: '/api/competition/public/banners',
