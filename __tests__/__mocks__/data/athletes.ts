@@ -3,7 +3,7 @@
  * Flow: AthleteListScreen (search + discipline filter -> rows, spotlight) ->
  * AthleteJourneyScreen (hero, stats, career timeline with filters, rivals).
  * Covers: full profile, sparse profile (no career / rivals / stats), long names, lists
- * (many, one, none), search and discipline variants, rivals incl. trailing.
+ * (many, one, none), rivals incl. trailing.
  * Not here: the real roster (see `athlete-content.ts`). Fake data only.
  */
 import type {
@@ -23,7 +23,6 @@ export const ATHLETE_WITH_PROFILE: IAthleteSummary = {
   name: 'Nguyễn Văn Thử',
   team: 'CLB Thử Nghiệm',
   division: '69 kg',
-  disciplines: ['Newaza Gi', 'Newaza NoGi'],
   goldMedals: 5,
   belt: 'purple',
   hasProfile: true,
@@ -35,7 +34,6 @@ export const ATHLETE_NO_PROFILE: IAthleteSummary = {
   name: 'Lê Chưa Hồ Sơ',
   team: 'CLB Mới',
   division: '56 kg',
-  disciplines: ['Fighting'],
   goldMedals: 0,
   hasProfile: false,
 };
@@ -46,12 +44,11 @@ export const ATHLETE_LONG_NAME: IAthleteSummary = {
   name: 'Nguyễn Hoàng Thiên Bảo Trần Đức Anh Minh Khoa Phạm Gia Thử Nghiệm',
   team: 'Câu lạc bộ Jujitsu thể thao thanh thiếu niên tỉnh Thái Nguyên mở rộng',
   division: 'Trên 100 kg · Hạng mở rộng',
-  disciplines: ['Duo'],
   goldMedals: 99,
   hasProfile: true,
 };
 
-/** Many athletes: mixed disciplines, diacritic names, one without profile. */
+/** Many athletes: diacritic names, one without profile. */
 export const ATHLETE_LIST: readonly IAthleteSummary[] = [
   ATHLETE_WITH_PROFILE,
   ATHLETE_NO_PROFILE,
@@ -61,20 +58,11 @@ export const ATHLETE_LIST: readonly IAthleteSummary[] = [
     name: 'Đỗ Đức Anh',
     team: 'Thái Nguyên',
     division: '62 kg',
-    disciplines: ['Newaza Gi', 'Fighting'],
     goldMedals: 2,
     belt: 'blue',
     hasProfile: true,
   },
 ];
-
-/** Search inputs for the roster search box: no-diacritics hit, team hit, no hit, blank. */
-export const ATHLETE_SEARCH_QUERIES = {
-  withoutDiacritics: 'duc anh',
-  byTeam: 'thai nguyen',
-  noHit: 'khong-co-vdv-nao',
-  blank: '   ',
-} as const;
 
 /** Single-athlete list. */
 export const ATHLETE_LIST_SINGLE: readonly IAthleteSummary[] = [

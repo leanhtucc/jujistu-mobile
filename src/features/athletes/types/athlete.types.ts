@@ -3,20 +3,37 @@ import type { TIconName } from '@jujistu/ui';
 
 export type TAthleteBelt = 'white' | 'blue' | 'purple' | 'brown' | 'black';
 
-/** 'Tất cả' hoặc nhãn nội dung thi suy ra từ mã nội dung thi của ban tổ chức. */
-export type TAthleteDisciplineFilter = string;
+/** Một nút lọc nội dung thi: `code` gửi lên server (rỗng là không lọc), `label` để hiện. */
+export interface IAthleteDiscipline {
+  readonly code: string;
+  readonly label: string;
+}
 
 export interface IAthleteSummary {
   readonly id: string;
   readonly name: string;
   readonly team: string;
   readonly division: string;
-  readonly disciplines: readonly TAthleteDisciplineFilter[];
   readonly goldMedals: number;
   readonly belt?: TAthleteBelt;
   /** Chỉ VĐV có hồ sơ mới mở được màn hành trình. */
   readonly hasProfile: boolean;
   readonly avatarUrl?: string;
+}
+
+/** Yêu cầu một trang danh sách; `search`, `discipline` rỗng là không lọc. */
+export interface IAthletePageRequest {
+  readonly page: number;
+  readonly search: string;
+  readonly discipline: string;
+}
+
+/** Một trang danh sách; `total` là tổng số VĐV khớp ở mọi trang. */
+export interface IAthletePage {
+  readonly items: readonly IAthleteSummary[];
+  readonly page: number;
+  readonly limit: number;
+  readonly total: number;
 }
 
 export type TMedalLabel = 'HCV' | 'HCB' | 'HCĐ';

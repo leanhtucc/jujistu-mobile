@@ -64,6 +64,7 @@ export const VIDEO_API_PATHS = {
 
 export const ATHLETE_API_PATHS = {
   athletes: '/api/competition/public/athletes',
+  disciplines: '/api/competition/public/athletes/disciplines',
   athlete: (id: string) =>
     `/api/competition/public/athletes/${encodeURIComponent(id)}`,
 } as const;

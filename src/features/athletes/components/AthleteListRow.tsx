@@ -1,4 +1,5 @@
 import { dsTypography, semanticColors } from '@jujistu/shared/theme';
+import { remoteImage } from '@jujistu/shared/utils/remote-image';
 import { AppAvatar, AppIcon, AppMedal, AppPressable } from '@jujistu/ui';
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
@@ -11,7 +12,7 @@ export interface IAthleteListRowProps {
 }
 
 /**
- * Một dòng VĐV trong danh sách: avatar, tên, đoàn, nội dung thi và số HCV (ẩn khi chưa có); bấm vào thì báo VĐV qua `onPress`.
+ * Một dòng VĐV trong danh sách: ảnh (chưa có thì chữ cái đầu của tên), tên, đoàn, nội dung thi và số HCV (ẩn khi chưa có); bấm vào thì báo VĐV qua `onPress`.
  * Được memo vì danh sách dài: truyền `onPress` ổn định để gõ tìm kiếm không render lại dòng cũ.
  */
 export const AthleteListRow = React.memo(function AthleteRow({
@@ -34,7 +35,12 @@ export const AthleteListRow = React.memo(function AthleteRow({
       style={({ pressed }) => [styles.root, pressed ? styles.pressed : null]}
       testID={`athlete-row-${athlete.id}`}
     >
-      <AppAvatar belt={athlete.belt} name={athlete.name} size={46} />
+      <AppAvatar
+        belt={athlete.belt}
+        name={athlete.name}
+        size={46}
+        source={athlete.avatarUrl ? remoteImage(athlete.avatarUrl) : undefined}
+      />
       <View style={styles.text}>
         <Text style={styles.name}>{athlete.name}</Text>
         <Text style={styles.meta}>
