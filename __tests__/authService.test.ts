@@ -212,9 +212,12 @@ describe('authService (identity API)', () => {
   });
 
   describe('deleteAccountApi', () => {
-    it('fails loudly because the backend has no fan deletion route yet', async () => {
-      await expect(deleteAccountApi()).rejects.toThrow('not available');
-      expect(mockApi).not.toHaveBeenCalled();
+    it('sends DELETE /me and accepts the empty 204 body', async () => {
+      mockApi.mockResolvedValueOnce(undefined);
+      await expect(deleteAccountApi()).resolves.toBeUndefined();
+      expect(mockApi).toHaveBeenCalledWith(AUTH_API_PATHS.me, {
+        method: 'DELETE',
+      });
     });
   });
 });

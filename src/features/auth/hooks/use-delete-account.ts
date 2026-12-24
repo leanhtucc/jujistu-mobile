@@ -3,32 +3,39 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useCallback } from 'react';
 
 import { deleteAccountApi } from '../services/auth-service';
+import { toAuthError } from './auth-error-message';
 import { clearAuthCache } from './auth-query-keys';
 
 export interface IUseDeleteAccountResult {
-  deleteAccount: () => Promise<{ success: boolean; message: string }>;
+  deleteAccount: () => Promise<void>;
   isSubmitting: boolean;
-  isSuccess: boolean;
+  error: Error | null;
 }
 
 /**
- * Hook public gửi yêu cầu xoá tài khoản; sau khi yêu cầu kết thúc thì xoá token và cache auth.
- * Bắt buộc theo luật bảo vệ dữ liệu cá nhân (Luật 91/2025/QH15, Điều 14;
- * Nghị định 356/2025/NĐ-CP, Điều 5; vn-law-check Checklist 09 mục C).
+ * Hook tự xoá tài khoản (Luật 91/2025/QH15 Điều 14, NĐ 356/2025/NĐ-CP Điều 5).
+ * Còn đơn chờ thanh toán thì không xoá. Chỉ xoá token và cache khi server đã xoá xong,
+ * để lúc lỗi mạng người dùng không bị đăng xuất mà tưởng đã xoá.
  */
-export function useDeleteAccount(): IUseDeleteAccountResult {
+export function useDeleteAccount(
+  hasPendingOrder: () => Promise<boolean>,
+): IUseDeleteAccountResult {
   const queryClient = useQueryClient();
 
-  // Mutation gọi service; dù thành công hay lỗi đều dọn phiên cục bộ ở onSettled
-  const mutation = useMutation<
-    { success: boolean; message: string },
-    Error,
-    void
-  >({
+  const mutation = useMutation<void, Error, void>({
     mutationFn: async () => {
-      return await deleteAccountApi();
+      try {
+        // Kiểm tra đơn trước, còn đơn chờ thì dừng, không gọi API xoá
+        if (await hasPendingOrder()) {
+          throw new Error('PENDING_ORDER');
+        }
+        await deleteAccountApi();
+      } catch (error) {
+        throw toAuthError(error, 'deleteAccount');
+      }
     },
-    onSettled: async () => {
+    // Server đã xoá: dọn phiên trên máy, app tự về trạng thái khách
+    onSuccess: async () => {
       await tokenManager.clearTokens();
       clearAuthCache(queryClient);
     },
@@ -36,12 +43,12 @@ export function useDeleteAccount(): IUseDeleteAccountResult {
 
   // Bọc mutateAsync trong useCallback để màn hình nhận hàm ổn định
   const deleteAccount = useCallback(async () => {
-    return await mutation.mutateAsync();
+    await mutation.mutateAsync();
   }, [mutation]);
 
   return {
     deleteAccount,
     isSubmitting: mutation.isPending,
-    isSuccess: mutation.isSuccess,
+    error: mutation.error,
   };
 }

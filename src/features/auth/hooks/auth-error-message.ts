@@ -9,6 +9,9 @@ const MESSAGES_BY_CODE: Record<string, string> = {
   LOGIN_LOCKED: 'Bạn đã nhập sai quá nhiều lần. Vui lòng thử lại sau 10 phút',
   AUTH_UNAVAILABLE: 'Hệ thống đang bận. Vui lòng thử lại sau',
   EMAIL_EXISTS: 'Email này đã được đăng ký. Vui lòng đăng nhập',
+  // Do app tự báo khi kiểm tra đơn trước lúc xóa tài khoản, không phải mã của backend
+  PENDING_ORDER:
+    'Bạn còn đơn chờ thanh toán. Hãy thanh toán hoặc hủy đơn trước khi xóa tài khoản',
   // Backend chưa điền khóa Cloudinary
   UPLOAD_NOT_CONFIGURED: 'Chưa thể đổi ảnh lúc này. Vui lòng thử lại sau',
 };
@@ -18,6 +21,7 @@ const FALLBACK_MESSAGES = {
   register: 'Không thể đăng ký. Email có thể đã được sử dụng',
   updateProfile: 'Không thể cập nhật hồ sơ. Vui lòng thử lại',
   updateAvatar: 'Không thể lưu ảnh. Vui lòng thử lại',
+  deleteAccount: 'Không thể xóa tài khoản. Vui lòng thử lại',
 };
 
 /** Trả về lỗi dành cho người dùng; lỗi mạng giữ câu riêng về kết nối. */

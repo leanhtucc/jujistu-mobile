@@ -38,14 +38,17 @@ leaves the auth stack.
 ## Rules worth knowing
 
 - Tokens are stored only through `tokenManager` (keychain), never in Query, params or logs.
-- `useLogout` and `useDeleteAccount` clear local tokens and the auth cache in
-  `onSettled`, even when the server call fails.
+- `useLogout` clears local tokens and the auth cache in `onSettled`, even when the server call
+  fails. `useDeleteAccount` clears them only after the server confirms (`DELETE /me`, 204), so a
+  network error never looks like a finished deletion.
 - Registration has no OTP step (the identity API has none): register, then sign in with the same
   credentials. Sign-out is the logout button in the Home header; the cache is cleared with
   `clearAuthCache` (sets the user to null) because removing the query leaves mounted observers stale.
 - The avatar goes straight to Cloudinary with a signature from the identity API and is saved as
   soon as it is picked; the access token is never sent there (ADR-0027).
-- Account deletion is not reachable from the UI until the backend exposes a fan delete route.
+- Account deletion starts from the button at the end of `ProfileScreen` and cannot be undone. The app
+  shell passes `hasPendingOrder` in, because auth does not import shop or tickets: an unpaid order
+  blocks the deletion.
 - Account deletion and the consent checkbox follow Luật 91/2025 and NĐ 356/2025
   (consent is never pre-checked).
 - `useAuthSession` exposes `isInitializing` so the splash waits for real readiness

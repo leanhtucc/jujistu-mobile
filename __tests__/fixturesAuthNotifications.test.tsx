@@ -147,17 +147,30 @@ describe('auth fixtures: hooks', () => {
     );
   });
 
-  it('useDeleteAccount rejects but still clears tokens and auth caches', async () => {
-    const { queryClient, result } = renderAuthHook(useDeleteAccount);
+  it('useDeleteAccount signs out only after the server deleted the account', async () => {
+    const { queryClient, result } = renderAuthHook(() =>
+      useDeleteAccount(async () => false),
+    );
     queryClient.setQueryData(authQueryKeys.currentUser(), A.USER_SECONDARY);
 
+    mockApi.mockRejectedValueOnce(new Error('???'));
     await act(async () => {
       await expect(result.current.deleteAccount()).rejects.toBeDefined();
     });
+    expect(result.current.error?.message).toBe(
+      'Không thể xóa tài khoản. Vui lòng thử lại',
+    );
+    expect(tokenManager.clearTokens).not.toHaveBeenCalled();
+    expect(queryClient.getQueryData(authQueryKeys.currentUser())).toEqual(
+      A.USER_SECONDARY,
+    );
 
+    mockApi.mockResolvedValueOnce(undefined);
+    await act(async () => {
+      await result.current.deleteAccount();
+    });
     expect(tokenManager.clearTokens).toHaveBeenCalled();
     expect(queryClient.getQueryData(authQueryKeys.currentUser())).toBeNull();
-    expect(result.current.isSuccess).toBe(false);
   });
 });
 
