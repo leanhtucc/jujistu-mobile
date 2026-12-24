@@ -37,6 +37,8 @@ export interface IMatchVersusCardProps {
 export function MatchVersusCard({ match, score }: IMatchVersusCardProps) {
   // Trận đã mở thì lấy thông tin server trả kèm điểm, chưa mở thì lấy từ lịch
   const info = score?.match;
+  // Tên hạng mục trong bảng điểm chụp lúc mở trận; ban tổ chức đổi tên sau đó thì chỉ lịch có tên mới
+  const category = match?.category || info?.category;
   const status = score ? STATUS_LABELS[score.status] : null;
 
   // Người thắng lấy theo kết quả bàn trọng tài chốt, không so tổng điểm
@@ -47,7 +49,7 @@ export function MatchVersusCard({ match, score }: IMatchVersusCardProps) {
     <AppCard lapel={false} style={styles.card} testID="match-score-versus">
       <View style={styles.head}>
         <Text style={styles.overline}>
-          {info?.round ?? match?.round} · {info?.category ?? match?.category}
+          {info?.round ?? match?.round} · {category}
         </Text>
         {status ? (
           <TournamentStatusLabel label={status.label} status={status.status} />
