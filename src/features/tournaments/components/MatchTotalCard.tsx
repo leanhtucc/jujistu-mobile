@@ -95,7 +95,13 @@ const styles = StyleSheet.create({
   card: { gap: 10, padding: 16 },
   row: { alignItems: 'center', flexDirection: 'row' },
   side: { flex: 1 },
-  title: { ...dsTypography.overline, color: semanticColors.text.highlight },
+  // Ba cột rộng bằng nhau để nhãn giữa thẳng hàng và không bị cắt chữ
+  title: {
+    ...dsTypography.overline,
+    color: semanticColors.text.highlight,
+    flex: 1,
+    textAlign: 'center',
+  },
   total: {
     ...dsTypography.display,
     color: semanticColors.text.primary,
@@ -112,5 +118,10 @@ const styles = StyleSheet.create({
     color: semanticColors.text.primary,
     textAlign: 'center',
   },
-  detailLabel: { ...dsTypography.body, color: semanticColors.text.secondary },
+  detailLabel: {
+    ...dsTypography.body,
+    color: semanticColors.text.secondary,
+    flex: 1,
+    textAlign: 'center',
+  },
 });
