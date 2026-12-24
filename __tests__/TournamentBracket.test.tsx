@@ -105,8 +105,14 @@ describe('bracket tab', () => {
     json: async () => body,
     text: async () => '',
   });
-  const wait = () => act(() => new Promise<void>(r => setTimeout(r, 0)));
   const count = (testID: string) => tree.root.findAllByProps({ testID }).length;
+  // Chờ đúng thứ cần thấy, không đếm nhịp: lịch và kết quả cũng tải lại lúc mở màn nên số nhịp thay đổi
+  const waitUntil = async (isReady: () => boolean) => {
+    for (let tries = 0; tries < 200 && !isReady(); tries += 1) {
+      await act(() => new Promise<void>(r => setTimeout(r, 5)));
+    }
+  };
+  const waitFor = (testID: string) => waitUntil(() => count(testID) > 0);
   const press = (testID: string) =>
     act(() => tree.root.findAllByProps({ testID })[0].props.onPress());
   const texts = () => JSON.stringify(tree.toJSON());
@@ -152,8 +158,11 @@ describe('bracket tab', () => {
         </SafeAreaProvider>,
       );
     });
-    await wait();
-    await wait();
+    await waitUntil(
+      () =>
+        client.getQueryState(['tournaments', 'bracket-categories', '41'])
+          ?.status === 'success',
+    );
   }
 
   beforeEach(() => {
@@ -168,6 +177,7 @@ describe('bracket tab', () => {
 
   it('shows the rounds, lists byes in one line and opens only the live match', async () => {
     await open();
+    await waitFor('bracket-round-Bán kết');
     expect(count('bracket-round-Bán kết')).toBeGreaterThan(0);
     expect(count('bracket-match-2')).toBe(0);
     expect(
@@ -187,9 +197,10 @@ describe('bracket tab', () => {
 
   it('switches to another category', async () => {
     await open();
+    await waitFor('bracket-change-category');
     press('bracket-change-category');
     press('bracket-category-7');
-    await wait();
+    await waitFor('bracket-match-9');
     expect(count('bracket-match-9')).toBeGreaterThan(0);
     expect(count('bracket-match-1')).toBe(0);
     expect(texts()).toContain('Thắng trận #8');
@@ -198,23 +209,26 @@ describe('bracket tab', () => {
   it('says so when the bracket was taken down', async () => {
     brackets[6] = null;
     await open();
+    await waitFor('bracket-empty');
     expect(count('bracket-empty')).toBeGreaterThan(0);
   });
 
   it('retries after a failed request', async () => {
     delete brackets[6];
     await open();
+    await waitFor('bracket-error');
     expect(count('bracket-error')).toBeGreaterThan(0);
     brackets[6] = LIVE_BRACKET;
     act(() =>
       tree.root.findAllByProps({ label: 'Thử lại' })[0].props.onPress(),
     );
-    await wait();
+    await waitFor('bracket-match-1');
     expect(count('bracket-match-1')).toBeGreaterThan(0);
   });
 
   it('hides the tab when no bracket is published', async () => {
     await open([CATEGORIES[0], CATEGORIES[3]]);
+    await waitFor('tournament-info');
     expect(count('tournament-tab-Nhánh đấu')).toBe(0);
     expect(count('tournament-info')).toBeGreaterThan(0);
   });
