@@ -23,6 +23,9 @@ flowchart LR
   are not sold here, the tickets feature owns them.
 - The WebView `success` page does not mean paid: after it closes the hook polls the order every
   2 s (max 30 s). Retrying after a failed checkout reuses the created order, never a second one.
+- The delivery form starts with the name, phone and address of the latest order (`GET /me/orders`,
+  one item), else the profile name and phone. Edited fields are never overwritten, the note is not
+  reused, and nothing is stored on the device.
 - Orders: `ShopOrdersScreen` (GET /me/orders, paged) -> `ShopOrderDetailScreen` (status, items, delivery; pay again, cancel while unpaid, "Đã nhận hàng" when DELIVERED). Paying an existing order reuses `ShopCheckoutScreen` with `orderCode`.
 - `getProductApi` (GET /public/products/:id) exists in the service but no screen uses it: the list already carries every field.
 - Needs `react-native-webview` (native; rebuild the app after installing).
