@@ -20,7 +20,6 @@ const athlete = (goldMedals: number) => ({
   team: 'CLB Sen Trắng',
   division: 'Nam 69 kg',
   goldMedals,
-  disciplines: [],
   hasProfile: true,
 });
 

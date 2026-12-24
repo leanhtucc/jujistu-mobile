@@ -22,10 +22,7 @@ import { AthleteListRow } from '../src/features/athletes/components/AthleteListR
 import { AthleteProfileHero } from '../src/features/athletes/components/AthleteProfileHero';
 import { AthleteRivalsList } from '../src/features/athletes/components/AthleteRivalsList';
 import { AthleteStatsSection } from '../src/features/athletes/components/AthleteStatsSection';
-import {
-  filterAthletes,
-  filterCareer,
-} from '../src/features/athletes/data/athlete-selectors';
+import { filterCareer } from '../src/features/athletes/data/athlete-selectors';
 import { useAthleteList } from '../src/features/athletes/hooks/use-athlete-list';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import {
@@ -58,7 +55,6 @@ import {
   ATHLETE_LIST_SINGLE,
   ATHLETE_LONG_NAME,
   ATHLETE_NO_PROFILE,
-  ATHLETE_SEARCH_QUERIES,
   ATHLETE_WITH_PROFILE,
   CAREER_EVENT_LIVE,
   CAREER_FULL,
@@ -81,7 +77,11 @@ jest.mock('@jujistu/shared/logger/logger', () => ({
 
 jest.mock('../src/features/athletes/services/athlete-service', () => ({
   ...jest.requireActual('../src/features/athletes/services/athlete-service'),
-  listAthletesApi: jest.fn().mockResolvedValue([]),
+  listAthletesApi: jest
+    .fn()
+    .mockResolvedValue({ items: [], page: 1, limit: 20, total: 0 }),
+  listAthleteDisciplinesApi: jest.fn().mockResolvedValue([]),
+  getSpotlightAthleteApi: jest.fn().mockResolvedValue(null),
 }));
 
 const metrics = {
@@ -309,21 +309,6 @@ describe('athlete fixtures', () => {
     expect(texts(tree)).toContain(ATHLETE_LONG_NAME.name);
     expect(ATHLETE_LIST_SINGLE).toHaveLength(1);
     expect(ATHLETE_LIST_EMPTY).toHaveLength(0);
-  });
-
-  it('searches the roster with diacritic-free, team, miss and blank queries', () => {
-    const ids = (query: string) =>
-      filterAthletes(ATHLETE_LIST, query, 'Tất cả').map(a => a.id);
-    expect(ids(ATHLETE_SEARCH_QUERIES.withoutDiacritics)).toContain(
-      'fx-ath-dd',
-    );
-    expect(ids(ATHLETE_SEARCH_QUERIES.byTeam).length).toBeGreaterThan(1);
-    expect(ids(ATHLETE_SEARCH_QUERIES.noHit)).toEqual([]);
-    expect(ids(ATHLETE_SEARCH_QUERIES.blank)).toEqual(ids(''));
-    // A query that matches yet is excluded by the discipline filter.
-    expect(
-      filterAthletes(ATHLETE_LIST, 'thai nguyen', 'Duo').length,
-    ).toBeLessThan(ids(ATHLETE_SEARCH_QUERIES.byTeam).length);
   });
 
   it('raises a notice for an athlete without a journey and opens one with it', () => {

@@ -1,75 +1,29 @@
-import { ALL_DISCIPLINES } from './athlete-content';
 import type {
-  TAthleteDisciplineFilter,
+  IAthletePage,
   IAthleteSummary,
   TCareerFilter,
   ICareerYear,
 } from '../types/athlete.types';
 
-/** Chuyển về chữ thường và bỏ dấu tiếng Việt để "duc anh" tìm được "Đức Anh". */
-export function normalizeSearchText(value: string): string {
-  return value
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .replace(/đ/gi, 'd')
-    .toLowerCase()
-    .trim();
+/** Số của trang kế tiếp, hoặc `undefined` khi đã tải tới trang cuối. */
+export function nextAthletePage(last: IAthletePage): number | undefined {
+  return last.page * last.limit < last.total ? last.page + 1 : undefined;
 }
 
-/** Lọc VĐV theo nội dung thi và từ khoá (khớp không dấu trên tên hoặc đoàn). */
-export function filterAthletes(
-  athletes: readonly IAthleteSummary[],
-  query: string,
-  discipline: TAthleteDisciplineFilter,
+/**
+ * Nối các trang đã tải thành một danh sách, mỗi VĐV một lần.
+ * Ai đó vừa được thêm ảnh thì nhảy lên đầu và đẩy người khác sang trang sau, nên hai trang có thể trùng người.
+ */
+export function mergeAthletePages(
+  pages: readonly IAthletePage[],
 ): readonly IAthleteSummary[] {
-  const needle = normalizeSearchText(query);
-
-  // Loại VĐV không thi nội dung đang chọn trước, rồi mới so từ khoá
-  return athletes.filter(athlete => {
-    if (
-      discipline !== ALL_DISCIPLINES &&
-      !athlete.disciplines.includes(discipline)
-    ) {
-      return false;
+  const byId = new Map<string, IAthleteSummary>();
+  for (const athlete of pages.flatMap(page => page.items)) {
+    if (!byId.has(athlete.id)) {
+      byId.set(athlete.id, athlete);
     }
-    return (
-      needle === '' ||
-      normalizeSearchText(`${athlete.name} ${athlete.team}`).includes(needle)
-    );
-  });
-}
-
-/** Đưa VĐV có ảnh lên trước; trong mỗi nhóm giữ nguyên thứ tự tên của server. */
-export function putPhotosFirst(
-  athletes: readonly IAthleteSummary[],
-): readonly IAthleteSummary[] {
-  return [
-    ...athletes.filter(athlete => athlete.avatarUrl),
-    ...athletes.filter(athlete => !athlete.avatarUrl),
-  ];
-}
-
-/** 'Tất cả' theo sau là mọi nội dung thi có VĐV tham gia, xếp theo bảng chữ cái. */
-export function disciplineFilters(
-  athletes: readonly IAthleteSummary[],
-): readonly TAthleteDisciplineFilter[] {
-  const labels = new Set(athletes.flatMap(athlete => athlete.disciplines));
-  return [ALL_DISCIPLINES, ...Array.from(labels).sort()];
-}
-
-/** VĐV nổi bật: người có nhiều HCV nhất trong số VĐV có hồ sơ; null khi chưa ai giành vàng. */
-export function pickSpotlight(
-  athletes: readonly IAthleteSummary[],
-): IAthleteSummary | null {
-  return athletes.reduce<IAthleteSummary | null>(
-    (best, athlete) =>
-      athlete.hasProfile &&
-      athlete.goldMedals > 0 &&
-      athlete.goldMedals > (best?.goldMedals ?? 0)
-        ? athlete
-        : best,
-    null,
-  );
+  }
+  return [...byId.values()];
 }
 
 /** Lọc dòng thời gian sự nghiệp theo bộ lọc (huy chương, có video, cột mốc); bỏ các năm không còn mục nào. */

@@ -3,10 +3,17 @@
  * Luồng: useAthleteList / useAthleteProfile -> service này -> apiRequest. Đổi dữ liệu snake_case
  * của API sang model cho màn hình. API không bao giờ trả số CCCD hay ngày sinh.
  */
-import { apiRequest, ATHLETE_API_PATHS } from '@jujistu/shared/services/api';
+import {
+  apiRequest,
+  ATHLETE_API_PATHS,
+  HOME_API_PATHS,
+} from '@jujistu/shared/services/api';
 
 import type {
+  IAthleteDiscipline,
   IAthleteMedalCount,
+  IAthletePage,
+  IAthletePageRequest,
   IAthleteProfile,
   IAthleteRival,
   IAthleteSummary,
@@ -15,8 +22,8 @@ import type {
   ICareerYear,
 } from '../types/athlete.types';
 
-const PAGE_SIZE = 100;
-const MAX_PAGES = 10;
+// Số VĐV mỗi lần tải: đủ hơn một màn hình, vuốt tới đâu tải thêm tới đó
+const PAGE_SIZE = 20;
 
 type TWire = Record<string, unknown>;
 
@@ -64,9 +71,6 @@ export function parseAthleteSummary(value: unknown): IAthleteSummary {
     name: text(data.full_name),
     team: text(data.club_name),
     division: text(data.division),
-    disciplines: (Array.isArray(data.disciplines) ? data.disciplines : [])
-      .filter((code): code is string => typeof code === 'string')
-      .map(disciplineLabel),
     goldMedals: count(data.gold_medals),
     hasProfile: data.has_profile !== false,
     avatarUrl: text(data.avatar_url) || undefined,
@@ -175,7 +179,6 @@ export function parseAthleteProfile(value: unknown): {
     name: text(data.full_name),
     team: text(data.club_name),
     division: text(career[0]?.category_name),
-    disciplines: [],
     goldMedals: count(medals.gold),
     hasProfile: true,
     avatarUrl: avatar || undefined,
@@ -211,27 +214,62 @@ export function parseAthleteProfile(value: unknown): {
   };
 }
 
-/** VĐV có đăng ký chính thức tại một giải công khai, đọc hết các trang; tìm kiếm và lọc chạy ở client. */
+/** Tải một trang danh sách VĐV. Server xếp VĐV có ảnh trước rồi theo tên; tìm không dấu theo tên và đoàn. */
 export async function listAthletesApi(
+  { page, search, discipline }: IAthletePageRequest,
   signal?: AbortSignal,
-): Promise<readonly IAthleteSummary[]> {
-  const athletes: IAthleteSummary[] = [];
-  // Server giới hạn 100 VĐV mỗi trang nên đọc từng trang đến khi đủ tổng số (tối đa 10 trang để tránh lặp vô hạn)
-  for (let pageNumber = 1; pageNumber <= MAX_PAGES; pageNumber += 1) {
-    const page = obj(
-      await apiRequest<unknown>(
-        `${ATHLETE_API_PATHS.athletes}?limit=${PAGE_SIZE}&page=${pageNumber}`,
-        { method: 'GET', signal, skipAuth: true },
-      ),
-      'athlete page',
-    );
-    const items = arr(page.items);
-    athletes.push(...items.map(parseAthleteSummary));
-    if (items.length < PAGE_SIZE || athletes.length >= count(page.total)) {
-      break;
-    }
-  }
-  return athletes;
+): Promise<IAthletePage> {
+  // Server trả 400 nếu gửi `search` hay `discipline` rỗng nên chỉ ghép vào khi có giá trị
+  const params = [
+    `page=${page}`,
+    `limit=${PAGE_SIZE}`,
+    search && `search=${encodeURIComponent(search)}`,
+    discipline && `discipline=${encodeURIComponent(discipline)}`,
+  ].filter(Boolean);
+  const data = obj(
+    await apiRequest<unknown>(
+      `${ATHLETE_API_PATHS.athletes}?${params.join('&')}`,
+      { method: 'GET', signal, skipAuth: true },
+    ),
+    'athlete page',
+  );
+  return {
+    items: arr(data.items).map(parseAthleteSummary),
+    page,
+    limit: PAGE_SIZE,
+    total: count(data.total),
+  };
+}
+
+/** Các nội dung thi có VĐV tham gia, để làm hàng nút lọc. */
+export async function listAthleteDisciplinesApi(
+  signal?: AbortSignal,
+): Promise<readonly IAthleteDiscipline[]> {
+  const data = await apiRequest<unknown>(ATHLETE_API_PATHS.disciplines, {
+    method: 'GET',
+    signal,
+    skipAuth: true,
+  });
+  return (Array.isArray(data) ? data : [])
+    .filter((code): code is string => typeof code === 'string')
+    .map(code => ({ code, label: disciplineLabel(code) }));
+}
+
+/** VĐV nổi bật do server chọn cho Trang chủ, để hai màn hiện cùng một người; `null` khi chưa có ai. */
+export async function getSpotlightAthleteApi(
+  signal?: AbortSignal,
+): Promise<IAthleteSummary | null> {
+  const feed = obj(
+    await apiRequest<unknown>(HOME_API_PATHS.feed, {
+      method: 'GET',
+      signal,
+      skipAuth: true,
+    }),
+    'home feed',
+  );
+  return feed.athlete_spotlight
+    ? parseAthleteSummary(feed.athlete_spotlight)
+    : null;
 }
 
 /** Hồ sơ công khai của một VĐV; không có thì server trả 404 ATHLETE_NOT_FOUND. */

@@ -60,7 +60,7 @@ export function AthleteListScreen({
         keyExtractor={athlete => athlete.id}
         ListFooterComponent={
           <View style={styles.row}>
-            {list.isLoading ? (
+            {list.isLoading || list.isLoadingMore ? (
               <ActivityIndicator
                 accessibilityLabel="Đang tải vận động viên"
                 color={semanticColors.text.accent}
@@ -75,7 +75,7 @@ export function AthleteListScreen({
                 <AppButton label="Thử lại" onPress={list.retry} size="md" />
               </View>
             ) : null}
-            {list.isEmpty && !list.isError ? (
+            {list.isEmpty ? (
               <View style={styles.empty} testID="athlete-empty">
                 <Text style={styles.emptyText}>Không tìm thấy VĐV phù hợp</Text>
               </View>
@@ -109,11 +109,11 @@ export function AthleteListScreen({
               >
                 {list.disciplines.map(discipline => (
                   <AppChip
-                    key={discipline}
-                    label={discipline}
+                    key={discipline.code}
+                    label={discipline.label}
                     onPress={() => list.selectDiscipline(discipline)}
-                    selected={discipline === list.activeDiscipline}
-                    testID={`athlete-discipline-${discipline}`}
+                    selected={discipline.code === list.activeDiscipline.code}
+                    testID={`athlete-discipline-${discipline.label}`}
                   />
                 ))}
               </ScrollView>
@@ -141,6 +141,9 @@ export function AthleteListScreen({
           </View>
         }
         maxToRenderPerBatch={INITIAL_ROWS}
+        // Còn nửa màn hình nữa là hết thì tải trang kế
+        onEndReached={list.loadMore}
+        onEndReachedThreshold={0.5}
         renderItem={({ item }) => (
           <View style={styles.row}>
             <AthleteListRow

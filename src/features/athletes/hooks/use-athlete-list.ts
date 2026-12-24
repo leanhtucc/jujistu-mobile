@@ -1,39 +1,52 @@
 /**
  * Hook danh sách VĐV của feature athletes.
  * Luồng: AthleteListScreen -> useAthleteList (file này) -> AthleteSpotlightCard / AthleteListRow.
- * VĐV lấy từ `/public/athletes`; tìm kiếm và lọc nội dung thi chạy ở phía client.
+ * Danh sách tải theo trang; tìm kiếm, lọc nội dung thi và xếp VĐV có ảnh lên trước đều do server làm.
  */
-import { useQuery } from '@tanstack/react-query';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useDebouncedValue } from '@jujistu/shared/hooks/use-debounced-value';
+import { useTransientMessage } from '@jujistu/shared/hooks/use-transient-message';
+import {
+  keepPreviousData,
+  useInfiniteQuery,
+  useQuery,
+} from '@tanstack/react-query';
+import { useCallback, useMemo, useState } from 'react';
 
 import { ALL_DISCIPLINES } from '../data/athlete-content';
+import { mergeAthletePages, nextAthletePage } from '../data/athlete-selectors';
 import {
-  disciplineFilters,
-  filterAthletes,
-  pickSpotlight,
-  putPhotosFirst,
-} from '../data/athlete-selectors';
-import { listAthletesApi } from '../services/athlete-service';
+  getSpotlightAthleteApi,
+  listAthleteDisciplinesApi,
+  listAthletesApi,
+} from '../services/athlete-service';
 import type {
-  TAthleteDisciplineFilter,
+  IAthleteDiscipline,
   IAthleteSummary,
 } from '../types/athlete.types';
 
 // Query key của danh sách và hồ sơ VĐV (hồ sơ dùng chung với use-athlete-profile)
 export const athleteKeys = {
-  list: ['athletes', 'list'] as const,
+  list: (search: string, discipline: string) =>
+    ['athletes', 'list', search, discipline] as const,
+  disciplines: ['athletes', 'disciplines'] as const,
+  spotlight: ['athletes', 'spotlight'] as const,
   profile: (id: string) => ['athletes', 'profile', id] as const,
 };
 
 export interface IUseAthleteListResult {
+  /** Đang tải trang đầu, chưa có gì để hiện. */
   readonly isLoading: boolean;
+  /** Đang tải trang kế tiếp. */
+  readonly isLoadingMore: boolean;
   readonly isError: boolean;
+  /** Tải lại đúng phần vừa lỗi: trang đầu, hoặc trang kế tiếp. */
   readonly retry: () => void;
+  readonly loadMore: () => void;
   readonly query: string;
   readonly setQuery: (value: string) => void;
-  readonly disciplines: readonly TAthleteDisciplineFilter[];
-  readonly activeDiscipline: TAthleteDisciplineFilter;
-  readonly selectDiscipline: (value: TAthleteDisciplineFilter) => void;
+  readonly disciplines: readonly IAthleteDiscipline[];
+  readonly activeDiscipline: IAthleteDiscipline;
+  readonly selectDiscipline: (value: IAthleteDiscipline) => void;
   /** VĐV nổi bật, chỉ hiện khi không có tìm kiếm hay bộ lọc nào. */
   readonly spotlight: IAthleteSummary | null;
   readonly spotlightTeaser: string;
@@ -50,91 +63,114 @@ export interface IUseAthleteListResult {
   ) => void;
 }
 
-// Thời gian hiện thông báo "hồ sơ đang cập nhật" trước khi tự ẩn
-const NOTICE_DURATION_MS = 2400;
-
 /**
- * Hook tìm kiếm, lọc nội dung thi và danh sách VĐV kết quả; VĐV nổi bật chỉ hiện khi chưa lọc.
- * `openAthlete` hiện thông báo có hẹn giờ tự ẩn khi VĐV chưa có hành trình.
+ * Hook danh sách VĐV theo trang, kèm tìm kiếm, lọc nội dung thi và VĐV nổi bật (chỉ hiện khi chưa lọc).
+ * `openAthlete` hiện thông báo tự ẩn khi VĐV chưa có hành trình.
  */
 export function useAthleteList(): IUseAthleteListResult {
-  // Tải danh sách VĐV một lần; tìm kiếm và lọc chạy trên dữ liệu đã có
-  const listQuery = useQuery({
-    queryKey: athleteKeys.list,
-    queryFn: ({ signal }) => listAthletesApi(signal),
-    // signal: rời màn hình trước khi tải xong thì request bị huỷ
-  });
-  const all = listQuery.data;
   const [query, setQuery] = useState('');
-  const [activeDiscipline, setActiveDiscipline] =
-    useState<TAthleteDisciplineFilter>(ALL_DISCIPLINES);
+  const [activeDiscipline, setActiveDiscipline] = useState(ALL_DISCIPLINES);
+  // Chờ người dùng ngừng gõ rồi mới hỏi server
+  const search = useDebouncedValue(query.trim());
 
-  // Danh sách sau lọc (VĐV có ảnh đứng trước) và VĐV nổi bật (tính trên toàn bộ danh sách, không theo bộ lọc)
-  const athletes = useMemo(
-    () => putPhotosFirst(filterAthletes(all ?? [], query, activeDiscipline)),
-    [all, query, activeDiscipline],
-  );
-  const spotlight = useMemo(() => pickSpotlight(all ?? []), [all]);
-  const [notice, setNotice] = useState<string | null>(null);
-  const noticeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // Đổi từ khoá hoặc bộ lọc là đổi key: bắt đầu lại từ trang 1, danh sách cũ còn hiện tới khi có danh sách mới
+  const listQuery = useInfiniteQuery({
+    queryKey: athleteKeys.list(search, activeDiscipline.code),
+    initialPageParam: 1,
+    queryFn: ({ pageParam, signal }) =>
+      listAthletesApi(
+        { page: pageParam, search, discipline: activeDiscipline.code },
+        signal,
+      ),
+    getNextPageParam: nextAthletePage,
+    placeholderData: keepPreviousData,
+  });
+  const disciplinesQuery = useQuery({
+    queryKey: athleteKeys.disciplines,
+    queryFn: ({ signal }) => listAthleteDisciplinesApi(signal),
+  });
+  const spotlightQuery = useQuery({
+    queryKey: athleteKeys.spotlight,
+    queryFn: ({ signal }) => getSpotlightAthleteApi(signal),
+  });
 
-  // Huỷ timer của thông báo khi hook unmount
-  useEffect(
-    () => () => {
-      if (noticeTimer.current) {
-        clearTimeout(noticeTimer.current);
-      }
-    },
-    [],
-  );
+  const pages = listQuery.data?.pages;
+  const athletes = useMemo(() => mergeAthletePages(pages ?? []), [pages]);
+  const total = pages?.[0]?.total ?? 0;
 
-  // Có hồ sơ thì điều hướng qua callback; chưa có thì hiện thông báo rồi tự ẩn sau NOTICE_DURATION_MS
+  // Vuốt gần cuối thì tải trang kế; trang trước lỗi thì chờ người dùng bấm "Thử lại", không tự gọi mãi
+  const {
+    fetchNextPage,
+    hasNextPage,
+    isError,
+    isFetchingNextPage,
+    isFetchNextPageError,
+    isPlaceholderData,
+    refetch,
+  } = listQuery;
+  const loadMore = useCallback(() => {
+    if (hasNextPage && !isFetchingNextPage && !isError && !isPlaceholderData) {
+      fetchNextPage();
+    }
+  }, [
+    fetchNextPage,
+    hasNextPage,
+    isError,
+    isFetchingNextPage,
+    isPlaceholderData,
+  ]);
+
+  // Có hồ sơ thì điều hướng qua callback; chưa có thì hiện thông báo tự ẩn
+  const { message: notice, show: showNotice } = useTransientMessage();
   const openAthlete = useCallback(
     (athlete: IAthleteSummary, onOpen?: (athleteId: string) => void) => {
       if (athlete.hasProfile) {
         onOpen?.(athlete.id);
         return;
       }
-      if (noticeTimer.current) {
-        clearTimeout(noticeTimer.current);
-      }
-      setNotice(`Hồ sơ ${athlete.name} đang được cập nhật`);
-      noticeTimer.current = setTimeout(
-        () => setNotice(null),
-        NOTICE_DURATION_MS,
-      );
+      showNotice(`Hồ sơ ${athlete.name} đang được cập nhật`);
     },
-    [],
+    [showNotice],
   );
 
   // Thẻ nổi bật chỉ hiện khi không tìm kiếm và không lọc nội dung thi
-  const showSpotlight =
-    query.trim() === '' && activeDiscipline === ALL_DISCIPLINES;
+  const isFiltering =
+    query.trim() !== '' || activeDiscipline.code !== ALL_DISCIPLINES.code;
+  const spotlight = isFiltering ? null : spotlightQuery.data ?? null;
 
   return {
     isLoading: listQuery.isLoading,
-    isError: listQuery.isError,
+    isLoadingMore: isFetchingNextPage,
+    isError,
     retry: () => {
-      listQuery.refetch();
+      if (isFetchNextPageError) {
+        fetchNextPage();
+      } else {
+        refetch();
+      }
     },
+    loadMore,
     query,
     setQuery,
-    disciplines: useMemo(() => disciplineFilters(all ?? []), [all]),
+    disciplines: useMemo(
+      () => [ALL_DISCIPLINES, ...(disciplinesQuery.data ?? [])],
+      [disciplinesQuery.data],
+    ),
     activeDiscipline,
     selectDiscipline: setActiveDiscipline,
-    spotlight: showSpotlight ? spotlight : null,
+    spotlight,
     spotlightTeaser: spotlight
       ? [`${spotlight.goldMedals} HCV`, spotlight.team]
           .filter(Boolean)
           .join(' · ')
       : '',
     listTitle:
-      activeDiscipline === ALL_DISCIPLINES
+      activeDiscipline.code === ALL_DISCIPLINES.code
         ? 'TẤT CẢ VĐV · MÙA 2026'
-        : activeDiscipline.toUpperCase(),
-    countLabel: `${athletes.length} VĐV`,
+        : activeDiscipline.label.toUpperCase(),
+    countLabel: `${total} VĐV`,
     athletes,
-    isEmpty: !listQuery.isLoading && athletes.length === 0,
+    isEmpty: !listQuery.isLoading && !isError && athletes.length === 0,
     notice,
     openAthlete,
   };
