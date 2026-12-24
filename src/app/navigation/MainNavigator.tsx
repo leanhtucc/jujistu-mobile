@@ -562,6 +562,7 @@ export function MainNavigator({ onLogin, onReady, user }: IMainNavigatorProps) {
             signedIn={!!user}
           >
             <ActiveWhenFocused>
+              {/* màn khác che thì ngắt socket */}
               <MatchScoreScreen
                 matchId={route.params.matchId}
                 onBack={() => navigation.goBack()}

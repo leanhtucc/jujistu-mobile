@@ -31,7 +31,7 @@ export interface IUseTournamentsResult {
 /** Danh sách giải công khai; `isLoading` chỉ true trước lần phản hồi đầu tiên. */
 export function useTournaments(): IUseTournamentsResult {
   const query = useQuery({
-    queryKey: tournamentKeys.list,
+    queryKey: tournamentKeys.list, // tên ngăn: ['tournaments', 'list']
     queryFn: ({ signal }) => listTournamentsApi(signal),
   });
   return {

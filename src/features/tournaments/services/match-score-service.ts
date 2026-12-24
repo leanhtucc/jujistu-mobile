@@ -129,6 +129,15 @@ function readScore(value: unknown): IMatchScore | null {
 /** Việc app phải làm sau khi server trả lời lệnh `watch`. */
 type TWatchAnswer = 'show-score' | 'try-again' | 'unavailable';
 
+// Server trả lời lệnh `watch` theo một trong hai khuôn:
+// Được:       { ok: true, score: {
+//               matchId: 491,
+//               status: 'live',       (waiting | live | finished)
+//               match: { red: { name, club }, blue: { name, club }, ... },
+//               rounds: [...],        (điểm từng hiệp, từng giám định)
+//               result: null,         (có người thắng khi trận đã chốt)
+//               updatedAt: '2026-12-24T...' } }
+// Không được: { ok: false, code: 'MATCH_NOT_FOUND' }
 /** Đọc câu trả lời của lệnh `watch`; `error` có giá trị khi chờ quá lâu mà server không trả lời. */
 function readWatchAnswer(error: Error | null, answer: TWire): TWatchAnswer {
   if (error || answer.code === 'SCORE_UNAVAILABLE') {
@@ -142,12 +151,14 @@ export function watchMatchScore(
   matchId: number,
   { onLiveChange, onScore, onUnavailable }: IMatchScoreHandlers,
 ): () => void {
+  // BƯỚC 1: mở kết nối. Backend chỉ nhận websocket
   const socket = io(getApiBaseUrl(), {
     path: SCORING_API_PATHS.socket,
     transports: ['websocket'],
   });
   let retryTimer: ReturnType<typeof setTimeout> | undefined;
 
+  // BƯỚC 2: lắng nghe - on; các hàm nằm ở bước 3
   socket.on('connect', askToWatch); // vừa nối xong, kể cả nối lại sau khi rớt mạng
   socket.on('score', showScore); // bàn trọng tài vừa đổi điểm
   socket.on('disconnect', reportLostConnection); // mất kết nối

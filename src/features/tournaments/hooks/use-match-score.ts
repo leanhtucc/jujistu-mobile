@@ -28,6 +28,7 @@ function useIsAppOpen(): boolean {
     AppState.currentState !== 'background',
   );
   useEffect(() => {
+    // lắng nghe sự kiện app chuyển sang background hoặc foreground, cập nhật state
     const subscription = AppState.addEventListener('change', state =>
       setIsAppOpen(state !== 'background'),
     );
