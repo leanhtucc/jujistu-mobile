@@ -42,6 +42,12 @@ export const MISSION_API_PATHS = {
   streakClaim: '/api/identity/me/streak/claim',
 } as const;
 
+export const REWARD_API_PATHS = {
+  rewards: '/api/identity/public/rewards',
+  redeem: (id: number) => `/api/identity/me/rewards/${id}/redeem`,
+  redemptions: '/api/identity/me/redemptions',
+} as const;
+
 export const TOURNAMENT_API_PATHS = {
   events: '/api/competition/public/events',
   schedule: (id: string) =>

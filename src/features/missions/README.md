@@ -1,6 +1,6 @@
 # missions
 
-Daily and weekly missions, coins and the streak reward.
+Daily and weekly missions, coins, the streak reward and redeeming coins for gifts.
 
 ```mermaid
 stateDiagram-v2
@@ -13,7 +13,13 @@ stateDiagram-v2
 - `useMissions` is the state machine; `MissionScreen` only lays out and animates.
 - Data: identity `/me/missions?period=DAILY|WEEKLY`, `/me/wallet`, `/me/streak` via
   `services/mission-service.ts`. The server owns progress, rewards and the balance; every claim
-  refetches the `['missions']` queries. Coins are display-only.
+  refetches the `['missions']` queries.
+- Gifts: `RewardsScreen` and `RedemptionsScreen` use identity `/public/rewards`,
+  `/me/rewards/:id/redeem` and `/me/redemptions` via `services/reward-service.ts`. A fan can redeem
+  each gift once; the server rechecks coins, stock and expiry, and returns the same code when a
+  request is repeated.
+- `data/reward-contact.ts` holds the organizer contacts shown with the codes. They are placeholders
+  and are shown as text, not links; replace them before release.
 - Wallet: `useWallet` is shared with Home through the app shell (`MainNavigator`).
 - Pressing a `todo` row opens the action's screen (videos, athletes, shop) via `onOpenAction`;
   actions with no screen yet (rules, live) count one step per day on press.

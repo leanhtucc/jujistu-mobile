@@ -26,6 +26,7 @@ import React, { useEffect, useRef } from 'react';
 import {
   ActivityIndicator,
   Animated,
+  Pressable,
   ScrollView,
   StyleSheet,
   Text,
@@ -47,6 +48,8 @@ export interface IMissionScreenProps {
   readonly onLogin?: () => void;
   /** Mở màn hình nơi thực hiện hành động của nhiệm vụ (video, vận động viên, cửa hàng). */
   readonly onOpenAction?: (action: TMissionAction) => void;
+  /** Mở màn Đổi quà khi bấm số dư Xu. */
+  readonly onOpenRewards?: () => void;
 }
 
 /** Tab Nhiệm vụ: ví Xu, chuỗi đăng nhập, tiến độ tuần và danh sách nhiệm vụ ngày / tuần. */
@@ -55,6 +58,7 @@ export function MissionScreen({
   signedIn = true,
   onLogin,
   onOpenAction,
+  onOpenRewards,
 }: IMissionScreenProps) {
   const missions = useMissions({ signedIn, onOpenAction });
 
@@ -104,9 +108,12 @@ export function MissionScreen({
       >
         <AppScreenHero overline="NHIỆM VỤ" title="Tích Xu mỗi ngày">
           <Animated.View style={{ transform: [{ scale: coinScale }] }}>
-            <View
+            <Pressable
+              accessibilityHint="Mở màn Đổi quà"
               accessibilityLabel={`Số dư ${missions.coinsLabel} Xu`}
-              accessible
+              accessibilityRole="button"
+              hitSlop={8}
+              onPress={onOpenRewards}
               style={styles.coinChip}
               testID="mission-coins"
             >
@@ -117,7 +124,8 @@ export function MissionScreen({
                 size={16}
               />
               <Text style={styles.coinText}>{missions.coinsLabel}</Text>
-            </View>
+              <Text style={styles.coinAction}>Đổi quà</Text>
+            </Pressable>
           </Animated.View>
         </AppScreenHero>
         <View style={styles.column}>
@@ -231,6 +239,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
   },
   coinText: { ...dsTypography.counter, color: semanticColors.text.primary },
+  coinAction: {
+    ...dsTypography.bodyStrong,
+    color: semanticColors.text.accent,
+    fontSize: 13,
+    lineHeight: 18,
+  },
   week: { gap: 8 },
   weekHead: {
     alignItems: 'baseline',

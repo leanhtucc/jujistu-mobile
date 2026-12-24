@@ -15,15 +15,18 @@ import type {
 
 type TWire = Record<string, unknown>;
 
-// Các helper đọc payload: kiểm tra kiểu và ném lỗi kèm tên đối tượng (`what`) khi sai
-function obj(value: unknown, what: string): TWire {
+// Các helper đọc payload, dùng chung với reward-service: ném lỗi kèm tên đối tượng (`what`) khi sai kiểu
+
+/** Trả payload dạng object; mảng, null hoặc kiểu khác thì ném lỗi. */
+export function obj(value: unknown, what: string): TWire {
   if (typeof value !== 'object' || value === null || Array.isArray(value)) {
     throw new Error(`Malformed ${what}: expected an object.`);
   }
   return value as TWire;
 }
 
-function num(data: TWire, key: string, what: string): number {
+/** Đọc trường số; thiếu hoặc sai kiểu thì ném lỗi. */
+export function num(data: TWire, key: string, what: string): number {
   const value = data[key];
   if (typeof value !== 'number' || !Number.isFinite(value)) {
     throw new Error(`Malformed ${what}: ${key} must be a number.`);
@@ -31,7 +34,8 @@ function num(data: TWire, key: string, what: string): number {
   return value;
 }
 
-function str(data: TWire, key: string, what: string): string {
+/** Đọc trường chuỗi; thiếu hoặc sai kiểu thì ném lỗi. */
+export function str(data: TWire, key: string, what: string): string {
   const value = data[key];
   if (typeof value !== 'string') {
     throw new Error(`Malformed ${what}: ${key} must be a string.`);
@@ -129,7 +133,7 @@ export async function claimMissionApi(code: string): Promise<number> {
   return num(data, 'reward', 'claim');
 }
 
-/** Số dư Xu: tổng sổ cái của người dùng; Xu chỉ để hiển thị. */
+/** Số dư Xu: tổng sổ cái của người dùng (cộng khi nhận thưởng, trừ khi đổi quà). */
 export async function getWalletApi(signal?: AbortSignal): Promise<IWalletInfo> {
   const data = obj(
     await apiRequest<unknown>(MISSION_API_PATHS.wallet, {

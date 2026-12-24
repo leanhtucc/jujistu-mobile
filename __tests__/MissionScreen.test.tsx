@@ -210,6 +210,15 @@ describe('MissionScreen', () => {
     expect(coinLabel()).toBe('Số dư 12.510 Xu');
   });
 
+  it('opens the gift screen from the coin balance', async () => {
+    const onOpenRewards = jest.fn();
+    await render(<MissionScreen onOpenRewards={onOpenRewards} />);
+    act(() => {
+      tree.root.findByProps({ testID: 'mission-coins' }).props.onPress();
+    });
+    expect(onOpenRewards).toHaveBeenCalledTimes(1);
+  });
+
   it('opens the content screen for a mission that has one', async () => {
     const onOpenAction = jest.fn();
     await render(<MissionScreen onOpenAction={onOpenAction} />);
