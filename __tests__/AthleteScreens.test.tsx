@@ -247,6 +247,18 @@ describe('AthleteListScreen', () => {
     ).toEqual(['8', '7']);
   });
 
+  it('draws only the first rows of a long list', async () => {
+    service.listAthletesApi.mockResolvedValue(
+      Array.from({ length: 60 }, (_, index) => ({
+        ...LIST[0],
+        id: `long-${index}`,
+      })),
+    );
+    await render(<AthleteListScreen />);
+    expect(has('athlete-row-long-0')).toBe(true);
+    expect(has('athlete-row-long-59')).toBe(false);
+  });
+
   it('raises a notice instead of navigating for athletes without a profile', async () => {
     const onSelect = jest.fn();
     await render(<AthleteListScreen onSelectAthlete={onSelect} />);
