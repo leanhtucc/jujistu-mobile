@@ -19,6 +19,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { PHONE_ERROR_MESSAGE, PHONE_PATTERN } from '../data/auth-validation';
+import { useUpdateAvatar } from '../hooks/use-update-avatar';
 import { useUpdateProfile } from '../hooks/use-update-profile';
 import type { IUserProfile } from '../types/auth.types';
 
@@ -41,11 +42,26 @@ export function ProfileScreen({ user, goBack }: IProfileScreenProps) {
   const [fullName, setFullName] = useState(user.displayName);
   const [phone, setPhone] = useState(savedPhone);
   const [validationError, setValidationError] = useState<string | null>(null);
-  const [savedVisible, setSavedVisible] = useState(false);
+  // Câu báo thành công đang hiện; null là không hiện
+  const [savedMessage, setSavedMessage] = useState<string | null>(null);
 
   // Hook gọi API; lỗi nhập sai được ưu tiên hiện trước lỗi từ API
-  const { updateProfile, isSubmitting, error, clearError } = useUpdateProfile();
+  const {
+    updateProfile,
+    isSubmitting: isSavingProfile,
+    error,
+    clearError,
+  } = useUpdateProfile();
   const errorMessage = validationError ?? error?.message;
+
+  // Ảnh lưu riêng, ngay khi chọn; hai việc lưu khóa lẫn nhau để không ghi đè kết quả của nhau
+  const {
+    changeAvatar,
+    removeAvatar,
+    isSubmitting: isSavingAvatar,
+    error: avatarError,
+  } = useUpdateAvatar();
+  const isSubmitting = isSavingProfile || isSavingAvatar;
 
   // Giá trị đã làm sạch: bỏ khoảng trắng thừa, dùng để so sánh và gửi đi
   const nextName = fullName.trim();
@@ -61,10 +77,24 @@ export function ProfileScreen({ user, goBack }: IProfileScreenProps) {
 
   // Thông báo vừa hiện thì hẹn giờ để tự ẩn; rời màn hoặc ẩn sớm thì hủy hẹn
   useEffect(() => {
-    if (!savedVisible) return;
-    const timer = setTimeout(() => setSavedVisible(false), TOAST_MS);
+    if (!savedMessage) return;
+    const timer = setTimeout(() => setSavedMessage(null), TOAST_MS);
     return () => clearTimeout(timer);
-  }, [savedVisible]);
+  }, [savedMessage]);
+
+  // Đổi hoặc xóa ảnh rồi báo thành công; người dùng hủy chọn ảnh (null) thì không báo gì
+  const handleAvatar = async (
+    save: () => Promise<IUserProfile | null>,
+    message: string,
+  ) => {
+    Keyboard.dismiss();
+    setSavedMessage(null);
+    try {
+      if (await save()) setSavedMessage(message);
+    } catch {
+      // Lỗi đã nằm trong state của hook, màn hình đọc qua `avatarError`
+    }
+  };
 
   // Bấm Lưu: kiểm tra trước, đúng thì gọi API, làm mới hai ô rồi báo thành công
   const handleSubmit = async () => {
@@ -88,7 +118,7 @@ export function ProfileScreen({ user, goBack }: IProfileScreenProps) {
       // Hiện đúng dữ liệu server vừa trả về
       setFullName(savedUser.displayName);
       setPhone(savedUser.phone ?? '');
-      setSavedVisible(true);
+      setSavedMessage('Cập nhật hồ sơ thành công');
     } catch {
       // Lỗi đã nằm trong state của hook, màn hình đọc qua `error`
     }
@@ -98,7 +128,7 @@ export function ProfileScreen({ user, goBack }: IProfileScreenProps) {
   const handleChange = (setter: (value: string) => void) => (value: string) => {
     setter(value);
     setValidationError(null);
-    setSavedVisible(false);
+    setSavedMessage(null);
     if (error) clearError();
   };
 
@@ -122,7 +152,40 @@ export function ProfileScreen({ user, goBack }: IProfileScreenProps) {
           showsVerticalScrollIndicator={false}
         >
           <View style={styles.avatar}>
-            <AppAvatar name={fullName} size={96} />
+            <AppAvatar
+              name={fullName}
+              size={96}
+              source={user.avatarUrl ? { uri: user.avatarUrl } : undefined}
+            />
+            <View style={styles.avatarActions}>
+              <AppButton
+                accessibilityLabel="Đổi ảnh đại diện"
+                disabled={isSubmitting}
+                label="Đổi ảnh"
+                loading={isSavingAvatar}
+                onPress={() => handleAvatar(changeAvatar, 'Lưu ảnh thành công')}
+                size="sm"
+                variant="secondaryDark"
+              />
+              {user.avatarUrl ? (
+                <AppButton
+                  accessibilityLabel="Xóa ảnh đại diện"
+                  appearance="ghost"
+                  disabled={isSubmitting}
+                  label="Xóa ảnh"
+                  onPress={() =>
+                    handleAvatar(removeAvatar, 'Xóa ảnh thành công')
+                  }
+                  size="sm"
+                  variant="secondaryDark"
+                />
+              ) : null}
+            </View>
+            {avatarError ? (
+              <Text accessibilityLiveRegion="polite" style={styles.error}>
+                {avatarError.message}
+              </Text>
+            ) : null}
           </View>
 
           <View style={styles.field}>
@@ -172,7 +235,7 @@ export function ProfileScreen({ user, goBack }: IProfileScreenProps) {
             accessibilityLabel="Lưu hồ sơ"
             disabled={!canSubmit}
             label="Lưu"
-            loading={isSubmitting}
+            loading={isSavingProfile}
             onPress={handleSubmit}
             size="md"
           />
@@ -180,14 +243,14 @@ export function ProfileScreen({ user, goBack }: IProfileScreenProps) {
       </KeyboardAvoidingView>
 
       {/* Nổi đè lên header, không chặn thao tác bấm nút quay lại bên dưới */}
-      {savedVisible ? (
+      {savedMessage ? (
         <View
           pointerEvents="none"
           style={[styles.toast, { top: insets.top + 6 }]}
         >
           <AppToast
             icon="bellRinging"
-            message="Cập nhật hồ sơ thành công"
+            message={savedMessage}
             status="success"
             styleVariant="style2"
           />
@@ -198,7 +261,8 @@ export function ProfileScreen({ user, goBack }: IProfileScreenProps) {
 }
 
 const styles = StyleSheet.create({
-  avatar: { alignItems: 'center' },
+  avatar: { alignItems: 'center', gap: 12 },
+  avatarActions: { flexDirection: 'row', gap: 12 },
   column: {
     gap: 20,
     paddingBottom: 24,

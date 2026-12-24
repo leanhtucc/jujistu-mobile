@@ -1,5 +1,5 @@
 /**
- * Gọi identity API cho auth: refresh, /me, logout, login, register.
+ * Gọi identity API cho auth: refresh, /me, ảnh đại diện, logout, login, register.
  * Hook (use-login, use-register, ...) -> auth-service (file này) -> apiRequest.
  * Chưa có xoá tài khoản vì backend chưa có route.
  */
@@ -11,13 +11,22 @@ import {
 } from '@jujistu/shared/services/api';
 
 import type {
+  IAvatarImage,
   ILoginCredentials,
   IRegisterPayload,
   ITokenResponse,
   IUpdateProfilePayload,
   IUserProfile,
 } from '../types/auth.types';
-import { parseTokenData, parseUserProfile } from './auth-api.types';
+import {
+  parseAvatarUploadTarget,
+  parseTokenData,
+  parseUploadedImageUrl,
+  parseUserProfile,
+} from './auth-api.types';
+
+// Upload ảnh trên mạng di động chậm hơn request JSON nên chờ lâu hơn mặc định 30 giây
+const AVATAR_UPLOAD_TIMEOUT_MS = 60_000;
 
 export interface IServiceRequestOptions {
   signal?: AbortSignal;
@@ -126,7 +135,35 @@ export async function updateProfileApi(
     body: {
       full_name: payload.displayName,
       phone: payload.phone,
+      avatar_url: payload.avatarUrl,
     },
   });
   return parseUserProfile(response);
+}
+
+/** Tải ảnh đại diện thẳng lên Cloudinary bằng chữ ký của backend; trả link để gửi vào {@link updateProfileApi}. */
+export async function uploadAvatarApi(image: IAvatarImage): Promise<string> {
+  // 1. Xin chữ ký từ identity
+  const target = parseAvatarUploadTarget(
+    await apiRequest<unknown>(AUTH_API_PATHS.avatarSignature, {
+      method: 'POST',
+    }),
+  );
+
+  // 2. Gửi file kèm nguyên các trường đã ký
+  const form = new FormData();
+  Object.entries(target.fields).forEach(([key, value]) =>
+    form.append(key, value),
+  );
+  form.append('file', image);
+
+  // Cloudinary là bên ngoài: không gửi access token, và 401 của họ không được làm mới hay xóa phiên của mình
+  const response = await apiRequest<unknown>(target.uploadUrl, {
+    method: 'POST',
+    body: form,
+    skipAuth: true,
+    headers: { [SKIP_UNAUTHORIZED_HANDLER_HEADER]: 'true' },
+    timeoutMs: AVATAR_UPLOAD_TIMEOUT_MS,
+  });
+  return parseUploadedImageUrl(response);
 }

@@ -12,6 +12,8 @@ import {
   logoutApi,
   refreshSessionApi,
   registerApi,
+  updateProfileApi,
+  uploadAvatarApi,
 } from '../src/features/auth/services/auth-service';
 import * as A from './__mocks__/data/auth';
 
@@ -34,6 +36,7 @@ describe('authService (identity API)', () => {
       refreshToken: '/api/identity/auth/refresh',
       logout: '/api/identity/auth/logout',
       me: '/api/identity/me',
+      avatarSignature: '/api/identity/me/avatar/signature',
     });
   });
 
@@ -113,6 +116,64 @@ describe('authService (identity API)', () => {
       mockApi.mockResolvedValueOnce(A.RESPONSE_MALFORMED_USER);
       await expect(getCurrentUserApi()).rejects.toThrow(
         'id is missing or empty',
+      );
+    });
+  });
+
+  describe('avatar', () => {
+    const IMAGE = {
+      uri: 'file:///cache/a.jpg',
+      type: 'image/jpeg',
+      name: 'a.jpg',
+    };
+    const SIGNATURE = {
+      upload_url: 'https://api.cloudinary.com/v1_1/demo/image/upload',
+      api_key: '123',
+      overwrite: 'true',
+      public_id: 'us_1',
+      timestamp: 1700000000,
+      signature: 'abc',
+      max_bytes: 4194304,
+    };
+
+    it('gửi file và đúng các trường đã ký, không gửi token hay xử lý 401 của Cloudinary', async () => {
+      mockApi.mockResolvedValueOnce(SIGNATURE);
+      mockApi.mockResolvedValueOnce({ secure_url: 'https://cdn.test/a.jpg' });
+      const append = jest.spyOn(FormData.prototype, 'append');
+
+      await expect(uploadAvatarApi(IMAGE)).resolves.toBe(
+        'https://cdn.test/a.jpg',
+      );
+
+      expect(Object.fromEntries(append.mock.calls)).toEqual({
+        api_key: '123',
+        overwrite: 'true',
+        public_id: 'us_1',
+        timestamp: '1700000000',
+        signature: 'abc',
+        file: IMAGE,
+      });
+      append.mockRestore();
+      expect(mockApi.mock.calls[1]).toEqual([
+        SIGNATURE.upload_url,
+        expect.objectContaining({
+          skipAuth: true,
+          headers: { [SKIP_UNAUTHORIZED_HANDLER_HEADER]: 'true' },
+        }),
+      ]);
+    });
+
+    it('Cloudinary không trả secure_url thì báo lỗi', async () => {
+      mockApi.mockResolvedValueOnce(SIGNATURE);
+      mockApi.mockResolvedValueOnce({});
+      await expect(uploadAvatarApi(IMAGE)).rejects.toThrow('secure_url');
+    });
+
+    it('xóa ảnh gửi avatar_url null, không bị bỏ như trường không đổi', async () => {
+      mockApi.mockResolvedValueOnce(A.makeUserDto());
+      await updateProfileApi({ avatarUrl: null });
+      expect(JSON.stringify(mockApi.mock.calls[0][1].body)).toBe(
+        '{"avatar_url":null}',
       );
     });
   });

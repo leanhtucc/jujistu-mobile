@@ -57,6 +57,17 @@ Decision:
 - never commit a service-account key; and
 - treat push payloads as untrusted: only the ids are read, to open a known screen.
 
+### React Native Image Picker 8
+
+`react-native-image-picker` 8.3.0 opens the system photo picker for the profile avatar
+(ADR 0027).
+
+Decision:
+
+- use only `launchImageLibrary`; the camera and `includeExtra` need extra permissions and a
+  privacy review; and
+- validate Android and iOS native builds after upgrades.
+
 ## Review process
 
 Run `npm audit --omit=dev` for dependency pull requests. Audit output is evidence,

@@ -9,12 +9,12 @@ account deletion. The only feature that talks to the backend today.
 Screen -> feature hook -> auth-service -> shared apiRequest -> backend
 ```
 
-| Layer   | Files                                                                                                                    |
-| ------- | ------------------------------------------------------------------------------------------------------------------------ |
-| Screens | `WelcomeScreen`, `LoginScreen`, `RegisterScreen`, `ProfileScreen` (+ `PrivacyPolicySheet` shared by both)                |
-| Hooks   | `useLogin`, `useRegister`, `useLogout`, `useDeleteAccount`, `useUpdateProfile` (+ `sign-in.ts`, `auth-error-message.ts`) |
-| Session | `useAuthSession` (startup readiness), `useCurrentUser`, `useAuthTransportBridge`                                         |
-| Service | `services/auth-service.ts` (endpoints), `auth-api.types.ts` (DTO parsing to feature models)                              |
+| Layer   | Files                                                                                                                                       |
+| ------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| Screens | `WelcomeScreen`, `LoginScreen`, `RegisterScreen`, `ProfileScreen` (+ `PrivacyPolicySheet` shared by both)                                   |
+| Hooks   | `useLogin`, `useRegister`, `useLogout`, `useDeleteAccount`, `useUpdateProfile`, `useUpdateAvatar` (+ `sign-in.ts`, `auth-error-message.ts`) |
+| Session | `useAuthSession` (startup readiness), `useCurrentUser`, `useAuthTransportBridge`                                                            |
+| Service | `services/auth-service.ts` (endpoints), `auth-api.types.ts` (DTO parsing to feature models)                                                 |
 
 ## Sign-in flow
 
@@ -43,6 +43,8 @@ leaves the auth stack.
 - Registration has no OTP step (the identity API has none): register, then sign in with the same
   credentials. Sign-out is the logout button in the Home header; the cache is cleared with
   `clearAuthCache` (sets the user to null) because removing the query leaves mounted observers stale.
+- The avatar goes straight to Cloudinary with a signature from the identity API and is saved as
+  soon as it is picked; the access token is never sent there (ADR-0027).
 - Account deletion is not reachable from the UI until the backend exposes a fan delete route.
 - Account deletion and the consent checkbox follow Luật 91/2025 and NĐ 356/2025
   (consent is never pre-checked).

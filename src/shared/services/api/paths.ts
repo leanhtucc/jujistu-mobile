@@ -9,6 +9,7 @@ export const AUTH_API_PATHS = {
   refreshToken: '/api/identity/auth/refresh',
   logout: '/api/identity/auth/logout',
   me: '/api/identity/me',
+  avatarSignature: '/api/identity/me/avatar/signature',
 } as const;
 
 export const COMMERCE_API_PATHS = {

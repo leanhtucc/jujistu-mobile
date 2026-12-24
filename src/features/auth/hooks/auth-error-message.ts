@@ -9,12 +9,15 @@ const MESSAGES_BY_CODE: Record<string, string> = {
   LOGIN_LOCKED: 'Bạn đã nhập sai quá nhiều lần. Vui lòng thử lại sau 10 phút',
   AUTH_UNAVAILABLE: 'Hệ thống đang bận. Vui lòng thử lại sau',
   EMAIL_EXISTS: 'Email này đã được đăng ký. Vui lòng đăng nhập',
+  // Backend chưa điền khóa Cloudinary
+  UPLOAD_NOT_CONFIGURED: 'Chưa thể đổi ảnh lúc này. Vui lòng thử lại sau',
 };
 
 const FALLBACK_MESSAGES = {
   login: 'Không thể đăng nhập. Vui lòng thử lại',
   register: 'Không thể đăng ký. Email có thể đã được sử dụng',
   updateProfile: 'Không thể cập nhật hồ sơ. Vui lòng thử lại',
+  updateAvatar: 'Không thể lưu ảnh. Vui lòng thử lại',
 };
 
 /** Trả về lỗi dành cho người dùng; lỗi mạng giữ câu riêng về kết nối. */
