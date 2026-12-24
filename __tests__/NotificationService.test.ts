@@ -12,10 +12,8 @@ import {
   parseNotificationEvents,
 } from '../src/features/notifications/services/notification-service';
 import {
-  loadHiddenIds,
-  loadReadIds,
-  saveHiddenIds,
-  saveReadIds,
+  loadAccountIds,
+  saveAccountIds,
 } from '../src/features/notifications/services/notification-id-storage';
 import {
   makeAnnouncementDto,
@@ -112,19 +110,22 @@ describe('notification id storage', () => {
   beforeEach(() => AsyncStorage.clear());
 
   it('returns what was saved and survives corrupt data', async () => {
-    expect(await loadReadIds()).toEqual([]);
-    await saveReadIds(['a', 'b']);
-    await saveHiddenIds(['c']);
-    expect(await loadReadIds()).toEqual(['a', 'b']);
-    expect(await loadHiddenIds()).toEqual(['c']);
-    await AsyncStorage.setItem('notifications.readIds', '{not json');
-    expect(await loadReadIds()).toEqual([]);
+    expect(await loadAccountIds('readIds', 'u1')).toEqual([]);
+    await saveAccountIds('readIds', 'u1', ['a', 'b']);
+    await saveAccountIds('hiddenIds', 'u1', ['c']);
+    expect(await loadAccountIds('readIds', 'u1')).toEqual(['a', 'b']);
+    expect(await loadAccountIds('hiddenIds', 'u1')).toEqual(['c']);
+    expect(await loadAccountIds('readIds', 'u2')).toEqual([]);
+    await AsyncStorage.setItem('notifications.readIds.u1', '{not json');
+    expect(await loadAccountIds('readIds', 'u1')).toEqual([]);
   });
 
   it('ignores a failed write', async () => {
     jest
       .spyOn(AsyncStorage, 'setItem')
       .mockRejectedValueOnce(new Error('disk full'));
-    await expect(saveReadIds(['a'])).resolves.toBeUndefined();
+    await expect(
+      saveAccountIds('readIds', 'u1', ['a']),
+    ).resolves.toBeUndefined();
   });
 });

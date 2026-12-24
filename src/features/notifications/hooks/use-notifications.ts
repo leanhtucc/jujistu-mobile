@@ -1,6 +1,6 @@
 /**
  * Hook của trung tâm thông báo: danh sách từ server, trạng thái đã đọc trên máy và việc mở/đóng.
- * Luồng: MainNavigator -> useNotifications (file này) -> notification-service và notification-id-storage.
+ * Luồng: MainNavigator -> useNotifications (file này) -> notification-service và useAccountIds.
  * Không điều hướng ở đây: `select` chỉ báo đích đến cho app shell.
  */
 import { useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -16,7 +16,7 @@ import {
   listAnnouncementsApi,
   listNotificationEventsApi,
 } from '../services/notification-service';
-import { loadReadIds, saveReadIds } from '../services/notification-id-storage';
+import { useAccountIds } from './use-account-ids';
 import { useNotificationRemoval } from './use-notification-removal';
 import {
   usePushNotifications,
@@ -68,17 +68,19 @@ export interface IUseNotificationsResult {
 }
 
 /**
- * Thông báo của ban tổ chức cho người dùng đã đăng nhập; `enabled` false thì không gọi API.
+ * Thông báo của ban tổ chức cho tài khoản `userId`; null là khách, không gọi API.
+ * Tin đã đọc, đã xoá và giải theo dõi là riêng của từng tài khoản trên máy này.
  * `onOpenPush` nhận đích đến khi người dùng bấm một thông báo đẩy.
  */
 export function useNotifications(
-  enabled: boolean,
+  userId: string | null,
   onOpenPush?: (target: TNotificationTarget) => void,
 ): IUseNotificationsResult {
+  const enabled = userId !== null;
   const queryClient = useQueryClient();
   const [isOpen, setIsOpen] = useState(false);
   // null khi chưa đọc xong bộ nhớ máy: chưa biết đã đọc gì nên chưa hiện chấm đỏ
-  const [readIds, setReadIds] = useState<readonly string[] | null>(null);
+  const [readIds, saveReadIds] = useAccountIds('readIds', userId);
 
   // Tải danh sách giải, rồi tải tin của từng giải còn liên quan
   const events = useQuery({
@@ -100,24 +102,13 @@ export function useNotifications(
     combine: combineAnnouncements,
   });
   const { hiddenIds, undoCount, clearUndo, ...removal } =
-    useNotificationRemoval();
+    useNotificationRemoval(userId);
   // Chưa biết tin nào đã xoá thì chưa hiện gì, tránh tin đã xoá nháy lên
   const items = useMemo(
     () =>
       hiddenIds ? selectVisibleNotifications(feed.items, hiddenIds) : NO_ITEMS,
     [feed.items, hiddenIds],
   );
-
-  // Đọc id đã đọc một lần khi hook mount
-  useEffect(() => {
-    let mounted = true;
-    loadReadIds().then(ids => {
-      if (mounted) setReadIds(ids);
-    });
-    return () => {
-      mounted = false;
-    };
-  }, []);
 
   // Trung tâm đang mở thì mọi mục đang hiện, kể cả mục vừa tải thêm, đều thành đã đọc
   useEffect(() => {
@@ -129,10 +120,9 @@ export function useNotifications(
       items.map(item => item.id),
     );
     if (next !== readIds) {
-      setReadIds(next);
       saveReadIds(next);
     }
-  }, [isOpen, items, readIds]);
+  }, [isOpen, items, readIds, saveReadIds]);
 
   const hasUnread = useMemo(() => {
     const known = new Set(readIds);
@@ -144,7 +134,7 @@ export function useNotifications(
   }, [queryClient]);
   // Tin đẩy tới lúc app đang mở thì tải lại danh sách để chấm đỏ hiện ngay
   const push = usePushNotifications({
-    signedIn: enabled,
+    userId,
     eventIds: events.data && activeEvents.map(event => event.id),
     onReceived: refresh,
     onOpen: onOpenPush,
