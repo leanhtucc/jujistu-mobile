@@ -13,6 +13,7 @@ import {
   QueryClientProvider,
 } from '@tanstack/react-query';
 import React from 'react';
+import { Image } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import ReactTestRenderer, { act } from 'react-test-renderer';
 
@@ -195,6 +196,22 @@ describe('athlete mapping and selectors', () => {
 });
 
 describe('AthleteListScreen', () => {
+  it('shows the photo of an athlete who has one and initials for the others', async () => {
+    const photo = 'https://example.test/an.jpg';
+    service.listAthletesApi.mockResolvedValue([
+      LIST[0],
+      { ...LIST[1], avatarUrl: photo },
+    ]);
+    await render(<AthleteListScreen />);
+    const photosIn = (id: string) =>
+      tree.root
+        .findByProps({ testID: `athlete-row-${id}` })
+        .findAllByType(Image)
+        .map(image => image.props.source.uri);
+    expect(photosIn('8')).toEqual([photo]);
+    expect(photosIn('7')).toEqual([]);
+  });
+
   it('shows the spotlight and opens an athlete with a profile', async () => {
     const onSelect = jest.fn();
     await render(<AthleteListScreen onSelectAthlete={onSelect} />);

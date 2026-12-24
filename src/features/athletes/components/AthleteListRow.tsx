@@ -1,4 +1,5 @@
 import { dsTypography, semanticColors } from '@jujistu/shared/theme';
+import { remoteImage } from '@jujistu/shared/utils/remote-image';
 import { AppAvatar, AppIcon, AppMedal, AppPressable } from '@jujistu/ui';
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
@@ -10,7 +11,7 @@ export interface IAthleteListRowProps {
   readonly onPress?: (athlete: IAthleteSummary) => void;
 }
 
-/** Một dòng VĐV trong danh sách: avatar, tên, đoàn, nội dung thi và số HCV (ẩn khi chưa có); bấm vào thì báo VĐV qua `onPress`. */
+/** Một dòng VĐV trong danh sách: ảnh (chưa có thì chữ cái đầu của tên), tên, đoàn, nội dung thi và số HCV (ẩn khi chưa có); bấm vào thì báo VĐV qua `onPress`. */
 export function AthleteListRow({ athlete, onPress }: IAthleteListRowProps) {
   const hasGold = athlete.goldMedals > 0;
   const label = [
@@ -28,7 +29,12 @@ export function AthleteListRow({ athlete, onPress }: IAthleteListRowProps) {
       style={({ pressed }) => [styles.root, pressed ? styles.pressed : null]}
       testID={`athlete-row-${athlete.id}`}
     >
-      <AppAvatar belt={athlete.belt} name={athlete.name} size={46} />
+      <AppAvatar
+        belt={athlete.belt}
+        name={athlete.name}
+        size={46}
+        source={athlete.avatarUrl ? remoteImage(athlete.avatarUrl) : undefined}
+      />
       <View style={styles.text}>
         <Text style={styles.name}>{athlete.name}</Text>
         <Text style={styles.meta}>
