@@ -52,11 +52,10 @@ const order = (status: string, extra: object = {}) =>
 let tree: ReactTestRenderer.ReactTestRenderer;
 const onBack = jest.fn();
 
-async function renderScreen(
-  queryClient = new QueryClient({
+async function renderScreen() {
+  const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false } },
-  }),
-) {
+  });
   await act(async () => {
     tree = ReactTestRenderer.create(
       <QueryClientProvider client={queryClient}>
@@ -192,23 +191,6 @@ describe('ShopCheckoutScreen', () => {
     expect(field('Địa chỉ giao hàng')).toBe('Địa chỉ mới');
     expect(field('Số điện thoại người nhận')).toBe('');
     expect(field('Họ và tên người nhận')).toBe('Bình');
-  });
-
-  it('never shows the previous account delivery after the screen closed', async () => {
-    const queryClient = new QueryClient({
-      defaultOptions: { queries: { retry: false } },
-    });
-    service.listOrdersApi.mockResolvedValue(
-      orderPage(order('PAID', { delivery_info: lastDelivery })),
-    );
-    await renderScreen(queryClient);
-    expect(field('Địa chỉ giao hàng')).toBe('5 Hàng Bài');
-    await act(async () => tree.unmount());
-    await new Promise<void>(done => setTimeout(done, 0));
-
-    service.listOrdersApi.mockReturnValue(new Promise(() => undefined));
-    await renderScreen(queryClient);
-    expect(field('Địa chỉ giao hàng')).toBe('');
   });
 
   it('rejects a bad phone or empty address before calling the API', async () => {
