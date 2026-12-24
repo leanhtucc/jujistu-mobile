@@ -11,6 +11,7 @@ import {
 } from '../services/tournament-service';
 import type {
   ITournament,
+  ITournamentMatch,
   ITournamentResults,
   ITournamentSchedule,
 } from '../types/tournament.types';
@@ -53,6 +54,17 @@ export function useTournamentSchedule(
     queryFn: ({ signal }) => getTournamentScheduleApi(tournamentId, signal),
     enabled,
   }).data;
+}
+
+/** Tra một trận trong lịch của giải; mở từ màn lịch thì lịch đã có sẵn, không gọi API lần nữa. */
+export function useTournamentMatch(
+  tournamentId: string,
+  matchId: number,
+): ITournamentMatch | undefined {
+  const schedule = useTournamentSchedule(tournamentId, true);
+  return schedule?.entriesByDay
+    .flat()
+    .find(entry => entry.match?.id === matchId)?.match;
 }
 
 /** Kết quả và tổng sắp của một giải từ API; giải tĩnh thì bỏ qua (không gọi request). */

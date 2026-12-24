@@ -19,6 +19,7 @@ export const MAIN_ROUTES = {
   SHOP_ORDER_DETAIL: 'ShopOrderDetail',
   TOURNAMENTS: 'Tournaments',
   TOURNAMENT_DETAIL: 'TournamentDetail',
+  MATCH_SCORE: 'MatchScore',
   ATHLETES: 'Athletes',
   ATHLETE_JOURNEY: 'AthleteJourney',
   MISSIONS: 'Missions',

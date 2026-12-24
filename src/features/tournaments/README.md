@@ -8,6 +8,8 @@ TournamentListScreen -> useTournamentList -> TournamentListItem
 TournamentDetailScreen -> useTournamentDetail -> Hero / Info / tabs
         | onPressAthlete(id) -> athletes     | onPressWatch -> videos
         | follow.onToggle -> push of this event (notifications, wired by the app shell)
+        | onPressMatch(matchId)
+MatchScoreScreen -> useMatchScore -> match-score-service -> scoring service (HTTP + Socket.IO)
 ```
 
 - Both hooks accept an injectable `today` (the detail hook also `nowMinutes`) so tests
@@ -15,6 +17,10 @@ TournamentDetailScreen -> useTournamentDetail -> Hero / Info / tabs
 - Pure derivations (sections, status, days) live in `data/tournament-selectors.ts`.
 - Navigation to other features goes out through `on*` callbacks wired in
   `src/app/navigation/MainNavigator.tsx`.
+- **Live score:** `useMatchScore` keeps the newest score and connects only while the
+  screen is visible and the app is in the foreground. The server drops a viewer when the
+  connection is lost, so `watchMatchScore` asks to watch again on every `connect`. The
+  winner comes from `result`, never from the totals.
 - **Server data:** the list, schedule, results and medal table come from
   `/public/events`. The detail screen shows only the tabs the server has data for.
   Static tournaments in `data/` remain for tests.

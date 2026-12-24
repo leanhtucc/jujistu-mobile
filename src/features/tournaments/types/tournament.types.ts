@@ -72,10 +72,75 @@ export interface ITournamentSession {
 
 export type TSessionStatus = 'done' | 'now' | 'soon' | 'later';
 
+/** Thông tin một trận trên lịch, đủ để mở màn điểm khi trận chưa đấu (server chưa trả tên hai góc). */
+export interface ITournamentMatch {
+  readonly id: number;
+  readonly red: string;
+  readonly blue: string;
+  readonly category: string;
+  readonly round: string;
+}
+
 export interface ITournamentSessionEntry {
   readonly session: ITournamentSession;
   readonly status: TSessionStatus;
   readonly statusLabel: string;
+  /** Chỉ trận lấy từ API mới có; phiên tĩnh không có điểm để xem. */
+  readonly match?: ITournamentMatch;
+}
+
+/** `waiting`: bàn chưa mở trận; `live`: đang đấu; `finished`: bàn đã chốt kết quả. */
+export type TMatchScoreStatus = 'waiting' | 'live' | 'finished';
+
+export type TMatchCorner = 'RED' | 'BLUE';
+
+/** Điểm một giám định chấm cho một góc trong một hiệp. */
+export interface ICornerScore {
+  /** Điểm kỹ thuật. */
+  readonly tech: number;
+  /** Điểm hiệp (thang 10), dùng để cộng tổng điểm. */
+  readonly win: number;
+  /** Điểm trừ. */
+  readonly pen: number;
+  /** Số lần kết thúc (finish). */
+  readonly fin: number;
+}
+
+export interface IJudgeScore {
+  /** Ghế giám định, ví dụ `J1`; server không trả tên. */
+  readonly judge: string;
+  /** False khi ghế này không nộp phiếu ở hiệp đó. */
+  readonly approved: boolean;
+  readonly red: ICornerScore;
+  readonly blue: ICornerScore;
+}
+
+export interface IRoundScore {
+  readonly round: number;
+  readonly judges: readonly IJudgeScore[];
+}
+
+export interface IMatchCornerInfo {
+  readonly name: string;
+  readonly club: string;
+}
+
+/** Trọn bảng điểm một trận; mỗi lần server gửi là thay cả bản đang hiện. */
+export interface IMatchScore {
+  readonly matchId: number;
+  readonly status: TMatchScoreStatus;
+  /** Null khi `waiting`: lấy tên hai góc từ {@link ITournamentMatch}. */
+  readonly match: {
+    readonly category: string;
+    readonly round: string;
+    readonly red: IMatchCornerInfo;
+    readonly blue: IMatchCornerInfo;
+  } | null;
+  readonly rounds: readonly IRoundScore[];
+  /** Null khi chưa chốt. Người thắng lấy ở đây, không suy từ tổng điểm. */
+  readonly result: { readonly winCorner: TMatchCorner } | null;
+  /** Mốc đổi gần nhất (ISO), null khi chưa có điểm. */
+  readonly updatedAt: string | null;
 }
 
 export type TMedalKind = 'HCV' | 'HCB' | 'HCĐ';

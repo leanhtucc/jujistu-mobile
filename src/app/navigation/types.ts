@@ -25,6 +25,11 @@ export type TMainStackParamList = {
     tournamentId: string;
     initialTab?: 'Lịch thi đấu' | 'Kết quả' | 'Tổng sắp' | 'Nhánh đấu';
   };
+  [MAIN_ROUTES.MATCH_SCORE]: {
+    /** Giải chứa trận, để tra tên hai VĐV trong lịch đã tải. */
+    tournamentId: string;
+    matchId: number;
+  };
   [MAIN_ROUTES.ATHLETES]: undefined;
   [MAIN_ROUTES.ATHLETE_JOURNEY]: {
     athleteId?: string;
