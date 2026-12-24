@@ -23,6 +23,7 @@ import { toShopError } from './shop-error-message';
 export const shopOrderKeys = {
   all: ['shop', 'orders'] as const,
   list: ['shop', 'orders', 'list'] as const,
+  lastDelivery: ['shop', 'orders', 'last-delivery'] as const,
   detail: (code: string) => ['shop', 'orders', 'detail', code] as const,
 };
 

@@ -69,11 +69,6 @@ export const ATHLETE_API_PATHS = {
     `/api/competition/public/athletes/${encodeURIComponent(id)}`,
 } as const;
 
-export const USER_API_PATHS = {
-  profile: '/api/users/profile',
-  updateProfile: '/api/users/profile',
-} as const;
-
 export const SYSTEM_API_PATHS = {
   appVersion: '/api/system/app-version',
 } as const;

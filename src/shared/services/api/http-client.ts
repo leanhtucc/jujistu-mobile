@@ -205,6 +205,7 @@ async function performApiFetch(
     const shouldSkipUnauthorizedHandler =
       headers[SKIP_UNAUTHORIZED_HANDLER_HEADER] === 'true';
 
+    // Nếu không bỏ qua token thì lấy token hiện tại từ provider (mặc định: tokenManager)
     const token = shouldSkipAccessToken ? null : await accessTokenProvider?.();
 
     if (isJsonBody && !headers['Content-Type']) {

@@ -1,4 +1,4 @@
-// Hàm thuần cho thư viện video: danh sách nhóm và lọc theo nhóm, từ khoá.
+// Hàm thuần cho feature videos: danh sách nhóm, lọc theo nhóm, từ khoá và gợi ý video khác.
 import type { IFeaturedVideo } from '../types/video.types';
 
 /** Tab hiện mọi video. */
@@ -14,6 +14,21 @@ export function listVideoCategories(
       ...videos.map(video => video.category).filter(Boolean),
     ]),
   ];
+}
+
+/** Tối đa 10 video khác để xem tiếp: cùng nhóm với `current` trước, giữ thứ tự server trong mỗi phần. */
+export function listOtherVideos(
+  videos: readonly IFeaturedVideo[],
+  current: IFeaturedVideo,
+): readonly IFeaturedVideo[] {
+  const others = videos.filter(video => video.id !== current.id);
+  // category rỗng nghĩa là chưa có nhóm, không phải một nhóm chung
+  const isSameCategory = (video: IFeaturedVideo) =>
+    current.category !== '' && video.category === current.category;
+  return [
+    ...others.filter(isSameCategory),
+    ...others.filter(video => !isSameCategory(video)),
+  ].slice(0, 10);
 }
 
 /** Chuyển về chữ thường và bỏ dấu để "doi dau" khớp với "Đối đầu". */

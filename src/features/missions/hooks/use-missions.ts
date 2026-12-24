@@ -1,8 +1,8 @@
 /**
  * Hook của feature nhiệm vụ.
  * Luồng: MissionScreen -> useMissions (file này) -> mission-service -> identity /me/missions.
- * Giữ tab, thao tác nhận thưởng, nhận chuỗi đăng nhập, đếm ngược làm mới, toast và hiệu ứng
- * lắc. Tiến độ, phần thưởng và số dư do server quyết định; mỗi thay đổi đều refetch các query nhiệm vụ.
+ * Giữ tab, thao tác nhận thưởng, nhận chuỗi đăng nhập, toast và hiệu ứng lắc. Tiến độ, phần
+ * thưởng và số dư do server quyết định; mỗi thay đổi đều refetch các query nhiệm vụ.
  */
 import { useMutation, useQueries, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -15,7 +15,6 @@ import {
   buildMissionRows,
   buildStreak,
   formatCoins,
-  formatCountdown,
   fromRemoteMission,
   localDayKey,
 } from '../data/mission-selectors';
@@ -64,7 +63,8 @@ export interface IUseMissionsResult {
   readonly weekDone: number;
   readonly weekTotal: number;
   readonly weekFraction: number;
-  readonly refreshLabel: string;
+  /** Mốc làm mới nhiệm vụ của tab đang chọn (epoch ms); null khi chưa có dữ liệu. */
+  readonly resetsAt: number | null;
   readonly toast: IMissionToast | null;
   readonly shakingId: string | null;
 }
@@ -102,29 +102,23 @@ export function useMissions({
       },
     ],
   });
-  // State cục bộ: tab đang chọn, nhiệm vụ đang xử lý, mốc thời gian cho đếm ngược, toast và dòng đang lắc
+  // State cục bộ: tab đang chọn, nhiệm vụ đang xử lý, toast và dòng đang lắc
   const [activeTab, setActiveTab] = useState<TMissionTab>('today');
   const [busyId, setBusyId] = useState<string | null>(null);
-  const [now, setNow] = useState(() => Date.now());
   const [toast, setToast] = useState<IMissionToast | null>(null);
   const [shakingId, setShakingId] = useState<string | null>(null);
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const shakeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const toastKey = useRef(0);
 
-  // Cập nhật `now` mỗi giây cho đồng hồ đếm ngược; dọn interval và timer khi unmount
-  useEffect(() => {
-    const interval = setInterval(() => setNow(Date.now()), 1000);
-    return () => {
-      clearInterval(interval);
-      if (toastTimer.current) {
-        clearTimeout(toastTimer.current);
-      }
-      if (shakeTimer.current) {
-        clearTimeout(shakeTimer.current);
-      }
-    };
-  }, []);
+  // Dọn timer của toast và hiệu ứng lắc khi unmount
+  useEffect(
+    () => () => {
+      clearTimeout(toastTimer.current ?? undefined);
+      clearTimeout(shakeTimer.current ?? undefined);
+    },
+    [],
+  );
 
   // Hiện toast rồi tự ẩn sau TOAST_MS; `key` tăng dần để toast trùng nội dung vẫn kích hoạt lại
   const showToast = useCallback((message: string) => {
@@ -259,9 +253,7 @@ export function useMissions({
     weekDone,
     weekTotal,
     weekFraction: weekTotal > 0 ? weekDone / weekTotal : 0,
-    refreshLabel: formatCountdown(
-      Number.isFinite(resetsAt) ? (resetsAt - now) / 1000 : 0,
-    ),
+    resetsAt: Number.isFinite(resetsAt) ? resetsAt : null,
     toast,
     shakingId,
   };

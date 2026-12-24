@@ -32,7 +32,7 @@ export interface IShopCheckoutScreenProps {
   readonly onBack: () => void;
   /** Thanh toán đơn chưa trả có sẵn này thay vì đặt đơn từ giỏ hàng. */
   readonly orderCode?: string;
-  /** Thông tin giao hàng điền sẵn từ hồ sơ người dùng đang đăng nhập. */
+  /** Tên và số điện thoại từ hồ sơ, điền sẵn khi người dùng chưa có đơn nào. */
   readonly defaultName?: string;
   readonly defaultPhone?: string;
 }
@@ -123,9 +123,14 @@ export function ShopCheckoutScreen({
   const insets = useSafeAreaInsets();
   // Toàn bộ luồng đặt hàng/thanh toán do hook điều khiển; màn hình chỉ giữ state của form
   const checkout = useShopCheckout(orderCode);
-  const [fullName, setFullName] = useState(defaultName);
-  const [phone, setPhone] = useState(defaultPhone);
-  const [address, setAddress] = useState('');
+  const { lastDelivery } = checkout;
+  // null là ô chưa sửa: hiện thông tin của đơn gần nhất, chưa có đơn thì lấy từ hồ sơ
+  const [typedName, setFullName] = useState<string | null>(null);
+  const [typedPhone, setPhone] = useState<string | null>(null);
+  const [typedAddress, setAddress] = useState<string | null>(null);
+  const fullName = typedName ?? lastDelivery?.fullName ?? defaultName;
+  const phone = typedPhone ?? lastDelivery?.phone ?? defaultPhone;
+  const address = typedAddress ?? lastDelivery?.address ?? '';
   const [note, setNote] = useState('');
   const [formError, setFormError] = useState<string | null>(null);
   const { step, cart } = checkout;

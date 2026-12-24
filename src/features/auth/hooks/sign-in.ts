@@ -17,11 +17,16 @@ export async function signIn(
 ): Promise<IAuthSession> {
   // Đăng nhập lấy token rồi lưu ngay để request /me có Authorization
   const tokens = await loginApi(credentials);
+
+  // Lưu token vào storage để request /me có Authorization
   await tokenManager.saveTokens(tokens);
   try {
     // Lấy hồ sơ và seed cache để app shell nhận ra đã đăng nhập
     const user = await getCurrentUserApi();
     queryClient.setQueryData(authQueryKeys.currentUser(), user);
+
+    // hàm setQueryData chỉ cất user vào cache , không mạng
+
     return { user, ...tokens };
   } catch (error) {
     // /me lỗi: xoá token vừa lưu rồi ném lỗi lên

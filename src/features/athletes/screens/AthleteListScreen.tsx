@@ -8,7 +8,7 @@ import {
   AppToast,
   AppTopInset,
 } from '@jujistu/ui';
-import React from 'react';
+import React, { useCallback } from 'react';
 import {
   ActivityIndicator,
   FlatList,
@@ -16,16 +16,19 @@ import {
   StyleSheet,
   Text,
   View,
+  type ListRenderItem,
 } from 'react-native';
 
 import { AthleteListRow } from '../components/AthleteListRow';
 import { AthleteSpotlightCard } from '../components/AthleteSpotlightCard';
 import { useAthleteList } from '../hooks/use-athlete-list';
+import type { IAthleteSummary } from '../types/athlete.types';
 
 const CONTENT_MAX_WIDTH = 720;
+// Số dòng dựng ở lần render đầu: đủ lấp một màn hình phone
+const INITIAL_ROWS = 10;
 
-// Đủ kín màn hình lúc mới mở; mỗi lần vuốt thêm cũng vẽ chừng này dòng
-const INITIAL_ROWS = 12;
+const athleteKey = (athlete: IAthleteSummary) => athlete.id;
 
 export interface IAthleteListScreenProps {
   readonly onSelectAthlete?: (athleteId: string) => void;
@@ -38,6 +41,99 @@ export function AthleteListScreen({
   onBack,
 }: IAthleteListScreenProps) {
   const list = useAthleteList();
+  const { openAthlete } = list;
+
+  // Callback ổn định để các dòng đã memo không render lại
+  const handlePressAthlete = useCallback(
+    (athlete: IAthleteSummary) => openAthlete(athlete, onSelectAthlete),
+    [onSelectAthlete, openAthlete],
+  );
+  const renderAthlete = useCallback<ListRenderItem<IAthleteSummary>>(
+    ({ item }) => (
+      <View style={[styles.column, styles.gutter]}>
+        <AthleteListRow athlete={item} onPress={handlePressAthlete} />
+      </View>
+    ),
+    [handlePressAthlete],
+  );
+
+  // Phần đầu cuộn cùng danh sách. Truyền dạng element, không phải component, để ô tìm kiếm không mất focus
+  const header = (
+    <View style={styles.header}>
+      <AppScreenHero overline="HỒ SƠ & HÀNH TRÌNH" title="Vận động viên" />
+      <View style={[styles.column, styles.headerColumn]}>
+        <View style={styles.gutter}>
+          <AppInputField
+            accessibilityLabel="Tìm vận động viên hoặc đoàn"
+            autoCapitalize="none"
+            leadingIcon="search"
+            onChangeText={list.setQuery}
+            placeholder="Tìm VĐV, đoàn…"
+            size="md"
+            value={list.query}
+          />
+        </View>
+
+        <ScrollView
+          contentContainerStyle={styles.chips}
+          horizontal
+          keyboardShouldPersistTaps="handled"
+          showsHorizontalScrollIndicator={false}
+          style={styles.chipScroll}
+        >
+          {list.disciplines.map(discipline => (
+            <AppChip
+              key={discipline.code}
+              label={discipline.label}
+              onPress={() => list.selectDiscipline(discipline)}
+              selected={discipline.code === list.activeDiscipline.code}
+              testID={`athlete-discipline-${discipline.label}`}
+            />
+          ))}
+        </ScrollView>
+
+        {/* Thẻ VĐV nổi bật chỉ có khi không tìm kiếm hay lọc */}
+        {list.spotlight ? (
+          <View style={styles.gutter}>
+            <AthleteSpotlightCard
+              athlete={list.spotlight}
+              onPress={handlePressAthlete}
+              teaser={list.spotlightTeaser}
+            />
+          </View>
+        ) : null}
+
+        <View style={[styles.gutter, styles.listHead]}>
+          <Text style={styles.listTitle}>{list.listTitle}</Text>
+          <Text style={styles.listCount}>{list.countLabel}</Text>
+        </View>
+      </View>
+    </View>
+  );
+
+  // Trạng thái đang tải (trang đầu hoặc trang kế), lỗi hoặc rỗng nằm dưới danh sách
+  const footer = (
+    <View style={[styles.column, styles.gutter]}>
+      {list.isLoading || list.isLoadingMore ? (
+        <ActivityIndicator
+          accessibilityLabel="Đang tải vận động viên"
+          color={semanticColors.text.accent}
+          testID="athlete-loading"
+        />
+      ) : null}
+      {list.isError ? (
+        <View style={styles.empty} testID="athlete-error">
+          <Text style={styles.emptyText}>Không tải được danh sách VĐV</Text>
+          <AppButton label="Thử lại" onPress={list.retry} size="md" />
+        </View>
+      ) : null}
+      {list.isEmpty ? (
+        <View style={styles.empty} testID="athlete-empty">
+          <Text style={styles.emptyText}>Không tìm thấy VĐV phù hợp</Text>
+        </View>
+      ) : null}
+    </View>
+  );
 
   return (
     <View style={styles.root}>
@@ -51,110 +147,20 @@ export function AthleteListScreen({
           title="Vận động viên"
         />
       ) : null}
-      {/* FlatList chỉ vẽ các dòng quanh chỗ đang xem, vuốt tới đâu vẽ thêm tới đó */}
       <FlatList
         contentContainerStyle={styles.content}
         data={list.athletes}
         initialNumToRender={INITIAL_ROWS}
         keyboardShouldPersistTaps="handled"
-        keyExtractor={athlete => athlete.id}
-        ListFooterComponent={
-          <View style={styles.row}>
-            {list.isLoading || list.isLoadingMore ? (
-              <ActivityIndicator
-                accessibilityLabel="Đang tải vận động viên"
-                color={semanticColors.text.accent}
-                testID="athlete-loading"
-              />
-            ) : null}
-            {list.isError ? (
-              <View style={styles.empty} testID="athlete-error">
-                <Text style={styles.emptyText}>
-                  Không tải được danh sách VĐV
-                </Text>
-                <AppButton label="Thử lại" onPress={list.retry} size="md" />
-              </View>
-            ) : null}
-            {list.isEmpty ? (
-              <View style={styles.empty} testID="athlete-empty">
-                <Text style={styles.emptyText}>Không tìm thấy VĐV phù hợp</Text>
-              </View>
-            ) : null}
-          </View>
-        }
-        ListHeaderComponent={
-          <View style={styles.header}>
-            <AppScreenHero
-              overline="HỒ SƠ & HÀNH TRÌNH"
-              title="Vận động viên"
-            />
-            <View style={styles.column}>
-              <View style={styles.gutter}>
-                <AppInputField
-                  accessibilityLabel="Tìm vận động viên hoặc đoàn"
-                  autoCapitalize="none"
-                  leadingIcon="search"
-                  onChangeText={list.setQuery}
-                  placeholder="Tìm VĐV, đoàn…"
-                  size="md"
-                  value={list.query}
-                />
-              </View>
-
-              <ScrollView
-                contentContainerStyle={styles.chips}
-                horizontal
-                showsHorizontalScrollIndicator={false}
-                style={styles.chipScroll}
-              >
-                {list.disciplines.map(discipline => (
-                  <AppChip
-                    key={discipline.code}
-                    label={discipline.label}
-                    onPress={() => list.selectDiscipline(discipline)}
-                    selected={discipline.code === list.activeDiscipline.code}
-                    testID={`athlete-discipline-${discipline.label}`}
-                  />
-                ))}
-              </ScrollView>
-
-              {/* Thẻ VĐV nổi bật chỉ có khi không tìm kiếm hay lọc */}
-              {list.spotlight ? (
-                <View style={styles.gutter}>
-                  <AthleteSpotlightCard
-                    athlete={list.spotlight}
-                    onPress={athlete =>
-                      list.openAthlete(athlete, onSelectAthlete)
-                    }
-                    teaser={list.spotlightTeaser}
-                  />
-                </View>
-              ) : null}
-
-              <View style={styles.gutter}>
-                <View style={styles.listHead}>
-                  <Text style={styles.listTitle}>{list.listTitle}</Text>
-                  <Text style={styles.listCount}>{list.countLabel}</Text>
-                </View>
-              </View>
-            </View>
-          </View>
-        }
-        maxToRenderPerBatch={INITIAL_ROWS}
+        keyExtractor={athleteKey}
+        ListFooterComponent={footer}
+        ListHeaderComponent={header}
         // Còn nửa màn hình nữa là hết thì tải trang kế
         onEndReached={list.loadMore}
         onEndReachedThreshold={0.5}
-        renderItem={({ item }) => (
-          <View style={styles.row}>
-            <AthleteListRow
-              athlete={item}
-              onPress={athlete => list.openAthlete(athlete, onSelectAthlete)}
-            />
-          </View>
-        )}
+        renderItem={renderAthlete}
         showsVerticalScrollIndicator={false}
         testID="athlete-list-scroll"
-        windowSize={7}
       />
 
       {/* Thông báo tạm khi VĐV chưa có hồ sơ hành trình */}
@@ -175,15 +181,14 @@ export function AthleteListScreen({
 const styles = StyleSheet.create({
   root: { backgroundColor: semanticColors.background.canvas, flex: 1 },
   content: { paddingBottom: 24 },
-  header: { alignItems: 'center', gap: 16 },
-  column: { gap: 18, maxWidth: CONTENT_MAX_WIDTH, width: '100%' },
-  gutter: { paddingHorizontal: spacing.gutter },
-  row: {
+  header: { gap: 16 },
+  column: {
     alignSelf: 'center',
     maxWidth: CONTENT_MAX_WIDTH,
-    paddingHorizontal: spacing.gutter,
     width: '100%',
   },
+  headerColumn: { gap: 18 },
+  gutter: { paddingHorizontal: spacing.gutter },
   chipScroll: { flexGrow: 0 },
   chips: { gap: 8, paddingHorizontal: spacing.gutter, paddingVertical: 2 },
   listHead: {

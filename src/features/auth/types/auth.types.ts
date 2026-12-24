@@ -38,3 +38,9 @@ export interface ITokenResponse {
   readonly accessToken: string;
   readonly refreshToken: string;
 }
+
+/** Các trường hồ sơ fan tự sửa được; trường không đổi thì để trống. */
+export interface IUpdateProfilePayload {
+  readonly displayName?: string;
+  readonly phone?: string;
+}

@@ -17,7 +17,6 @@ export {
   TOURNAMENT_API_PATHS,
   HOME_API_PATHS,
   VIDEO_API_PATHS,
-  USER_API_PATHS,
   SYSTEM_API_PATHS,
 } from './paths';
 export type { TApiEnvelope } from './schema';

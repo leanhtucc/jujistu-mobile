@@ -11,8 +11,14 @@ export interface IAthleteListRowProps {
   readonly onPress?: (athlete: IAthleteSummary) => void;
 }
 
-/** Một dòng VĐV trong danh sách: ảnh (chưa có thì chữ cái đầu của tên), tên, đoàn, nội dung thi và số HCV (ẩn khi chưa có); bấm vào thì báo VĐV qua `onPress`. */
-export function AthleteListRow({ athlete, onPress }: IAthleteListRowProps) {
+/**
+ * Một dòng VĐV trong danh sách: ảnh (chưa có thì chữ cái đầu của tên), tên, đoàn, nội dung thi và số HCV (ẩn khi chưa có); bấm vào thì báo VĐV qua `onPress`.
+ * Được memo vì danh sách dài: truyền `onPress` ổn định để gõ tìm kiếm không render lại dòng cũ.
+ */
+export const AthleteListRow = React.memo(function AthleteRow({
+  athlete,
+  onPress,
+}: IAthleteListRowProps) {
   const hasGold = athlete.goldMedals > 0;
   const label = [
     athlete.name,
@@ -55,7 +61,7 @@ export function AthleteListRow({ athlete, onPress }: IAthleteListRowProps) {
       />
     </AppPressable>
   );
-}
+});
 
 const styles = StyleSheet.create({
   root: {

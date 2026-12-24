@@ -29,7 +29,7 @@ export function useAuthSession(): IUseAuthSessionResult {
 
     tokenManager.getAccessToken().then(token => {
       if (isMounted) {
-        setHasToken(Boolean(token));
+        setHasToken(Boolean(token)); // setHasToken = true nếu có token, false nếu không có token
         setTokenChecked(true);
       }
     });
@@ -41,11 +41,10 @@ export function useAuthSession(): IUseAuthSessionResult {
 
   // Chỉ gọi /me khi có token
   const { user, isLoading } = useCurrentUser({
-    enabled: hasToken,
+    enabled: hasToken, // Chỉ gọi /me khi có token, vẫn lưu cache khóa `current-user`
   });
 
   // Đang khởi tạo khi chưa đọc xong storage, hoặc có token và đang chờ /me lần đầu.
-  // isLoading (TanStack v5) đã bao hàm "chưa có data, chưa lỗi"; data seed bằng setQueryData thì isLoading = false
   const isInitializing = !tokenChecked || (hasToken && isLoading);
   const isAuthenticated = Boolean(user);
 
@@ -63,7 +62,7 @@ export function useAuthSession(): IUseAuthSessionResult {
   }, [queryClient]);
 
   return {
-    isInitializing,
+    isInitializing, // chưa đọc xong storage hoặc đang chờ /me
     isAuthenticated,
     user: user ?? null,
     authStatus,
