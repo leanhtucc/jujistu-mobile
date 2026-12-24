@@ -7,6 +7,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { VideoLibraryScreen, VideoPlayerScreen } from '../src/features/videos';
 import {
   filterVideos,
+  listOtherVideos,
   listVideoCategories,
 } from '../src/features/videos/data/video-selectors';
 import { videoKeys } from '../src/features/videos/hooks/use-videos';
@@ -108,7 +109,11 @@ describe('Video feature', () => {
   it('plays the YouTube embed, counts one view and sends other links out', () => {
     const openURL = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
     const tree = render(
-      <VideoPlayerScreen onBack={jest.fn()} videoId={VIDEO_VOD.id} />,
+      <VideoPlayerScreen
+        onBack={jest.fn()}
+        onSelectVideo={jest.fn()}
+        videoId={VIDEO_VOD.id}
+      />,
     );
     const player = tree.root.findByProps({ testID: 'youtube-player' });
     const allows = (url: string) =>
@@ -125,9 +130,41 @@ describe('Video feature', () => {
     openURL.mockRestore();
   });
 
+  it('lists other videos under the player, same category first', () => {
+    const sameCategory = { ...VIDEO_VOD, id: 'fx-same' };
+    const others = listOtherVideos([...VIDEO_LIST, sameCategory], VIDEO_VOD);
+    expect(others.map(video => video.id)).toEqual([
+      'fx-same',
+      'fx-long',
+      'fx-fight',
+    ]);
+    expect(listOtherVideos([VIDEO_VOD], VIDEO_VOD)).toEqual([]);
+
+    const onSelectVideo = jest.fn();
+    const tree = render(
+      <VideoPlayerScreen
+        onBack={jest.fn()}
+        onSelectVideo={onSelectVideo}
+        videoId={VIDEO_VOD.id}
+      />,
+    );
+    expect(texts(tree)).toContain('Video khác');
+    act(() =>
+      tree.root
+        .findByProps({ accessibilityLabel: `Phát ${VIDEO_LONG_TITLE.title}` })
+        .props.onPress(),
+    );
+    expect(onSelectVideo).toHaveBeenCalledWith(VIDEO_LONG_TITLE.id);
+    act(() => tree.unmount());
+  });
+
   it('reports an unknown video', () => {
     const tree = render(
-      <VideoPlayerScreen onBack={jest.fn()} videoId="missing" />,
+      <VideoPlayerScreen
+        onBack={jest.fn()}
+        onSelectVideo={jest.fn()}
+        videoId="missing"
+      />,
     );
     expect(texts(tree)).toContain('Video không tồn tại.');
     act(() => tree.unmount());
