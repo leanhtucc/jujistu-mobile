@@ -22,9 +22,12 @@ export function listOtherVideos(
   current: IFeaturedVideo,
 ): readonly IFeaturedVideo[] {
   const others = videos.filter(video => video.id !== current.id);
+  // category rỗng nghĩa là chưa có nhóm, không phải một nhóm chung
+  const isSameCategory = (video: IFeaturedVideo) =>
+    current.category !== '' && video.category === current.category;
   return [
-    ...others.filter(video => video.category === current.category),
-    ...others.filter(video => video.category !== current.category),
+    ...others.filter(isSameCategory),
+    ...others.filter(video => !isSameCategory(video)),
   ].slice(0, 10);
 }
 

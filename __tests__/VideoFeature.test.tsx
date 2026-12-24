@@ -140,6 +140,13 @@ describe('Video feature', () => {
     ]);
     expect(listOtherVideos([VIDEO_VOD], VIDEO_VOD)).toEqual([]);
 
+    // Video chưa có nhóm không được coi là cùng nhóm với nhau
+    const ungrouped = { ...VIDEO_VOD, id: 'fx-none', category: '' };
+    const otherUngrouped = { ...ungrouped, id: 'fx-none-2' };
+    expect(
+      listOtherVideos([VIDEO_VOD, otherUngrouped, ungrouped], ungrouped),
+    ).toEqual([VIDEO_VOD, otherUngrouped]);
+
     const onSelectVideo = jest.fn();
     const tree = render(
       <VideoPlayerScreen
