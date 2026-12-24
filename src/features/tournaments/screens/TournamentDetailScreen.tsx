@@ -11,12 +11,14 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { TournamentBracketTab } from '../components/TournamentBracketTab';
 import { TournamentHeroCard } from '../components/TournamentHeroCard';
 import { TournamentInfoCard } from '../components/TournamentInfoCard';
 import { TournamentMedalTableTab } from '../components/TournamentMedalTableTab';
 import { TournamentResultsTab } from '../components/TournamentResultsTab';
 import { TournamentScheduleTab } from '../components/TournamentScheduleTab';
 import { useTournamentDetail } from '../hooks/use-tournament-detail';
+import type { TTournamentDetailTab } from '../types/tournament.types';
 
 const CONTENT_MAX_WIDTH = 720;
 
@@ -30,11 +32,11 @@ export interface ITournamentFollow {
 
 export interface ITournamentDetailScreenProps {
   readonly tournamentId: string;
-  /** Tab nhánh đấu chưa nằm trong Phase 1 nên sẽ rơi về tab lịch thi đấu. */
-  readonly initialTab?: 'Lịch thi đấu' | 'Kết quả' | 'Tổng sắp' | 'Nhánh đấu';
+  /** Tab mở sẵn; tab đó chưa có dữ liệu thì hiện tab đầu tiên có dữ liệu. */
+  readonly initialTab?: TTournamentDetailTab;
   readonly onBack: () => void;
   readonly onPressAthlete?: (athleteId: string) => void;
-  /** Mở màn điểm của trận được bấm trên lịch. */
+  /** Mở màn điểm của trận được bấm trên lịch hoặc trên sơ đồ. */
   readonly onPressMatch?: (matchId: number) => void;
   /** Mở luồng xem trực tiếp hoặc video phát lại. */
   readonly onPressWatch?: () => void;
@@ -42,7 +44,7 @@ export interface ITournamentDetailScreenProps {
   readonly follow?: ITournamentFollow;
 }
 
-/** Màn chi tiết một giải đấu: hero, thông tin và các tab (lịch thi đấu, kết quả, tổng sắp); có nút hành động chính ở chân màn. */
+/** Màn chi tiết một giải đấu: hero, thông tin và các tab (lịch thi đấu, kết quả, tổng sắp, nhánh đấu); có nút hành động chính ở chân màn. */
 export function TournamentDetailScreen({
   tournamentId,
   initialTab,
@@ -147,6 +149,12 @@ export function TournamentDetailScreen({
                     ) : null}
                     {detail.activeTab === 'Tổng sắp' ? (
                       <TournamentMedalTableTab rows={detail.medalTable} />
+                    ) : null}
+                    {detail.activeTab === 'Nhánh đấu' ? (
+                      <TournamentBracketTab
+                        {...detail.bracket}
+                        onPressMatch={onPressMatch}
+                      />
                     ) : null}
                   </View>
                 </>

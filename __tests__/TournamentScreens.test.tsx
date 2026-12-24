@@ -156,7 +156,7 @@ describe('TournamentDetailScreen', () => {
     ).toBeGreaterThan(0);
   });
 
-  it('opens on the requested tab and falls back for the bracket tab', () => {
+  it('opens on the requested tab and falls back when it has no data', () => {
     const results = render(
       <TournamentDetailScreen
         initialTab="Kết quả"
@@ -268,6 +268,7 @@ describe('TournamentDetailScreen', () => {
       days: [],
       entriesByDay: [],
     });
+    client.setQueryData(['tournaments', 'bracket-categories', '17'], []);
     client.setQueryData(['tournaments', 'results', '17'], {
       results: [
         {

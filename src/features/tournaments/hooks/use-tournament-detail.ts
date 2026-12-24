@@ -17,6 +17,11 @@ import {
   todayIso,
 } from '../data/tournament-selectors';
 import {
+  useBracketCategories,
+  useTournamentBracket,
+  type IUseTournamentBracketResult,
+} from './use-tournament-bracket';
+import {
   useTournamentResults,
   useTournamentSchedule,
   useTournaments,
@@ -31,11 +36,12 @@ import type {
   TTournamentStatus,
 } from '../types/tournament.types';
 
-// Các tab đầy đủ; giải từ API chỉ hiện tab nào server đã có dữ liệu
+// Các tab đầy đủ; màn chỉ hiện tab nào đã có dữ liệu
 export const TOURNAMENT_DETAIL_TABS: readonly TTournamentDetailTab[] = [
   'Lịch thi đấu',
   'Kết quả',
   'Tổng sắp',
+  'Nhánh đấu',
 ];
 
 const NO_ITEMS: readonly never[] = [];
@@ -76,13 +82,14 @@ export interface IUseTournamentDetailResult {
   readonly sessions: readonly ITournamentSessionEntry[];
   readonly results: readonly IDivisionResult[];
   readonly medalTable: readonly IMedalTableRow[];
+  readonly bracket: IUseTournamentBracketResult;
   readonly infoRows: readonly ITournamentInfoRow[];
   readonly briefNote: string;
   /** Nhãn nút mở video; null khi giải chưa diễn ra nên chưa có gì để xem. */
   readonly watchLabel: string | null;
 }
 
-/** Chọn tab ban đầu từ tham số; giá trị không hợp lệ (vd tab nhánh đấu) rơi về tab lịch thi đấu. */
+/** Chọn tab ban đầu từ tham số; giá trị không hợp lệ rơi về tab lịch thi đấu. */
 function resolveInitialTab(
   initialTab: string | undefined,
 ): TTournamentDetailTab {
@@ -118,6 +125,7 @@ export function useTournamentDetail({
   const remote = tournament?.status !== undefined;
   const remoteSchedule = useTournamentSchedule(tournamentId, remote);
   const remoteResults = useTournamentResults(tournamentId, remote);
+  const bracketCategories = useBracketCategories(tournamentId, remote);
   const days = useMemo(
     () => (remote ? remoteSchedule?.days ?? [] : getTournamentDays()),
     [remote, remoteSchedule],
@@ -167,24 +175,27 @@ export function useTournamentDetail({
     [remote, remoteResults],
   );
 
-  // Giải từ API chỉ hiện tab có dữ liệu; tab đang chọn chưa có dữ liệu thì tạm hiện tab đầu tiên
+  // Chỉ hiện tab có dữ liệu; tab đang chọn chưa có dữ liệu thì tạm hiện tab đầu tiên
   const tabs = useMemo(
     () =>
-      remote
-        ? TOURNAMENT_DETAIL_TABS.filter(
-            tab =>
-              ({
-                'Lịch thi đấu': days,
-                'Kết quả': results,
-                'Tổng sắp': medalTable,
-              }[tab].length > 0),
-          )
-        : TOURNAMENT_DETAIL_TABS,
-    [remote, days, results, medalTable],
+      TOURNAMENT_DETAIL_TABS.filter(
+        tab =>
+          ({
+            'Lịch thi đấu': days,
+            'Kết quả': results,
+            'Tổng sắp': medalTable,
+            'Nhánh đấu': bracketCategories,
+          }[tab].length > 0),
+      ),
+    [days, results, medalTable, bracketCategories],
   );
   const activeTab = tabs.includes(pickedTab)
     ? pickedTab
     : tabs[0] ?? 'Lịch thi đấu';
+  const bracket = useTournamentBracket(
+    bracketCategories,
+    activeTab === 'Nhánh đấu',
+  );
 
   // Các dòng thông tin cơ bản; bỏ dòng không có giá trị (vd giải API không có cấp giải, đơn vị tổ chức)
   const infoRows = useMemo<readonly ITournamentInfoRow[]>(
@@ -220,6 +231,7 @@ export function useTournamentDetail({
     sessions,
     results,
     medalTable,
+    bracket,
     infoRows,
     briefNote:
       status === 'upcoming'

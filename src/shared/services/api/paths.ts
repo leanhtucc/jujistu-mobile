@@ -54,6 +54,10 @@ export const TOURNAMENT_API_PATHS = {
     `/api/competition/public/events/${encodeURIComponent(id)}/schedule`,
   results: (id: string) =>
     `/api/competition/public/events/${encodeURIComponent(id)}/results`,
+  categories: (id: string) =>
+    `/api/competition/public/events/${encodeURIComponent(id)}/categories`,
+  bracket: (categoryId: number) =>
+    `/api/competition/public/categories/${categoryId}/bracket`,
   announcements: (id: string) =>
     `/api/competition/public/events/${encodeURIComponent(id)}/announcements`,
 } as const;

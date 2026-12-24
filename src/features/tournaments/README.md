@@ -1,6 +1,6 @@
 # tournaments
 
-Tournament list and detail (schedule, results, medal table).
+Tournament list and detail (schedule, results, medal table, brackets).
 
 ```text
 TournamentListScreen -> useTournamentList -> TournamentListItem
@@ -24,6 +24,11 @@ MatchScoreScreen -> useMatchScore -> match-score-service -> scoring service (HTT
   carry draft points, so totals leave them out.
 - **Schedule and results** have no socket: they are fetched again every 5 seconds while
   the detail or score screen is visible (`useLiveRefresh` in `hooks/use-tournaments.ts`).
+- **Brackets:** `useTournamentBracket` loads one category at a time, only while the tab
+  is open, and reloads every 15 seconds while a match is live. The bracket API always
+  sends 0 - 0, so the tab shows how a match was won instead of points; a live match opens
+  `MatchScoreScreen`. Byes are listed in one line per round.
 - **Server data:** the list, schedule, results and medal table come from
-  `/public/events`. The detail screen shows only the tabs the server has data for.
+  `/public/events`, brackets from `/public/categories/:id/bracket`. The detail screen
+  shows only the tabs that have data.
   Static tournaments in `data/` remain for tests.

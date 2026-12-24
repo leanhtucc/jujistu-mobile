@@ -9,8 +9,12 @@ export type TTournamentLevelFilter = 'Tất cả' | TTournamentLevel;
 
 export type TTournamentStatus = 'live' | 'upcoming' | 'done';
 
-/** Các tab hiển thị ở màn chi tiết. Tab nhánh đấu nằm ngoài phạm vi Phase 1. */
-export type TTournamentDetailTab = 'Lịch thi đấu' | 'Kết quả' | 'Tổng sắp';
+/** Các tab hiển thị ở màn chi tiết. */
+export type TTournamentDetailTab =
+  | 'Lịch thi đấu'
+  | 'Kết quả'
+  | 'Tổng sắp'
+  | 'Nhánh đấu';
 
 export interface ITournamentStat {
   readonly value: string;
@@ -150,6 +154,45 @@ export interface IMatchScore {
   readonly result: IMatchResult | null;
   /** Mốc đổi gần nhất (ISO), null khi chưa có điểm. */
   readonly updatedAt: string | null;
+}
+
+/** Hạng mục thi đấu đã công bố sơ đồ. */
+export interface IBracketCategory {
+  readonly id: number;
+  readonly name: string;
+}
+
+/** `bye`: miễn đấu, người ở góc đỏ vào thẳng vòng sau. */
+export type TBracketMatchStatus = 'waiting' | 'live' | 'finished' | 'bye';
+
+export interface IBracketSide {
+  /** Tên VĐV, hoặc chữ giữ chỗ của server như `Thắng trận #3`. */
+  readonly name: string;
+  readonly club: string;
+  /** False khi chưa biết ai vào góc này. */
+  readonly isKnown: boolean;
+  readonly isWinner: boolean;
+}
+
+export interface IBracketMatch {
+  readonly id: number;
+  /** Số trận; null khi chưa xếp lịch. */
+  readonly bout: number | null;
+  readonly status: TBracketMatchStatus;
+  readonly red: IBracketSide;
+  readonly blue: IBracketSide;
+  /** Cách thắng, ví dụ `KO`; rỗng khi trận chưa xong. */
+  readonly resultText: string;
+}
+
+export interface IBracketRound {
+  readonly label: string;
+  readonly matches: readonly IBracketMatch[];
+}
+
+/** Sơ đồ của một hạng mục, vòng đầu đứng trước; loại trực tiếp và vòng tròn dùng chung khuôn này. */
+export interface IBracket {
+  readonly rounds: readonly IBracketRound[];
 }
 
 export type TMedalKind = 'HCV' | 'HCB' | 'HCĐ';
