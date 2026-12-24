@@ -14,12 +14,13 @@ const MESSAGES_BY_CODE: Record<string, string> = {
 const FALLBACK_MESSAGES = {
   login: 'Không thể đăng nhập. Vui lòng thử lại',
   register: 'Không thể đăng ký. Email có thể đã được sử dụng',
+  updateProfile: 'Không thể cập nhật hồ sơ. Vui lòng thử lại',
 };
 
 /** Trả về lỗi dành cho người dùng; lỗi mạng giữ câu riêng về kết nối. */
 export function toAuthError(
   error: unknown,
-  action: 'login' | 'register' = 'login',
+  action: keyof typeof FALLBACK_MESSAGES = 'login',
 ): Error {
   // Mã backend đã biết -> câu tương ứng
   const message = error instanceof Error ? error.message : '';

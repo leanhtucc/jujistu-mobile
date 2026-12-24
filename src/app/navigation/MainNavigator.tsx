@@ -2,7 +2,11 @@
  * Stack Main: màn tab (MainNavigationContent) và các màn chi tiết đẩy lên trên.
  * Luồng: RootNavigator -> MainNavigator -> MainNavigationContent/màn feature; không chứa logic nghiệp vụ.
  */
-import { useLogout, type IUserProfile } from '@jujistu/features/auth';
+import {
+  ProfileScreen,
+  useLogout,
+  type IUserProfile,
+} from '@jujistu/features/auth';
 import { HomeScreen } from '@jujistu/features/home';
 import {
   VideoLibraryScreen,
@@ -185,6 +189,7 @@ function MainNavigationContent({
         }}
         onPressNotifications={openNotifications}
         onPressProduct={() => setActiveTab('shop')}
+        onPressProfile={() => mainNavigation.navigate(MAIN_ROUTES.PROFILE)}
         onPressResults={recap => openTournament(recap.id, 'Kết quả')}
         onPressTournament={tournament => openTournament(tournament.id)}
         onPressAllVideos={() => mainNavigation.navigate(MAIN_ROUTES.VIDEOS)}
@@ -389,6 +394,14 @@ export function MainNavigator({ onLogin, onReady, user }: IMainNavigatorProps) {
           />
         )}
       </Stack.Screen>
+      {/* Chỉ có khi đã đăng nhập; đăng xuất thì màn này tự bị gỡ */}
+      {user ? (
+        <Stack.Screen name={MAIN_ROUTES.PROFILE}>
+          {({ navigation }) => (
+            <ProfileScreen user={user} goBack={() => navigation.goBack()} />
+          )}
+        </Stack.Screen>
+      ) : null}
       <Stack.Screen name={MAIN_ROUTES.SHOP}>
         {({ navigation }) => (
           <SignInGate

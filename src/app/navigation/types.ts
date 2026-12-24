@@ -10,6 +10,7 @@ export type TAuthStackParamList = {
 
 export type TMainStackParamList = {
   [MAIN_ROUTES.HOME]: undefined;
+  [MAIN_ROUTES.PROFILE]: undefined;
   [MAIN_ROUTES.SHOP]: undefined;
   [MAIN_ROUTES.SHOP_CHECKOUT]:
     | {

@@ -24,6 +24,7 @@ export interface IHomeHeaderProps {
   readonly onLogout?: () => void;
   readonly onOpenCoins?: () => void;
   readonly onOpenNotifications?: () => void;
+  readonly onOpenProfile?: () => void;
 }
 
 /** Header khi đã đăng nhập: biểu trưng Đại hội, ngày, tên người dùng, số xu, chuông thông báo (chấm chưa đọc) và nút đăng xuất nếu có `onLogout`. */
@@ -35,6 +36,7 @@ export function HomeHeader({
   onLogout,
   onOpenCoins,
   onOpenNotifications,
+  onOpenProfile,
 }: IHomeHeaderProps) {
   const { width } = useWindowDimensions();
   const formattedCoins = coinBalance.toLocaleString('vi-VN');
@@ -91,14 +93,19 @@ export function HomeHeader({
           />
         </View>
       ) : null}
-      <View style={styles.greetingCol}>
+      <AppPressable
+        accessibilityLabel={`Chào, ${userName}. Mở hồ sơ cá nhân`}
+        accessibilityRole="button" // chỉ định là nút để screen reader đọc ra "button" thay vì "text"
+        onPress={onOpenProfile} // có người bấm vào tên tôi này
+        style={styles.greetingCol}
+      >
         <Text numberOfLines={1} style={styles.overline}>
           {dateText}
         </Text>
         <Text numberOfLines={2} style={styles.greetingTitle}>
           Chào, {userName}
         </Text>
-      </View>
+      </AppPressable>
 
       {/* Bên phải: pill số xu, chuông thông báo, đăng xuất */}
       <View style={styles.rightActions}>

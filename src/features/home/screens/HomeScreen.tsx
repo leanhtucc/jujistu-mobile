@@ -76,6 +76,7 @@ export interface IHomeScreenProps {
   readonly onPressNews?: (item: IHomeNewsItem) => void;
   readonly onPressNotifications?: () => void;
   readonly onPressProduct?: (product: IHomeProductHighlight) => void;
+  readonly onPressProfile?: () => void; // click mở màn hồ sơ người dùng
   readonly onPressResults?: (recap: IHomeRecentRecap) => void;
   readonly onPressSchedule?: () => void;
   readonly onPressShop?: () => void;
@@ -117,6 +118,7 @@ export function HomeScreen({
   onPressTournament,
   onPressVideo,
   onReady,
+  onPressProfile,
   ticketSessions = [],
   user,
 }: IHomeScreenProps) {
@@ -189,6 +191,7 @@ export function HomeScreen({
                 onOpenCoins={onPressCoins}
                 onLogout={onLogout}
                 onOpenNotifications={onPressNotifications}
+                onOpenProfile={onPressProfile}
                 userName={user?.displayName ?? 'Minh'}
               />
             )}

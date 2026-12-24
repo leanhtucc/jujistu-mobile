@@ -1,0 +1,218 @@
+import { dsTypography, semanticColors } from '@jujistu/shared/theme';
+import {
+  AppAvatar,
+  AppButton,
+  AppHeader,
+  AppInputField,
+  AppToast,
+} from '@jujistu/ui';
+import React, { useEffect, useState } from 'react';
+import {
+  Keyboard,
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { PHONE_ERROR_MESSAGE, PHONE_PATTERN } from '../data/auth-validation';
+import { useUpdateProfile } from '../hooks/use-update-profile';
+import type { IUserProfile } from '../types/auth.types';
+
+// Backend giới hạn họ tên 100 ký tự
+const NAME_MAX = 100;
+// Thông báo lưu thành công tự ẩn sau 2,4 giây, bằng toast ở màn Nhiệm vụ
+const TOAST_MS = 2400;
+
+export interface IProfileScreenProps {
+  readonly user: IUserProfile;
+  readonly goBack: () => void;
+}
+
+/** Màn hồ sơ cá nhân, mở khi bấm vào tên ở header Home. */
+export function ProfileScreen({ user, goBack }: IProfileScreenProps) {
+  const insets = useSafeAreaInsets();
+  const savedPhone = user.phone ?? '';
+
+  // Chữ đang gõ trong hai ô nhập, lúc mở màn lấy sẵn từ user
+  const [fullName, setFullName] = useState(user.displayName);
+  const [phone, setPhone] = useState(savedPhone);
+  const [validationError, setValidationError] = useState<string | null>(null);
+  const [savedVisible, setSavedVisible] = useState(false);
+
+  // Hook gọi API; lỗi nhập sai được ưu tiên hiện trước lỗi từ API
+  const { updateProfile, isSubmitting, error, clearError } = useUpdateProfile();
+  const errorMessage = validationError ?? error?.message;
+
+  // Giá trị đã làm sạch: bỏ khoảng trắng thừa, dùng để so sánh và gửi đi
+  const nextName = fullName.trim();
+  const nextPhone = phone.replace(/\s/g, '');
+
+  // Có sửa gì so với bản đã lưu không?
+  const nameChanged = nextName !== user.displayName;
+  const phoneChanged = nextPhone !== savedPhone;
+
+  // Nút Lưu chỉ sáng khi có tên, có ít nhất một thay đổi và không đang lưu
+  const canSubmit =
+    nextName.length > 0 && (nameChanged || phoneChanged) && !isSubmitting;
+
+  // Thông báo vừa hiện thì hẹn giờ để tự ẩn; rời màn hoặc ẩn sớm thì hủy hẹn
+  useEffect(() => {
+    if (!savedVisible) return;
+    const timer = setTimeout(() => setSavedVisible(false), TOAST_MS);
+    return () => clearTimeout(timer);
+  }, [savedVisible]);
+
+  // Bấm Lưu: kiểm tra trước, đúng thì gọi API, làm mới hai ô rồi báo thành công
+  const handleSubmit = async () => {
+    Keyboard.dismiss();
+    if (nextName.length > NAME_MAX) {
+      setValidationError(`Họ và tên tối đa ${NAME_MAX} ký tự`);
+      return;
+    }
+    // Xóa trống số đã lưu cũng rơi vào đây vì backend chưa cho xóa số
+    if (phoneChanged && !PHONE_PATTERN.test(nextPhone)) {
+      setValidationError(PHONE_ERROR_MESSAGE);
+      return;
+    }
+
+    try {
+      // Chỉ gửi trường đã đổi
+      const savedUser = await updateProfile({
+        displayName: nameChanged ? nextName : undefined,
+        phone: phoneChanged ? nextPhone : undefined,
+      });
+      // Hiện đúng dữ liệu server vừa trả về
+      setFullName(savedUser.displayName);
+      setPhone(savedUser.phone ?? '');
+      setSavedVisible(true);
+    } catch {
+      // Lỗi đã nằm trong state của hook, màn hình đọc qua `error`
+    }
+  };
+
+  // Người dùng gõ lại thì ghi chữ mới, xóa lỗi cũ và ẩn thông báo cũ
+  const handleChange = (setter: (value: string) => void) => (value: string) => {
+    setter(value);
+    setValidationError(null);
+    setSavedVisible(false);
+    if (error) clearError();
+  };
+
+  return (
+    <View style={[styles.root, { paddingTop: insets.top }]}>
+      {/* Đứng yên, không cuộn theo nội dung */}
+      <AppHeader
+        backAccessibilityLabel="Quay lại"
+        onBackPress={goBack}
+        title="Hồ sơ cá nhân"
+      />
+
+      {/* Bàn phím mở thì co lại, để ScrollView bên trong cuộn được */}
+      <KeyboardAvoidingView
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        style={styles.keyboard}
+      >
+        <ScrollView
+          contentContainerStyle={styles.column}
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
+        >
+          <View style={styles.avatar}>
+            <AppAvatar name={fullName} size={96} />
+          </View>
+
+          <View style={styles.field}>
+            <Text style={styles.label}>Email (không đổi được)</Text>
+            <Text style={styles.email}>{user.email}</Text>
+          </View>
+
+          <View style={styles.field}>
+            <Text style={styles.label}>Họ và tên</Text>
+            <AppInputField
+              accessibilityLabel="Họ và tên"
+              autoCapitalize="words"
+              autoComplete="name"
+              disabled={isSubmitting}
+              error={Boolean(errorMessage)}
+              leadingIcon="user"
+              onChangeText={handleChange(setFullName)}
+              placeholder="Họ và tên"
+              size="md"
+              value={fullName}
+            />
+          </View>
+
+          <View style={styles.field}>
+            <Text style={styles.label}>Số điện thoại</Text>
+            <AppInputField
+              accessibilityLabel="Số điện thoại"
+              autoComplete="tel"
+              disabled={isSubmitting}
+              error={Boolean(errorMessage)}
+              keyboardType="phone-pad"
+              leadingIcon="phone"
+              onChangeText={handleChange(setPhone)}
+              placeholder="Số điện thoại"
+              size="md"
+              value={phone}
+            />
+          </View>
+
+          {errorMessage ? (
+            <Text accessibilityLiveRegion="polite" style={styles.error}>
+              {errorMessage}
+            </Text>
+          ) : null}
+
+          <AppButton
+            accessibilityLabel="Lưu hồ sơ"
+            disabled={!canSubmit}
+            label="Lưu"
+            loading={isSubmitting}
+            onPress={handleSubmit}
+            size="md"
+          />
+        </ScrollView>
+      </KeyboardAvoidingView>
+
+      {/* Nổi đè lên header, không chặn thao tác bấm nút quay lại bên dưới */}
+      {savedVisible ? (
+        <View
+          pointerEvents="none"
+          style={[styles.toast, { top: insets.top + 6 }]}
+        >
+          <AppToast
+            icon="bellRinging"
+            message="Cập nhật hồ sơ thành công"
+            status="success"
+            styleVariant="style2"
+          />
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  avatar: { alignItems: 'center' },
+  column: {
+    gap: 20,
+    paddingBottom: 24,
+    paddingHorizontal: 20,
+    paddingTop: 20,
+  },
+  email: { ...dsTypography.bodyStrong, color: semanticColors.text.primary },
+  error: { ...dsTypography.body, color: semanticColors.text.error },
+  field: { gap: 8 },
+  keyboard: { flex: 1 },
+  label: { ...dsTypography.body, color: semanticColors.text.secondary },
+  root: {
+    backgroundColor: semanticColors.background.canvas,
+    flex: 1,
+  },
+  toast: { left: 16, position: 'absolute', right: 16 },
+});

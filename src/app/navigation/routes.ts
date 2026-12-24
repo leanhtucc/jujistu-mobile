@@ -12,6 +12,7 @@ export const AUTH_ROUTES = {
 
 export const MAIN_ROUTES = {
   HOME: 'Home',
+  PROFILE: 'Profile',
   SHOP: 'Shop',
   SHOP_CHECKOUT: 'ShopCheckout',
   SHOP_ORDERS: 'ShopOrders',

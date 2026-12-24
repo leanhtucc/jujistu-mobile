@@ -36,6 +36,7 @@ RootNavigator (NavigationContainer)
 └── [always, initial route] MainNavigator (Stack)
     ├── Home (bottom-tab shell: Home, Shop, Tournament, Athletes, Mission
     │         + NotificationCenter sheet; owns the wallet balance)
+    ├── Profile           (signed-in only, opened from the greeting in the Home header)
     ├── Shop, Tournaments, Athletes, Missions      (stack copies with a back button)
     ├── TournamentDetail  { tournamentId, initialTab? }
     ├── AthleteJourney    { athleteId? }
